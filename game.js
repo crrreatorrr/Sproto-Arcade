@@ -2656,6 +2656,10 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  2:{art:'art/gameplay/prism-charge.webp',turn:-.65,mounts:[
+    [[99,296],[122,291],[256,91]],
+    [[218,298,126,300],[203,300,78,291],[170,350]]
+  ]},
   13:{art:'art/redkev-gallery/ink-charge.webp',turn:1.6,mounts:[
     [[72,405],[277,460],[91,385]],
     [[40,334],[41,335],[80,377]]
@@ -3668,7 +3672,7 @@ function coreAssets() {
 function stageAssets(index) {
   if (LEVELS[index].id===13) return [...RedkevGallery.assets,RedkevGallery.inkFlood,sweepChargeMounts[13].art].map(picture);
   const images=[], m=mechanicsIndex(index), level=LEVELS[index], base=LEVELS[m];
-  if (level.id===2) images.push(picture(morelightSweepArt));
+  if (level.id===2) images.push(picture(morelightSweepArt),picture(sweepChargeMounts[2].art));
   const flies=Boolean(level.naval||level.flight||base?.naval||base?.flight);
   for (let i=0;i<4;i++) {
     if (m<3) images.push(backdropFrame(m,i));
