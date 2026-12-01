@@ -60,10 +60,15 @@ const RedkevGallery = (() => {
       function impression(index, opacity) {
         ctx.globalAlpha = opacity;
         const sx = index % 2 * sw, sy = Math.floor(index / 2) * sh;
-        // Pan within each print as it opens. Overscan keeps even the corners covered.
-        const inset = Math.round(14 * Math.sin(progress * Math.PI));
-        const drift = Math.round(inset * Math.sin(progress * Math.PI * 2));
-        ctx.drawImage(atlas, sx + inset + drift, sy, sw - inset * 2, sh, 0, 0, width, height);
+        // A pressure wave pulls the wet print sideways. Sample inside each cell so
+        // the displaced ink still spans the strike from wall to wall.
+        const inset = 24;
+        for (let y = 0; y < height; y += 12) {
+          const band = Math.min(12, height - y);
+          const shift = Math.round(inset * Math.sin(y / height * 6 - progress * 10));
+          ctx.drawImage(atlas, sx + inset + shift, sy + y * sh / height,
+            sw - inset * 2, band * sh / height, 0, y, width, band);
+        }
       }
       impression(frame, .75 - .25 * progress);
       if (frame < 3 && blend > 0) impression(frame + 1, blend * .64);
