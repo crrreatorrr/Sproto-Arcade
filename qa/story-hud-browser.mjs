@@ -23,9 +23,9 @@ try{
  { // Redkev: sweep, ground barrage and fail reports. Tidebreak: shield and checkpoint.
   const {page,errors}=await openStory(browser,13);
   let r=await drive(page,{phase:1,until:"boss.move==='ceilingSweep'&&boss.age>=2"});
-  check('ceiling sweep cue within 2 frames of the tell',()=>{assert.match(r.cue,/^CEILING SWEEP · CROUCH \(↓\) OR SHIELD \(X\)$/);assert.ok(r.urgent);assert.ok(r.age<=2&&r.age<r.tell);});
+  check('Redkev has no advance sweep warning',()=>{assert.equal(r.cue,'');assert.equal(r.urgent,false);assert.ok(r.age<=2&&r.age<r.tell);});
   r=await drive(page,{until:"mode!=='play'",setup:"godMode=false;player.hp=1;player.inv=0;"});
-  check('sweep knockout names the sweep, the phase and the retry cost',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Caught standing under the ceiling sweep\.\nPhase 1 · section 1 of 4 · Redkev at \d+%\nTip: the ceiling sweep cannot be dashed.*crouch \(↓\).*shield \(X\)\.\nRetry restarts phase 1\.$/);});
+  check('sweep knockout names the sweep, the phase and the retry cost',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Caught standing in the Ink Flood\.\nPhase 1 · section 1 of 4 · Redkev at \d+%\nTip: the Ink Flood cannot be dashed.*crouch \(↓\).*shield \(X\)\.\nRetry restarts phase 1\.$/);});
   r=await drive(page,{phase:1,until:"boss.move&&boss.move!=='ceilingSweep'&&boss.age===2&&boss.age<boss.tell&&time>60"});
   const label=await page.evaluate(()=>moveLabel(boss.move));
   check('ordinary attacks are named during the tell',()=>{assert.equal(r.cue,label);assert.ok(label.length>3);});
