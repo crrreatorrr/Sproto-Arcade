@@ -237,6 +237,9 @@
     if (!connected()) return;
     const done = new Set();
     for (const row of pending()) {
+      // The session can end mid-flush (Return to hub). Without one the SDK answers {balance: 0}
+      // and sends nothing, so the rest stay queued for the next visit.
+      if (!connected()) break;
       try {
         await send(row);
         done.add(row.key);
@@ -244,6 +247,10 @@
         const code = e?.code ?? '';
         // Caps and rule refusals are final; anything else (network) stays queued.
         if (/cap|unknown_reason|amount_over_rule|bad_|duplicate|idem/.test(String(code))) done.add(row.key);
+        // The hub refuses a whole clear at a cap (it never credits part of one): say so, since the
+        // clear screen already listed the Tickets as pending "within the hub's caps".
+        if (row.type === 'tickets' && code === 'session_ticket_cap') state.message = 'Ticket cap reached for this hub visit: that clear earned no Tickets.';
+        if (row.type === 'tickets' && code === 'daily_ticket_cap') state.message = 'Ticket cap reached for today: that clear earned no Tickets.';
       }
     }
     dropPending(done);
@@ -318,6 +325,18 @@
       if (progress.owner().kind !== 'account') progress.release();
       emit();
     }
+  }
+
+  /** Re-reads the balance from the hub, after Tickets this page did not earn itself (online co-op). */
+  async function refreshTickets() {
+    if (!connected()) return;
+    try {
+      const { balance } = await sdk.getTicketBalance();
+      if (typeof balance === 'number') state.tickets = balance;
+    } catch {
+      /* keep the last balance the hub gave */
+    }
+    emit();
   }
 
   /** The run's replay log with its claim set to `kind`, or null when there is none or it is too big. */
@@ -430,6 +449,7 @@
     recordCoopBest,
     recordBest,
     reportHubClear,
+    refreshTickets,
     isUnlocked: (id) => P.isUnlocked(id, state.save, state.relics, state.unlockAll),
     // levels.js declares LEVELS with const, so it is a global binding but not a window property.
     lockReason: (id) => P.lockReason(id, typeof LEVELS !== 'undefined' ? LEVELS : undefined),
