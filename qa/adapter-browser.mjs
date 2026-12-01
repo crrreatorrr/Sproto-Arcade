@@ -48,6 +48,12 @@ try{
   const world=await b.evaluate('({id:ArcadeApp.world.stage.id,state:ArcadeApp.world.state,practice:ArcadeApp.world.practice})');
   const selector=await b.evaluate("document.getElementById('stage').value");if(!visible||world.id==='01-marina'||world.state!=='playing'||world.practice||selector!==world.id)throw Error(JSON.stringify({visible,world,selector}));return {visible,world,selector,forcedClear:true};
  });
+ await check('Cmd+R and Ctrl+R are left to the browser, not taken as a retry',async()=>{
+  await start('01-marina');for(let i=0;i<100&&await b.evaluate('ArcadeApp.world.tick<30');i++)await wait(20);
+  const r=await b.evaluate(`(()=>{const w=ArcadeApp.world,out={};for(const mod of ['metaKey','ctrlKey']){const e=new KeyboardEvent('keydown',{code:'KeyR',key:'r',[mod]:true,bubbles:true,cancelable:true});window.dispatchEvent(e);window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyR',key:'r',bubbles:true}));out[mod]=e.defaultPrevented;}out.tick=w.tick;return out;})()`);
+  await wait(200);const after=await b.evaluate('ArcadeApp.world.tick');
+  if(r.metaKey||r.ctrlKey||after<r.tick)throw Error(JSON.stringify({...r,after}));return {...r,after};
+ });
  await check('a stored records value of null does not stop the game from starting',async()=>{
   await b.evaluate("localStorage.setItem('arcade-v1-records','null');location.reload()");await wait(300);
   for(let i=0;i<200&&!await b.evaluate('!!globalThis.ArcadeApp').catch(()=>false);i++)await wait(50);
