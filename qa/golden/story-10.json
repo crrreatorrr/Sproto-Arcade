@@ -14,7 +14,7 @@
  },
  "log": {
   "schema": 1,
-  "simVersion": "ddb33088e81008b0",
+  "simVersion": "f3730c20c6e85775",
   "seed": 24310,
   "rules": {
    "mode": "story",

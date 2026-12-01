@@ -2,7 +2,7 @@
  "level": 14,
  "title": "Sprotel Bitcoin",
  "bossId": "sprotel",
- "source": "tools/story-bot.mjs",
+ "source": "tools/refresh-story-goldens.mjs; existing story-bot inputs fully replayed on current simulation",
  "expect": {
   "ok": true,
   "kind": "boss",
@@ -14,7 +14,7 @@
  },
  "log": {
   "schema": 1,
-  "simVersion": "ddb33088e81008b0",
+  "simVersion": "f3730c20c6e85775",
   "seed": 24314,
   "rules": {
    "mode": "story",
@@ -30,7 +30,8 @@
    "kind": "boss",
    "stage": 14,
    "bossId": "sprotel",
-   "ticks": 4796
+   "ticks": 4796,
+   "endHash": "3a0ec1f9e160e0cc"
   },
   "godMode": false
  }

@@ -200,6 +200,7 @@ for (const [name,attack] of Object.entries(MOONKEEP_ATTACKS)) {
 const MAX_HP=5, PHASE_ONE_HEALTH=1065;
 // Rules replaced by owner-approved changes keep their old form behind these constants, so the
 // archived replays in qa/golden-disabled still run (qa/server-sim-goldens.mjs sets them true).
+const HISTORICAL_MUDLINE_ROTATION=false;
 const HISTORICAL_SPROTEL_ROTATION=false;
 const HISTORICAL_PHASE_SPLIT=false;
 const HISTORICAL_TELLS=false;
@@ -656,6 +657,7 @@ function announce(message, frames = 110) {
 const sweepAtlases={
   1:{art:'art/gameplay/breakwater-broadside.webp',tint:'#0b304a70',pan:true},
   2:{art:'art/gameplay/last-call-kaleidoscope.webp',tint:'#341c594d'},
+  3:{art:'art/gameplay/dredge-surge.webp',tint:'#19424670',pan:true},
   4:{art:'art/gameplay/pumpkin-patch-eruption.webp',tint:'#42210870',pan:true},
   5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
   6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
@@ -664,7 +666,7 @@ const sweepAtlases={
   10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true},
   14:{art:'art/gameplay/last-call-overflow.webp',tint:'#492b2470',pan:true}
 };
-const sweepNames={1:'Breakwater Broadside',2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood',14:'Last Call Overflow'};
+const sweepNames={1:'Breakwater Broadside',2:'Last Call Kaleidoscope',3:'Dredge Surge',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood',14:'Last Call Overflow'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -689,6 +691,7 @@ function failReport(reason) {
   const barrageName=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1):'missile barrage';
   const cause=fell?reason:barrage?'Knocked out by the '+barrageName+'.':
     isCodebreak()?'Knocked out by the Sheriff\'s '+attackForCodebreak().name.toLowerCase()+'.':
+    boss.move==='ceilingSweep'&&LEVELS[levelIndex].id===3?'Caught flying too high in the Dredge Surge.':
     boss.move==='ceilingSweep'?(sweepNames[LEVELS[levelIndex].id]?'Caught standing in the '+sweepName()+'.':'Caught standing under the ceiling sweep.'):
     boss.move==='shieldPulse'?'Hit by the shield pulse.':
     boss.move?'Knocked out during '+moveLabel(boss.move).split(' · ')[0]+'.':'Knocked out.';
@@ -698,7 +701,7 @@ function failReport(reason) {
   else lines.push('Phase '+boss.phase+' · section '+(healthSection(boss)+1)+' of 4 · '+boss.name+' at '+Math.ceil(boss.hp/boss.max*100)+'%');
   if (barrage) lines.push(isFlying()||densityShots[0].vertical?FAIL_TIPS.barrage.gap:FAIL_TIPS.barrage.ground);
   else if (fell) lines.push('Tip: land on the wide platforms and save the air jump for a missed ledge.');
-  else if (!isCodebreak() && boss.move==='ceilingSweep') lines.push(isNaval()?'Tip: steer below the sweep or raise the shield ('+shieldPrompt()+').':FAIL_TIPS.ceilingSweep());
+  else if (!isCodebreak() && boss.move==='ceilingSweep') lines.push(isFlying()?'Tip: steer below the sweep or raise the shield ('+shieldPrompt()+').':FAIL_TIPS.ceilingSweep());
   else if (!isCodebreak() && boss.move==='shieldPulse') lines.push(FAIL_TIPS.shieldPulse());
   else lines.push(FAIL_TIPS.shot);
   // Reward wording follows reportHubClear() in hub-link.js.
@@ -1178,7 +1181,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|BREAKWATER BROADSIDE|INK FLOOD|LAST CALL KALEIDOSCOPE|LAST CALL OVERFLOW|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|BREAKWATER BROADSIDE|INK FLOOD|LAST CALL KALEIDOSCOPE|LAST CALL OVERFLOW|DREDGE SURGE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1225,7 +1228,7 @@ function refreshHud() {
     setCue('');
     return;
   }
-  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isNaval()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
+  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isFlying()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
     charging?(shieldNow?'SHIELD NOW · '+shieldPrompt():'SHIELD PULSE CHARGING · GET READY TO SHIELD ('+shieldPrompt()+')'):
     arenaTell&&LEVELS[levelIndex].id===13?'BRUSHSTROKE · WATCH THE MARKED LANE':
     arenaTell?(PHASE_TWO_HAZARDS[mechanicsIndex(levelIndex)]?.name??'Yacht cannon charging'):
@@ -1592,7 +1595,9 @@ function ceilingSweepInProgress() {
 }
 
 function prepareCeilingSweep(b,rate) {
-  b.tell=Math.ceil(moves.ceilingSweep.tell*rate);
+  // A saucer at the ceiling needs 45 ticks to reach the safe lane at normal speed.
+  const windup=LEVELS[levelIndex].id===3?100:moves.ceilingSweep.tell;
+  b.tell=Math.ceil(windup*rate);
   b.sweepDescent=Math.ceil(SWEEP_DESCENT_FRAMES*rate);
   b.sweepHit=false;
   if (players) for (const p of players) p.sweepHit=false;
@@ -1636,7 +1641,7 @@ function startMove() {
     order.splice(order.indexOf(signature),1);
     order.unshift(signature);
   }
-  if (!flight) order.splice(1,0,'ceilingSweep');
+  if (!flight || (LEVELS[levelIndex].id===3 && !HISTORICAL_MUDLINE_ROTATION)) order.splice(1,0,'ceilingSweep');
   if (flight && b.phase===2) order.splice(2,0,'arenaHazard');
   // With two seats the pulse waits until every standing seat's shield can answer it.
   const shieldReady=players?standingSeats().every(p=>p.shieldWait<=shieldPulseWindup()-30):player.shieldWait<=shieldPulseWindup()-30;
@@ -1775,12 +1780,12 @@ function attackBoss(t) {
       if (t===0) sound(300,62,.36,.1);
       if (players) {
         eachSeat(p=>{
-          const inSweep=isNaval()?p.y-31<SWEEP_EDGE:!p.crouch||p.y-playerHeight()<SWEEP_EDGE;
+          const inSweep=isFlying()?p.y-31<SWEEP_EDGE:!p.crouch||p.y-playerHeight()<SWEEP_EDGE;
           if (!p.sweepHit && !p.shield && inSweep) { p.sweepHit=true; hurt(true,true); }
         });
         break;
       }
-      const inSweep=isNaval()?player.y-31<SWEEP_EDGE:!player.crouch||player.y-playerHeight()<SWEEP_EDGE;
+      const inSweep=isFlying()?player.y-31<SWEEP_EDGE:!player.crouch||player.y-playerHeight()<SWEEP_EDGE;
       if (!b.sweepHit && !player.shield && inSweep) {
         b.sweepHit=true;
         hurt(true,true);
@@ -2015,7 +2020,7 @@ function updateBoss() {
   const rate=bossAttackRate(b);
   const ticks=Math.floor(tick*rate)-Math.floor((tick-1)*rate);
   for (let i=0;i<ticks;i++) advanceBossMove(b);
-  if (hasMecha(b) && !calm && b.move!=='shieldPulse' && b.move!=='arenaHazard' && ++b.rocketClock%22===0 && b.rocketFlash<8) {
+  if (hasMecha(b) && !calm && b.move!=='ceilingSweep' && b.move!=='shieldPulse' && b.move!=='arenaHazard' && ++b.rocketClock%22===0 && b.rocketFlash<8) {
     launchMechaRocket(b.rocketIndex++,player.y);
   }
 }
@@ -2690,6 +2695,10 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  3:{art:'art/gameplay/dredge-charge.webp',turn:-.45,mounts:[
+    [[164,317,158,314],[166,481],[143,359,148,361]],
+    [[192,263],[187,321],[187,321]]
+  ]},
   14:{art:'art/gameplay/last-call-overflow-charge.webp',turn:-.18,
     // Shaker cap and cannon nozzle in each displayed 512px windup cell.
     mounts:[
@@ -3030,6 +3039,8 @@ function drawSweepAtlas(ctx, atlas, width, height, elapsed, duration, style) {
 
 function drawCeilingSweep() {
   const id=LEVELS[levelIndex].id;
+  // A barrage may freeze the move clock on the surge's final displayed frame.
+  if (id===3 && densityShots.length) return;
   if (sweepNames[id]) {
     // advanceBossMove increments age after applying the strike for the current tick.
     const elapsed=boss.age-boss.tell-1, duration=moves.ceilingSweep.active;
