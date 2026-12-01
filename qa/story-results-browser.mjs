@@ -45,8 +45,9 @@ try{
   begin(0,false,2,777);time=1500;clearLevel();out.checkpoint=line();
   godMode=true;begin(0,false,1,777);time=3000;clearLevel();godMode=false;out.god=line();
   begin(12,false,1,777);time=9100;clearLevel();out.redkev=line();out.redkevRank=/Rank [SAB]/.test(ui.description.textContent);
+  {const keep=levelIndex;levelIndex=13;out.sprotel=noTicketReason(false,false)||'pays';levelIndex=keep;}
   ArcadeHub.connected=real.c;ArcadeHub.reportHubClear=real.r;begin(0,false,1,777);time=9100;clearLevel();out.offline=line();return out;});
- check('every clear says whether it paid, and why not',()=>assert.deepEqual(paid,{full:"+20 Tickets for this clear, within the hub's caps.",checkpoint:'No Tickets for this clear: it came after a phase-2 checkpoint retry, and only a full run pays.',god:'No Tickets for this clear: god mode was used.',redkev:"No Tickets for this clear: the hub does not pay for Red Kev's Gallery yet.",redkevRank:true,offline:''}));
+ check('every clear says whether it paid, and why not',()=>assert.deepEqual(paid,{full:"+20 Tickets for this clear, within the hub's caps.",checkpoint:'No Tickets for this clear: it came after a phase-2 checkpoint retry, and only a full run pays.',god:'No Tickets for this clear: god mode was used.',redkev:"+20 Tickets for this clear, within the hub's caps.",redkevRank:true,sprotel:'pays',offline:''}));
  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('sproto-arcade-story-v1')));
  check('the best is in the saved progress',()=>{assert.deepEqual(stored.best[0],{ticks:sTicks,hits:0,rank:'S'});assert.deepEqual(stored.cleared,[0,12]);assert.deepEqual(Object.keys(stored.best),['0','12']);});
  // Hits are counted from lost hearts while the level runs.

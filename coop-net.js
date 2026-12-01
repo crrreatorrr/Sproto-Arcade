@@ -199,10 +199,14 @@
     // player joining by code takes the room's level from START: the hub cancels a HELLO whose
     // level differs from the room's (level_mismatch), and the joiner's title-card pick may differ.
     async function enter(matchId, extra = {}, { ownLevel = true } = {}) {
+      if (closed) return;
       const joined = await transport.join(matchId);
-      // Left (or replaced by a new Create/Join) while the join was in flight: leave the match it
-      // returned instead of adopting it, which kept a ghost seat, a ping timer and live handlers.
-      if (closed) { try { joined?.leave(); } catch { /* already gone */ } return; }
+      // Left (Leave, or another Create/Join) while the socket was joining: leave the match again
+      // instead of saying HELLO from a session the page no longer holds (a ghost seat).
+      if (closed) {
+        try { joined?.leave(); } catch { /* already gone */ }
+        return;
+      }
       match = joined;
       match.onMessage(onMessage);
       send(OP.HELLO, ownLevel ? { v: V, pilot: hooks.pilot(), level: hooks.level() } : { v: V, pilot: hooks.pilot() });
@@ -283,7 +287,8 @@
       tick: () => root.ArcadeStoryCoop?.state()?.tick ?? 0,
       snapshot: () => root.ArcadeStoryCoop?.snapshot?.(),
       restore: (s) => root.ArcadeStoryCoop?.restore?.(s),
-      outcome: (o) => root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)),
+      // The hub match credited the Tickets itself: re-read the balance so the hub bar shows it.
+      outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
       cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
     };
     function paint(s) {
