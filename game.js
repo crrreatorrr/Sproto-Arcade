@@ -650,7 +650,8 @@ function announce(message, frames = 110) {
 // What ended the run, how far it got, one tip, and what Retry does. Built from the state at the
 // moment of the knockout, so hurt() keeps its own strings and the simulation is untouched.
 const morelightSweepArt='art/gameplay/last-call-kaleidoscope.webp';
-const sweepNames={2:'Last Call Kaleidoscope',13:'Ink Flood'};
+const pumpkinSweepArt='art/gameplay/pumpkin-patch-eruption.webp';
+const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',13:'Ink Flood'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -1155,7 +1156,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -2661,6 +2662,10 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  4:{art:'art/gameplay/pumpkin-charge.webp',turn:-.24,mounts:[
+    [[140,374,80,301],[177,360,162,365],[132,442,86,351]],
+    [[148,389],[218,293],[157,407]]
+  ]},
   2:{art:'art/gameplay/prism-charge.webp',turn:-.65,mounts:[
     [[99,296],[122,291],[256,91]],
     [[218,298,126,300],[203,300,78,291],[170,350]]
@@ -2682,8 +2687,8 @@ function drawSweepCharge(id,b,pose,sheetBox) {
   const bounds=sheets.entry(id).phases[phase].bounds;
   const point=spriteAtlasDestinationRect(bounds,[mx,my,6,6],box,false);
   const progress=Math.min(1,b.age/b.tell);
-  const sequence=progress*3, current=Math.floor(sequence), blend=sequence-current;
-  const cell=atlas.naturalHeight;
+  const cell=atlas.naturalHeight, frames=atlas.naturalWidth/cell;
+  const sequence=progress*(frames-1), current=Math.floor(sequence), blend=sequence-current;
   const size=Math.round(130+220*progress);
   ctx.save();
   ctx.translate(box.x+box.w/2+point.x,box.y+box.h/2+point.y);
@@ -2695,7 +2700,7 @@ function drawSweepCharge(id,b,pose,sheetBox) {
     ctx.drawImage(atlas,frame*cell,0,cell,cell,-size/2,-size/2,size,size);
   }
   glow(current,1-blend);
-  if (current<3) glow(current+1,blend);
+  if (current+1<frames) glow(current+1,blend);
   ctx.restore();
 }
 
@@ -2924,25 +2929,27 @@ function drawVaultCannon() {
   ctx.restore();
 }
 
-function drawMorelightPrism(ctx, atlas, width, height, elapsed, duration) {
-  const progress=elapsed/(duration-1), exposure=progress*3;
-  const frame=Math.floor(exposure), mix=exposure-frame;
+function drawSweepAtlas(ctx, atlas, width, height, elapsed, duration, pumpkin=false) {
+  const progress=elapsed/(duration-1);
   ctx.save();
   ctx.imageSmoothingEnabled=false;
-  ctx.fillStyle='#341c594d';
+  ctx.fillStyle=pumpkin?'#42210870':'#341c594d';
   ctx.fillRect(0,0,width,height);
   if (atlas.naturalWidth) {
     ctx.globalCompositeOperation='screen';
-    const sw=atlas.naturalWidth/2, sh=atlas.naturalHeight/2;
-    const inset=Math.round(18*Math.sin(progress*Math.PI));
-    // Zoom about the projector on the right as the chandelier glass splits its beam.
+    const sh=atlas.naturalHeight/2, sw=2*sh, columns=atlas.naturalWidth/sw;
+    const frames=columns*2, exposure=progress*(frames-1);
+    const frame=Math.floor(exposure), mix=exposure-frame;
+    const inset=pumpkin?Math.round(sw*.08):Math.round(18*Math.sin(progress*Math.PI));
+    const pan=pumpkin?Math.round(2*inset*progress):inset*2;
+    // Pan through the pumpkin wave or zoom around the projector as its beam splits.
     function project(index, alpha) {
       ctx.globalAlpha=alpha;
-      ctx.drawImage(atlas,index%2*sw+inset*2,Math.floor(index/2)*sh+inset,
+      ctx.drawImage(atlas,index%columns*sw+pan,Math.floor(index/columns)*sh+inset,
         sw-2*inset,sh-2*inset,0,0,width,height);
     }
     project(frame,.86*(1-mix));
-    if (frame<3) project(frame+1,.86*mix);
+    if (frame+1<frames) project(frame+1,.86*mix);
   }
   ctx.restore();
 }
@@ -2953,8 +2960,8 @@ function drawCeilingSweep() {
     // advanceBossMove increments age after applying the strike for the current tick.
     const elapsed=boss.age-boss.tell-1, duration=moves.ceilingSweep.active;
     if (boss.hp && boss.move==='ceilingSweep' && elapsed>=0 && elapsed<duration) {
-      if (id===2) drawMorelightPrism(ctx,picture(morelightSweepArt),W,SWEEP_EDGE,elapsed,duration);
-      else RedkevGallery.drawInkFlood(ctx,picture,W,SWEEP_EDGE,elapsed,duration);
+      if (id===13) RedkevGallery.drawInkFlood(ctx,picture,W,SWEEP_EDGE,elapsed,duration);
+      else drawSweepAtlas(ctx,picture(id===4?pumpkinSweepArt:morelightSweepArt),W,SWEEP_EDGE,elapsed,duration,id===4);
     }
     return;
   }
@@ -3678,7 +3685,7 @@ function coreAssets() {
 function stageAssets(index) {
   if (LEVELS[index].id===13) return [...RedkevGallery.assets,RedkevGallery.inkFlood,sweepChargeMounts[13].art].map(picture);
   const images=[], m=mechanicsIndex(index), level=LEVELS[index], base=LEVELS[m];
-  if (level.id===2) images.push(picture(morelightSweepArt),picture(sweepChargeMounts[2].art));
+  if (level.id===2 || level.id===4) images.push(picture(level.id===4?pumpkinSweepArt:morelightSweepArt),picture(sweepChargeMounts[level.id].art));
   const flies=Boolean(level.naval||level.flight||base?.naval||base?.flight);
   for (let i=0;i<4;i++) {
     if (m<3) images.push(backdropFrame(m,i));
