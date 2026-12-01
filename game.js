@@ -694,13 +694,11 @@ function failReport(reason) {
   return lines.join('\n');
 }
 // Why a clear of this level would earn no Tickets, or '' when it pays (reportHubClear in
-// hub-link.js): only a full run without god mode pays, and the hub does not pay for Redkev yet.
-// Offline there are no Tickets at all, so nothing is said.
+// hub-link.js): only a full run without god mode pays, on every campaign level (Redkev and
+// Sprotel Bitcoin included since aec1643). Offline there are no Tickets at all, so nothing is said.
 function noTicketReason(checkpoint,god) {
   if (!window.ArcadeHub?.connected?.()) return '';
   if (god) return 'god mode was used';
-  if (LEVELS[levelIndex].id===14) return 'the hub does not pay for Sprotel Bitcoin yet';
-  if (LEVELS[levelIndex].id===13) return 'the hub does not pay for '+LEVELS[levelIndex].title+' yet';
   if (checkpoint) return 'it came after a phase-2 checkpoint retry, and only a full run pays';
   return '';
 }
