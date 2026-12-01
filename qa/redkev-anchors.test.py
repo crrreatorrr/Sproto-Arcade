@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Actual released Redkev pixels must support unchanged aiming/ground-fire anchors."""
-import importlib.util,json,subprocess,math
+import importlib.util,json,subprocess
 from PIL import Image
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -29,7 +29,7 @@ for phase in [0,1]:
     for row,K in enumerate(p['provenance']['projectileCorePixels']):
         assert p['projectiles'][f'orb@{row}']['facing']==ammo['facing']
         assert all(cell.crop((K[0],K[1],K[0]+K[2],K[1]+K[3])).getchannel('A').getextrema()==(255,255) for cell in m.cells(projectiles,[row]))
-# The gallery paint sheet also serves row 3 through the separately registered barrage missile.
+# The regular paint shots and the special's two sheets of tools retain their separate native cores.
 paint=Image.open(root/'art/redkev-gallery/paint-shots.webp').convert('RGBA')
 assert paint.size==(2048,2048)
 def check_paint_core(row,rect):
@@ -39,12 +39,9 @@ def check_paint_core(row,rect):
 for row,core in enumerate(profiles['1']['provenance']['projectileCorePixels']):
     check_paint_core(row,core)
 missile=json.loads(subprocess.check_output(['node','-e',"const fs=require('fs'),vm=require('vm');console.log(JSON.stringify(vm.runInNewContext(fs.readFileSync('density-attacks.js','utf8')+';ArcadeDensityAttacks.missileGeometry[13]')))"],cwd=root,text=True))
-mx,my,mw,mh=missile['bounds']
-cx,cy,cw,ch=missile['core']
-px,py,pw,ph=data['manifest']['projectiles'][1]['rowBounds'][3]
-x=math.floor(px+(cx-mx)*pw/mw)
-y=math.floor(py+(cy-my)*ph/mh)
-right=math.ceil(px+(cx+cw-mx)*pw/mw)
-bottom=math.ceil(py+(cy+ch-my)*ph/mh)
-check_paint_core(3,(x,y,right-x,bottom-y))
+special=Image.open(root/'art/redkev-gallery/printmaking-special.webp').convert('RGBA')
+assert special.size==(2048,1024)
+x,y,w,h=missile['core']
+for cell in m.cells(special,[0,1]):
+    assert cell.crop((x,y,x+w,y+h)).getchannel('A').getextrema()==(255,255),'gallery special must cover its damage core'
 print(f'PASS {checked} actual Redkev5x5 fixed-anchor neighborhoods; source hashes, configured Canvas/body/contact/vent agreement, fixed600baseline, all8 projectile cores and nativeRIGHT/LEFT phases')

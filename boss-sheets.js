@@ -941,20 +941,71 @@
     if(state.absorbedAt!=null&&tick-state.absorbedAt<28&&playerBox)cell(3,playerBox);
     return true;
   }
-  function drawDensityMissile(ctx,shot,box,tick=0){
+  const galleryBarrage={path:'art/redkev-gallery/printmaking-special.webp',version:'ece5d2c833bc',ready:true,width:2048,height:1024};
+  const galleryInks=[
+    ['#29256e','#5459ec','#ffce53','#fff2bb'],
+    ['#124771','#1399ae','#4cf4dc','#fff5ca']
+  ];
+
+  // Parallel ridges follow individual bristles. The gaps and broken ends let scenery show through the wet ink.
+  function drawInkStroke(ctx,x,y,width,height,phase,age){
+    if(width<=0)return;
+    const inks=galleryInks[phase],stripe=height/5;
+    for(let i=0;i<5;i++){
+      const gap=Math.min(width*.25,(i*7+Math.floor(age/4))%14);
+      const start=Math.round(x+gap),end=Math.round(x+width);
+      ctx.fillStyle=inks[[0,1,2,1,0][i]];
+      ctx.fillRect(start,Math.round(y+i*stripe),end-start,Math.ceil(stripe));
+    }
+    ctx.fillStyle=inks[3];
+    const step=Math.max(18,height*2);
+    for(let dx=(age*3)%step;dx<width;dx+=step){
+      ctx.fillRect(Math.round(x+dx),Math.round(y+stripe*1.5),Math.min(width-dx,Math.ceil(step*.32)),Math.max(1,Math.round(stripe*.4)));
+    }
+  }
+
+  function drawGalleryBrush(ctx,muzzle,y,front,charge,age,opacity){
+    const atlas=image(galleryBarrage);
+    if(!atlas)return false;
+    const [sx,sy,sw,sh]=ArcadeDensityAttacks.missileGeometry[13].bounds;
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    if(front!==null){
+      ctx.globalAlpha=opacity;
+      drawInkStroke(ctx,front,y-14,muzzle-front,28,1,age);
+      ctx.globalAlpha=1;
+    }else if(charge>0){
+      // Register the bristle tip against the incoming lane throughout the charge.
+      ctx.fillStyle='#b9fff0';
+      for(let x=muzzle-12;x>0;x-=48){
+        ctx.fillRect(x,Math.round(y)-1,4+Math.round(7*charge),2);
+      }
+    }
+    const col=Math.floor(age/5)%4;
+    ctx.drawImage(atlas,col*512+sx,512+sy,sw,sh,muzzle-3,Math.round(y-24),112,48);
+    ctx.restore();
+    return true;
+  }
+  function drawDensityMissile(ctx,shot,box,tick=0,spawned=false){
     const id=Number.parseInt(shot.stage||String(shot.source||'').replace('boss-density-',''),10),asset=missileAssets[id];
-    const paintTube=id===13&&shot.weaponPhase===1;
-    const img=image(paintTube?presentationProjectile(id,1):asset);
+    const gallery=id===13, phase=shot.weaponPhase===1?1:0;
+    const img=image(gallery?galleryBarrage:asset);
     const numeric=typeof ArcadeDensityAttacks==='undefined'?null:ArcadeDensityAttacks.missileGeometry?.[id];
     const geometry={...numeric,...asset,bounds:asset?.bounds||numeric?.bounds},bounds=geometry.bounds;
     if(!bounds)return false;
     const transform=typeof ArcadeDensityAttacks==='undefined'?{scale:Math.min(box.w/bounds[2],box.h/bounds[3]),rotation:0,offsetX:0,offsetY:0}:ArcadeDensityAttacks.missileTransform(geometry,box);
     if(!transform)return false;
-    const age=Number.isFinite(shot.age)?Math.max(0,shot.age-(shot.delay||0)):tick;
+    const age=Number.isFinite(shot.age)?Math.max(0,shot.age-(spawned?0:shot.delay||0)):tick;
     const column=Math.floor(age/5)%4,size=transform.scale,w=bounds[2]*size,h=bounds[3]*size;
-    const [sx,localY,sw,sh]=paintTube?manifest[13].projectiles[1].rowBounds[3]:bounds;
-    const sy=paintTube?3*(img?.naturalHeight||2048)/4+localY:localY;
-    flightTrail(ctx,box.x+box.w/2,box.y+box.h/2,w,h,shot.vertical?Math.PI/2:0,Math.hypot(shot.vx||0,shot.vy||0),age,'missile',projectileColor(id,shot.weaponPhase));
+    const [sx,localY,sw,sh]=bounds,sy=localY+(gallery?phase*512:0);
+    if(gallery){
+      const length=Math.min(65,age*Math.hypot(shot.vx||0,shot.vy||0));
+      ctx.save();
+      ctx.globalAlpha*=.72;
+      ctx.translate(box.x+box.w/2,box.y+box.h/2);
+      if(shot.vertical)ctx.rotate(Math.PI/2);
+      drawInkStroke(ctx,-w*.35-length,-h*.18,length,h*.36,phase,age);
+      ctx.restore();
+    }else flightTrail(ctx,box.x+box.w/2,box.y+box.h/2,w,h,shot.vertical?Math.PI/2:0,Math.hypot(shot.vx||0,shot.vy||0),age,'missile',projectileColor(id,shot.weaponPhase));
     if(!img)return false;
     ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(box.x+box.w/2,box.y+box.h/2);
     // Correct native source angle to LEFT, then retain the caller's +X frame.
@@ -969,7 +1020,7 @@
     ctx.restore();return true;
   }
   function drawProjectile(ctx,id,shot,box,context){
-    if(shot.density)return drawDensityMissile(ctx,{...shot,stage:id},box,shot.age||context?.phaseTick||0);
+    if(shot.density)return drawDensityMissile(ctx,{...shot,stage:id},box,shot.age||context?.phaseTick||0,Boolean(context?.stage)&&Number.parseInt(id,10)===13);
     const selection=projectileSelection(id,shot,context),config=entry(id),asset=config?.projectiles[selection.phase],img=image(presentationProjectile(id,selection.phase));
     // Explicit local +X direction is used by legacy callers; modern callers
     // retain their existing velocity mirror. Never combine both conventions.
@@ -1046,7 +1097,7 @@
   function stageAssets(id){
     const config=entry(id);if(!config)return[];
     const animated=[...(config.phaseAnimations||[]).flatMap(phase=>Object.values(phase)),...Object.values(config.projectileAnimations||{})].flatMap(a=>a.pages||[]);
-    const assets=[presentationPhase(id,0),presentationPhase(id,1),...config.projectiles.map((_,phase)=>presentationProjectile(id,phase)),...animated,missileAssets[Number.parseInt(id,10)],pickupPresentation].filter(asset=>asset?.ready);
+    const assets=[presentationPhase(id,0),presentationPhase(id,1),...config.projectiles.map((_,phase)=>presentationProjectile(id,phase)),...animated,Number.parseInt(id,10)===13?galleryBarrage:missileAssets[Number.parseInt(id,10)],pickupPresentation].filter(asset=>asset?.ready);
     return [...new Map(assets.map(asset=>[asset.path,asset])).values()];
   }
   function decoded(img,asset){return !!img&&img.complete&&img.naturalWidth===(asset?.width||2048)&&img.naturalHeight===(asset?.height||(asset?.rows===1?512:2048));}
@@ -1077,5 +1128,5 @@
     stageLoads.set(key,loading);return loading;
   }
   function loadEverything(){return Promise.all(Object.keys(manifest).map(preloadStage));}
-  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,preloadStage,loadEverything};
+  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawGalleryBrush,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,preloadStage,loadEverything};
 })(globalThis);

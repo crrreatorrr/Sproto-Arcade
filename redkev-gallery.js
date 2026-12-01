@@ -39,5 +39,9 @@ const RedkevGallery = (() => {
     }
   }
 
-  return {assets: [...bays, rotunda], draw};
+  function specialName(phaseIndex) {
+    return phaseIndex===1?'Brushstroke Barrage':'Roller Press';
+  }
+
+  return {assets: [...bays, rotunda], draw, specialName};
 })();

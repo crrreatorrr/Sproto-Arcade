@@ -667,7 +667,8 @@ function failReport(reason) {
   }
   const climb=isCodebreak()&&boss.phase===1,barrage=densityShots.length>0;
   const fell=!/wins this round/.test(reason);
-  const cause=fell?reason:barrage?'Knocked out by the missile barrage.':
+  const barrageName=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1):'missile barrage';
+  const cause=fell?reason:barrage?'Knocked out by the '+barrageName+'.':
     isCodebreak()?'Knocked out by the Sheriff\'s '+attackForCodebreak().name.toLowerCase()+'.':
     boss.move==='ceilingSweep'?'Caught standing under the ceiling sweep.':
     boss.move==='shieldPulse'?'Hit by the shield pulse.':
@@ -1136,7 +1137,8 @@ function barrageLane() {
 function barrageCueText() {
   const lane=barrageLane();
   const hint=lane==='gap'?(isNaval()?'STEER THROUGH THE GAP':isFlying()?'FLY THROUGH THE GAP':'MOVE UNDER THE GAP'):lane==='crouch'?'CROUCH ('+crouchPrompt()+')':lane==='hop'?'SHORT HOP':lane==='jump'?'JUMP':'';
-  return 'MISSILE BARRAGE · GUNS OFFLINE'+(hint?' · '+hint:'');
+  const name=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1).toUpperCase():'MISSILE BARRAGE';
+  return name+' · GUNS OFFLINE'+(hint?' · '+hint:'');
 }
 // Called every tick by refreshHud: the barrage line while missiles fly, then "BARRAGE OVER" for 45 frames.
 function barrageCueLine() {
@@ -1148,7 +1150,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|SHIELD NOW|MISSILE BARRAGE)/.test(message));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1192,6 +1194,7 @@ function refreshHud() {
   // whole tell and strike, and nothing else answers it.
   const message=ceilingSweepInProgress()?'CEILING SWEEP · '+(isNaval()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
     charging?(shieldNow?'SHIELD NOW · '+shieldPrompt():'SHIELD PULSE CHARGING · GET READY TO SHIELD ('+shieldPrompt()+')'):
+    arenaTell&&LEVELS[levelIndex].id===13?'BRUSHSTROKE · WATCH THE MARKED LANE':
     arenaTell?(PHASE_TWO_HAZARDS[mechanicsIndex(levelIndex)]?.name??'Yacht cannon charging'):
     barrage?barrage:telling?moveLabel(boss.move):
     boss.hp && m && boss.age>boss.tell+m.active?(isFlying()?'EXPOSED  ·  Line up with the ring':'EXPOSED  ·  Jump to hit the weak spot'):'';
@@ -2836,6 +2839,11 @@ function drawVaultCannon() {
   if (mechanicsIndex(levelIndex)!==0 || boss.phase!==2) return;
   const y=vaultBeam?.y ?? arenaLaserY();
   const firing=Boolean(vaultBeam);
+  if(LEVELS[levelIndex].id===13){
+    const charge=boss.hp&&boss.move==='arenaHazard'&&boss.age<=boss.tell&&!firing?clamp(boss.age/boss.tell,0,1):0;
+    if(globalThis.ArcadeBossSheets?.drawGalleryBrush(ctx,VAULT_MUZZLE,y,firing?vaultBeamFront(vaultBeam):null,charge,time,
+      firing?clamp((VAULT_BEAM_LIFE-vaultBeam.age)/8,0,1):1))return;
+  }
   ctx.save();
   ctx.imageSmoothingEnabled=false;
   if (vaultBeam) {
