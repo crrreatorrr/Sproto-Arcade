@@ -73,11 +73,6 @@ const RedkevGallery = (() => {
       impression(frame, .75 - .25 * progress);
       if (frame < 3 && blend > 0) impression(frame + 1, blend * .64);
     }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#122238';
-    ctx.fillRect(0, height - 3, width, 3);
-    ctx.fillStyle = '#8ff6df';
-    ctx.fillRect(0, height - 2, width, 2);
     ctx.restore();
   }
 
