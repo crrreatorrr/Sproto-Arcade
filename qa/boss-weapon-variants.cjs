@@ -22,6 +22,7 @@ for(const stage of [...scope.Arcade.stages.values()].filter(s=>s.number!==14&&(t
   const w=new scope.Arcade.World(stage,{seed:177,phase,practice:true});
   w.player.hp=100000;
   const bossRows=new Set(),projectileRows=new Set();
+  const projectilePath=stage.number===13&&phase===1?'art/redkev-gallery/paint-shots.webp':art.entry(stage.id).projectiles[phase].path;
   for(let tick=1;tick<=2400;tick++){
     w.phaseTick=w.tick=tick;w.events=[];
     for(const t of w.targets){t.hp=t.maxHp=100000;}
@@ -45,7 +46,7 @@ for(const stage of [...scope.Arcade.stages.values()].filter(s=>s.number!==14&&(t
         assert.equal(art.weaponVariant(w,h),saved,'in-flight shot variant must not change as its age advances');
         h.age=age;w.phaseTick=clock;
         drawn=[];art.drawProjectile(ctx,stage.id,h,{x:h.x,y:h.y,w:h.w,h:h.h},w);
-        for(const d of drawn)if(/projectiles\.png(?:\?|$)/.test(d.path)&&d.row<3)projectileRows.add(d.row);
+        for(const d of drawn)if(d.path.split('?')[0]===projectilePath&&d.row<3)projectileRows.add(d.row);
       }
     }
     assert.equal(JSON.stringify(w),before,'rendering and selection must not mutate simulation state');
