@@ -2667,7 +2667,7 @@ const sweepChargeMounts={
 };
 function drawSweepCharge(id,b,pose,sheetBox) {
   const effect=sweepChargeMounts[id];
-  if (!effect || !b.hp || b.move!=='ceilingSweep' || b.age>b.tell || phaseShift || densityShots.length) return;
+  if (!effect || !b.hp || b.age>b.tell || phaseShift || densityShots.length) return;
   const atlas=picture(effect.art);
   if (!atlas.naturalWidth) return;
   const phase=b.phase-1, row=Math.max(0,Math.min(2,pose.row-1));
@@ -2776,7 +2776,7 @@ function renderBoss() {
   paintBoss(0);
   if (b.flash && b.hp) paintBoss(.38);
   ctx.restore();
-  drawSweepCharge(id,b,sheetPose,sheetBox);
+  if (b.move==='ceilingSweep') drawSweepCharge(id,b,sheetPose,sheetBox);
   if (exposed && b.hp && !densityShots.length) {
     ctx.strokeStyle='#ffe5a1';
     ctx.lineWidth=3;
