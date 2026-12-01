@@ -63,6 +63,20 @@ try{
   await page.waitForFunction(()=>mode==='play',null,{timeout:60000});
   check('a modified R on the knockout screen is left to the browser; plain R retries',()=>assert.deepEqual(reload,{metaKey:{mode:'lost',prevented:false},ctrlKey:{mode:'lost',prevented:false},altKey:{mode:'lost',prevented:false},plain:{prevented:true}}));
   await page.evaluate(()=>{mode='paused';});
+  // A phase-1 item is not left on screen, frozen and out of reach, through the stage shift or the knockout.
+  const stale=await page.evaluate(()=>{
+   const real=ArcadeBossSheets.drawPhasePowerups;let drawn=0;ArcadeBossSheets.drawPhasePowerups=(c,items,...rest)=>{if(items.pickups.length)drawn++;return real(c,items,...rest);};
+   try{godMode=true;begin(levelIndex,false,1,777);phasePowerupsState.items.plans.forEach(p=>p.at=0);player.hp=4;player.inv=0;
+    for(let i=0;i<400&&!phasePowerupsState.items.pickups.length;i++){inputFrame=NO_INPUT;update();}
+    const out={spawned:phasePowerupsState.items.pickups.length};render();out.before=drawn;
+    hitBoss({shape:'spark'},boss.hp);for(let i=0;i<20;i++){inputFrame=NO_INPUT;update();}drawn=0;render();out.shift={phaseShift:phaseShift>0,drawn};
+    const item=structuredClone(phasePowerupsState.items.pickups[0]);
+    godMode=true;begin(levelIndex,false,2,777);inputFrame=NO_INPUT;update();
+    for(let i=0;i<600&&!transition;i++){if(boss.hp>0)hitBoss({shape:'spark'},Math.max(1,boss.hp));inputFrame=NO_INPUT;update();}
+    phasePowerupsState.items.pickups.push({...item,spawnedAt:phasePowerupsState.tick,expiresAt:phasePowerupsState.tick+240});drawn=0;render();out.knockout={transition:transition>0,drawn};
+    return out;}finally{ArcadeBossSheets.drawPhasePowerups=real;mode='paused';}
+  });
+  check('old-phase items are not drawn during the stage shift or the boss knockout',()=>assert.deepEqual(stale,{spawned:1,before:1,shift:{phaseShift:true,drawn:0},knockout:{transition:true,drawn:0}}));
   // In-game feedback window (feedback-link.js): feedbackPause/feedbackResume around every screen.
   const fb=await page.evaluate(()=>{
    const out={};godMode=true;begin(0,false,1,777);mode='play';for(let i=0;i<2000&&!densityShots.length;i++){inputFrame=NO_INPUT;update();}

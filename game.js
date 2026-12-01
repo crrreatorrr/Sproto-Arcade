@@ -1315,6 +1315,9 @@ function pickupShieldBox(p){
 
 function drawLegacyPhasePowerups(){
   if(!phasePowerupsState||!player)return;
+  // The stage shift and the boss knockout end the phase: its items and pickup shield are gone
+  // (docs/PHASE-POWERUPS.md), so they are not left on screen frozen and out of reach.
+  if(phaseShift||transition)return;
   if(players){
     // Co-op: the items once, then each seat's own pickup shield and absorb flash.
     const draw=globalThis.ArcadeBossSheets?.drawPhasePowerups,items=phasePowerupsState.items,tick=phasePowerupsState.tick;
