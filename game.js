@@ -655,9 +655,10 @@ const sweepAtlases={
   5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
   6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
   8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true},
-  9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true}
+  9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true},
+  10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true}
 };
-const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',13:'Ink Flood'};
+const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -1162,7 +1163,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -2668,6 +2669,10 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  10:{art:'art/gameplay/showroom-charge.webp',turn:.35,mounts:[
+    [[57,425,44,423],[197,346,180,336],[305,435,281,428]],
+    [[57,271,36,254],[159,269,135,262],[138,473,69,389]]
+  ]},
   9:{art:'art/gameplay/broodwake-charge.webp',turn:-.12,mounts:[
     [[94,213,101,219],[278,332,267,317],[96,403,66,395]],
     [[296,171,300,154],[28,430,18,424],[305,398,277,381]]
