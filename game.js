@@ -649,7 +649,9 @@ function announce(message, frames = 110) {
 // ---- Fail screen and first-run card (browser only; setOverlay is a stub in the server build).
 // What ended the run, how far it got, one tip, and what Retry does. Built from the state at the
 // moment of the knockout, so hurt() keeps its own strings and the simulation is untouched.
-const sweepName=()=>LEVELS[levelIndex]?.id===13?'Ink Flood':'ceiling sweep';
+const morelightSweepArt='art/gameplay/last-call-kaleidoscope.webp';
+const sweepNames={2:'Last Call Kaleidoscope',13:'Ink Flood'};
+const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
     ground:'Barrage tip: read the row. Chest-high rows: crouch. Floor rows: jump. Floor rows with missiles overhead: tap jump for a short hop. A dash also passes through.'},
@@ -671,7 +673,7 @@ function failReport(reason) {
   const barrageName=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1):'missile barrage';
   const cause=fell?reason:barrage?'Knocked out by the '+barrageName+'.':
     isCodebreak()?'Knocked out by the Sheriff\'s '+attackForCodebreak().name.toLowerCase()+'.':
-    boss.move==='ceilingSweep'?(LEVELS[levelIndex].id===13?'Caught standing in the Ink Flood.':'Caught standing under the ceiling sweep.'):
+    boss.move==='ceilingSweep'?(sweepNames[LEVELS[levelIndex].id]?'Caught standing in the '+sweepName()+'.':'Caught standing under the ceiling sweep.'):
     boss.move==='shieldPulse'?'Hit by the shield pulse.':
     boss.move?'Knocked out during '+moveLabel(boss.move).split(' · ')[0]+'.':'Knocked out.';
   lines.push(cause);
@@ -1151,7 +1153,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1193,7 +1195,7 @@ function refreshHud() {
   const arenaTell=mechanicsIndex(levelIndex)!==7 && boss.hp && boss.move==='arenaHazard' && boss.age<=boss.tell;
   // One line at a time, mandatory mechanics first: the sweep needs a crouch or the shield for its
   // whole tell and strike, and nothing else answers it.
-  if (LEVELS[levelIndex].id===13 && boss.move==='ceilingSweep' && boss.age<=boss.tell) {
+  if (sweepNames[LEVELS[levelIndex].id] && boss.move==='ceilingSweep' && boss.age<=boss.tell) {
     setCue('');
     return;
   }
@@ -2876,12 +2878,38 @@ function drawVaultCannon() {
   ctx.restore();
 }
 
+function drawMorelightPrism(ctx, atlas, width, height, elapsed, duration) {
+  const progress=elapsed/(duration-1), exposure=progress*3;
+  const frame=Math.floor(exposure), mix=exposure-frame;
+  ctx.save();
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#341c594d';
+  ctx.fillRect(0,0,width,height);
+  if (atlas.naturalWidth) {
+    ctx.globalCompositeOperation='screen';
+    const sw=atlas.naturalWidth/2, sh=atlas.naturalHeight/2;
+    const inset=Math.round(18*Math.sin(progress*Math.PI));
+    // Zoom about the projector on the right as the chandelier glass splits its beam.
+    function project(index, alpha) {
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(atlas,index%2*sw+inset*2,Math.floor(index/2)*sh+inset,
+        sw-2*inset,sh-2*inset,0,0,width,height);
+    }
+    project(frame,.86*(1-mix));
+    if (frame<3) project(frame+1,.86*mix);
+  }
+  ctx.restore();
+}
+
 function drawCeilingSweep() {
-  if (LEVELS[levelIndex].id===13) {
+  const id=LEVELS[levelIndex].id;
+  if (sweepNames[id]) {
     // advanceBossMove increments age after applying the strike for the current tick.
     const elapsed=boss.age-boss.tell-1, duration=moves.ceilingSweep.active;
-    if (boss.hp && boss.move==='ceilingSweep' && elapsed>=0 && elapsed<duration)
-      RedkevGallery.drawInkFlood(ctx,picture,W,SWEEP_EDGE,elapsed,duration);
+    if (boss.hp && boss.move==='ceilingSweep' && elapsed>=0 && elapsed<duration) {
+      if (id===2) drawMorelightPrism(ctx,picture(morelightSweepArt),W,SWEEP_EDGE,elapsed,duration);
+      else RedkevGallery.drawInkFlood(ctx,picture,W,SWEEP_EDGE,elapsed,duration);
+    }
     return;
   }
   if (!ceilingSweepInProgress()) return;
@@ -3603,6 +3631,7 @@ function coreAssets() {
 function stageAssets(index) {
   if (LEVELS[index].id===13) return [...RedkevGallery.assets,RedkevGallery.inkFlood].map(picture);
   const images=[], m=mechanicsIndex(index), level=LEVELS[index], base=LEVELS[m];
+  if (level.id===2) images.push(picture(morelightSweepArt));
   const flies=Boolean(level.naval||level.flight||base?.naval||base?.flight);
   for (let i=0;i<4;i++) {
     if (m<3) images.push(backdropFrame(m,i));
