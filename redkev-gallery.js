@@ -8,6 +8,7 @@ const RedkevGallery = (() => {
     'art/redkev-gallery/05-mineral-cabinet.webp'
   ];
   const rotunda = 'art/redkev-gallery/06-crimson-rotunda.webp';
+  const inkFlood = 'art/redkev-gallery/ink-flood.webp';
   const bayWidth = 1176;
 
   let phaseTwoShade;
@@ -43,5 +44,37 @@ const RedkevGallery = (() => {
     return phaseIndex===1?'Brushstroke Barrage':'Roller Press';
   }
 
-  return {assets: [...bays, rotunda], draw, specialName};
+  // Four screen-print impressions open into one another across the full strike area.
+  function drawInkFlood(ctx, getImage, width, height, elapsed, duration) {
+    const atlas = getImage(inkFlood);
+    const progress = elapsed / Math.max(1, duration - 1);
+    const frame = Math.min(3, Math.floor(progress * 4));
+    const blend = Math.max(0, progress * 4 - frame - .40) / .60;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#19244866';
+    ctx.fillRect(0, 0, width, height);
+    if (atlas?.naturalWidth) {
+      const sw = atlas.naturalWidth / 2, sh = atlas.naturalHeight / 2;
+      function impression(index, opacity) {
+        ctx.globalAlpha = opacity;
+        const sx = index % 2 * sw, sy = Math.floor(index / 2) * sh;
+        // A pressure wave pulls the wet print sideways. Sample inside each cell so
+        // the displaced ink still spans the strike from wall to wall.
+        const inset = 24;
+        for (let y = 0; y < height; y += 12) {
+          const band = Math.min(12, height - y);
+          const shift = Math.round(inset * Math.sin(y / height * 6 - progress * 10));
+          ctx.drawImage(atlas, sx + inset + shift, sy + y * sh / height,
+            sw - inset * 2, band * sh / height, 0, y, width, band);
+        }
+      }
+      impression(frame, .75 - .25 * progress);
+      if (frame < 3 && blend > 0) impression(frame + 1, blend * .64);
+    }
+    ctx.restore();
+  }
+
+  return {assets: [...bays, rotunda], inkFlood, draw, drawInkFlood, specialName};
 })();

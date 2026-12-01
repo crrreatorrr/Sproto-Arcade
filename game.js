@@ -649,10 +649,11 @@ function announce(message, frames = 110) {
 // ---- Fail screen and first-run card (browser only; setOverlay is a stub in the server build).
 // What ended the run, how far it got, one tip, and what Retry does. Built from the state at the
 // moment of the knockout, so hurt() keeps its own strings and the simulation is untouched.
+const sweepName=()=>LEVELS[levelIndex]?.id===13?'Ink Flood':'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
     ground:'Barrage tip: read the row. Chest-high rows: crouch. Floor rows: jump. Floor rows with missiles overhead: tap jump for a short hop. A dash also passes through.'},
-  ceilingSweep:()=>'Tip: the ceiling sweep cannot be dashed or out-jumped. Hold crouch ('+crouchPrompt()+') until it passes, or raise the shield ('+shieldPrompt()+').',
+  ceilingSweep:()=>'Tip: the '+sweepName()+' cannot be dashed or out-jumped. Hold crouch ('+crouchPrompt()+') until it passes, or raise the shield ('+shieldPrompt()+').',
   shieldPulse:()=>'Tip: only the shield stops a pulse. Press '+shieldPrompt()+' when the cue line says SHIELD NOW; the boss waits until your shield is ready.',
   shot:'Tip: a dash passes through shots and columns. Dash through what you cannot jump.'
 };
@@ -670,7 +671,7 @@ function failReport(reason) {
   const barrageName=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1):'missile barrage';
   const cause=fell?reason:barrage?'Knocked out by the '+barrageName+'.':
     isCodebreak()?'Knocked out by the Sheriff\'s '+attackForCodebreak().name.toLowerCase()+'.':
-    boss.move==='ceilingSweep'?'Caught standing under the ceiling sweep.':
+    boss.move==='ceilingSweep'?(LEVELS[levelIndex].id===13?'Caught standing in the Ink Flood.':'Caught standing under the ceiling sweep.'):
     boss.move==='shieldPulse'?'Hit by the shield pulse.':
     boss.move?'Knocked out during '+moveLabel(boss.move).split(' · ')[0]+'.':'Knocked out.';
   lines.push(cause);
@@ -724,7 +725,7 @@ function coachText() {
   return [
     (pad?'Move: left stick or D-pad  ·  Jump: ':'Move: ← →  ·  Jump: ')+controlPrompt('jump','Space','A')+', and again in the air  ·  Crouch: '+(pad?'stick down':crouchPrompt()),
     'Dash ('+controlPrompt('dash','Shift','B / RT')+') passes through shots, columns and missiles.',
-    'Shield ('+shieldPrompt()+') is the only answer to a SHIELD PULSE. Crouch or shield under a CEILING SWEEP.',
+    'Shield ('+shieldPrompt()+') is the only answer to a SHIELD PULSE. Crouch or shield under the '+sweepName().toUpperCase()+'.',
     'When the cue line says EXPOSED, jump into the ring for triple damage.',
     controlPrompt('missile','C','Y')+' and '+controlPrompt('bomb','V','RB')+' fire your two specials. In flight levels you fly in all four directions.',
     'Read the cue line under the boss bar: it names each attack and tells you when to act.'
@@ -1150,7 +1151,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1192,7 +1193,11 @@ function refreshHud() {
   const arenaTell=mechanicsIndex(levelIndex)!==7 && boss.hp && boss.move==='arenaHazard' && boss.age<=boss.tell;
   // One line at a time, mandatory mechanics first: the sweep needs a crouch or the shield for its
   // whole tell and strike, and nothing else answers it.
-  const message=ceilingSweepInProgress()?'CEILING SWEEP · '+(isNaval()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
+  if (LEVELS[levelIndex].id===13 && boss.move==='ceilingSweep' && boss.age<=boss.tell) {
+    setCue('');
+    return;
+  }
+  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isNaval()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
     charging?(shieldNow?'SHIELD NOW · '+shieldPrompt():'SHIELD PULSE CHARGING · GET READY TO SHIELD ('+shieldPrompt()+')'):
     arenaTell&&LEVELS[levelIndex].id===13?'BRUSHSTROKE · WATCH THE MARKED LANE':
     arenaTell?(PHASE_TWO_HAZARDS[mechanicsIndex(levelIndex)]?.name??'Yacht cannon charging'):
@@ -2872,6 +2877,13 @@ function drawVaultCannon() {
 }
 
 function drawCeilingSweep() {
+  if (LEVELS[levelIndex].id===13) {
+    // advanceBossMove increments age after applying the strike for the current tick.
+    const elapsed=boss.age-boss.tell-1, duration=moves.ceilingSweep.active;
+    if (boss.hp && boss.move==='ceilingSweep' && elapsed>=0 && elapsed<duration)
+      RedkevGallery.drawInkFlood(ctx,picture,W,SWEEP_EDGE,elapsed,duration);
+    return;
+  }
   if (!ceilingSweepInProgress()) return;
   const elapsed=boss.age-boss.tell;
   // The band lowers through the whole tell (it used to appear for the last 36 frames only), so the
@@ -3589,7 +3601,7 @@ function coreAssets() {
 // by mechanics index), the flying saucer and Mudline mecha, and Goldie's jetpack in the chase.
 // These used to sit in coreAssets, so every Start waited for all of them.
 function stageAssets(index) {
-  if (LEVELS[index].id===13) return RedkevGallery.assets.map(picture);
+  if (LEVELS[index].id===13) return [...RedkevGallery.assets,RedkevGallery.inkFlood].map(picture);
   const images=[], m=mechanicsIndex(index), level=LEVELS[index], base=LEVELS[m];
   const flies=Boolean(level.naval||level.flight||base?.naval||base?.flight);
   for (let i=0;i<4;i++) {
