@@ -24,6 +24,12 @@ const CODE_ARENA_ATTACK_COUNT=7, CODE_ARENA_BANNER=105;
 const CODE_CHARACTER_SCALE=.56;
 const CODE_MECHA_SCALE=.84;
 const CODE_BEAM_WARNING=48, CODE_BEAM_DURATION=24, CODE_SWEEP_DURATION=94;
+const HISTORICAL_CODE_HEAT_AIM=false;
+const SHERIFF_FIELD='art/gameplay/sheriff-heat-field.webp';
+const SHERIFF_FIELD_STYLE={tint:'#52312170',pan:true};
+const SHERIFF_CROUCH_EDGE=91*CODE_CHARACTER_SCALE;
+const SHERIFF_CHARGE='art/gameplay/sheriff-heat-charge.webp', SHERIFF_RAY='art/gameplay/sheriff-heat-ray.webp';
+const isSheriffHeatLaser=attack=>attack.beam==='horizontal' && !attack.sweep;
 const CODE_THRUSTER_FEET=[[[100,314],[191,306]],[[100,312],[208,301]],[[104,313],[184,302]],[[108,313],[198,306]]];
 const CODE_BOSS_HEIGHT=484*CODE_MECHA_SCALE;
 const CODE_ATTACK_SIDES=[.22,.78,.22,.78];
@@ -34,7 +40,7 @@ const codeArt=(name)=>picture('art/codebreak/'+name);
 const codeFrame=(group,index)=>codeArt(group+'-'+index+'.png');
 
 function codebreakImages() {
-  const images=[codeArt('shaft.webp'),codeArt('platform.png'),codeArt('arena.webp'),codeArt('head.png'),codeFrame('shot',4),codeArt('beam-vertical.png'),codeArt('beam-horizontal.png')];
+  const images=[picture(SHERIFF_CHARGE),picture(SHERIFF_FIELD),picture(SHERIFF_RAY),codeArt('shaft.webp'),codeArt('platform.png'),codeArt('arena.webp'),codeArt('head.png'),codeFrame('shot',4),codeArt('beam-vertical.png'),codeArt('beam-horizontal.png')];
   for (const group of ['fly','thrust','shot','wreck','attack0','attack1','attack2','attack3','attack4']) {
     for (let i=0;i<4;i++) images.push(codeFrame(group,i));
   }
@@ -73,7 +79,7 @@ function refreshCodebreakHud() {
     (climbing?' · '+(boss.section+1)+'/'+CODE_ATTACK_SIDES.length:'');
   ui.boss.querySelector('progress').value=climbing?clamp(camera/CODE_LOOP,0,1):boss.hp/boss.max;
   setCue(barrageCueLine()||(boss.wreck?'':boss.shift?'SUMMIT REACHED':authoredTime()<110&&climbing?'JUMP TO THE NEXT PLATFORM':
-    boss.age>19&&boss.age<attackForCodebreak().frames[0]?attackForCodebreak().name.toUpperCase():''));
+    boss.age>19&&!isSheriffHeatLaser(attackForCodebreak())&&boss.age<attackForCodebreak().frames[0]?attackForCodebreak().name.toUpperCase():''));
 }
 
 function attackForCodebreak() {
@@ -98,12 +104,17 @@ function updateCodeAttack() {
   if (b.age===(climbing && !attack.beam?1:21)) {
     b.aimX=player.x;
     b.aimY=player.y-playerHeight()/2;
+    if (!HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack)) {
+      // Lock the bottom of the damaging ray between standing and crouched head height.
+      // During the climb the lock follows the platform, even if the player jumps away.
+      b.aimY=player.y-SHERIFF_CROUCH_EDGE-(climbing?camera:0);
+    }
   }
   if (attack.beam) {
     const lanes=codeBeamLanes(attack);
     if (b.age===attack.frames[0]) sound(940,150,.26,.085);
-    if (lanes.some(lane=>{const r=combatHitbox({x:lane.x,y:lane.y,w:lane.width,h:lane.height},'beams','codebreak.'+attack.beam);return lane.live && player.x+12>r.x && player.x-12<r.x+r.w &&
-        player.y>r.y && player.y-playerHeight()<r.y+r.h;})) hurt();
+    if (lanes.some(lane=>{const r=codeBeamHitRect(attack,lane);return lane.live && player.x+12>r.x && player.x-12<r.x+r.w &&
+        player.y>r.y && player.y-playerHeight()<r.y+r.h;})) hurt(!HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack));
   } else if (attack.frames.includes(b.age)) {
     const [x,y]=codeAttackMuzzle(attack.sprite);
     const direction=climbing?-Math.PI/2+clamp(SimMath.atan2(b.aimX-x,Math.max(90,y-b.aimY)),-1.28,1.28):
@@ -127,6 +138,14 @@ function codeBeamLanes(attack) {
   const duration=attack.sweep?CODE_SWEEP_DURATION:CODE_BEAM_DURATION;
   if (age< -CODE_BEAM_WARNING || age>=duration) return [];
   const vertical=attack.beam==='vertical', thickness=vertical?64:42;
+  if (!HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack)) {
+    const footEdge=player.y-SHERIFF_CROUCH_EDGE;
+    // A grounded player can duck on any platform. Jumping stays inside the field.
+    const lockedEdge=boss.aimY+(boss.phase===1?camera:0);
+    const bottom=Math.round(player.grounded?footEdge:Math.max(lockedEdge,footEdge));
+    const top=Math.min(0,Math.floor(player.y-playerHeight())-1);
+    return [{x:0,y:top,width:W,height:Math.max(0,bottom-top),live:age>=0}];
+  }
   let positions=[Math.round(vertical?boss.aimX:boss.aimY)];
   if (attack.sweep) {
     const limit=vertical?W:H;
@@ -144,12 +163,22 @@ function codeBeamLanes(attack) {
   }));
 }
 
+function codeBeamHitRect(attack,lane) {
+  const box={x:lane.x,y:lane.y,w:lane.width,h:lane.height};
+  return !HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack)?box:
+    combatHitbox(box,'beams','codebreak.'+attack.beam);
+}
+
 function drawCodeBeam(attack) {
   for (const lane of codeBeamLanes(attack)) drawCodeBeamLane(attack,lane);
 }
 
 function drawCodeBeamLane(attack,lane) {
   const {x,y,width,height,live}=lane;
+  if (isSheriffHeatLaser(attack)) {
+    if (live) drawSheriffHeatRay(lane,attack);
+    return;
+  }
   const vertical=attack.beam==='vertical';
   ctx.save();
   ctx.translate(x,y);
@@ -173,6 +202,52 @@ function drawCodeBeamLane(attack,lane) {
     }
   }
   ctx.restore();
+}
+
+function drawSheriffHeatRay(lane,attack) {
+  const hit=codeBeamHitRect(attack,lane);
+  const atlas=picture(SHERIFF_RAY), elapsed=boss.age-attack.frames[0];
+  ctx.save();
+  ctx.translate(hit.x,hit.y);
+  if (boss.phase===1 && boss.section%2===0) { ctx.translate(hit.w,0);ctx.scale(-1,1); }
+  drawSweepAtlas(ctx,picture(SHERIFF_FIELD),hit.w,hit.h,elapsed,CODE_BEAM_DURATION,SHERIFF_FIELD_STYLE);
+  const rim=Math.min(12,hit.h);
+  ctx.translate(0,hit.h-rim);
+  ctx.fillStyle='#965025';
+  ctx.fillRect(0,0,hit.w,rim);
+  if (atlas.naturalWidth) {
+    ctx.imageSmoothingEnabled=false;
+    ctx.globalCompositeOperation='screen';
+    const sw=atlas.naturalWidth/4,sh=atlas.naturalHeight/2;
+    const frame=elapsed*7/(CODE_BEAM_DURATION-1),i=Math.floor(frame),mix=frame-i;
+    for (const [index,alpha] of [[i,1-mix],[i+1,mix]]) {
+      if (!alpha) continue;
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(atlas,index%4*sw,Math.floor(index/4)*sh,sw,sh,0,0,hit.w,rim);
+    }
+  }
+  ctx.restore();
+}
+
+function drawSheriffHeatCharge(attack,pose,box) {
+  if (!isSheriffHeatLaser(attack) || boss.shift || boss.wreck || densityShots.length) return;
+  const age=boss.age-attack.frames[0];
+  if (age< -CODE_BEAM_WARNING || age>=0) return;
+  const atlas=picture(SHERIFF_CHARGE);
+  if (!atlas.naturalWidth) return;
+  const phase=boss.phase-1,sheets=globalThis.ArcadeBossSheets;
+  let x=box.x+box.w*(phase===0?.35:.12),y=box.y+box.h*.62;
+  if (sheets?.entry(12)) {
+    const bounds=sheets.entry(12).phases[phase].bounds;
+    const registered=sheets.legacyBox(12,phase,box);
+    // Badge emitter on the flight rig; the summit rig charges at its cannon muzzle.
+    const [mx,my]=phase===0?[171,299]:pose.column===0?[47,320]:[36,310];
+    const point=spriteAtlasDestinationRect(bounds,[mx,my,6,6],registered,false);
+    x=registered.x+registered.w/2+(box.flip?-point.x:point.x);
+    y=registered.y+registered.h/2+point.y;
+  }
+  const progress=(age+CODE_BEAM_WARNING)/(CODE_BEAM_WARNING-1);
+  drawMuzzleGlow(atlas,x,y,Math.round(68+170*progress),progress,.4);
 }
 
 function updateCodeShots() {
@@ -463,6 +538,8 @@ function drawCodebreak() {
       ctx.restore();
     }
   }
+  const weaponBox=b.phase===1?from:{...siege,x:b.x-CODE_BOSS_HEIGHT/2};
+  drawSheriffHeatCharge(attack,sheetPose,weaponBox);
   drawCodeBeam(attack);
   drawGroundPlayer();
   for (const shot of codeShots) {
