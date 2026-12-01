@@ -15,7 +15,7 @@ import {fileURLToPath} from 'node:url';
 const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
 const root=path.resolve(process.argv[2]||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'));
-const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+const TYPES={'.css':'text/css','.woff2':'font/woff2','.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{
   const file=path.join(root,decodeURIComponent(new URL(req.url,'http://x').pathname));
   if(!file.startsWith(root)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}
@@ -58,7 +58,7 @@ try{
     assert.equal(await focused(page),'start','with nothing focused, a direction key lands on Start');
     await page.keyboard.press('KeyW');
     assert.notEqual(await focused(page),'start','W moves focus up the title menu');
-    await page.keyboard.press('KeyS');await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('KeyS');
     assert.equal(await focused(page),'start','S / Down come back to Start');
     assert.equal(await page.evaluate(()=>mode),'title','menu keys do not start the game');
     // The A that confirmed the hub portal is still held when the pad first appears.
@@ -75,7 +75,7 @@ try{
     await tap(page,'UP');
     const upFocus=await page.evaluate(()=>document.activeElement?.id||document.activeElement?.tagName);
     assert.notEqual(upFocus,'start','D-pad up moves focus');
-    await tap(page,'DOWN');await tap(page,'DOWN');
+    await tap(page,'DOWN');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'start');
     // A starts the run; keep A held through the start: it must not jump.
     await clearKeys(page);
@@ -143,15 +143,15 @@ try{
   }
   { // Return to hub is reachable from the pause menu when a hub session is live.
     const {page,errors}=await open('/legacy.html?unlockAll=1',()=>{const s=document.getElementById('start');return s&&!s.disabled&&s.textContent!=='Loading…';});
-    await page.evaluate(()=>{const b=document.getElementById('hub-return');b.hidden=false;document.getElementById('hub-bar').hidden=false;window.__hubExit=0;b.addEventListener('click',()=>window.__hubExit++);});
+    await page.evaluate(()=>{window.__hubExit=0;ArcadeHub.connected=()=>true;ArcadeHub.exit=()=>window.__hubExit++;});
     await press(page,[]);
     await tap(page,'A');
     await page.waitForFunction(()=>mode==='play',null,{timeout:180000});
     await tap(page,'MENU');
     assert.equal(await page.evaluate(()=>mode),'paused');
-    await tap(page,'DOWN');
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'hub-return','D-pad down reaches Return to hub');
-    await tap(page,'A');
+    for(let i=0;i<7 && await page.evaluate(()=>document.activeElement.dataset.action)!=='hub';i++)await tap(page,'DOWN');
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.action),'hub','D-pad down reaches Return to hub');
+    await tap(page,'A');await page.locator('#menu-confirm-yes').focus();await tap(page,'A');
     assert.equal(await page.evaluate(()=>window.__hubExit),1,'A on Return to hub clicks it');
     assert.deepEqual(errors,[]);
     results.storyHubReturn='passed';
@@ -161,7 +161,7 @@ try{
     // reserves Space for jumping, so gamepad.js presses the button itself).
     for(const [url,ready,button,started] of [
       ['/legacy.html?unlockAll=1',()=>{const s=document.getElementById('start');return s&&!s.disabled&&s.textContent!=='Loading…';},'start',()=>mode==='play'],
-      ['/index.html',()=>window.ArcadeApp&&document.getElementById('status').textContent.includes('registered'),'resume',()=>Boolean(ArcadeApp.world)&&document.getElementById('curtain').hidden]]){
+      ['/index.html?menu=trials',()=>window.ArcadeApp&&document.getElementById('status').textContent.includes('registered'),'start',()=>Boolean(ArcadeApp.world)&&document.getElementById('curtain').hidden]]){
       const {page,errors}=await open(url,ready);
       await page.evaluate(id=>{window.__clicks=0;const b=document.getElementById(id);b.addEventListener('click',()=>window.__clicks++);b.focus();},button);
       await page.keyboard.press('Space');
@@ -174,11 +174,11 @@ try{
     results.keyboardSpace='passed';
   }
   { // Machine Trials (index.html).
-    const {page,errors}=await open('/index.html',()=>window.ArcadeApp&&document.getElementById('status').textContent.includes('registered'));
+    const {page,errors}=await open('/index.html?menu=trials',()=>window.ArcadeApp&&document.getElementById('status').textContent.includes('registered'));
     // Keyboard menus: a direction lands on the main button, Right changes a select, Enter in a
     // select moves on to the main button, Down/S leave a select.
     await page.keyboard.press('ArrowDown');
-    assert.equal(await focused(page),'resume','with nothing focused, a direction key lands on the main button');
+    assert.equal(await focused(page),'start','with nothing focused, a direction key lands on the main button');
     await page.evaluate(()=>document.getElementById('stage').focus());
     const stageBefore=await page.evaluate(()=>document.getElementById('stage').selectedIndex);
     await page.keyboard.press('KeyD');
@@ -186,7 +186,7 @@ try{
     await page.keyboard.press('KeyA');
     assert.equal(await page.evaluate(()=>document.getElementById('stage').selectedIndex),stageBefore,'A changes it back');
     await page.keyboard.press('Enter');
-    assert.equal(await focused(page),'resume','Enter in a select moves on to the main button');
+    assert.equal(await focused(page),'start','Enter in a select moves on to the main button');
     await page.evaluate(()=>document.getElementById('seed').focus());
     await page.keyboard.press('ArrowUp');
     assert.equal(await page.evaluate(()=>document.getElementById('seed').value),'778','the seed field keeps its own arrow keys');
@@ -195,7 +195,7 @@ try{
     await press(page,[]);
     // Focus starts nowhere: a direction lands on the primary button, left/right change a select.
     await tap(page,'UP');
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'resume');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'start');
     await tap(page,'UP');
     const setupFocus=await page.evaluate(()=>document.activeElement.tagName);
     assert.ok(['SELECT','INPUT','BUTTON','A'].includes(setupFocus),'D-pad up reaches the setup row');
@@ -203,9 +203,14 @@ try{
     const before=await page.evaluate(()=>document.getElementById('pilot').selectedIndex);
     await tap(page,'RIGHT');
     assert.equal(await page.evaluate(()=>document.getElementById('pilot').selectedIndex),before+1,'D-pad right changes the selected pilot');
-    await page.evaluate(()=>document.getElementById('resume').focus());
-    await tap(page,'A');
+    await page.fill('#seed','-1');
+    await page.locator('#start').focus();await tap(page,'A');
+    assert.equal(await focused(page),'seed','A on an invalid seed returns focus to the seed');
+    assert.equal(await page.evaluate(()=>ArcadeApp.world),null);
+    await page.fill('#seed','12345');
+    await page.locator('#start').focus();await tap(page,'A');
     await page.waitForFunction(()=>ArcadeApp.world&&document.getElementById('curtain').hidden,null,{timeout:180000});
+    assert.equal(await page.evaluate(()=>ArcadeApp.world.seed),12345,'pad launches the corrected seed');
     for(const [button,code] of [['A','Space'],['B','ShiftLeft'],['X','KeyX'],['Y','KeyC'],['RB','KeyV'],['LB','KeyF'],['VIEW','KeyE']]){
       await clearKeys(page);await press(page,[button]);await press(page,[]);
       assert.deepEqual(await padKeys(page),['pad:keydown:'+code,'pad:keyup:'+code],button+' sends '+code);

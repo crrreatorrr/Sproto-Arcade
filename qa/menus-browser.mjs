@@ -20,7 +20,7 @@ const playwright=(()=>{try{return require('playwright');}catch{return createRequ
 const root=path.resolve(process.argv[2]||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'));
 const shots=process.argv[3]?path.resolve(process.argv[3]):null;
 if(shots)fs.mkdirSync(shots,{recursive:true});
-const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json'};
+const TYPES={'.css':'text/css','.woff2':'font/woff2','.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json'};
 const server=http.createServer((req,res)=>{
  const file=path.join(root,decodeURIComponent(new URL(req.url,'http://x').pathname));
  if(!file.startsWith(root)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}
@@ -50,14 +50,14 @@ function facts(page,menuSelector){
   const opts=menu&&!menu.hidden?[...menu.querySelectorAll('.menu-options [data-menu]')].filter(b=>b.getClientRects().length).map(b=>b.textContent):[];
   const box=panel?panel.querySelector('.menu-panel-card'):menu&&!menu.hidden?menu:null;
   return {scroll:{h:se.scrollHeight,w:se.scrollWidth,H,W},screen:{x:s.x,y:s.y,w:s.width,h:s.height},
-   options:opts,menuOverflow:box?(panel?panel.scrollHeight>panel.clientHeight+1:menu.scrollHeight>menu.clientHeight+1):null,
+   bar:menu?.dataset.barView,actions:menu?[...menu.querySelectorAll(".pixel-bar [data-action]")].map(b=>b.dataset.action):[],options:opts,menuOverflow:box?(panel?panel.scrollHeight>panel.clientHeight+1:menu.scrollHeight>menu.clientHeight+1):null,
    fullscreen:Boolean(document.fullscreenElement)};
  },menuSelector);
 }
 function checkLayout(f,label){
  assert.ok(f.scroll.h<=f.scroll.H&&f.scroll.w<=f.scroll.W,`${label}: no page scroll ${JSON.stringify(f.scroll)}`);
  const {x,y,w,h}=f.screen;
- assert.ok(Math.abs(w/h-16/9)<0.01,`${label}: 16:9 screen ${w}×${h}`);
+ assert.ok(f.bar ? w===f.scroll.W&&h===f.scroll.H : Math.abs(w/h-16/9)<0.01,`${label}: 16:9 screen ${w}×${h}`);
  assert.ok(Math.abs(w-f.scroll.W)<=1||Math.abs(h-f.scroll.H)<=1,`${label}: screen fills the window on one axis ${w}×${h} in ${f.scroll.W}×${f.scroll.H}`);
  assert.ok(x>=-0.5&&y>=-0.5&&x+w<=f.scroll.W+0.5&&y+h<=f.scroll.H+0.5,`${label}: screen inside the window`);
  assert.ok(Math.abs(x-(f.scroll.W-w-x))<=1&&Math.abs(y-(f.scroll.H-h-y))<=1,`${label}: screen centred`);
@@ -69,7 +69,10 @@ async function screenAt(page,game,size,name,menuSelector,{main,inGame=false,fits
  checkLayout(f,`${game} ${size} ${name}`);
  if(!inGame){
   const expected=(main?['Main menu']:[]).concat(STANDARD.map(t=>t==='Full screen: Off'&&f.fullscreen?'Full screen: On':t));
-  assert.deepEqual(f.options,expected,`${game} ${size} ${name}: menu options`);
+  if(f.bar) {
+   const actions={home:['story','trials','settings','controls','hub'],select:['prev','next','back'],pause:['settings','controls','help','end','hub']};
+   assert.deepEqual(f.actions,actions[f.bar],game+' '+name+' cabinet actions');
+  } else assert.deepEqual(f.options,expected,`${game} ${size} ${name}: menu options`);
   if(fits)assert.equal(f.menuOverflow,false,`${game} ${size} ${name}: the menu fits without scrolling`);
  }else assert.deepEqual(f.options,[],`${game} ${size} ${name}: no menu over play`);
  let file=null;
@@ -95,8 +98,8 @@ async function openTrials(size,{pad=false}={}){
  await page.waitForFunction(()=>window.ArcadeApp&&document.getElementById('status').textContent.includes('registered'),null,{timeout:180000});
  return {page,errors};
 }
-const storyStart=async page=>{await page.click('#start');await page.waitForFunction(()=>mode==='play'||mode==='coach',null,{timeout:180000});};
-const trialsStart=async page=>{await page.click('#resume');await page.waitForFunction(()=>ArcadeApp.world&&document.getElementById('curtain').hidden,null,{timeout:180000});};
+const storyStart=async page=>{if(await page.locator('.pixel-bar [data-action="story"]').isVisible())await page.click('.pixel-bar [data-action="story"]');await page.click('#start');await page.waitForFunction(()=>mode==='play'||mode==='coach',null,{timeout:180000});};
+const trialsStart=async page=>{await page.click('.pixel-bar [data-action="trials"]');await page.click('#start');await page.waitForFunction(()=>ArcadeApp.world&&document.getElementById('curtain').hidden,null,{timeout:180000});};
 
 try{
  for(const size of ['1920x1080','1280x720']){
@@ -110,10 +113,10 @@ try{
    await screenAt(page,'story',size,'in-game','.overlay',{inGame:true});
    await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>mode),'paused');
    await screenAt(page,'story',size,'paused','.overlay',{main:true});
-   await page.click('.overlay [data-menu="controls"]');
+   await page.click('.overlay [data-menu="controls"]:visible');
    await screenAt(page,'story',size,'controller-settings','.overlay',{main:true});
    await page.click('#controls-back');
-   await page.click('.overlay [data-menu="main"]');
+   await page.click('.overlay [data-menu="main"]:visible');
    assert.equal(await page.evaluate(()=>!document.getElementById('menu-confirm').hidden),true,'Main menu mid-run asks first');
    await screenAt(page,'story',size,'confirm-leave','.overlay',{main:true});
    await page.click('#menu-confirm-no');
@@ -125,12 +128,12 @@ try{
    await screenAt(page,'story',size,'level-clear','.overlay',{main:true});
    await page.evaluate(()=>setOverlay('won','Campaign clear','That’s all, Sproto!','The last giant is down.','Play again'));
    await screenAt(page,'story',size,'campaign-clear','.overlay',{main:true});
-   await page.click('.overlay [data-menu="main"]');
+   await page.click('.overlay [data-menu="main"]:visible');
    const title=await page.evaluate(()=>({mode,hud:document.querySelector('.hud').hidden,boss:document.getElementById('boss').hidden,dataMode:document.querySelector('.overlay').dataset.mode,select:document.getElementById('sproto-select').hidden}));
    assert.deepEqual(title,{mode:'title',hud:true,boss:true,dataMode:'title',select:false},'Main menu from a results screen goes straight to the title');
    await screenAt(page,'story',size,'title-again','.overlay',{main:false});
    await page.waitForFunction(()=>!document.getElementById('start').disabled&&document.getElementById('start').textContent==='Start level',null,{timeout:180000});
-   await page.click('#start');await page.waitForFunction(()=>mode==='play',null,{timeout:180000});
+   await storyStart(page);await page.waitForFunction(()=>mode==='play',null,{timeout:180000});
    pass(`story ${size}: every screen, and a new run starts after Main menu`);
    assert.deepEqual(errors,[]);await page.close();
   }
@@ -141,10 +144,10 @@ try{
    await screenAt(page,'trials',size,'in-game','#curtain',{inGame:true});
    await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>ArcadeApp.paused),true);
    await screenAt(page,'trials',size,'paused','#curtain',{main:true});
-   await page.click('#curtain [data-menu="controls"]');
+   await page.click('#curtain [data-menu="controls"]:visible');
    await screenAt(page,'trials',size,'controller-settings','#curtain',{main:true});
    await page.click('#controls-back');
-   await page.click('#curtain [data-menu="main"]');
+   await page.click('#curtain [data-menu="main"]:visible');
    await screenAt(page,'trials',size,'confirm-leave','#curtain',{main:true});
    await page.click('#menu-confirm-no');
    await page.click('#resume');await frames(page,3);
@@ -153,7 +156,7 @@ try{
    await page.click('#resume');await frames(page,3);
    await page.evaluate(()=>{ArcadeApp.world.tick=600;ArcadeApp.world.clear();});await frames(page,3);
    await screenAt(page,'trials',size,'clear','#curtain',{main:true});
-   await page.click('#curtain [data-menu="main"]');
+   await page.click('#curtain [data-menu="main"]:visible');
    assert.deepEqual(await page.evaluate(()=>({world:ArcadeApp.world,mode:document.getElementById('curtain').dataset.mode,button:document.getElementById('resume').textContent})),{world:null,mode:'menu',button:'Enter encounter'},'Main menu from results returns to the setup curtain');
    await trialsStart(page);
    pass(`trials ${size}: every screen, and a new run starts after Main menu`);
@@ -163,7 +166,8 @@ try{
 
  { // Story: keyboard remap in controller settings reaches the game; Esc closes the panel only.
   const {page,errors}=await openStory('1280x720','?unlockAll=1&level=2');
-  await page.click('.overlay [data-menu="controls"]');
+  await page.click('.pixel-bar [data-action="back"]');
+  await page.click('.overlay [data-menu="controls"]:visible');
   await page.click('#controls-panel button[data-action="jump"][data-kind="key"][data-slot="0"]');
   assert.match(await page.textContent('#controls-panel button[data-action="jump"][data-kind="key"][data-slot="0"]'),/Press a key/);
   await page.keyboard.press('KeyN');
@@ -189,35 +193,36 @@ try{
   await page.keyboard.down('Space');const spaceIgnored=await page.evaluate(()=>!keys.has('Space'));await page.keyboard.up('Space');
   assert.ok(spaceIgnored,'Space no longer jumps');
   await page.keyboard.press('Escape');
-  await page.click('.overlay [data-menu="controls"]');
+  await page.click('.overlay [data-menu="controls"]:visible');
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(()=>mode),'paused','Esc on the panel over Pause does not resume the game');
-  await page.click('.overlay [data-menu="controls"]');await page.click('#controls-reset');
+  await page.click('.overlay [data-menu="controls"]:visible');await page.click('#controls-reset');
   assert.equal(await page.evaluate(()=>ArcadeControls.allDefault()),true);await page.click('#controls-back');
   pass('story: keyboard remap applies in play; Space is freed; Esc only closes the panel');
   // Hub: offline it goes to the hub page the game knows; mid-run it asks first.
   await page.evaluate(()=>{window.__nav=[];ArcadeMenus.navigate=u=>window.__nav.push(u);});
-  await page.click('.overlay [data-menu="hub"]');
+  await page.click('.overlay [data-menu="hub"]:visible');
   assert.equal(await page.evaluate(()=>window.__nav.length),0,'mid-run Hub asks first');
   await page.click('#menu-confirm-yes');
   assert.deepEqual(await page.evaluate(()=>window.__nav),['/hub/']);
   // Hub with a live session exits through hub-link.js.
   await page.evaluate(()=>{window.__exit=0;ArcadeHub.connected=()=>true;ArcadeHub.exit=()=>window.__exit++;setOverlay('clear','Level clear','x','y','Next level');});
-  await page.click('.overlay [data-menu="hub"]');
+  await page.click('.overlay [data-menu="hub"]:visible');
   assert.equal(await page.evaluate(()=>window.__exit),1,'a hub session exits through the SDK, no confirm on a clear screen');
   pass('story: Hub confirms mid-run, navigates offline, exits through the SDK online');
   // Full screen from the click.
-  await page.click('.overlay [data-menu="fullscreen"]');
+  await page.click('.overlay [data-menu="fullscreen"]:visible');
   await page.waitForFunction(()=>document.fullscreenElement||ArcadeMenus.fullscreenRequests>0);await page.waitForTimeout(300);
   const fs1=await page.evaluate(()=>({on:Boolean(document.fullscreenElement),label:document.querySelector('.overlay [data-menu="fullscreen"]').textContent,requests:ArcadeMenus.fullscreenRequests}));
   results.fullscreen={story:fs1};
   if(fs1.on){
    assert.equal(fs1.label,'Full screen: On');
-   await page.click('.overlay [data-menu="fullscreen"]');await page.waitForFunction(()=>!document.fullscreenElement);
+   await page.click('.overlay [data-menu="fullscreen"]:visible');await page.waitForFunction(()=>!document.fullscreenElement);
    assert.equal(await page.evaluate(()=>document.querySelector('.overlay [data-menu="fullscreen"]').textContent),'Full screen: Off');
    // Esc while full screen on a menu only leaves full screen.
    await page.evaluate(()=>setOverlay('paused','Intermission','Paused','x','Resume'));
-   await page.click('.overlay [data-menu="fullscreen"]');await page.waitForFunction(()=>document.fullscreenElement);
+   await page.click('.pixel-bar [data-action="settings"]');await page.click('.pixel-bar [data-tab="Display"]');
+   await page.click('.overlay [data-menu="fullscreen"]:visible');await page.waitForFunction(()=>document.fullscreenElement);
    await page.keyboard.press('Escape');await page.waitForTimeout(300);
    results.fullscreen.escOnMenu={mode:await page.evaluate(()=>mode),stillFullscreen:await page.evaluate(()=>Boolean(document.fullscreenElement))};
    assert.equal(results.fullscreen.escOnMenu.mode,'paused','Esc in full screen does not also resume');
@@ -229,7 +234,7 @@ try{
 
  { // Machine Trials: dash remapped in controller settings dashes in play; the quick remap button shows it.
   const {page,errors}=await openTrials('1280x720');
-  await page.click('#curtain [data-menu="controls"]');
+  await page.click('#curtain [data-menu="controls"]:visible');
   await page.click('#controls-panel button[data-action="dash"][data-kind="key"][data-slot="0"]');
   await page.keyboard.press('KeyQ');
   assert.equal(await page.textContent('#controls-panel button[data-action="dash"][data-kind="key"][data-slot="0"]'),'Q');
@@ -251,11 +256,11 @@ try{
   assert.match(hud,/F SHIELD/,'canvas HUD names the new shield key');
   assert.equal(await page.evaluate(()=>ArcadeApp.dashKey),'KeyQ');
   await page.keyboard.press('Escape');
-  await page.click('#curtain [data-menu="controls"]');await page.click('#controls-reset');await page.click('#controls-back');
+  await page.click('#curtain [data-menu="controls"]:visible');await page.click('#controls-reset');await page.click('#controls-back');
   assert.equal(await page.textContent('#dash-key'),'Shift · Dash (remap)');
   pass('trials: controller-settings remaps (dash, swap shield/power) apply in play and in the HUD');
   await page.evaluate(()=>{window.__nav=[];ArcadeMenus.navigate=u=>window.__nav.push(u);});
-  await page.click('#curtain [data-menu="hub"]');await page.click('#menu-confirm-yes');await page.waitForFunction(()=>window.__nav.length===1);
+  await page.click('#curtain [data-menu="hub"]:visible');await page.click('#menu-confirm-yes');await page.waitForFunction(()=>window.__nav.length===1);
   assert.deepEqual(await page.evaluate(()=>window.__nav),['/hub/']);
   pass('trials: Hub confirms mid-run and goes to the hub page');
   assert.deepEqual(errors,[]);await page.close();
@@ -266,7 +271,8 @@ try{
    const {page,errors}=await open();
    const host=game==='story'?'.overlay':'#curtain';
    await padPress(page,['A']);await padPress(page,[]); // latched on connect
-   await page.evaluate(h=>document.querySelector(h+' [data-menu="controls"]').focus(),host);
+   if(game==='story')await page.click('.pixel-bar [data-action="back"]');
+   await page.locator(host+' [data-menu="controls"]:visible').focus();
    await padTap(page,'A');
    assert.equal(await page.evaluate(()=>Boolean(ArcadeMenus.activePanel())),true,`${game}: A opens controller settings`);
    const first=await page.evaluate(()=>document.activeElement.getAttribute('data-action')+':'+document.activeElement.dataset.kind);
@@ -292,7 +298,7 @@ try{
    await screenAt(page,'story',size,'title','.overlay',{main:false,fits:false});
    await storyStart(page);await page.keyboard.press('Escape');
    await screenAt(page,'story',size,'paused','.overlay',{main:true,fits:false});
-   await page.click('.overlay [data-menu="controls"]');
+   await page.click('.overlay [data-menu="controls"]:visible');
    await screenAt(page,'story',size,'controller-settings','.overlay',{main:true,fits:false});
    assert.deepEqual(errors,[]);await page.close();
    const t=await openTrials(size);
@@ -309,8 +315,9 @@ try{
   await page.goto(pathToFileURL(path.join(root,'legacy.html')).href);
   await page.waitForFunction(()=>{const s=document.getElementById('start');return s&&!s.disabled&&s.textContent!=='Loading…';},null,{timeout:180000});
   checkLayout(await facts(page,'.overlay'),'story file://');
-  await page.click('.overlay [data-menu="controls"]');await page.click('#controls-back');
-  await page.click('#start');await page.waitForFunction(()=>mode==='play',null,{timeout:180000});
+  await page.click('.pixel-bar [data-action="back"]');
+  await page.click('.overlay [data-menu="controls"]:visible');await page.click('#controls-back');
+  await storyStart(page);await page.waitForFunction(()=>mode==='play',null,{timeout:180000});
   await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>mode),'paused');
   if(shots)await page.screenshot({path:path.join(shots,'story-file-paused.png')});
   assert.deepEqual(errors,[]);await page.close();
