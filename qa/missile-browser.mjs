@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Actual file/HTTP rendering; synthetic hazard arrangement is NOT an earned run.
-import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {execFileSync} from 'node:child_process';import {openBrowser,wait} from './browser-cdp.mjs';
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';import {execFileSync} from 'node:child_process';import {openBrowser,wait,waitForStart} from './browser-cdp.mjs';
 const root=path.resolve(process.argv[2]||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'));const http=process.argv[3];
 const urls=[pathToFileURL(path.join(root,'index.html')).href,...(http?[http]:[])];const rows=[];
 for(const url of urls){const b=await openBrowser(url);try{
  for(let n=0;n<100&&!await b.evaluate('!!globalThis.ArcadeApp');n++)await wait(100);
- await b.evaluate(`document.getElementById('stage').value='08-crown';document.getElementById('entry').value='1';document.getElementById('start').click()`);
+ await b.evaluate(`globalThis.__qaPrevWorld=globalThis.ArcadeApp?.world;document.getElementById('stage').value='08-crown';document.getElementById('entry').value='1';document.getElementById('start').click()`);await waitForStart(b);
  await b.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});await b.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'});
  const images=await b.evaluate(`Promise.all(['missile'].map(style=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve({style,loaded:true,width:i.naturalWidth});i.onerror=()=>resolve({style,loaded:false});i.src=Arcade.projectileAssets?.[style]?.path||'art/gameplay/projectiles/'+style+'.svg';})))`);
  const render=await b.evaluate(`(()=>{const w=ArcadeApp.world;w.hazards=[];w.camera={x:0,y:0};const styles=['missile'];for(let i=0;i<2;i++)w.hazard({id:'qa-'+i,source:'qa-render',rule:'ordinary',sprite:styles[0],pressure:true,x:300+i*160,y:420,w:44,h:18,vx:i===0?-1.1:1.1,missile:true,windup:90,active:1500});
