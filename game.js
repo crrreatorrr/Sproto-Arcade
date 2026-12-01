@@ -547,6 +547,7 @@ function sceneryTile([file,foot],width) {
 }
 
 function drawBackground(phaseTwo=boss?.phase===2) {
+  if (LEVELS[levelIndex].id===13) return RedkevGallery.draw(ctx,picture,camera,phaseTwo && mode!=='title' && mode!=='won');
   if (isCodebreak()) return drawCodebreakBackground(phaseTwo);
   if (isNaval() && ArcadeSpeedboat.drawOcean(ctx,picture,camera,phaseTwo)) return;
   if (mode!=='title' && mode!=='won' && phaseTwo) {
@@ -583,7 +584,7 @@ function drawBackground(phaseTwo=boss?.phase===2) {
 }
 
 function drawArenaMotion(phaseTwo) {
-  if (isNaval()) return;
+  if (isNaval() || LEVELS[levelIndex].id===13) return;
   if (phaseTwo) {
     drawPhaseTwoAtmosphere(ctx,mechanicsIndex(levelIndex),time);
   } else if (mechanicsIndex(levelIndex)===0) {
@@ -697,7 +698,7 @@ function noTicketReason(checkpoint,god) {
   if (!window.ArcadeHub?.connected?.()) return '';
   if (god) return 'god mode was used';
   if (LEVELS[levelIndex].id===14) return 'the hub does not pay for Sprotel Bitcoin yet';
-  if (LEVELS[levelIndex].id===13) return 'the hub does not pay for Redkev\'s Marina yet';
+  if (LEVELS[levelIndex].id===13) return 'the hub does not pay for '+LEVELS[levelIndex].title+' yet';
   if (checkpoint) return 'it came after a phase-2 checkpoint retry, and only a full run pays';
   return '';
 }
@@ -2068,7 +2069,7 @@ function enterPhaseTwo() {
     const hold=Math.max(0,boss.calm-Math.ceil(boss.tell/bossAttackRate(boss)));
     if (hold) { boss=saved;player=seat;boss.move=null;boss.hold=hold; }
   }
-  announce(isNaval()?'Storm Waters':PHASE_TWO_NAMES[mechanicsIndex(levelIndex)],PHASE_TWO_BANNER);
+  announce(isNaval()?'Storm Waters':LEVELS[levelIndex].id===13?'Crimson Rotunda':PHASE_TWO_NAMES[mechanicsIndex(levelIndex)],PHASE_TWO_BANNER);
 }
 // Entering phase 2 restores full hearts, as a phase-2 retry does, so being knocked out on purpose
 // is never the better play. In co-op every standing seat is refilled; a downed seat is stood up
@@ -3580,6 +3581,7 @@ function coreAssets() {
 // by mechanics index), the flying saucer and Mudline mecha, and Goldie's jetpack in the chase.
 // These used to sit in coreAssets, so every Start waited for all of them.
 function stageAssets(index) {
+  if (LEVELS[index].id===13) return RedkevGallery.assets.map(picture);
   const images=[], m=mechanicsIndex(index), level=LEVELS[index], base=LEVELS[m];
   const flies=Boolean(level.naval||level.flight||base?.naval||base?.flight);
   for (let i=0;i<4;i++) {
@@ -3607,8 +3609,8 @@ function stageAssets(index) {
 
 function levelAssets(index) {
   const level=LEVELS[index];
-  const images=level.naval?ArcadeSpeedboat.assets.map(picture):[loopPanels(index)[0],...(GENERATED_LOOPS[mechanicsIndex(index)]?.panels.slice(1,3)??[])].map(([file])=>picture('art/'+file));
-  if (!level.naval&&STATIC_ARENAS[mechanicsIndex(index)]) images.push(picture('art/'+STATIC_ARENAS[mechanicsIndex(index)][0]));
+  const images=level.id===13?[]:level.naval?ArcadeSpeedboat.assets.map(picture):[loopPanels(index)[0],...(GENERATED_LOOPS[mechanicsIndex(index)]?.panels.slice(1,3)??[])].map(([file])=>picture('art/'+file));
+  if (level.id!==13&&!level.naval&&STATIC_ARENAS[mechanicsIndex(index)]) images.push(picture('art/'+STATIC_ARENAS[mechanicsIndex(index)][0]));
   // The fallback boss frames are drawn only when ArcadeBossSheets cannot draw the stage, and
   // Start already waits for the sheets (bossArtReady), so they load only without the renderer.
   const sheets=globalThis.ArcadeBossSheets;

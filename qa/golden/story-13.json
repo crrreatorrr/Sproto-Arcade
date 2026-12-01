@@ -1,6 +1,6 @@
 {
  "level": 13,
- "title": "Redkev's Marina",
+ "title": "Red Kev's Gallery",
  "bossId": "redkev",
  "source": "tools/refresh-story-goldens.mjs; existing story-bot inputs fully replayed on current simulation",
  "expect": {

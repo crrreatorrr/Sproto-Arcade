@@ -113,6 +113,9 @@
       return version&&canonical?.path?{path:canonical.path.replace(/\.png$/,'-presentation.webp'),version,get ready(){return canonical.ready;},canonical}:null;
     })
   ]));
+  // The gallery's four paint animations use the same source-cell registration as the original shots.
+  visualProjectiles[13]??=[null,null];
+  visualProjectiles[13][1]={path:'art/redkev-gallery/paint-shots.webp',version:'362a014c26cf',ready:true,canonical:manifest[13].projectiles[1]};
   const unavailableVisuals=new Set();
   function presentationPaths(){return [...Object.values(visualPhases),...Object.values(visualProjectiles)].flatMap(phases=>phases.filter(Boolean).map(asset=>asset.path));}
   function presentationPhase(id,phase){
@@ -631,7 +634,7 @@
   const projectileColors=[
     null,['#49dcff','#78ffef'],['#ff72fa','#86edff'],['#d1f658','#ffe293'],['#ffad49','#ffde65'],
     ['#68fff2','#70dcff'],['#ffc64a','#c9ff72'],['#ffc86a','#88dfff'],['#ffe276','#ff9646'],
-    ['#ffc765','#b7f37c'],['#ff689f','#ff6e86'],['#ffab6a','#85bcff'],['#ffd368','#ffbc56'],['#ff624e','#ff5682']
+    ['#ffc765','#b7f37c'],['#ff689f','#ff6e86'],['#ffab6a','#85bcff'],['#ffd368','#ffbc56'],['#ff624e','#66f7ef']
   ];
   const projectileInk='#101323',projectileLight='#fff4dd';
   const vivid='saturate(1.30) contrast(1.08) brightness(1.05)';
@@ -939,14 +942,18 @@
     return true;
   }
   function drawDensityMissile(ctx,shot,box,tick=0){
-    const id=Number.parseInt(shot.stage||String(shot.source||'').replace('boss-density-',''),10),asset=missileAssets[id],img=image(asset);
+    const id=Number.parseInt(shot.stage||String(shot.source||'').replace('boss-density-',''),10),asset=missileAssets[id];
+    const paintTube=id===13&&shot.weaponPhase===1;
+    const img=image(paintTube?presentationProjectile(id,1):asset);
     const numeric=typeof ArcadeDensityAttacks==='undefined'?null:ArcadeDensityAttacks.missileGeometry?.[id];
     const geometry={...numeric,...asset,bounds:asset?.bounds||numeric?.bounds},bounds=geometry.bounds;
     if(!bounds)return false;
     const transform=typeof ArcadeDensityAttacks==='undefined'?{scale:Math.min(box.w/bounds[2],box.h/bounds[3]),rotation:0,offsetX:0,offsetY:0}:ArcadeDensityAttacks.missileTransform(geometry,box);
     if(!transform)return false;
     const age=Number.isFinite(shot.age)?Math.max(0,shot.age-(shot.delay||0)):tick;
-    const column=Math.floor(age/5)%4,[sx,sy,sw,sh]=bounds,size=transform.scale,w=sw*size,h=sh*size;
+    const column=Math.floor(age/5)%4,size=transform.scale,w=bounds[2]*size,h=bounds[3]*size;
+    const [sx,localY,sw,sh]=paintTube?manifest[13].projectiles[1].rowBounds[3]:bounds;
+    const sy=paintTube?3*(img?.naturalHeight||2048)/4+localY:localY;
     flightTrail(ctx,box.x+box.w/2,box.y+box.h/2,w,h,shot.vertical?Math.PI/2:0,Math.hypot(shot.vx||0,shot.vy||0),age,'missile',projectileColor(id,shot.weaponPhase));
     if(!img)return false;
     ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(box.x+box.w/2,box.y+box.h/2);

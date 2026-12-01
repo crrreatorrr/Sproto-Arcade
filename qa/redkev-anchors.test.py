@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Actual released Redkev pixels must support unchanged aiming/ground-fire anchors."""
-import importlib.util,json,subprocess
+import importlib.util,json,subprocess,math
+from PIL import Image
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('redkev_geometry',root/'tools/measure-redkev-geometry.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -28,4 +29,22 @@ for phase in [0,1]:
     for row,K in enumerate(p['provenance']['projectileCorePixels']):
         assert p['projectiles'][f'orb@{row}']['facing']==ammo['facing']
         assert all(cell.crop((K[0],K[1],K[0]+K[2],K[1]+K[3])).getchannel('A').getextrema()==(255,255) for cell in m.cells(projectiles,[row]))
+# The gallery paint sheet also serves row 3 through the separately registered barrage missile.
+paint=Image.open(root/'art/redkev-gallery/paint-shots.webp').convert('RGBA')
+assert paint.size==(2048,2048)
+def check_paint_core(row,rect):
+    x,y,w,h=rect
+    for cell in m.cells(paint,[row]):
+        assert cell.getchannel('A').crop((x,y,x+w,y+h)).getextrema()==(255,255),f'paint row {row} must cover its damage core'
+for row,core in enumerate(profiles['1']['provenance']['projectileCorePixels']):
+    check_paint_core(row,core)
+missile=json.loads(subprocess.check_output(['node','-e',"const fs=require('fs'),vm=require('vm');console.log(JSON.stringify(vm.runInNewContext(fs.readFileSync('density-attacks.js','utf8')+';ArcadeDensityAttacks.missileGeometry[13]')))"],cwd=root,text=True))
+mx,my,mw,mh=missile['bounds']
+cx,cy,cw,ch=missile['core']
+px,py,pw,ph=data['manifest']['projectiles'][1]['rowBounds'][3]
+x=math.floor(px+(cx-mx)*pw/mw)
+y=math.floor(py+(cy-my)*ph/mh)
+right=math.ceil(px+(cx+cw-mx)*pw/mw)
+bottom=math.ceil(py+(cy+ch-my)*ph/mh)
+check_paint_core(3,(x,y,right-x,bottom-y))
 print(f'PASS {checked} actual Redkev5x5 fixed-anchor neighborhoods; source hashes, configured Canvas/body/contact/vent agreement, fixed600baseline, all8 projectile cores and nativeRIGHT/LEFT phases')
