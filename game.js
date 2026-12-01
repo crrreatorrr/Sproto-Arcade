@@ -652,9 +652,10 @@ function announce(message, frames = 110) {
 const sweepAtlases={
   2:{art:'art/gameplay/last-call-kaleidoscope.webp',tint:'#341c594d'},
   4:{art:'art/gameplay/pumpkin-patch-eruption.webp',tint:'#42210870',pan:true},
-  5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true}
+  5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
+  6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true}
 };
-const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',13:'Ink Flood'};
+const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',13:'Ink Flood'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -1159,7 +1160,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -2665,6 +2666,10 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  6:{art:'art/gameplay/circuit-relay-charge.webp',turn:.8,mounts:[
+    [[170,310,111,305],[288,77],[173,307,113,305]],
+    [[423,78,400,98],[40,278,65,278],[156,374,148,368]]
+  ]},
   5:{art:'art/gameplay/neon-salvage-charge.webp',turn:1.25,mounts:[
     [[35,222],[328,281],[405,82]],
     [[139,198,61,198],[163,195],[159,325,72,325]]
