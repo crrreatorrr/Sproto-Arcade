@@ -57,6 +57,12 @@ try{
   r=await drive(page,{phase:1,until:"mode!=='play'",each:"if(densityShots.length&&godMode){godMode=false;player.hp=1;player.inv=0;}"});
   const dead=await page.evaluate(()=>{refreshHud();return{cue:ui.cue.textContent,full:document.getElementById('restart-full').hidden,start:ui.start.textContent};});
   check('no cue behind a barrage knockout; phase 1 has one action',()=>assert.deepEqual(dead,{cue:'',full:true,start:'Rematch boss'}));
+  // Cmd+R / Ctrl+R on the knockout screen is the browser's reload, not the game's retry; plain R retries.
+  const reload=await page.evaluate(()=>{const out={};for(const mod of ['metaKey','ctrlKey','altKey']){const e=new KeyboardEvent('keydown',{code:'KeyR',key:'r',[mod]:true,bubbles:true,cancelable:true});window.dispatchEvent(e);out[mod]={mode,prevented:e.defaultPrevented};}
+   const plain=new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true,cancelable:true});window.dispatchEvent(plain);out.plain={prevented:plain.defaultPrevented};return out;});
+  await page.waitForFunction(()=>mode==='play',null,{timeout:60000});
+  check('a modified R on the knockout screen is left to the browser; plain R retries',()=>assert.deepEqual(reload,{metaKey:{mode:'lost',prevented:false},ctrlKey:{mode:'lost',prevented:false},altKey:{mode:'lost',prevented:false},plain:{prevented:true}}));
+  await page.evaluate(()=>{mode='paused';});
   // In-game feedback window (feedback-link.js): feedbackPause/feedbackResume around every screen.
   const fb=await page.evaluate(()=>{
    const out={};godMode=true;begin(0,false,1,777);mode='play';for(let i=0;i<2000&&!densityShots.length;i++){inputFrame=NO_INPUT;update();}

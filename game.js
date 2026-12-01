@@ -3333,7 +3333,8 @@ function returnToTitle(){
 }
 
 window.addEventListener('keydown',e=>{
-  if(e.code==='KeyR'&&mode==='lost'&&!e.repeat){e.preventDefault();retryCurrentPhase();return;}
+  // Cmd/Ctrl+R stays the browser's reload rather than a retry.
+  if(e.code==='KeyR'&&mode==='lost'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();retryCurrentPhase();return;}
   if (e.code==='Digit9' || e.code==='Numpad9') {
     // Online co-op is lockstep: god mode on one peer would desync the match.
     if (coopConfig?.kind==='online') return;
