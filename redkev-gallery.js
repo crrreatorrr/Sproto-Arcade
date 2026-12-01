@@ -8,6 +8,7 @@ const RedkevGallery = (() => {
     'art/redkev-gallery/05-mineral-cabinet.webp'
   ];
   const rotunda = 'art/redkev-gallery/06-crimson-rotunda.webp';
+  const inkFlood = 'art/redkev-gallery/ink-flood.webp';
   const bayWidth = 1176;
 
   let phaseTwoShade;
@@ -43,5 +44,37 @@ const RedkevGallery = (() => {
     return phaseIndex===1?'Brushstroke Barrage':'Roller Press';
   }
 
-  return {assets: [...bays, rotunda], draw, specialName};
+  // Four screen-print impressions open into one another across the full strike area.
+  function drawInkFlood(ctx, getImage, width, height, elapsed, duration) {
+    const atlas = getImage(inkFlood);
+    const progress = elapsed / Math.max(1, duration - 1);
+    const frame = Math.min(3, Math.floor(progress * 4));
+    const blend = Math.max(0, progress * 4 - frame - .40) / .60;
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#19244866';
+    ctx.fillRect(0, 0, width, height);
+    if (atlas?.naturalWidth) {
+      const sw = atlas.naturalWidth / 2, sh = atlas.naturalHeight / 2;
+      function impression(index, opacity) {
+        ctx.globalAlpha = opacity;
+        const sx = index % 2 * sw, sy = Math.floor(index / 2) * sh;
+        // Pan within each print as it opens. Overscan keeps even the corners covered.
+        const inset = Math.round(14 * Math.sin(progress * Math.PI));
+        const drift = Math.round(inset * Math.sin(progress * Math.PI * 2));
+        ctx.drawImage(atlas, sx + inset + drift, sy, sw - inset * 2, sh, 0, 0, width, height);
+      }
+      impression(frame, .75 - .25 * progress);
+      if (frame < 3 && blend > 0) impression(frame + 1, blend * .64);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#122238';
+    ctx.fillRect(0, height - 3, width, 3);
+    ctx.fillStyle = '#8ff6df';
+    ctx.fillRect(0, height - 2, width, 2);
+    ctx.restore();
+  }
+
+  return {assets: [...bays, rotunda], inkFlood, draw, drawInkFlood, specialName};
 })();
