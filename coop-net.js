@@ -151,7 +151,7 @@
    *  snapshot, restore), and ui(text) for the lobby panel.
    */
   function createSession({ transport, hooks, now = () => Date.now(), timers = root }) {
-    let match = null, lockstep = null, seat = null, start = null, started = false, rtt = null, pingTimer = null;
+    let match = null, lockstep = null, seat = null, start = null, started = false, rtt = null, pingTimer = null, closed = false;
     const listeners = new Set();
     const state = { phase: 'idle', code: '', seats: [], message: '', outcome: null, peer: null };
     const update = (patch) => { Object.assign(state, patch); for (const cb of listeners) cb(state); };
@@ -199,7 +199,11 @@
     // player joining by code takes the room's level from START: the hub cancels a HELLO whose
     // level differs from the room's (level_mismatch), and the joiner's title-card pick may differ.
     async function enter(matchId, extra = {}, { ownLevel = true } = {}) {
-      match = await transport.join(matchId);
+      const joined = await transport.join(matchId);
+      // Left (or replaced by a new Create/Join) while the join was in flight: leave the match it
+      // returned instead of adopting it, which kept a ghost seat, a ping timer and live handlers.
+      if (closed) { try { joined?.leave(); } catch { /* already gone */ } return; }
+      match = joined;
       match.onMessage(onMessage);
       send(OP.HELLO, ownLevel ? { v: V, pilot: hooks.pilot(), level: hooks.level() } : { v: V, pilot: hooks.pilot() });
       update({ phase: 'lobby', ...extra });
@@ -242,6 +246,7 @@
       get seat() { return seat; },
       get lockstep() { return lockstep; },
       close() {
+        closed = true;
         if (pingTimer !== null) timers.clearInterval?.(pingTimer);
         pingTimer = null;
         lockstep?.close();
