@@ -200,6 +200,7 @@ for (const [name,attack] of Object.entries(MOONKEEP_ATTACKS)) {
 const MAX_HP=5, PHASE_ONE_HEALTH=1065;
 // Rules replaced by owner-approved changes keep their old form behind these constants, so the
 // archived replays in qa/golden-disabled still run (qa/server-sim-goldens.mjs sets them true).
+const HISTORICAL_SPROTEL_ROTATION=false;
 const HISTORICAL_PHASE_SPLIT=false;
 const HISTORICAL_TELLS=false;
 const HISTORICAL_SAUCER_HITBOX=false;
@@ -660,9 +661,10 @@ const sweepAtlases={
   6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
   8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true},
   9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true},
-  10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true}
+  10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true},
+  14:{art:'art/gameplay/last-call-overflow.webp',tint:'#492b2470',pan:true}
 };
-const sweepNames={1:'Breakwater Broadside',2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood'};
+const sweepNames={1:'Breakwater Broadside',2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood',14:'Last Call Overflow'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -1176,7 +1178,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|BREAKWATER BROADSIDE|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|BREAKWATER BROADSIDE|INK FLOOD|LAST CALL KALEIDOSCOPE|LAST CALL OVERFLOW|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1589,14 +1591,25 @@ function ceilingSweepInProgress() {
   return boss.hp && boss.move==='ceilingSweep' && boss.age<boss.tell+moves.ceilingSweep.active;
 }
 
+function prepareCeilingSweep(b,rate) {
+  b.tell=Math.ceil(moves.ceilingSweep.tell*rate);
+  b.sweepDescent=Math.ceil(SWEEP_DESCENT_FRAMES*rate);
+  b.sweepHit=false;
+  if (players) for (const p of players) p.sweepHit=false;
+  bullets=bullets.filter(shot=>shot.own);
+  hazards=[];
+  vaultBeam=null;
+}
 function startMove() {
   const b=boss;
   if (players) coopRetarget(b);
   if(LEVELS[levelIndex].id===14){
-    const order=b.phase===2?b.staticMoves:b.moves;
+    const kit=b.phase===2?b.staticMoves:b.moves;
+    const order=HISTORICAL_SPROTEL_ROTATION?kit:[kit[0],'ceilingSweep',...kit.slice(1)];
     b.section=healthSection(b);b.move=order[b.step++%order.length];b.age=0;
     const warning=b.move==='sprotelSoundWave'?100:['sprotelDiskLaser','sprotelBeerStick'].includes(b.move)?90:60;
     b.tell=Math.max(moves[b.move].tell,Math.ceil(warning*bossAttackRate(b)));
+    if (b.move==='ceilingSweep') prepareCeilingSweep(b,bossAttackRate(b));
     b.startX=b.x;b.aimX=player.x;b.aimY=player.y;b.lanes=[];
     return;
   }
@@ -1634,15 +1647,8 @@ function startMove() {
   const rate=bossAttackRate(b);
   b.tell=moves[b.move].tell;
   if (pulse) b.tell=Math.ceil(shieldPulseWindup()*rate);
-  else if (b.move==='ceilingSweep') {
-    b.tell=Math.ceil(b.tell*rate);
-    b.sweepDescent=Math.ceil(SWEEP_DESCENT_FRAMES*rate);
-    b.sweepHit=false;
-    if (players) for (const p of players) p.sweepHit=false;
-    bullets=bullets.filter(shot=>shot.own);
-    hazards=[];
-    vaultBeam=null;
-  } else if (mechanicsIndex(levelIndex)===0 && b.move==='arenaHazard') b.tell=Math.round(VAULT_WARNING_FRAMES*rate)-1;
+  else if (b.move==='ceilingSweep') prepareCeilingSweep(b,rate);
+  else if (mechanicsIndex(levelIndex)===0 && b.move==='arenaHazard') b.tell=Math.round(VAULT_WARNING_FRAMES*rate)-1;
   else if (b.move==='arenaHazard') b.tell=Math.ceil(44*rate);
   else if (isGroundColumn(b.move)) b.tell=Math.max(b.tell,Math.ceil(GROUND_WARNING_FRAMES*rate));
   // Floor on ordinary tells (plan item D3, owner sign-off 2026-11-11): the move clock runs `rate`
@@ -1679,7 +1685,7 @@ function launchMechaRocket(index, targetY) {
 
 function attackBoss(t) {
   const b=boss, x=b.x-146, hard=b.phase>=2;
-  if(LEVELS[levelIndex].id===14){
+  if(LEVELS[levelIndex].id===14 && b.move!=='ceilingSweep'){
     // Every release uses the attachment in its currently drawn animation cell.
     if(b.move==='sprotelBeer'&&(t===0||t===24)){
       const p=sprotelShotPoint(b,'beerThrow','beer',t);fire(p.x,p.y,-8.2,-5.8,'beer',false,.22);
@@ -2684,6 +2690,12 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  14:{art:'art/gameplay/last-call-overflow-charge.webp',turn:-.18,
+    // Shaker cap and cannon nozzle in each displayed 512px windup cell.
+    mounts:[
+      [[214,248],[185,245],[170,241],[129,241],[112,230],[88,219],[57,210],[38,207],[43,204]],
+      [[135,183],[88,202],[75,190],[38,185],[133,176],[111,193],[89,192],[61,170],[78,146]]
+    ]},
   1:{art:'art/gameplay/breakwater-charge.webp',turn:.6,mounts:[
     [[193,322,182,318],[222,319,140,310],[373,425,375,426]],
     [[103,290,79,288],[351,335,333,326],[75,370,69,371]]
@@ -2726,13 +2738,24 @@ function drawSweepCharge(id,b,pose,sheetBox) {
   if (!effect || !b.hp || b.age>b.tell || phaseShift || densityShots.length) return;
   const atlas=picture(effect.art);
   if (!atlas.naturalWidth) return;
+  const progress=Math.min(1,b.age/b.tell);
+  if (id===14) {
+    const box=sprotelLegacyBox(b.phase-1,sheetBox);
+    const animation=globalThis.ArcadeBossSheets.entry(id).phaseAnimations[b.phase-1][pose.animation];
+    const crop=animation.preservedFromMain?animation.bounds:animation.pages[Math.floor(pose.frame/4)].bounds;
+    const dest=spriteAtlasDestinationRect(animation.referenceBounds||animation.bounds,crop,box,false);
+    const [mx,my]=effect.mounts[b.phase-1][pose.frame];
+    const x=box.x+box.w/2+dest.x+(mx-crop[0])*dest.w/crop[2];
+    const y=box.y+box.h/2+dest.y+(my-crop[1])*dest.h/crop[3];
+    drawMuzzleGlow(atlas,x,y,Math.round(130+220*progress),progress,effect.turn);
+    return;
+  }
   const phase=b.phase-1, row=Math.max(0,Math.min(2,pose.row-1));
   const mount=effect.mounts[phase][row];
   const [mx,my]=mount.length===2?mount:mount.slice(pose.column===0?0:2);
   const sheets=globalThis.ArcadeBossSheets, box=sheets.legacyBox(id,phase,sheetBox);
   const bounds=sheets.entry(id).phases[phase].bounds;
   const point=spriteAtlasDestinationRect(bounds,[mx,my,6,6],box,false);
-  const progress=Math.min(1,b.age/b.tell);
   drawMuzzleGlow(atlas,box.x+box.w/2+point.x,box.y+box.h/2+point.y,
     Math.round(130+220*progress),progress,effect.turn);
 }
@@ -2818,7 +2841,8 @@ function renderBoss() {
     return;
   }
   const variant=id===7?combatWeaponVariant():sheets?.legacyVariant(b);
-  const defaultPose=sheets?.legacyPose(b.move,b.age,b.tell,m?.active||0,time,variant)??{row:0,column:0};
+  const poseMove=id===14 && b.move==='ceilingSweep'?(b.phase===1?'sprotelDrinks':'sprotelCocktailCannon'):b.move;
+  const defaultPose=sheets?.legacyPose(poseMove,b.age,b.tell,m?.active||0,time,variant)??{row:0,column:0};
   const sheetPose=id===14?defaultPose:(densityShots.length&&sheets?.barragePose(densityShots,time,true))||
     (b.hp&&sheets?.releasePose?.(b,b.phase-1,time,defaultPose))||defaultPose;
   const flightPose=id===7?{...sheetPose,flightTick:time,flightOwner:b}:sheetPose;
