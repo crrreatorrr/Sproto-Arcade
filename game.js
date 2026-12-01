@@ -654,9 +654,10 @@ const sweepAtlases={
   4:{art:'art/gameplay/pumpkin-patch-eruption.webp',tint:'#42210870',pan:true},
   5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
   6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
-  8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true}
+  8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true},
+  9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true}
 };
-const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',13:'Ink Flood'};
+const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',13:'Ink Flood'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -1161,7 +1162,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -2667,6 +2668,10 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  9:{art:'art/gameplay/broodwake-charge.webp',turn:-.12,mounts:[
+    [[94,213,101,219],[278,332,267,317],[96,403,66,395]],
+    [[296,171,300,154],[28,430,18,424],[305,398,277,381]]
+  ]},
   8:{art:'art/gameplay/crownfall-charge.webp',turn:-.55,mounts:[
     [[133,267,177,356],[182,354,304,307],[174,230,155,228]],
     [[26,344,24,344],[307,151],[177,401,193,399]]
