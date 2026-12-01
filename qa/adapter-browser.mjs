@@ -48,6 +48,14 @@ try{
   const world=await b.evaluate('({id:ArcadeApp.world.stage.id,state:ArcadeApp.world.state,practice:ArcadeApp.world.practice})');
   const selector=await b.evaluate("document.getElementById('stage').value");if(!visible||world.id==='01-marina'||world.state!=='playing'||world.practice||selector!==world.id)throw Error(JSON.stringify({visible,world,selector}));return {visible,world,selector,forcedClear:true};
  });
+ await check('a stored records value of null does not stop the game from starting',async()=>{
+  await b.evaluate("localStorage.setItem('arcade-v1-records','null');location.reload()");await wait(300);
+  for(let i=0;i<200&&!await b.evaluate('!!globalThis.ArcadeApp').catch(()=>false);i++)await wait(50);
+  const booted=await b.evaluate('!!globalThis.ArcadeApp&&!document.getElementById("crash-panel")');
+  await start('01-marina');const records=await b.evaluate("document.getElementById('records').textContent");
+  await b.evaluate("localStorage.removeItem('arcade-v1-records')");
+  if(!booted||!/^Best full run: /.test(records))throw Error(JSON.stringify({booted,records}));return {booted,records};
+ });
  const errors=b.events.filter(e=>e.method==='Runtime.exceptionThrown'||(e.method==='Log.entryAdded'&&e.params.entry.level==='error')).map(e=>e.params.exceptionDetails?.exception?.description||e.params.entry?.text||e.method);
  const failed=checks.filter(c=>c.status!=='passed').length;console.log(JSON.stringify({build:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),workingTree:execFileSync('git',['status','--short'],{cwd:root,encoding:'utf8'}).trim(),status:failed||errors.length?'failed':'passed',kind:'offline-adapter-regression',checks,errors,limitations:['Transition and clear are invoked explicitly to test adapter routing, not gameplay completion.','Blur is a dispatched browser event; no operating-system focus-switch claim.']},null,2));if(failed||errors.length)process.exitCode=1;
 }finally{await b.close();}
