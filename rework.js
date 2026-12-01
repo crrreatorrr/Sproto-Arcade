@@ -13,21 +13,40 @@ const PAD_LABEL={dash:'B',C:'Y',V:'RB',F:'LB'};const padPrompts=()=>document.doc
 const PROMPT_ACTION={dash:'dash',C:'beam',V:'bomb',F:'power',X:'shield'};const keyLabel=k=>{const c=controls(),a=PROMPT_ACTION[k];if(padPrompts())return (c&&a?c.padPrompt(a,PAD_LABEL[k]||k):PAD_LABEL[k])||k;return c&&a?c.prompt(a,k):k;};
 const dashKeyCode=()=>controls()?.keysFor('dash')[0]||'ShiftLeft';
 const nativeFillText=ctx.fillText.bind(ctx);ctx.fillText=(value,...args)=>nativeFillText(String(value).replace(/\bSHIFT\b/gi,padPrompts()?keyLabel('dash'):(controls()?.prompt('dash','Shift')??'Shift')),...args);
-let audio;const trialPhaseNoted=new Set();let seedNoted=false;const trialCurtain=$('message')?.textContent||'';
-function paintTrialNote(){const id=$('stage')?.value||'';let extra='';if(id==='13-redkev')extra=' REDKEV. SAME WATER. DIFFERENT OPENING.';else if(id==='12-codebreak')extra=" LEARN THE WARRANT'S PATTERN. PAPER COMES LATER.";if($('message'))$('message').textContent=trialCurtain+extra;}
-function tone(hz=420){try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),v=audio.createGain();o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.025,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.frequency.value=hz;o.start();o.stop(audio.currentTime+.12);}catch{}}
+let audio;const trialPhaseNoted=new Set();let seedNoted=false;let seedLine='';const trialCurtain=$('message')?.textContent||'';
+function trialFlavor(id){if(id==='13-redkev')return 'REDKEV. SAME WATER. DIFFERENT OPENING.';if(id==='12-codebreak')return "LEARN THE WARRANT'S PATTERN. PAPER COMES LATER.";return '';}
+function paintTrialNote(){const extra=trialFlavor($('stage')?.value||'');if($('message'))$('message').textContent=trialCurtain+(extra?' '+extra:'');const note=$('trial-note');if(!note)return;const text=[extra,seedLine].filter(Boolean).join('  ');note.hidden=!text;note.textContent=text;}
+function tone(hz=420){const prefs=window.ArcadeAudio;if(prefs?.muted || prefs?.volume===0)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),v=audio.createGain();o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.025*(prefs?.volume??1),audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.frequency.value=hz;o.start();o.stop(audio.currentTime+.12);}catch{}}
 function image(path){if(!images.has(path)){const i=new Image();i.src=path;images.set(path,i);}return images.get(path);}
 function img(path){if(!path)return null;const i=image(path);return i.complete&&i.naturalWidth?i:null;}
 const pilots=[['rivet','Golden Sproto'],['sproto3106','Sproto Sheriff'],['sproto3152','Pissing Sproto'],['morelight','Morelight'],['sproto763','rog'],['sproto831','The Villain'],['sproto943','Artchick'],['sproto1477','Stalker'],['sproto1668','Goldie'],['sproto1815','Jessica'],['sproto2101','The Jay'],['sproto2177','Spronic'],['sproto2569','Clownie'],['sproto2884','Sprite']];
 for(const [order,s] of stages.entries())$('stage').add(new Option(String(order+1).padStart(2,'0')+' · '+s.title,s.id));
 for(const [id,name] of pilots)$('pilot').add(new Option(name,id));
-function readRecords(){try{return JSON.parse(localStorage.getItem('arcade-v1-records')||'{}');}catch{return {};}}
+// Stored text that parses to null, a number or an array (old or hand-edited data) reads as no records, not a crash at boot.
+function readRecords(){try{const r=JSON.parse(localStorage.getItem('arcade-v1-records')||'{}');return r&&typeof r==='object'&&!Array.isArray(r)?r:{};}catch{return {};}}
 function recordKey(w){return w.stage.id+':'+(w.checkpointRetry?'checkpoint:phase1':w.practice?`practice:phase${w.options.phase}:sector${w.options.sector}`:'full');}
 function records(){const r=readRecords(),id=$('stage').value,o=$('entry').selectedOptions[0],phase=Number(o?.dataset.phase??o?.value)||0,sector=Number(o?.dataset.sector)||0;const f=r[id+':full'],p=r[id+`:practice:phase${phase}:sector${sector}`];$('records').textContent=`Best full run: ${f?(f/60).toFixed(1)+'s':'—'} · Best selected practice: ${p?(p/60).toFixed(1)+'s':'—'}`;}
 function refreshEntries(){const s=Arcade.stages.get($('stage').value);$('entry').replaceChildren(new Option('Full run · Phase 1','0'),...(s?.phases.length>1?[new Option('Practice · Phase 2','1')]:[]));for(const sec of s?.practiceSectors||[]){const o=new Option('Practice · '+sec.label,'sector-'+sec.id);o.dataset.phase=sec.phase??0;o.dataset.sector=sec.id;$('entry').add(o);}records();}
 function startNow(){trialTransition?.reset();incomingWorld=null;const s=Arcade.stages.get($('stage').value);if(!s)return;pilot=$('pilot').value;world=new Arcade.World(s,{pickupAttempt:pickupAttempt++,seed:Number($('seed').value)||777,phase:Number($('entry').selectedOptions[0]?.dataset.phase??$('entry').value)||0,sector:Number($('entry').selectedOptions[0]?.dataset.sector)||0,practice:$('entry').value!=='0'});paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;$('next').hidden=true;records();tone();}
 let startRequest=0;const startLabel=$('start').textContent;
+function clearSeedError(){
+ const field=$('seed'),error=$('pb-seed-error');
+ field.removeAttribute('aria-invalid');
+ if(error)error.textContent='';
+}
+$('seed').oninput=()=>{
+ clearSeedError();
+ if($('start').disabled){startRequest++;$('start').disabled=false;$('start').textContent=startLabel;}
+};
 function start(){
+ const field=$('seed'),seed=field.valueAsNumber;
+ if(!Number.isInteger(seed)||seed<1||seed>0xffffffff){
+  field.setAttribute('aria-invalid','true');
+  const error=$('pb-seed-error');
+  if(error)error.textContent='Enter a whole-number seed from 1 to 4294967295.';
+  field.focus();return;
+ }
+ clearSeedError();
  const id=$('stage').value,selectedPilot=$('pilot').value,art=globalThis.ArcadeBossSheets,ticket=++startRequest;
  const stage=Arcade.stages.get(id);
  if(!stage)return;
@@ -35,9 +54,10 @@ function start(){
  if(!adapterReady&&typeof SPRITE_HITBOXES!=='undefined'&&SPRITE_HITBOXES.enabled){paused=true;$('start').disabled=false;$('start').textContent='Reload game';$('start').onclick=()=>location.reload();$('status').textContent='Boss art could not load. Reload the game before starting.';return;}
  const hullAssets=stage.phases?.some(phase=>phase.naval)?ArcadeSpeedboat.assets:[];
  const vehicleAssets=hullAssets.length||stage.number===7?[...hullAssets,...[0,1].map(i=>ART.sprites[selectedPilot].poses[i][0])]:[];
- if((!adapterReady||art.stageReady(id))&&vehicleAssets.every(path=>img(path))&&transitions?.settled(id)!==false){ $('start').disabled=false;$('start').textContent=startLabel;return startNow(); }
+ const sceneAssets=stage.number===13?[...vehicleAssets,...RedkevGallery.assets]:vehicleAssets;
+ if((!adapterReady||art.stageReady(id))&&sceneAssets.every(path=>img(path))&&transitions?.settled(id)!==false){ $('start').disabled=false;$('start').textContent=startLabel;return startNow(); }
  paused=true;$('start').disabled=true;$('start').textContent='Loading…';$('status').textContent='Loading boss art…';
- return Promise.all([adapterReady?art.preloadStage(id):null,transitions?.preload(id),...vehicleAssets.map(path=>image(path).decode().catch(error=>{images.delete(path);throw error;}))]).then(()=>{
+ return Promise.all([adapterReady?art.preloadStage(id):null,transitions?.preload(id),...sceneAssets.map(path=>image(path).decode().catch(error=>{images.delete(path);throw error;}))]).then(()=>{
   if(ticket!==startRequest)return;
   $('start').disabled=false;$('start').textContent=startLabel;
   if($('stage').value===id)return vehicleAssets.length&&$('pilot').value!==selectedPilot?start():startNow();
@@ -54,7 +74,12 @@ $('dash-key').onclick=()=>{const c=controls();if(!c)return;$('dash-key').textCon
  done:(r)=>{if(r.code){quickDash={code:r.code,key:r.key};if(r.code==='ShiftLeft')c.bindKey('dash',1,'ShiftRight');else c.clearKey('dash',1);}$('dash-key').textContent=dashButtonLabel();}});};
 controls()?.onChange(()=>{if(!controls().capturing)$('dash-key').textContent=dashButtonLabel();});$('dash-key').textContent=dashButtonLabel();
 const actions={jump:['Space'],shield:['KeyX'],power:['KeyF'],replace:['KeyE'],retry:['KeyR'],beam:['KeyC'],bomb:['KeyV']};
-window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){paused=!paused;held.clear();press.clear();if(paused)overlay('Paused','Take a breath. The simulation is stopped.','Resume');else $('curtain').hidden=true;e.preventDefault();return;}if(!held.has(e.code))press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
+function togglePause(){
+ if(!['playing','transition'].includes(world?.state))return;
+ paused=!paused;held.clear();press.clear();
+ if(paused)overlay('Paused','Take a breath. The simulation is stopped.','Resume');else $('curtain').hidden=true;
+}
+window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyR'&&(e.metaKey||e.ctrlKey))return;if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){togglePause();e.preventDefault();return;}if(!held.has(e.code))press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
 window.addEventListener('keyup',e=>held.delete(e.code));window.addEventListener('blur',()=>{held.clear();press.clear();if(['playing','transition'].includes(world?.state)&&!paused){paused=true;overlay('Paused','The game paused when this window lost focus.','Resume');}});
 function input(){const i={left:held.has('ArrowLeft')||held.has('KeyA'),right:held.has('ArrowRight')||held.has('KeyD'),up:held.has('ArrowUp')||held.has('KeyW'),down:held.has('ArrowDown')||held.has('KeyS'),dash:press.has('ShiftLeft')||press.has('ShiftRight')};for(const [a,codes]of Object.entries(actions))i[a]=codes.some(c=>press.has(c));press.clear();return i;}
 function text(s,x,y,size=18,color='#fff1d0',align='left'){ctx.font=`700 ${size}px system-ui`;ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(String(s),x,y);}
@@ -95,6 +120,7 @@ function drawTrialDash(p,vehicle){
 }
 function chevrons(x,y,h){ctx.strokeStyle='#f4efe1';ctx.lineWidth=4;for(let yy=y+12;yy<y+h;yy+=32){ctx.beginPath();ctx.moveTo(x-8,yy-8);ctx.lineTo(x+3,yy);ctx.lineTo(x-8,yy+8);ctx.stroke();}}
 function drawTrialsBackdrop(phaseTwo){
+ if(world.stage.number===13){RedkevGallery.draw(ctx,img,world.phaseElapsed*6.86,phaseTwo);return;}
  const gradient=ctx.createLinearGradient(0,0,0,720);
  gradient.addColorStop(0,'#172d3e');gradient.addColorStop(1,world.stage.color||'#293e47');
  ctx.fillStyle=gradient;ctx.fillRect(0,0,1280,720);
@@ -110,7 +136,7 @@ transitions?.setTrial(w,cinema,incomingWorld);
 const blend=w.state==='transition'&&ph.naval?(cinema===null?w.transitionTick/89:globalThis.ArcadeBossTransitions.progress(cinema)):null;
 ArcadePhaseBackground.draw(ctx,w.phaseIndex===1,blend,drawTrialsBackdrop);
 ctx.save();ctx.translate(-w.camera.x,-w.camera.y);ctx.textAlign='left';
-if(!ph.naval)for(const pl of w.platforms){if(pl.removed||pl.active===false)continue;ctx.fillStyle='#263c49';ctx.fillRect(pl.x,pl.y,pl.w,pl.h||20);ctx.fillStyle='#81b5ba';ctx.fillRect(pl.x,pl.y,pl.w,4);}
+if(!ph.naval)for(const pl of w.platforms){if(pl.removed||pl.active===false||(w.stage.number===13&&pl.id==='marina-dock'))continue;ctx.fillStyle='#263c49';ctx.fillRect(pl.x,pl.y,pl.w,pl.h||20);ctx.fillStyle='#81b5ba';ctx.fillRect(pl.x,pl.y,pl.w,4);}
 if(ph.naval){
  const box=ArcadeBossSheets.machineBox(w);
  ArcadeSpeedboat.drawBossWake(ctx,img,w,w.tick,box.x+box.w*.65,box.y+box.h-ArcadeBossSheets.marinaWaterlineDepth(w.phaseIndex,box.w));
@@ -174,7 +200,7 @@ if(p.dash&&!jet)drawTrialDash(p,ph.naval||ph.mode==='flight'||ph.mode==='orbit')
 if(p.shield){ctx.strokeStyle='#83f9df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y-28,47,0,Math.PI*2);ctx.stroke();}
 if(w.state!=='transition')globalThis.ArcadeBossSheets?.drawProjectileHits?.(ctx,w,w.tick);
 ctx.restore();
-ctx.fillStyle='#09131ee8';ctx.fillRect(0,0,1280,115);text(w.stage.title,24,32,23);text(`${w.checkpointRetry?'PHASE CHECKPOINT':w.practice?'PRACTICE':'FULL RUN'} · ${ph.name} · ${ph.machine||''}`,24,57,14,'#9fbdc8');text(w.objective||ph.objective,24,85,18,'#ffe3a4');text('♥'.repeat(Math.max(0,p.hp)),1255,32,23,'#ffce7a','right');text(p.dashWait?'DASH '+(p.dashWait/60).toFixed(1)+'s':'DASH READY  »',1255,57,16,p.dashWait?'#aebcc6':'#d1b5ff','right');const slot=w.weapons?.snapshot();text(slot?`${slot.weapon} · ${slot.charges} charges · ${keyLabel('F')}`:'PICKUP SLOT EMPTY',1255,83,14,'#a1ead5','right');ctx.fillStyle='#49616a';ctx.fillRect(24,100,1232,4);ctx.fillStyle='#ffd98a';ctx.fillRect(24,100,1232*Arcade.clamp(w.progress||0,0,1),4);
+ctx.fillStyle='#09131ee8';ctx.fillRect(0,0,1280,115);text(w.stage.title,24,32,23);text(`${w.checkpointRetry?'PHASE CHECKPOINT':w.practice?'PRACTICE':'FULL RUN'} · ${ph.name} · ${ph.machine||''}`,24,57,14,'#9fbdc8');text(w.stage.number===13&&w.densityBarrage?RedkevGallery.specialName(w.phaseIndex).toUpperCase()+' · GUNS OFFLINE':w.objective||ph.objective,24,85,18,'#ffe3a4');text('♥'.repeat(Math.max(0,p.hp)),1255,32,23,'#ffce7a','right');text(p.dashWait?'DASH '+(p.dashWait/60).toFixed(1)+'s':'DASH READY  »',1255,57,16,p.dashWait?'#aebcc6':'#d1b5ff','right');const slot=w.weapons?.snapshot();text(slot?`${slot.weapon} · ${slot.charges} charges · ${keyLabel('F')}`:'PICKUP SLOT EMPTY',1255,83,14,'#a1ead5','right');ctx.fillStyle='#49616a';ctx.fillRect(24,100,1232,4);ctx.fillStyle='#ffd98a';ctx.fillRect(24,100,1232*Arcade.clamp(w.progress||0,0,1),4);
 if(w.cueText&&!w.densityBarrage){ctx.fillStyle='#101b2be8';ctx.fillRect(180,125,920,45);text(w.cueText,640,155,18,'#fff3d5','center');if(soundTick!==w.tick&&w.cueText!==render.lastCue){tone(580);soundTick=w.tick;}render.lastCue=w.cueText;}
 ctx.fillStyle='#0b1824db';ctx.fillRect(0,680,1280,40);text(`${ph.hudLabel||'PROGRESS'} · ${Math.round((w.progress||0)*100)}%`,24,706,14,'#d2e1df');text(`${keyLabel('X')} SHIELD ${p.shieldWait?(p.shieldWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('C')}${jet?' MISSILE':''} ${p.beamWait?(p.beamWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('V')}${jet?' HEAVY':''} ${p.bombWait?(p.bombWait/60).toFixed(1)+'s':'READY'}`,1255,706,14,'#a4d9db','right');
 if(w.state==='transition'){
@@ -202,14 +228,14 @@ function applyEntryQuery(query){
  if(query.get('phase')==='1'&&Arcade.stages.get($('stage').value)?.phases.length>1)$('entry').value='1';
 }
 $('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;applyEntryQuery(new URLSearchParams(location.search));paintTrialNote();records();
-$('seed').addEventListener('change',()=>{if(seedNoted)return;seedNoted=true;const status=$('status');if(status)status.textContent='SAME SEED, SAME FIGHT. THE HOUSE CAN PLAY IT BACK.';});
+$('seed').addEventListener('change',()=>{if(seedNoted)return;seedNoted=true;seedLine='SAME SEED, SAME FIGHT. THE HOUSE CAN PLAY IT BACK.';const status=$('status');if(status)status.textContent=seedLine;paintTrialNote();});
 requestAnimationFrame(loop);globalThis.ArcadeCrash?.markStarted();
 // Public read-only-in-spirit diagnostics for reproducible QA; no forced completion UI.
 // Main menu (menus.js): leave the run and show the first curtain with the setup again.
 const menuCurtain={result:$('result').textContent,message:$('message').textContent,button:$('resume').textContent};
 function mainMenu(){startRequest++;world=null;paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('start').disabled=false;$('start').textContent=startLabel;$('next').hidden=true;const fb=$('feedback-open');if(fb)fb.hidden=true;
- $('result').textContent=menuCurtain.result;$('message').textContent=menuCurtain.message;$('resume').textContent=menuCurtain.button;$('curtain').dataset.mode='menu';$('curtain').hidden=false;$('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;paintTrialNote();records();render();}
-globalThis.ArcadeApp={get world(){return world;},start,render,mainMenu,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
+ $('result').textContent=menuCurtain.result;$('message').textContent=menuCurtain.message;$('resume').textContent=menuCurtain.button;$('curtain').dataset.mode='menu';$('curtain').hidden=false;$('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;seedLine='';paintTrialNote();records();render();}
+globalThis.ArcadeApp={get world(){return world;},start,render,mainMenu,togglePause,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
  // In-game feedback window (feedback-link.js): stop the simulation without the Paused curtain. feedbackPause returns whether the run was already paused; feedbackResume(before) restarts it only if this pause stopped it.
  feedbackPause(){const before=paused;paused=true;held.clear();press.clear();return before;},
  feedbackResume(before){held.clear();press.clear();if(before===false)paused=false;}};

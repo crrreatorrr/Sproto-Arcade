@@ -32,7 +32,7 @@ const approve=id=>{const c=art.manifest[id];for(const a of [...c.phases,...c.pro
  art.missileAssets[1].ready=true;const wrongStrip=art.preloadStage(1);created.at(-1).resolve();await assert.rejects(wrongStrip,/2048/);assert.equal(art.stageReady(1),false);
  const strip=art.preloadStage(1);created.at(-1).resolve(2048,512);await strip;assert.equal(art.stageReady(1),true);
  // Execute the actual modern start functions, with only DOM/world construction mocked.
- const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{value:'',textContent:id==='start'?'Start run':'',disabled:false,selectedOptions:[{dataset:{}}]});return elements.get(id);};el('stage').value='04-ranch';el('entry').value='0';el('pilot').value='rivet';el('seed').value='777';
+ const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,{value:'',get valueAsNumber(){return Number(this.value);},removeAttribute(){},textContent:id==='start'?'Start run':'',disabled:false,selectedOptions:[{dataset:{}}]});return elements.get(id);};el('stage').value='04-ranch';el('entry').value='0';el('pilot').value='rivet';el('seed').value='777';
  scope.$=el;scope.constructed=0;scope.Arcade={stages:new Map([['04-ranch',{id:'04-ranch'}],['05-neon',{id:'05-neon'}]]),World:class{constructor(stage,options){scope.constructed++;this.stage=stage;this.options=options;this.tick=0;}}};
  vm.runInContext('var world=null,transitions=null,trialTransition=null,incomingWorld=null,paused=false,pilot,last=0,acc=0,visibleState="",soundTick=-1,held=new Set(),press=new Set();function records(){}function tone(){}function render(){}',scope);
  const source=fs.readFileSync('rework.js','utf8');vm.runInContext(source.slice(source.indexOf('function startNow(){'),source.indexOf("$('next').onclick")),scope);

@@ -133,4 +133,17 @@ assert.equal(D.REMOTE_TWELVE.includes(12), false, 'Redkev is not one of the oper
 assert.equal(D.REMOTE_TWELVE.includes(11), false, 'the Sheriff delivers the Remote; he is not a prior part');
 assert.equal(D.REMOTE_TWELVE.length, 11);
 
+const legacy = fs.readFileSync(path.join(root, 'legacy.html'), 'utf8');
+assert.match(legacy, /id="attract"/, 'the title crawl has a node');
+assert.match(legacy, /id="story-level-field"/, 'Pixel Bar still mounts the campaign field');
+assert.match(legacy, /All encounters/);
+assert.ok(legacy.indexOf('src="game.js') < legacy.indexOf('src="story-dialogue.js') && legacy.indexOf('src="story-dialogue.js') < legacy.indexOf('src="pixel-bar.js'), 'dialogue sits between the game and the Pixel Bar');
+assert.match(legacy, /src="redkev-gallery\.js\?v=/);
+const trials = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+assert.match(trials, /id="trial-note"/);
+assert.match(trials, /src="pixel-bar\.js\?v=/);
+const bar = fs.readFileSync(path.join(root, 'pixel-bar.js'), 'utf8');
+assert.match(bar, /mount\('attract'/);
+assert.match(bar, /mount\('trial-note'/);
+
 console.log(JSON.stringify({ status: 'passed', kind: 'story-dialogue', lines: D.playerText().length }));

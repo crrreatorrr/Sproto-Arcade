@@ -139,6 +139,16 @@ check('prompts keep the game\'s own wording until the player changes a binding',
  p.C.bindKey('shield',0,'KeyK');assert.equal(p.C.prompt('shield','X'),'K');p.C.bindPad('shield',1,'RB');assert.equal(p.C.padPrompt('shield','X / LT'),'X / RB');
  p.C.clearKey('shield',0);assert.equal(p.C.prompt('shield','X'),'unbound');
 });
+check('a bound Ctrl or Alt key works although its own keydown reports the modifier',()=>{
+ for(const [code,flag] of [['ControlLeft','ctrlKey'],['ControlRight','ctrlKey'],['AltLeft','altKey'],['AltRight','altKey']]){
+  const p=page('story');assert.ok(p.C.bindKey('dash',0,code).ok,code);
+  const e=p.key('keydown',code,{[flag]:true});assert.ok(e.stopped&&e.prevented,code+' is translated');
+  p.key('keyup',code);assert.deepEqual(p.sent,['keydown:ShiftLeft','keyup:ShiftLeft'],code);
+  const chord=p.key('keydown','KeyQ',{[flag]:true});assert.equal(chord.stopped,false,'a chord with '+code+' still is not');
+ }
+ const t=page('trials');assert.ok(t.C.bindKey('dash',0,'ControlLeft').ok);t.key('keydown','ControlLeft',{ctrlKey:true});assert.deepEqual(t.sent,['keydown:ShiftLeft']);
+ const m=page('story');m.C.bindKey('jump',0,'KeyJ');assert.equal(m.key('keydown','KeyJ',{metaKey:true}).stopped,false,'Cmd chords stay the browser\'s');
+});
 check('blocked storage: defaults load and changes still apply for the session',()=>{
  const p=page('story',{throwing:true});assert.ok(p.C.allDefault());p.C.bindKey('jump',0,'KeyJ');assert.deepEqual(J(p.C.state).keys.jump,['KeyJ',null]);
  p.key('keydown','KeyJ');assert.deepEqual(p.sent,['keydown:Space']);

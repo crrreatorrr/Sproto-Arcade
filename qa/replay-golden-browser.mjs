@@ -16,7 +16,7 @@ const root=path.resolve(process.argv[2]||path.join(path.dirname(fileURLToPath(im
 const sim=require(path.join(root,'dist/arcade-sim.server.js'));
 const goldens=fs.readdirSync(path.join(root,'qa/golden')).filter(f=>/^story-\d+\.json$/.test(f)).sort()
   .map(f=>JSON.parse(fs.readFileSync(path.join(root,'qa/golden',f),'utf8')));
-const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
+const TYPES={'.css':'text/css','.woff2':'font/woff2','.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 const server=http.createServer((req,res)=>{
   const file=path.join(root,decodeURIComponent(new URL(req.url,'http://x').pathname));
   if(!file.startsWith(root)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}

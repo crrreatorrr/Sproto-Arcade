@@ -4,6 +4,12 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 export const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Machine Trials Start loads the encounter's boss art first, so the new world appears later than the
+// click. Callers set globalThis.__qaPrevWorld=ArcadeApp.world before clicking Start (or Next).
+export async function waitForStart(b,timeout=60000){
+ for(const end=Date.now()+timeout;Date.now()<end;await wait(50))if(await b.evaluate('!!globalThis.ArcadeApp?.world&&ArcadeApp.world!==globalThis.__qaPrevWorld&&!ArcadeApp.paused'))return;
+ throw Error('the encounter did not start within '+timeout+' ms');
+}
 export async function openBrowser(url,{initScripts=[]}={}){
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'arcade-qa-cdp-'));
  const chrome=process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

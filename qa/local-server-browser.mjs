@@ -1,7 +1,7 @@
 // HTTP delivery check; does not change gameplay or record approval.
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {openBrowser,wait} from './browser-cdp.mjs';
+import {openBrowser,wait,waitForStart} from './browser-cdp.mjs';
 const origin=process.argv[2]||'http://127.0.0.1:5201';
 const paths=['/index.html','/review-start.html','/art-review.html','/art/rework/review/index.html','/qa/playtest.html','/favicon.ico'];
 const http=[];
@@ -13,7 +13,7 @@ try{
  if(selected.stage!=='12-codebreak'||selected.entry!=='1')throw Error('Practice URL selection failed');
  const images=await b.evaluate(`(async()=>{const paths=[...new Set([...Arcade.assets.values()].flatMap(p=>[p.reference?.path,p.gameplayReview?.path]).filter(Boolean))];return await Promise.all(paths.map(path=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve({path,ok:i.naturalWidth>0});i.onerror=()=>resolve({path,ok:false});i.src=path;})));})()`);
  if(images.length!==27||images.some(i=>!i.ok))throw Error('Guide image HTTP failure');
- await b.evaluate('document.getElementById("start").click()');await wait(300);
+ await b.evaluate('globalThis.__qaPrevWorld=ArcadeApp.world;document.getElementById("start").click()');await waitForStart(b);await wait(300);
  const playing=await b.evaluate('({state:ArcadeApp.world.state,phase:ArcadeApp.world.phaseIndex,practice:ArcadeApp.world.practice,tick:ArcadeApp.world.tick,hp:ArcadeApp.world.player.hp})');
  if(playing.state!=='playing'||playing.phase!==1||!playing.practice||playing.tick<1)throw Error('HTTP practice start failed');
  await b.send('Page.navigate',{url:origin+'/review-start.html'});await wait(150);

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Affected Codebreak motion and inactive-platform renderer regression.
-import fs from'node:fs';import path from'node:path';import{fileURLToPath,pathToFileURL}from'node:url';import{execFileSync}from'node:child_process';import{openBrowser,wait}from'./browser-cdp.mjs';
+import fs from'node:fs';import path from'node:path';import{fileURLToPath,pathToFileURL}from'node:url';import{execFileSync}from'node:child_process';import{openBrowser,wait,waitForStart}from'./browser-cdp.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(process.argv[2]||path.join(here,'..')),captureDir=process.env.QA_CAPTURE_DIR;
 const b=await openBrowser(pathToFileURL(path.join(root,'index.html')).href),checks=[];
-async function start(id,phase){await b.evaluate(`document.getElementById('stage').value=${JSON.stringify(id)};document.getElementById('stage').dispatchEvent(new Event('change'));document.getElementById('entry').value='${phase}';document.getElementById('start').click()`);await wait(50);}
+async function start(id,phase){await b.evaluate(`globalThis.__qaPrevWorld=globalThis.ArcadeApp?.world;document.getElementById('stage').value=${JSON.stringify(id)};document.getElementById('stage').dispatchEvent(new Event('change'));document.getElementById('entry').value='${phase}';document.getElementById('start').click()`);await waitForStart(b);}
 try{for(let i=0;i<100;i++){if(await b.evaluate('!!globalThis.ArcadeApp'))break;await wait(100);}
  await start('12-codebreak',1);
  const motion=await b.evaluate(`(()=>{const w=ArcadeApp.world,states=new Set(),samples=[];let previous=null,maxJump=0,feetFixed=true,aligned=true;for(let i=0;i<440&&w.state==='playing';i++){w.step({});const p=w.phase.pose(w),pilot=w.phase.pilot(w);states.add(p.scannerState);if(previous)maxJump=Math.max(maxJump,Math.hypot(p.x-previous.x,p.y-previous.y));previous=p;feetFixed&&=p.feet.every(f=>f.y===600);aligned&&=Math.abs(pilot.x-p.x)<.001&&Math.abs(pilot.y-(p.y+2))<.001;if(!samples.some(s=>s.state===p.scannerState))samples.push({tick:w.phaseTick,state:p.scannerState,x:p.x,y:p.y,unfold:p.unfold});ArcadeApp.render();}return {states:[...states],samples,maxJump,feetFixed,aligned,tick:w.phaseTick,state:w.state,hp:w.player.hp};})()`);

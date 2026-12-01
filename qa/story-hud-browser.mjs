@@ -23,21 +23,23 @@ try{
  { // Redkev: sweep, ground barrage and fail reports. Tidebreak: shield and checkpoint.
   const {page,errors}=await openStory(browser,13);
   let r=await drive(page,{phase:1,until:"boss.move==='ceilingSweep'&&boss.age>=2"});
-  check('ceiling sweep cue within 2 frames of the tell',()=>{assert.match(r.cue,/^CEILING SWEEP · CROUCH \(↓\) OR SHIELD \(X\)$/);assert.ok(r.urgent);assert.ok(r.age<=2&&r.age<r.tell);});
+  check('Redkev has no advance sweep warning',()=>{assert.equal(r.cue,'');assert.equal(r.urgent,false);assert.ok(r.age<=2&&r.age<r.tell);});
   r=await drive(page,{until:"mode!=='play'",setup:"godMode=false;player.hp=1;player.inv=0;"});
-  check('sweep knockout names the sweep, the phase and the retry cost',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Caught standing under the ceiling sweep\.\nPhase 1 · section 1 of 4 · Redkev at \d+%\nTip: the ceiling sweep cannot be dashed.*crouch \(↓\).*shield \(X\)\.\nRetry restarts phase 1\.$/);});
+  check('sweep knockout names the sweep, the phase and the retry cost',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Caught standing in the Ink Flood\.\nPhase 1 · section 1 of 4 · Redkev at \d+%\nTip: the Ink Flood cannot be dashed.*crouch \(↓\).*shield \(X\)\.\nRetry restarts phase 1\.$/);});
   r=await drive(page,{phase:1,until:"boss.move&&boss.move!=='ceilingSweep'&&boss.age===2&&boss.age<boss.tell&&time>60"});
   const label=await page.evaluate(()=>moveLabel(boss.move));
   check('ordinary attacks are named during the tell',()=>{assert.equal(r.cue,label);assert.ok(label.length>3);});
   r=await drive(page,{phase:1,until:"densityShots.length>0"});
-  check('barrage cue replaces the blank line and gives the first row',()=>{assert.match(r.cue,/^MISSILE BARRAGE · GUNS OFFLINE · (CROUCH \(↓\)|JUMP|SHORT HOP)$/);assert.ok(r.urgent);});
+  check('barrage cue replaces the blank line and gives the first row',()=>{assert.match(r.cue,/^ROLLER PRESS · GUNS OFFLINE · (CROUCH \(↓\)|JUMP|SHORT HOP)$/);assert.ok(r.urgent);});
   const lanes=await page.evaluate(()=>{const seen=[];mode='play';for(let i=0;i<900&&densityShots.length;i++){inputFrame=NO_INPUT;update();const lane=barrageLane();if(lane&&seen.at(-1)!==lane)seen.push(lane);}const after=ui.cue.textContent;mode='paused';return{seen,after};});
   check('barrage hint follows the rows and ends with BARRAGE OVER',()=>{assert.ok(lanes.seen.includes('crouch')&&lanes.seen.includes('jump'),JSON.stringify(lanes.seen));assert.equal(lanes.after,'BARRAGE OVER · GUNS ONLINE');});
   r=await drive(page,{phase:1,until:"mode!=='play'",each:"if(densityShots.length&&godMode){godMode=false;player.hp=1;player.inv=0;}"});
-  check('barrage knockout reports the barrage',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Knocked out by the missile barrage\.\nPhase 1 · section \d of 4 · Redkev at \d+%\nBarrage tip: read the row/);});
+  check('barrage knockout reports the barrage',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Knocked out by the Roller Press\.\nPhase 1 · section \d of 4 · Redkev at \d+%\nBarrage tip: read the row/);});
   r=await drive(page,{phase:1,until:"mode!=='play'",each:"const s=bullets.find(b=>!b.own);if(s&&boss.move!=='ceilingSweep'){godMode=false;player.hp=1;player.inv=0;player.dash=0;player.x=clamp(s.x,58,740);player.y=Math.min(FLOOR,s.y+40);}"});
   check('ordinary knockout names the attack',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Knocked out during [A-Z -]+\.\nPhase 1 · section \d of 4 · Redkev at \d+%\nTip: a dash passes through/);});
-  await page.evaluate(async()=>{await loadFor(0);begin(0,false,1,777);});
+  r=await drive(page,{phase:2,setup:"godFire=false;",until:"densityShots.length>0"});
+  check('Redkev phase two announces the brushstroke barrage',()=>{assert.match(r.cue,/^BRUSHSTROKE BARRAGE · GUNS OFFLINE/);assert.ok(r.urgent);});
+  await page.evaluate(async()=>{godFire=true;await loadFor(0);begin(0,false,1,777);});
   r=await drive(page,{phase:2,setup:"boss.hp=Math.floor(boss.max*.45);",until:"boss.move==='shieldPulse'&&boss.age>=2"});
   check('shield pulse cue',()=>assert.match(r.cue,/^SHIELD PULSE CHARGING · GET READY TO SHIELD \(X\)$/));
   r=await drive(page,{until:"ui.cue.textContent.startsWith('SHIELD NOW')||mode!=='play'"});
@@ -57,6 +59,33 @@ try{
   r=await drive(page,{phase:1,until:"mode!=='play'",each:"if(densityShots.length&&godMode){godMode=false;player.hp=1;player.inv=0;}"});
   const dead=await page.evaluate(()=>{refreshHud();return{cue:ui.cue.textContent,full:document.getElementById('restart-full').hidden,start:ui.start.textContent};});
   check('no cue behind a barrage knockout; phase 1 has one action',()=>assert.deepEqual(dead,{cue:'',full:true,start:'Rematch boss'}));
+  // Cmd+R / Ctrl+R on the knockout screen is the browser's reload, not the game's retry; plain R retries.
+  const reload=await page.evaluate(()=>{const out={};for(const mod of ['metaKey','ctrlKey','altKey']){const e=new KeyboardEvent('keydown',{code:'KeyR',key:'r',[mod]:true,bubbles:true,cancelable:true});window.dispatchEvent(e);out[mod]={mode,prevented:e.defaultPrevented};}
+   const plain=new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true,cancelable:true});window.dispatchEvent(plain);out.plain={prevented:plain.defaultPrevented};return out;});
+  await page.waitForFunction(()=>mode==='play',null,{timeout:60000});
+  check('a modified R on the knockout screen is left to the browser; plain R retries',()=>assert.deepEqual(reload,{metaKey:{mode:'lost',prevented:false},ctrlKey:{mode:'lost',prevented:false},altKey:{mode:'lost',prevented:false},plain:{prevented:true}}));
+  await page.evaluate(()=>{mode='paused';});
+  // A phase-1 item is not left on screen, frozen and out of reach, through the stage shift or the knockout.
+  const stale=await page.evaluate(()=>{
+   const real=ArcadeBossSheets.drawPhasePowerups;let drawn=0;ArcadeBossSheets.drawPhasePowerups=(c,items,...rest)=>{if(items.pickups.length)drawn++;return real(c,items,...rest);};
+   try{godMode=true;begin(levelIndex,false,1,777);phasePowerupsState.items.plans.forEach(p=>p.at=0);player.hp=4;player.inv=0;
+    for(let i=0;i<400&&!phasePowerupsState.items.pickups.length;i++){inputFrame=NO_INPUT;update();}
+    const out={spawned:phasePowerupsState.items.pickups.length};render();out.before=drawn;
+    hitBoss({shape:'spark'},boss.hp);for(let i=0;i<20;i++){inputFrame=NO_INPUT;update();}drawn=0;render();out.shift={phaseShift:phaseShift>0,drawn};
+    const item=structuredClone(phasePowerupsState.items.pickups[0]);
+    godMode=true;begin(levelIndex,false,2,777);inputFrame=NO_INPUT;update();
+    for(let i=0;i<600&&!transition;i++){if(boss.hp>0)hitBoss({shape:'spark'},Math.max(1,boss.hp));inputFrame=NO_INPUT;update();}
+    phasePowerupsState.items.pickups.push({...item,spawnedAt:phasePowerupsState.tick,expiresAt:phasePowerupsState.tick+240});drawn=0;render();out.knockout={transition:transition>0,drawn};
+    return out;}finally{ArcadeBossSheets.drawPhasePowerups=real;mode='paused';}
+  });
+  // In the Rooftop chase a fall or a catch is named as such even while barrage missiles are on screen.
+  const chaseFall=await page.evaluate(()=>new Promise(done=>{const index=LEVELS.findIndex(l=>l.id===11);whenReady(index,()=>{
+   godMode=false;begin(index,false,1,777);const keep=densityShots;densityShots=[{x:0,y:0}];
+   const first=r=>failReport(r).split('\n')[0];
+   const out={fall:first('You fell.'),gap:first('You fell between the rooftops.'),caught:first('Goldie caught you.'),hit:first('Goldie wins this round.')};
+   densityShots=keep;godMode=true;begin(levelIndex,false,1,777);mode='paused';done(out);});}));
+  check('old-phase items are not drawn during the stage shift or the boss knockout',()=>assert.deepEqual(stale,{spawned:1,before:1,shift:{phaseShift:true,drawn:0},knockout:{transition:true,drawn:0}}));
+  check('a chase fall during a barrage names the fall',()=>assert.deepEqual(chaseFall,{fall:'You fell.',gap:'You fell between the rooftops.',caught:'Goldie caught you.',hit:'Knocked out by the missile barrage.'}));
   // In-game feedback window (feedback-link.js): feedbackPause/feedbackResume around every screen.
   const fb=await page.evaluate(()=>{
    const out={};godMode=true;begin(0,false,1,777);mode='play';for(let i=0;i<2000&&!densityShots.length;i++){inputFrame=NO_INPUT;update();}

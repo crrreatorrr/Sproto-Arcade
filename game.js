@@ -548,6 +548,7 @@ function sceneryTile([file,foot],width) {
 }
 
 function drawBackground(phaseTwo=boss?.phase===2) {
+  if (LEVELS[levelIndex].id===13) return RedkevGallery.draw(ctx,picture,camera,phaseTwo && mode!=='title' && mode!=='won');
   if (isCodebreak()) return drawCodebreakBackground(phaseTwo);
   if (isNaval() && ArcadeSpeedboat.drawOcean(ctx,picture,camera,phaseTwo)) return;
   if (mode!=='title' && mode!=='won' && phaseTwo) {
@@ -584,7 +585,7 @@ function drawBackground(phaseTwo=boss?.phase===2) {
 }
 
 function drawArenaMotion(phaseTwo) {
-  if (isNaval()) return;
+  if (isNaval() || LEVELS[levelIndex].id===13) return;
   if (phaseTwo) {
     drawPhaseTwoAtmosphere(ctx,mechanicsIndex(levelIndex),time);
   } else if (mechanicsIndex(levelIndex)===0) {
@@ -651,17 +652,29 @@ function announce(message, frames = 110) {
 // ---- Fail screen and first-run card (browser only; setOverlay is a stub in the server build).
 // What ended the run, how far it got, one tip, and what Retry does. Built from the state at the
 // moment of the knockout, so hurt() keeps its own strings and the simulation is untouched.
+const sweepAtlases={
+  2:{art:'art/gameplay/last-call-kaleidoscope.webp',tint:'#341c594d'},
+  4:{art:'art/gameplay/pumpkin-patch-eruption.webp',tint:'#42210870',pan:true},
+  5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
+  6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
+  8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true},
+  9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true}
+};
+const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',13:'Ink Flood'};
+const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
     ground:'Barrage tip: read the row. Chest-high rows: crouch. Floor rows: jump. Floor rows with missiles overhead: tap jump for a short hop. A dash also passes through.'},
-  ceilingSweep:()=>'Tip: the ceiling sweep cannot be dashed or out-jumped. Hold crouch ('+crouchPrompt()+') until it passes, or raise the shield ('+shieldPrompt()+').',
+  ceilingSweep:()=>'Tip: the '+sweepName()+' cannot be dashed or out-jumped. Hold crouch ('+crouchPrompt()+') until it passes, or raise the shield ('+shieldPrompt()+').',
   shieldPulse:()=>'Tip: only the shield stops a pulse. Press '+shieldPrompt()+' when the cue line says SHIELD NOW; the boss waits until your shield is ready.',
   shot:'Tip: a dash passes through shots and columns. Dash through what you cannot jump.'
 };
 function failReport(reason) {
   const lines=[];
   if (isChase()) {
-    lines.push(densityShots.length?'Knocked out by the missile barrage.':/wins this round/.test(reason)?'Knocked out by Goldie\'s '+CHASE_ATTACKS[boss.attackIndex].name.toLowerCase()+'.':reason);
+    // A fall or a catch names itself even while barrage missiles are still on screen.
+    const hit=/wins this round/.test(reason);
+    lines.push(hit&&densityShots.length?'Knocked out by the missile barrage.':hit?'Knocked out by Goldie\'s '+CHASE_ATTACKS[boss.attackIndex].name.toLowerCase()+'.':reason);
     lines.push('Rooftops crossed: '+Math.round(clamp((camera+player.x)/CHASE_FINISH,0,1)*100)+'%');
     lines.push(densityShots.length?FAIL_TIPS.barrage.ground:'Tip: hold jump for a long leap and tap it again in the air. A dash keeps its height across a gap.');
     lines.push('Retry restarts the chase.');
@@ -669,9 +682,10 @@ function failReport(reason) {
   }
   const climb=isCodebreak()&&boss.phase===1,barrage=densityShots.length>0;
   const fell=!/wins this round/.test(reason);
-  const cause=fell?reason:barrage?'Knocked out by the missile barrage.':
+  const barrageName=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1):'missile barrage';
+  const cause=fell?reason:barrage?'Knocked out by the '+barrageName+'.':
     isCodebreak()?'Knocked out by the Sheriff\'s '+attackForCodebreak().name.toLowerCase()+'.':
-    boss.move==='ceilingSweep'?'Caught standing under the ceiling sweep.':
+    boss.move==='ceilingSweep'?(sweepNames[LEVELS[levelIndex].id]?'Caught standing in the '+sweepName()+'.':'Caught standing under the ceiling sweep.'):
     boss.move==='shieldPulse'?'Hit by the shield pulse.':
     boss.move?'Knocked out during '+moveLabel(boss.move).split(' · ')[0]+'.':'Knocked out.';
   lines.push(cause);
@@ -700,7 +714,7 @@ function noTicketReason(checkpoint,god) {
   if (!window.ArcadeHub?.connected?.()) return '';
   if (god) return 'god mode was used';
   if (LEVELS[levelIndex].id===14) return 'the hub does not pay for Sprotel Bitcoin yet';
-  if (LEVELS[levelIndex].id===13) return 'the hub does not pay for Redkev\'s Marina yet';
+  if (LEVELS[levelIndex].id===13) return 'the hub does not pay for '+LEVELS[levelIndex].title+' yet';
   if (checkpoint) return 'it came after a phase-2 checkpoint retry, and only a full run pays';
   return '';
 }
@@ -725,7 +739,7 @@ function coachText() {
   return [
     (pad?'Move: left stick or D-pad  ·  Jump: ':'Move: ← →  ·  Jump: ')+controlPrompt('jump','Space','A')+', and again in the air  ·  Crouch: '+(pad?'stick down':crouchPrompt()),
     'Dash ('+controlPrompt('dash','Shift','B / RT')+') passes through shots, columns and missiles.',
-    'Shield ('+shieldPrompt()+') is the only answer to a SHIELD PULSE. Crouch or shield under a CEILING SWEEP.',
+    'Shield ('+shieldPrompt()+') is the only answer to a SHIELD PULSE. Crouch or shield under the '+sweepName().toUpperCase()+'.',
     'When the cue line says EXPOSED, jump into the ring for triple damage.',
     controlPrompt('missile','C','Y')+' and '+controlPrompt('bomb','V','RB')+' fire your two specials. In flight levels you fly in all four directions.',
     'Read the cue line under the boss bar: it names each attack and tells you when to act.'
@@ -1149,7 +1163,8 @@ function barrageLane() {
 function barrageCueText() {
   const lane=barrageLane();
   const hint=lane==='gap'?(isNaval()?'STEER THROUGH THE GAP':isFlying()?'FLY THROUGH THE GAP':'MOVE UNDER THE GAP'):lane==='crouch'?'CROUCH ('+crouchPrompt()+')':lane==='hop'?'SHORT HOP':lane==='jump'?'JUMP':'';
-  return 'MISSILE BARRAGE · GUNS OFFLINE'+(hint?' · '+hint:'');
+  const name=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1).toUpperCase():'MISSILE BARRAGE';
+  return name+' · GUNS OFFLINE'+(hint?' · '+hint:'');
 }
 // Called every tick by refreshHud: the barrage line while missiles fly, then "BARRAGE OVER" for 45 frames.
 function barrageCueLine() {
@@ -1161,7 +1176,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|SHIELD NOW|MISSILE BARRAGE)/.test(message));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1204,8 +1219,13 @@ function refreshHud() {
   const arenaTell=mechanicsIndex(levelIndex)!==7 && boss.hp && boss.move==='arenaHazard' && boss.age<=boss.tell;
   // One line at a time, mandatory mechanics first: the sweep needs a crouch or the shield for its
   // whole tell and strike, and nothing else answers it.
-  const message=ceilingSweepInProgress()?'CEILING SWEEP · '+(isNaval()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
+  if (sweepNames[LEVELS[levelIndex].id] && boss.move==='ceilingSweep' && boss.age<=boss.tell) {
+    setCue('');
+    return;
+  }
+  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isNaval()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
     charging?(shieldNow?'SHIELD NOW · '+shieldPrompt():'SHIELD PULSE CHARGING · GET READY TO SHIELD ('+shieldPrompt()+')'):
+    arenaTell&&LEVELS[levelIndex].id===13?'BRUSHSTROKE · WATCH THE MARKED LANE':
     arenaTell?(PHASE_TWO_HAZARDS[mechanicsIndex(levelIndex)]?.name??'Yacht cannon charging'):
     barrage?barrage:telling?moveLabel(boss.move):
     boss.hp && m && boss.age>boss.tell+m.active?(isFlying()?'EXPOSED  ·  Line up with the ring':'EXPOSED  ·  Jump to hit the weak spot'):'';
@@ -1331,6 +1351,9 @@ function pickupShieldBox(p){
 
 function drawLegacyPhasePowerups(){
   if(!phasePowerupsState||!player)return;
+  // The stage shift and the boss knockout end the phase: its items and pickup shield are gone
+  // (docs/PHASE-POWERUPS.md), so they are not left on screen frozen and out of reach.
+  if(phaseShift||transition)return;
   if(players){
     // Co-op: the items once, then each seat's own pickup shield and absorb flash.
     const draw=globalThis.ArcadeBossSheets?.drawPhasePowerups,items=phasePowerupsState.items,tick=phasePowerupsState.tick;
@@ -2084,7 +2107,7 @@ function enterPhaseTwo() {
     const hold=Math.max(0,boss.calm-Math.ceil(boss.tell/bossAttackRate(boss)));
     if (hold) { boss=saved;player=seat;boss.move=null;boss.hold=hold; }
   }
-  announce(isNaval()?'Storm Waters':PHASE_TWO_NAMES[mechanicsIndex(levelIndex)],PHASE_TWO_BANNER);
+  announce(isNaval()?'Storm Waters':LEVELS[levelIndex].id===13?'Crimson Rotunda':PHASE_TWO_NAMES[mechanicsIndex(levelIndex)],PHASE_TWO_BANNER);
 }
 // Entering phase 2 restores full hearts, as a phase-2 retry does, so being knocked out on purpose
 // is never the better play. In co-op every standing seat is refilled; a downed seat is stood up
@@ -2659,6 +2682,66 @@ function drawMecha(b) {
   ctx.restore();
 }
 
+// Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
+const sweepChargeMounts={
+  9:{art:'art/gameplay/broodwake-charge.webp',turn:-.12,mounts:[
+    [[94,213,101,219],[278,332,267,317],[96,403,66,395]],
+    [[296,171,300,154],[28,430,18,424],[305,398,277,381]]
+  ]},
+  8:{art:'art/gameplay/crownfall-charge.webp',turn:-.55,mounts:[
+    [[133,267,177,356],[182,354,304,307],[174,230,155,228]],
+    [[26,344,24,344],[307,151],[177,401,193,399]]
+  ]},
+  6:{art:'art/gameplay/circuit-relay-charge.webp',turn:.8,mounts:[
+    [[170,310,111,305],[288,77],[173,307,113,305]],
+    [[423,78,400,98],[40,278,65,278],[156,374,148,368]]
+  ]},
+  5:{art:'art/gameplay/neon-salvage-charge.webp',turn:1.25,mounts:[
+    [[35,222],[328,281],[405,82]],
+    [[139,198,61,198],[163,195],[159,325,72,325]]
+  ]},
+  4:{art:'art/gameplay/pumpkin-charge.webp',turn:-.24,mounts:[
+    [[140,374,80,301],[177,360,162,365],[132,442,86,351]],
+    [[148,389],[218,293],[157,407]]
+  ]},
+  2:{art:'art/gameplay/prism-charge.webp',turn:-.65,mounts:[
+    [[99,296],[122,291],[256,91]],
+    [[218,298,126,300],[203,300,78,291],[170,350]]
+  ]},
+  13:{art:'art/redkev-gallery/ink-charge.webp',turn:1.6,mounts:[
+    [[72,405],[277,460],[91,385]],
+    [[40,334],[41,335],[80,377]]
+  ]}
+};
+function drawSweepCharge(id,b,pose,sheetBox) {
+  const effect=sweepChargeMounts[id];
+  if (!effect || !b.hp || b.age>b.tell || phaseShift || densityShots.length) return;
+  const atlas=picture(effect.art);
+  if (!atlas.naturalWidth) return;
+  const phase=b.phase-1, row=Math.max(0,Math.min(2,pose.row-1));
+  const mount=effect.mounts[phase][row];
+  const [mx,my]=mount.length===2?mount:mount.slice(pose.column===0?0:2);
+  const sheets=globalThis.ArcadeBossSheets, box=sheets.legacyBox(id,phase,sheetBox);
+  const bounds=sheets.entry(id).phases[phase].bounds;
+  const point=spriteAtlasDestinationRect(bounds,[mx,my,6,6],box,false);
+  const progress=Math.min(1,b.age/b.tell);
+  const cell=atlas.naturalHeight, frames=atlas.naturalWidth/cell;
+  const sequence=progress*(frames-1), current=Math.floor(sequence), blend=sequence-current;
+  const size=Math.round(130+220*progress);
+  ctx.save();
+  ctx.translate(box.x+box.w/2+point.x,box.y+box.h/2+point.y);
+  ctx.rotate(effect.turn*progress);
+  ctx.imageSmoothingEnabled=false;
+  ctx.globalCompositeOperation='screen';
+  function glow(frame,alpha) {
+    ctx.globalAlpha=alpha;
+    ctx.drawImage(atlas,frame*cell,0,cell,cell,-size/2,-size/2,size,size);
+  }
+  glow(current,1-blend);
+  if (current+1<frames) glow(current+1,blend);
+  ctx.restore();
+}
+
 function renderBoss() {
   const b=boss,m=b.move && moves[b.move];
   const telling=m && b.age<b.tell && b.hp;
@@ -2741,6 +2824,7 @@ function renderBoss() {
   paintBoss(0);
   if (b.flash && b.hp) paintBoss(.38);
   ctx.restore();
+  if (b.move==='ceilingSweep') drawSweepCharge(id,b,sheetPose,sheetBox);
   if (exposed && b.hp && !densityShots.length) {
     ctx.strokeStyle='#ffe5a1';
     ctx.lineWidth=3;
@@ -2851,6 +2935,11 @@ function drawVaultCannon() {
   if (mechanicsIndex(levelIndex)!==0 || boss.phase!==2) return;
   const y=vaultBeam?.y ?? arenaLaserY();
   const firing=Boolean(vaultBeam);
+  if(LEVELS[levelIndex].id===13){
+    const charge=boss.hp&&boss.move==='arenaHazard'&&boss.age<=boss.tell&&!firing?clamp(boss.age/boss.tell,0,1):0;
+    if(globalThis.ArcadeBossSheets?.drawGalleryBrush(ctx,VAULT_MUZZLE,y,firing?vaultBeamFront(vaultBeam):null,charge,time,
+      firing?clamp((VAULT_BEAM_LIFE-vaultBeam.age)/8,0,1):1))return;
+  }
   ctx.save();
   ctx.imageSmoothingEnabled=false;
   if (vaultBeam) {
@@ -2878,7 +2967,45 @@ function drawVaultCannon() {
   ctx.restore();
 }
 
+function drawSweepAtlas(ctx, atlas, width, height, elapsed, duration, style) {
+  const progress=elapsed/(duration-1);
+  ctx.save();
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle=style.tint;
+  ctx.fillRect(0,0,width,height);
+  if (atlas.naturalWidth) {
+    ctx.globalCompositeOperation='screen';
+    const sh=atlas.naturalHeight/2, sw=2*sh, columns=atlas.naturalWidth/sw;
+    const frames=columns*2, exposure=progress*(frames-1);
+    const frame=Math.floor(exposure), mix=exposure-frame;
+    const inset=style.pan?Math.round(sw*.08):Math.round(18*Math.sin(progress*Math.PI));
+    const pan=style.pan?Math.round(2*inset*progress):inset*2;
+    // Pan through traveling waves or zoom around the projector as its beam splits.
+    function project(index, alpha) {
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(atlas,index%columns*sw+pan,Math.floor(index/columns)*sh+inset,
+        sw-2*inset,sh-2*inset,0,0,width,height);
+    }
+    project(frame,.86*(1-mix));
+    if (frame+1<frames) project(frame+1,.86*mix);
+  }
+  ctx.restore();
+}
+
 function drawCeilingSweep() {
+  const id=LEVELS[levelIndex].id;
+  if (sweepNames[id]) {
+    // advanceBossMove increments age after applying the strike for the current tick.
+    const elapsed=boss.age-boss.tell-1, duration=moves.ceilingSweep.active;
+    if (boss.hp && boss.move==='ceilingSweep' && elapsed>=0 && elapsed<duration) {
+      if (id===13) RedkevGallery.drawInkFlood(ctx,picture,W,SWEEP_EDGE,elapsed,duration);
+      else {
+        const style=sweepAtlases[id];
+        drawSweepAtlas(ctx,picture(style.art),W,SWEEP_EDGE,elapsed,duration,style);
+      }
+    }
+    return;
+  }
   if (!ceilingSweepInProgress()) return;
   const elapsed=boss.age-boss.tell;
   // The band lowers through the whole tell (it used to appear for the last 36 frames only), so the
@@ -3349,7 +3476,8 @@ function returnToTitle(){
 }
 
 window.addEventListener('keydown',e=>{
-  if(e.code==='KeyR'&&mode==='lost'&&!e.repeat){e.preventDefault();retryCurrentPhase();return;}
+  // Cmd/Ctrl+R stays the browser's reload rather than a retry.
+  if(e.code==='KeyR'&&mode==='lost'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();retryCurrentPhase();return;}
   if (e.code==='Digit9' || e.code==='Numpad9') {
     // Online co-op is lockstep: god mode on one peer would desync the match.
     if (coopConfig?.kind==='online') return;
@@ -3597,7 +3725,9 @@ function coreAssets() {
 // by mechanics index), the flying saucer and Mudline mecha, and Goldie's jetpack in the chase.
 // These used to sit in coreAssets, so every Start waited for all of them.
 function stageAssets(index) {
+  if (LEVELS[index].id===13) return [...RedkevGallery.assets,RedkevGallery.inkFlood,sweepChargeMounts[13].art].map(picture);
   const images=[], m=mechanicsIndex(index), level=LEVELS[index], base=LEVELS[m];
+  if (sweepAtlases[level.id]) images.push(picture(sweepAtlases[level.id].art),picture(sweepChargeMounts[level.id].art));
   const flies=Boolean(level.naval||level.flight||base?.naval||base?.flight);
   for (let i=0;i<4;i++) {
     if (m<3) images.push(backdropFrame(m,i));
@@ -3624,8 +3754,8 @@ function stageAssets(index) {
 
 function levelAssets(index) {
   const level=LEVELS[index];
-  const images=level.naval?ArcadeSpeedboat.assets.map(picture):[loopPanels(index)[0],...(GENERATED_LOOPS[mechanicsIndex(index)]?.panels.slice(1,3)??[])].map(([file])=>picture('art/'+file));
-  if (!level.naval&&STATIC_ARENAS[mechanicsIndex(index)]) images.push(picture('art/'+STATIC_ARENAS[mechanicsIndex(index)][0]));
+  const images=level.id===13?[]:level.naval?ArcadeSpeedboat.assets.map(picture):[loopPanels(index)[0],...(GENERATED_LOOPS[mechanicsIndex(index)]?.panels.slice(1,3)??[])].map(([file])=>picture('art/'+file));
+  if (level.id!==13&&!level.naval&&STATIC_ARENAS[mechanicsIndex(index)]) images.push(picture('art/'+STATIC_ARENAS[mechanicsIndex(index)][0]));
   // The fallback boss frames are drawn only when ArcadeBossSheets cannot draw the stage, and
   // Start already waits for the sheets (bossArtReady), so they load only without the renderer.
   const sheets=globalThis.ArcadeBossSheets;

@@ -360,7 +360,10 @@
   function onKeyDown(e) {
     if (!e.isTrusted) return;
     if (capture) { onCaptureKey(e); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || editable(e.target) || feedbackOpen() || panelOpen()) return;
+    // A chord (Ctrl+J) is never translated, but a bound Ctrl or Alt key itself must be: its own
+    // keydown already reports ctrlKey/altKey, which used to drop every press of it.
+    const chord = (e.ctrlKey && !/^Control(Left|Right)$/.test(e.code)) || e.metaKey || (e.altKey && !/^Alt(Left|Right)$/.test(e.code));
+    if (chord || editable(e.target) || feedbackOpen() || panelOpen()) return;
     if (allDefault(state, profileName)) return;
     const canonical = translate(state, profileName, e.code);
     if (canonical === null) return;

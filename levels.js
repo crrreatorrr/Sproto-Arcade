@@ -64,7 +64,7 @@ const LEVELS = [
   },
   {title:"Rooftop Breakaway",id:11,chase:true},
   {title:"Codebreak Ascent",id:12,codebreak:true,art:"art/codebreak/shaft.webp",foot:.84},
-  {title:"Redkev's Marina",id:13,mechanics:1,art:"art/level-01.jpg",foot:.913},
+  {title:"Red Kev's Gallery",id:13,mechanics:1,art:"art/redkev-gallery/01-painting-salon.webp",foot:604/720},
   {title:"Sprotel Bitcoin",id:14,mechanics:2,densityBarrage:false,art:"art/level-02.jpg",foot:.801}
 ];
 const NAVAL_WEAPONS = {
@@ -148,7 +148,7 @@ const BOSS_SIGNATURES = [
   ['frostRotor','meteorFall'], ['prismRicochet','hourglassDrop']
 ];
 
-// Redkev (level id 13, played second) keeps Tidebreak Marina's arena, backgrounds, health,
+// Redkev (level id 13, played second) keeps Tidebreak Marina's ground mechanics, health,
 // shot speed and yacht cannon, but not Fat Head Dave's kit (plan item D5, owner sign-off
 // 2026-11-11): his own attack order per health section, two signatures no other ground boss
 // uses, and a slightly faster move clock. All of it is existing moves and existing art.
