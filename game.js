@@ -200,7 +200,7 @@ for (const [name,attack] of Object.entries(MOONKEEP_ATTACKS)) {
 const MAX_HP=5, PHASE_ONE_HEALTH=1065;
 // Rules replaced by owner-approved changes keep their old form behind these constants, so the
 // archived replays in qa/golden-disabled still run (qa/server-sim-goldens.mjs sets them true).
-const HISTORICAL_MUDLINE_ROTATION=false;
+const HISTORICAL_SAUCER_ROTATIONS=false;
 const HISTORICAL_SPROTEL_ROTATION=false;
 const HISTORICAL_PHASE_SPLIT=false;
 const HISTORICAL_TELLS=false;
@@ -661,12 +661,13 @@ const sweepAtlases={
   4:{art:'art/gameplay/pumpkin-patch-eruption.webp',tint:'#42210870',pan:true},
   5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
   6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
+  7:{art:'art/gameplay/moon-eclipse.webp',tint:'#30274d70',pan:true},
   8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true},
   9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true},
   10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true},
   14:{art:'art/gameplay/last-call-overflow.webp',tint:'#492b2470',pan:true}
 };
-const sweepNames={1:'Breakwater Broadside',2:'Last Call Kaleidoscope',3:'Dredge Surge',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood',14:'Last Call Overflow'};
+const sweepNames={1:'Breakwater Broadside',2:'Last Call Kaleidoscope',3:'Dredge Surge',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',7:'Eclipse Breath',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood',14:'Last Call Overflow'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -691,7 +692,7 @@ function failReport(reason) {
   const barrageName=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1):'missile barrage';
   const cause=fell?reason:barrage?'Knocked out by the '+barrageName+'.':
     isCodebreak()?'Knocked out by the Sheriff\'s '+attackForCodebreak().name.toLowerCase()+'.':
-    boss.move==='ceilingSweep'&&LEVELS[levelIndex].id===3?'Caught flying too high in the Dredge Surge.':
+    boss.move==='ceilingSweep'&&isFlying()&&!isNaval()?'Caught flying too high during '+sweepName()+'.':
     boss.move==='ceilingSweep'?(sweepNames[LEVELS[levelIndex].id]?'Caught standing in the '+sweepName()+'.':'Caught standing under the ceiling sweep.'):
     boss.move==='shieldPulse'?'Hit by the shield pulse.':
     boss.move?'Knocked out during '+moveLabel(boss.move).split(' · ')[0]+'.':'Knocked out.';
@@ -1181,7 +1182,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|BREAKWATER BROADSIDE|INK FLOOD|LAST CALL KALEIDOSCOPE|LAST CALL OVERFLOW|DREDGE SURGE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|BREAKWATER BROADSIDE|INK FLOOD|LAST CALL KALEIDOSCOPE|LAST CALL OVERFLOW|DREDGE SURGE|ECLIPSE BREATH|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1596,7 +1597,7 @@ function ceilingSweepInProgress() {
 
 function prepareCeilingSweep(b,rate) {
   // A saucer at the ceiling needs 45 ticks to reach the safe lane at normal speed.
-  const windup=LEVELS[levelIndex].id===3?100:moves.ceilingSweep.tell;
+  const windup=isFlying()&&!isNaval()?100:moves.ceilingSweep.tell;
   b.tell=Math.ceil(windup*rate);
   b.sweepDescent=Math.ceil(SWEEP_DESCENT_FRAMES*rate);
   b.sweepHit=false;
@@ -1641,7 +1642,7 @@ function startMove() {
     order.splice(order.indexOf(signature),1);
     order.unshift(signature);
   }
-  if (!flight || (LEVELS[levelIndex].id===3 && !HISTORICAL_MUDLINE_ROTATION)) order.splice(1,0,'ceilingSweep');
+  if (!flight || !HISTORICAL_SAUCER_ROTATIONS) order.splice(1,0,'ceilingSweep');
   if (flight && b.phase===2) order.splice(2,0,'arenaHazard');
   // With two seats the pulse waits until every standing seat's shield can answer it.
   const shieldReady=players?standingSeats().every(p=>p.shieldWait<=shieldPulseWindup()-30):player.shieldWait<=shieldPulseWindup()-30;
@@ -2695,6 +2696,9 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  7:{art:'art/gameplay/moon-charge.webp',turn:-.35,
+    // The three breath poses show the jaw collecting light, then opening to release.
+    mounts:[[[84,268],[81,266],[78,266]],[[60,317],[62,318],[62,318]]]},
   3:{art:'art/gameplay/dredge-charge.webp',turn:-.45,mounts:[
     [[164,317,158,314],[166,481],[143,359,148,361]],
     [[192,263],[187,321],[187,321]]
@@ -2748,6 +2752,12 @@ function drawSweepCharge(id,b,pose,sheetBox) {
   const atlas=picture(effect.art);
   if (!atlas.naturalWidth) return;
   const progress=Math.min(1,b.age/b.tell);
+  if (id===7) {
+    const point=effect.mounts[b.phase-1][pose.column];
+    const [x,y]=globalThis.ArcadeBossSheets.dragonMountPoint(b,b.phase-1,time,sheetBox,point);
+    drawMuzzleGlow(atlas,x,y,Math.round(130+220*progress),progress,effect.turn);
+    return;
+  }
   if (id===14) {
     const box=sprotelLegacyBox(b.phase-1,sheetBox);
     const animation=globalThis.ArcadeBossSheets.entry(id).phaseAnimations[b.phase-1][pose.animation];
@@ -2849,7 +2859,7 @@ function renderBoss() {
     ctx.restore();
     return;
   }
-  const variant=id===7?combatWeaponVariant():sheets?.legacyVariant(b);
+  const variant=id===7?(b.move==='ceilingSweep'?0:combatWeaponVariant()):sheets?.legacyVariant(b);
   const poseMove=id===14 && b.move==='ceilingSweep'?(b.phase===1?'sprotelDrinks':'sprotelCocktailCannon'):b.move;
   const defaultPose=sheets?.legacyPose(poseMove,b.age,b.tell,m?.active||0,time,variant)??{row:0,column:0};
   const sheetPose=id===14?defaultPose:(densityShots.length&&sheets?.barragePose(densityShots,time,true))||
@@ -3040,7 +3050,7 @@ function drawSweepAtlas(ctx, atlas, width, height, elapsed, duration, style) {
 function drawCeilingSweep() {
   const id=LEVELS[levelIndex].id;
   // A barrage may freeze the move clock on the surge's final displayed frame.
-  if (id===3 && densityShots.length) return;
+  if ((id===3 || id===7) && densityShots.length) return;
   if (sweepNames[id]) {
     // advanceBossMove increments age after applying the strike for the current tick.
     const elapsed=boss.age-boss.tell-1, duration=moves.ceilingSweep.active;

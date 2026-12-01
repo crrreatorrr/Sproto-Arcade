@@ -260,6 +260,7 @@ machine and far longer on a shared one; one process per level runs them side by 
 | 2026-12-01 | `6ea85e136afcf1a7` | Bitcoin Sheriff’s horizontal heat laser fills the area above crouch height for 24 ticks. The lower edge follows the scrolling platform during the climb, and jumping or dashing leaves the player exposed. Historical replay checks retain the original torso lock. |
 | 2026-12-01 | `ddb33088e81008b0` | Sprotel Bitcoin adds Last Call Overflow to both campaign phases. The other thirteen clear inputs replay identically. The stage 14 bot earned a new clear in 4,796 ticks. |
 | 2026-12-01 | `f3730c20c6e85775` | Crapto adds Dredge Surge to both Mudline flight rotations. The saucer can descend below the surge during the 100-tick windup. The pump pauses its automatic rockets for this move. |
+| 2026-12-01 | `65d224eaeb5184e2` | Big Swole adds Eclipse Breath to both Moonkeep flight rotations. The jet can dive below the moonfire during the 100-tick windup. |
 
 Moonkeep (level 7) now uses user-authorized UFO flight and vertical dragon patrols.
 Its production clear is earned again with the flight controller. Historical

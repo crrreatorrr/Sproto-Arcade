@@ -723,6 +723,7 @@
   }
   function releasePose(owner,phase,tick,fallback){
     if(owner?.id==='sprotel')return undefined;
+    if(owner?.id==='bigswole'&&owner.move==='ceilingSweep')return fallback;
     const queue=launches.get(owner)||[];
     const latest=queue.findLast(event=>event.phase===phase&&event.pose!==false&&tick>=event.tick&&tick-event.tick<6);
     if(!latest)return fallback;
@@ -800,15 +801,23 @@
     masks.set(row,alpha);
     return alpha;
   }
-  function drawDragonRelease(ctx,pose,box,destination,flight,owner){
+  function pitchedDragonPoint(box,destination,flight,mx,my){
     const [px,py]=dragonPivot(destination,flight.phase);
     const cos=Math.cos(flight.pitch),sin=Math.sin(flight.pitch);
-    const cx=box.x+box.w/2,cy=box.y+box.h/2;
+    return [box.x+box.w/2+px+(mx-px)*cos-(my-py)*sin,
+      box.y+box.h/2+py+(mx-px)*sin+(my-py)*cos];
+  }
+  function dragonMountPoint(owner,phase,tick,sheetBox,point){
+    const box=legacyBox(7,phase,sheetBox),crop=manifest[7].phases[phase].bounds;
+    const d=spriteAtlasDestinationRect(crop,crop,box,false);
+    const mx=d.x+Math.round((point[0]-crop[0])*d.w/crop[2]);
+    const my=d.y+Math.round((point[1]-crop[1])*d.h/crop[3]);
+    return pitchedDragonPoint(box,d,dragonFlight(owner,phase,tick,box.y),mx,my);
+  }
+  function drawDragonRelease(ctx,pose,box,destination,flight,owner){
     for(const shot of launches.get(owner)||[]){
       if(!shot.dragonMount||shot.tick!==pose.release.tick||shot.phase!==flight.phase)continue;
-      const [mx,my]=shot.dragonMount;
-      const x=cx+px+(mx-px)*cos-(my-py)*sin;
-      const y=cy+py+(mx-px)*sin+(my-py)*cos;
+      const [x,y]=pitchedDragonPoint(box,destination,flight,...shot.dragonMount);
       const length=Math.hypot(shot.x-x,shot.y-y);
       if(length<3||length>80)continue;
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(shot.y-y,shot.x-x));
@@ -1128,5 +1137,5 @@
     stageLoads.set(key,loading);return loading;
   }
   function loadEverything(){return Promise.all(Object.keys(manifest).map(preloadStage));}
-  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawGalleryBrush,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,preloadStage,loadEverything};
+  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,dragonMountPoint,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawGalleryBrush,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,preloadStage,loadEverything};
 })(globalThis);

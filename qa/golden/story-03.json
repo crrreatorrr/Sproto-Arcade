@@ -2,7 +2,7 @@
  "level": 3,
  "title": "Mudline Trenches",
  "bossId": "crapto",
- "source": "tools/story-bot.mjs",
+ "source": "tools/refresh-story-goldens.mjs; existing story-bot inputs fully replayed on current simulation",
  "expect": {
   "ok": true,
   "kind": "boss",
@@ -14,7 +14,7 @@
  },
  "log": {
   "schema": 1,
-  "simVersion": "f3730c20c6e85775",
+  "simVersion": "65d224eaeb5184e2",
   "seed": 24303,
   "rules": {
    "mode": "story",
@@ -30,7 +30,8 @@
    "kind": "boss",
    "stage": 3,
    "bossId": "crapto",
-   "ticks": 8112
+   "ticks": 8112,
+   "endHash": "548fa2a826da951e"
   },
   "godMode": false
  }

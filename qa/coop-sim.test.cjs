@@ -125,12 +125,12 @@ function edit(sim,fn){
   pass('a seat downed mid-air lands');
 }
 
-// Mudline's Dredge Surge hits each saucer independently. Its bottom edge is y=513
+// Dredge Surge and Eclipse Breath hit each saucer independently. The bottom edge is y=513
 // and each saucer extends 31 pixels above its center.
 {
   const sim=peer();
-  for(const phase of [1,2])for(const heights of [[543,544],[544,543]]){
-    assert.ok(sim.coop.start(3,['rivet','sproto763'],222));
+  for(const stage of [3,7])for(const phase of [1,2])for(const heights of [[543,544],[544,543]]){
+    assert.ok(sim.coop.start(stage,['rivet','sproto763'],222));
     edit(sim,(state,obj)=>{
       const boss=obj(state.get('boss'));
       boss.set('phase',phase);boss.set('move','ceilingSweep');boss.set('tell',100);boss.set('age',99);
@@ -139,9 +139,9 @@ function edit(sim,fn){
     });
     for(let tick=0;tick<55;tick++)sim.coop.step(0,0);
     assert.deepEqual(Array.from(sim.coop.state().seats,p=>p.hp),heights.map(y=>y===543?4:5),
-      'one heart above the surge edge, no damage below it, phase '+phase);
+      'one heart above the edge, no damage below it, stage '+stage+' phase '+phase);
   }
-  pass('Dredge Surge checks the boundary independently for both seats in both phases');
+  pass('Dredge Surge and Eclipse Breath check each seat independently in both phases');
 }
 
 // 5. Duration parity of the 1.80x health: the same inputs (a solo golden's) drive one seat
