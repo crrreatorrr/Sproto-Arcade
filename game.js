@@ -653,9 +653,12 @@ const sweepAtlases={
   2:{art:'art/gameplay/last-call-kaleidoscope.webp',tint:'#341c594d'},
   4:{art:'art/gameplay/pumpkin-patch-eruption.webp',tint:'#42210870',pan:true},
   5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
-  6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true}
+  6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
+  8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true},
+  9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true},
+  10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true}
 };
-const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',13:'Ink Flood'};
+const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -1158,7 +1161,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -2664,6 +2667,18 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  10:{art:'art/gameplay/showroom-charge.webp',turn:.35,mounts:[
+    [[57,425,44,423],[197,346,180,336],[305,435,281,428]],
+    [[57,271,36,254],[159,269,135,262],[138,473,69,389]]
+  ]},
+  9:{art:'art/gameplay/broodwake-charge.webp',turn:-.12,mounts:[
+    [[94,213,101,219],[278,332,267,317],[96,403,66,395]],
+    [[296,171,300,154],[28,430,18,424],[305,398,277,381]]
+  ]},
+  8:{art:'art/gameplay/crownfall-charge.webp',turn:-.55,mounts:[
+    [[133,267,177,356],[182,354,304,307],[174,230,155,228]],
+    [[26,344,24,344],[307,151],[177,401,193,399]]
+  ]},
   6:{art:'art/gameplay/circuit-relay-charge.webp',turn:.8,mounts:[
     [[170,310,111,305],[288,77],[173,307,113,305]],
     [[423,78,400,98],[40,278,65,278],[156,374,148,368]]
