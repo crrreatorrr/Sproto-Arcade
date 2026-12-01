@@ -78,6 +78,34 @@ async function setup(opts={},inputs=goldenInput){
     assert.equal(Net.unavailableMessage(Object.assign(Error('Too many rooms. Try again in a minute.'),{code:'rate_limited'})),'Too many rooms. Try again in a minute.','a hub rate limit shows the hub text');
     pass('rate_limited shows the hub message');
   }
+  // Leave while Create or Join is still connecting: the socket that arrives afterwards is left at
+  // once. Before, it said HELLO and pinged from a session the page had dropped (a ghost seat that
+  // could start a match, load a level and settle Tickets for a player who had left).
+  {
+    const relay=createRelay();
+    for(const how of ['create','join']){
+      if(how==='join'){const host=client(relay,'olga',()=>0);await host.session.create();var roomCode=host.session.state.code;}
+      const base=relay.transport('pat-'+how),sent=[],left=[];let release,joinCalls=0;
+      const gate=new Promise(r=>{release=r;});
+      const transport={rpc:base.rpc,async join(id){joinCalls++;await gate;const m=await base.join(id);return {...m,send:(op,p)=>{sent.push(op);m.send(op,p);},leave:()=>{left.push(id);m.leave();}};}};
+      let started=0,pings=0;
+      const timers={setInterval:()=>{pings++;return 1;},clearInterval:()=>{}};
+      const s=Net.createSession({transport,timers,now:()=>relay.clock,hooks:{level:()=>1,pilot:()=>'rivet',start:()=>{started++;return new Promise(()=>{});}}});
+      const pending=how==='create'?s.create():s.join(roomCode);
+      for(let i=0;i<50&&!joinCalls;i++)await null;
+      assert.equal(joinCalls,1,how+': the socket join is in flight');
+      s.close();
+      release();
+      await pending.catch(()=>{});
+      await run(relay,[],10);
+      assert.deepEqual(sent,[],how+': a session left before its socket joined sends nothing (no HELLO, no PING)');
+      assert.equal(pings,0,how+': no ping timer starts');
+      assert.equal(left.length,1,how+': the late socket leaves the match');
+      assert.equal(started,0,how+': no level loads');
+      assert.notEqual(s.state.phase,'lobby',how+': the session does not reopen the lobby');
+    }
+    pass('leaving during Create/Join leaves no ghost seat');
+  }
   // Joining by code takes the room's level: HELLO leaves level out, so a joiner whose title card
   // is on another level is not cancelled with level_mismatch (the hub's onHello rule).
   {
