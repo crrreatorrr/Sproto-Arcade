@@ -10,9 +10,9 @@ vm.runInContext(fs.readFileSync(path.join(root, 'story-progress.js'), 'utf8'), c
 const P = ctx.ArcadeProgress;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
-assert.deepEqual(plain(P.normalize(null)), { v: 1, cleared: [], unlocked: [], updatedAt: 0 });
-assert.deepEqual(plain(P.normalize({ cleared: [3, 3, -1, 14, 1.5, 'x', 0], unlocked: ['morelight', 'rivet', 'nope', 'morelight'], updatedAt: 5 })),
-  { v: 1, cleared: [0, 3], unlocked: ['morelight'], updatedAt: 5 });
+assert.deepEqual(plain(P.normalize(null)), { v: 2, cleared: [], unlocked: [], updatedAt: 0 });
+assert.deepEqual(plain(P.normalize({ v: 1, cleared: [3, 3, -1, 14, 1.5, 'x', 0], unlocked: ['morelight', 'rivet', 'nope', 'morelight'], updatedAt: 5 })),
+  { v: 2, cleared: [0, 3], unlocked: ['morelight'], updatedAt: 5 });
 
 // The first clear records level 0 and opens nothing; level 2 (index 1) opens Morelight.
 let r = P.recordClear(P.empty(), 0, 10);
@@ -38,7 +38,7 @@ assert.equal(Object.keys(P.UNLOCKS).length, 4, 'ten of fourteen Sprotos stay ope
 // Merge is a union and never loses progress.
 const a = { cleared: [0, 1], unlocked: ['morelight'], updatedAt: 5 };
 const b = { cleared: [4], unlocked: ['sproto831'], updatedAt: 9 };
-assert.deepEqual(plain(P.merge(a, b)), { v: 1, cleared: [0, 1, 4], unlocked: ['morelight', 'sproto831'], updatedAt: 9 });
+assert.deepEqual(plain(P.merge(a, b)), { v: 2, cleared: [0, 1, 4], unlocked: ['morelight', 'sproto831'], updatedAt: 9 });
 assert.deepEqual(plain(P.merge(a, null)), plain(P.normalize(a)));
 assert.equal(P.same(a, { cleared: [1, 0], unlocked: ['morelight'] }), true);
 assert.equal(P.same(a, b), false);
@@ -70,4 +70,38 @@ assert.deepEqual(plain(P.recordClear(P.empty(),12,10).save.cleared),[12], 'new I
   assert.equal(P.same(coop.save, solo), false);
   assert.equal(P.normalize({ coopBest: { 0: { ticks: -1, hits: 0, rank: 'S' } } }).coopBest, undefined, 'junk co-op entries are dropped');
   console.log(JSON.stringify({ status: 'passed', kind: 'story-progress-coop-best' }));
+}
+
+// Revision 2: story flags and relics. A v:1 save still loads. Redkev never gets a remote part.
+{
+  const legacy = { v: 1, cleared: [0, 12], unlocked: [], updatedAt: 4 };
+  const loaded = P.normalize(legacy);
+  assert.equal(loaded.v, 2);
+  assert.deepEqual(plain(loaded.cleared), [0, 12]);
+  assert.equal(loaded.story, undefined, 'an old save has no story block');
+  const woke = P.recordStory(loaded, { flags: { woke_dave: true, woke_redkev: true, remote_part_dave: true, continues: 2 }, relics: ['breakwater_coin'] }, 8);
+  assert.equal(woke.story.flags.woke_dave, true);
+  assert.equal(woke.story.flags.woke_redkev, true);
+  assert.equal(woke.story.flags.remote_part_dave, true);
+  assert.equal(woke.story.flags.remote_part_redkev, undefined);
+  assert.deepEqual(plain(woke.story.relics), ['breakwater_coin']);
+  assert.equal(woke.updatedAt, 8);
+  assert.deepEqual(plain(woke.cleared), [0, 12], 'story does not touch clears');
+  const junk = P.recordStory(woke, { flags: { made_up: true, continues: -3 }, relics: ['not_a_relic', 'the_remote'] }, 9);
+  assert.equal(junk.story.flags.made_up, undefined);
+  assert.equal(junk.story.flags.continues, 2, 'a bad continue count does not replace the stored one');
+  assert.deepEqual(plain(junk.story.relics), ['breakwater_coin', 'the_remote']);
+  const other = P.recordStory(P.empty(), { flags: { opening_seen: true, continues: 5, channel_changed: true }, relics: ['prism_fragment'], lastIntro: { dave: 2, nope: 9 } }, 3);
+  const merged = P.merge(junk, other.save ?? other);
+  assert.equal(merged.story.flags.opening_seen, true);
+  assert.equal(merged.story.flags.woke_dave, true);
+  assert.equal(merged.story.flags.continues, 5, 'continues keeps the higher count');
+  assert.deepEqual(plain(merged.story.relics), ['breakwater_coin', 'prism_fragment', 'the_remote']);
+  assert.equal(merged.story.lastIntro.dave, 2);
+  assert.equal(merged.story.lastIntro.nope, undefined);
+  assert.equal(P.same(junk, woke), false);
+  assert.equal(P.same(P.merge(legacy, junk), P.merge(junk, legacy)), true);
+  const again = P.recordStory(junk, { flags: { woke_dave: true } }, 1);
+  assert.equal(again.updatedAt, junk.updatedAt, 'a flag already set does not bump the save');
+  console.log(JSON.stringify({ status: 'passed', kind: 'story-progress-revision-2' }));
 }
