@@ -29,7 +29,7 @@ const root=path.resolve(__dirname,'../..');
 
   // Bests: an old save loads, a full clear writes one, a worse run leaves it, merge keeps the better.
   const old={v:1,cleared:[0,3],unlocked:['morelight'],updatedAt:5};
-  assert.deepEqual(plain(P.normalize(old)),old,'a save without bests is unchanged and gains no key');
+  assert.deepEqual(plain(P.normalize(old)),{v:2,cleared:[0,3],unlocked:['morelight'],updatedAt:5},'a v1 save loads, gains no story key, and is written as revision 2');
   let r=P.recordBest(old,0,{ticks:9000,hits:1,rank:'A'},10);
   assert.equal(r.improved,true);assert.deepEqual(plain(r.save.best),{0:{ticks:9000,hits:1,rank:'A'}});assert.equal(r.save.updatedAt,10);
   assert.deepEqual(plain(r.save.cleared),[0,3],'recording a best changes nothing else');
@@ -49,7 +49,7 @@ const root=path.resolve(__dirname,'../..');
   assert.deepEqual(plain(merged.cleared),[0,3]);
   assert.equal(P.same(merged,P.merge(merged,old)),true);
   assert.equal(P.same(merged,old),false,'a new best makes the saves differ, so it reaches the cloud save');
-  assert.deepEqual(plain(P.normalize({best:{0:{ticks:1.5,hits:0,rank:'S'},1:{ticks:5,hits:0,rank:'Z'},2:'x',99:{ticks:5,hits:0,rank:'S'}}})),{v:1,cleared:[],unlocked:[],updatedAt:0},'junk bests are dropped');
+  assert.deepEqual(plain(P.normalize({best:{0:{ticks:1.5,hits:0,rank:'S'},1:{ticks:5,hits:0,rank:'Z'},2:'x',99:{ticks:5,hits:0,rank:'S'}}})),{v:2,cleared:[],unlocked:[],updatedAt:0},'junk bests are dropped');
   const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
   P.store(storage,merged);assert.deepEqual(plain(P.load(storage)),plain(merged),'bests survive a storage round trip');
   console.log('PASS story-par.js matches the 14 goldens; S/A/B/C rank rules; best-time record, merge, old-save and junk handling');

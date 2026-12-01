@@ -504,9 +504,10 @@ function clearCoopLevel(){
     (online?'\nRewards: waiting for the hub to settle the match…':'\nLocal 2P clears save progress but earn no Tickets.');
   const next=nextCampaignLevel(levelIndex);
   if (online) setOverlay('won','Co-op clear',LEVELS[levelIndex].title,line,'Main menu');
-  else if (next<0) { levelSelect.value=String(replayLevel); setOverlay('won','Campaign clear','That’s all, Sprotos!',line,'Play again'); }
+  else if (next<0) { levelSelect.value=String(replayLevel); setOverlay('won','Campaign clear','CHANNEL CHANGED.',line+'\nThe vault wasn\'t a room. It was the way out.','Play again'); }
   else setOverlay('clear','Level clear',LEVELS[levelIndex].title,line+'\nNext up: '+LEVELS[next].title,'Next level');
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
+  if (!online) window.ArcadeDialogue?.onClear?.({index:levelIndex,checkpoint:phaseCheckpointRun,paysTickets:false,opened,won:next<0});
   if(!online)paintLevelSelect();
 }
 let mode = 'loading', player, boss, bullets, sparks, impacts, hazards, camera, time, banner, audio, transition, shake, levelIndex, phaseShift, vaultBeam;
@@ -643,6 +644,8 @@ function announce(message, frames = 110) {
   banner = frames;
   ui.notice.textContent = message;
   ui.notice.hidden = false;
+  // Spoken line under the banner. Does not change banner length (replay state).
+  window.ArcadeDialogue?.onAnnounce?.(message);
 }
 
 // ---- Fail screen and first-run card (browser only; setOverlay is a stub in the server build).
@@ -757,6 +760,8 @@ function setOverlay(next, label, title, description, button) {
   ui.description.textContent = description;
   ui.start.textContent = button;
   if (!overlay.hidden) ui.start.focus();
+  window.ArcadeDialogue?.onMode?.(next);
+  if (next==='lost') window.ArcadeDialogue?.onKnockout?.(label, ui.description.textContent);
 }
 
 function showLevelControls() {
@@ -800,6 +805,7 @@ function begin(index = firstLevel, carryShield = false, checkpointPhase = 1, see
   // Co-op runs keep no solo replay log: the hub settles online co-op from the match itself.
   replayRecorder=phaseCheckpointRun||players?null:window.ArcadeReplay?.recorder({simVersion:window.ARCADE_SIM_VERSION,seed,level:LEVELS[index].id,pilot:selectedSproto.id,shieldWait})??null;
   if(typeof storyRunStart==='function')storyRunStart();
+  window.ArcadeDialogue?.onRunStart?.(index);
   refreshHud();
   prefetchLevel(index);
   if(nextCampaignLevel(index)>=0)prefetchLevel(nextCampaignLevel(index));
@@ -1074,14 +1080,22 @@ function clearLevel() {
   const results=typeof clearResults==='function'?clearResults():'';
   window.ArcadeHub?.reportHubClear(levelIndex,godUsed,replay,{checkpoint:phaseCheckpointRun});
   if (opened.length) paintSprotoLocks();
-  if (nextCampaignLevel(levelIndex)<0) {
+  const won=nextCampaignLevel(levelIndex)<0;
+  if (won) {
     levelSelect.value=String(replayLevel);
-    setOverlay('won','Campaign clear','That’s all, Sproto!',isChase()?'You escaped across the rooftops.':'The last giant is down.','Play again');
+    setOverlay('won','Campaign clear','CHANNEL CHANGED.','The vault wasn\'t a room. It was the way out.','Play again');
   } else {
     setOverlay('clear','Level clear',LEVELS[levelIndex].title,'Next up: '+LEVELS[nextCampaignLevel(levelIndex)].title,'Next level');
   }
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
   if (results) { ui.description.textContent=results+'\n'+ui.description.textContent; paintLevelSelect(); }
+  window.ArcadeDialogue?.onClear?.({
+    index: levelIndex,
+    checkpoint: phaseCheckpointRun,
+    paysTickets: Boolean(window.ArcadeHub?.connected?.()) && noTicketReason(phaseCheckpointRun, godUsed)==='',
+    opened,
+    won,
+  });
 }
 
 // ---- Cue line (browser only; refreshHud is a stub in the server build, so nothing here is simulated).
@@ -1169,6 +1183,7 @@ function refreshHud() {
     setCue(barrageCueLine()||(authoredTime()<110?'KEEP MOVING · JUMP THE GAPS':boss.attackAge<45?CHASE_ATTACKS[boss.attackIndex].name:''));
     ui.dash.textContent=player.dashWait?'DASH RECHARGING':'DASH READY';
     ui.dash.classList.toggle('ready',!player.dashWait);
+    window.ArcadeDialogue?.onQuiet?.(ui.cue.textContent);
     return;
   }
   if (boss) {
@@ -1179,7 +1194,7 @@ function refreshHud() {
   ui.dash.classList.toggle('ready',!player.dashWait);
   showCooldown(ui['missile-status'],player.missileWait);
   showCooldown(ui['bomb-status'],player.bombWait);
-  if (isCodebreak()) return refreshCodebreakHud();
+  if (isCodebreak()) { refreshCodebreakHud(); window.ArcadeDialogue?.onQuiet?.(ui.cue.textContent); return; }
   const barrage=barrageCueLine();
   if (densityShots.length) { setCue(barrage);return; }
   const m = boss?.move && moves[boss.move];
@@ -1195,6 +1210,7 @@ function refreshHud() {
     barrage?barrage:telling?moveLabel(boss.move):
     boss.hp && m && boss.age>boss.tell+m.active?(isFlying()?'EXPOSED  ·  Line up with the ring':'EXPOSED  ·  Jump to hit the weak spot'):'';
   setCue(message);
+  window.ArcadeDialogue?.onQuiet?.(ui.cue.textContent);
 }
 
 function showCooldown(label,frames) {
@@ -3473,6 +3489,7 @@ ui.start.addEventListener('click',e=>{
     // First level of this browser: one screen of controls, shown once (COACH_KEY).
     if (mode!=='coach' && !coachSeen()) { setOverlay('coach','How to play','Before you start',coachText(),'Got it · Start');return; }
     coachDone();
+    if (mode==='won') window.ArcadeDialogue?.onWonContinue?.();
     whenReady(index,()=>begin(index));
   }
 });
@@ -3740,6 +3757,7 @@ function loadInitialLevel(){
   sprotoSelect.addEventListener('click',()=>refreshTitleReadiness());
   ui.start.disabled=false;
   ui.start.textContent='Start level';
+  window.ArcadeDialogue?.onTitle?.();
   adoptSavedStart();
   requestAnimationFrame(loop);
   if(nextCampaignLevel(firstLevel)>=0)prefetchLevel(nextCampaignLevel(firstLevel));
