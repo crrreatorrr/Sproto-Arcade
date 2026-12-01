@@ -196,6 +196,9 @@ async function setup(opts={},inputs=goldenInput){
     assert.ok(!/reportHubClear|earnTickets|reportEvent/.test(body),'clearCoopLevel never reports a reward');
     assert.ok(!/earnTickets|reportEvent|reportHubClear/.test(fs.readFileSync(path.join(root,'coop-net.js'),'utf8')),'coop-net.js has no reward call');
     pass('client never self-grants co-op rewards');
+    const net=fs.readFileSync(path.join(root,'coop-net.js'),'utf8');
+    assert.match(net,/outcome: \(o\) => \{[^\n]*ArcadeHub\?\.refreshTickets\?\.\(\)/,'a paid OP_OUTCOME re-reads the hub Ticket balance');
+    pass('a paid co-op outcome refreshes the shown balance');
   }
   console.log(JSON.stringify({status:'passed',...report},null,1));
 })().catch(e=>{console.error(e);process.exitCode=1;});

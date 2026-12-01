@@ -287,7 +287,8 @@
       tick: () => root.ArcadeStoryCoop?.state()?.tick ?? 0,
       snapshot: () => root.ArcadeStoryCoop?.snapshot?.(),
       restore: (s) => root.ArcadeStoryCoop?.restore?.(s),
-      outcome: (o) => root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)),
+      // The hub match credited the Tickets itself: re-read the balance so the hub bar shows it.
+      outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
       cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
     };
     function paint(s) {
