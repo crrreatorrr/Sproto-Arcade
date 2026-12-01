@@ -76,7 +76,14 @@ try{
     phasePowerupsState.items.pickups.push({...item,spawnedAt:phasePowerupsState.tick,expiresAt:phasePowerupsState.tick+240});drawn=0;render();out.knockout={transition:transition>0,drawn};
     return out;}finally{ArcadeBossSheets.drawPhasePowerups=real;mode='paused';}
   });
+  // In the Rooftop chase a fall or a catch is named as such even while barrage missiles are on screen.
+  const chaseFall=await page.evaluate(()=>new Promise(done=>{const index=LEVELS.findIndex(l=>l.id===11);whenReady(index,()=>{
+   godMode=false;begin(index,false,1,777);const keep=densityShots;densityShots=[{x:0,y:0}];
+   const first=r=>failReport(r).split('\n')[0];
+   const out={fall:first('You fell.'),gap:first('You fell between the rooftops.'),caught:first('Goldie caught you.'),hit:first('Goldie wins this round.')};
+   densityShots=keep;godMode=true;begin(levelIndex,false,1,777);mode='paused';done(out);});}));
   check('old-phase items are not drawn during the stage shift or the boss knockout',()=>assert.deepEqual(stale,{spawned:1,before:1,shift:{phaseShift:true,drawn:0},knockout:{transition:true,drawn:0}}));
+  check('a chase fall during a barrage names the fall',()=>assert.deepEqual(chaseFall,{fall:'You fell.',gap:'You fell between the rooftops.',caught:'Goldie caught you.',hit:'Knocked out by the missile barrage.'}));
   // In-game feedback window (feedback-link.js): feedbackPause/feedbackResume around every screen.
   const fb=await page.evaluate(()=>{
    const out={};godMode=true;begin(0,false,1,777);mode='play';for(let i=0;i<2000&&!densityShots.length;i++){inputFrame=NO_INPUT;update();}

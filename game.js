@@ -658,7 +658,9 @@ const FAIL_TIPS={
 function failReport(reason) {
   const lines=[];
   if (isChase()) {
-    lines.push(densityShots.length?'Knocked out by the missile barrage.':/wins this round/.test(reason)?'Knocked out by Goldie\'s '+CHASE_ATTACKS[boss.attackIndex].name.toLowerCase()+'.':reason);
+    // A fall or a catch names itself even while barrage missiles are still on screen.
+    const hit=/wins this round/.test(reason);
+    lines.push(hit&&densityShots.length?'Knocked out by the missile barrage.':hit?'Knocked out by Goldie\'s '+CHASE_ATTACKS[boss.attackIndex].name.toLowerCase()+'.':reason);
     lines.push('Rooftops crossed: '+Math.round(clamp((camera+player.x)/CHASE_FINISH,0,1)*100)+'%');
     lines.push(densityShots.length?FAIL_TIPS.barrage.ground:'Tip: hold jump for a long leap and tap it again in the air. A dash keeps its height across a gap.');
     lines.push('Retry restarts the chase.');
