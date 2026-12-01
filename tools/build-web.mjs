@@ -21,10 +21,10 @@ const {chromium}=require('playwright');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.resolve(process.argv[2]||path.join(root,'dist'));
 const PAGES=['index.html','legacy.html'];
-const EXTRA=['favicon.ico'];
+const EXTRA=['favicon.ico','art/catalog-bar.jpg','pixel-bar.css',...fs.readdirSync(path.join(root,'art/pixel-bar')).map(name=>'art/pixel-bar/'+name)];
 // Archived authoring and reference art stays in the repo (AGENTS.md) but never ships in dist/.
 const ARCHIVED=/^art\/reference\//;
-const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json'};
+const TYPES={'.css':'text/css','.woff2':'font/woff2','.ttf':'font/ttf','.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json'};
 
 function serve(dir){
   const server=http.createServer((req,res)=>{

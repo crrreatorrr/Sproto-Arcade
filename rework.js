@@ -13,7 +13,7 @@ const PAD_LABEL={dash:'B',C:'Y',V:'RB',F:'LB'};const padPrompts=()=>document.doc
 const PROMPT_ACTION={dash:'dash',C:'beam',V:'bomb',F:'power',X:'shield'};const keyLabel=k=>{const c=controls(),a=PROMPT_ACTION[k];if(padPrompts())return (c&&a?c.padPrompt(a,PAD_LABEL[k]||k):PAD_LABEL[k])||k;return c&&a?c.prompt(a,k):k;};
 const dashKeyCode=()=>controls()?.keysFor('dash')[0]||'ShiftLeft';
 const nativeFillText=ctx.fillText.bind(ctx);ctx.fillText=(value,...args)=>nativeFillText(String(value).replace(/\bSHIFT\b/gi,padPrompts()?keyLabel('dash'):(controls()?.prompt('dash','Shift')??'Shift')),...args);
-let audio;function tone(hz=420){try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),v=audio.createGain();o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.025,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.frequency.value=hz;o.start();o.stop(audio.currentTime+.12);}catch{}}
+let audio;function tone(hz=420){const prefs=window.ArcadeAudio;if(prefs?.muted || prefs?.volume===0)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),v=audio.createGain();o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.025*(prefs?.volume??1),audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.frequency.value=hz;o.start();o.stop(audio.currentTime+.12);}catch{}}
 function image(path){if(!images.has(path)){const i=new Image();i.src=path;images.set(path,i);}return images.get(path);}
 function img(path){if(!path)return null;const i=image(path);return i.complete&&i.naturalWidth?i:null;}
 const pilots=[['rivet','Golden Sproto'],['sproto3106','Sproto Sheriff'],['sproto3152','Pissing Sproto'],['morelight','Morelight'],['sproto763','rog'],['sproto831','The Villain'],['sproto943','Artchick'],['sproto1477','Stalker'],['sproto1668','Goldie'],['sproto1815','Jessica'],['sproto2101','The Jay'],['sproto2177','Spronic'],['sproto2569','Clownie'],['sproto2884','Sprite']];
@@ -25,7 +25,24 @@ function records(){const r=readRecords(),id=$('stage').value,o=$('entry').select
 function refreshEntries(){const s=Arcade.stages.get($('stage').value);$('entry').replaceChildren(new Option('Full run · Phase 1','0'),...(s?.phases.length>1?[new Option('Practice · Phase 2','1')]:[]));for(const sec of s?.practiceSectors||[]){const o=new Option('Practice · '+sec.label,'sector-'+sec.id);o.dataset.phase=sec.phase??0;o.dataset.sector=sec.id;$('entry').add(o);}records();}
 function startNow(){trialTransition?.reset();incomingWorld=null;const s=Arcade.stages.get($('stage').value);if(!s)return;pilot=$('pilot').value;world=new Arcade.World(s,{pickupAttempt:pickupAttempt++,seed:Number($('seed').value)||777,phase:Number($('entry').selectedOptions[0]?.dataset.phase??$('entry').value)||0,sector:Number($('entry').selectedOptions[0]?.dataset.sector)||0,practice:$('entry').value!=='0'});paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;$('next').hidden=true;records();tone();}
 let startRequest=0;const startLabel=$('start').textContent;
+function clearSeedError(){
+ const field=$('seed'),error=$('pb-seed-error');
+ field.removeAttribute('aria-invalid');
+ if(error)error.textContent='';
+}
+$('seed').oninput=()=>{
+ clearSeedError();
+ if($('start').disabled){startRequest++;$('start').disabled=false;$('start').textContent=startLabel;}
+};
 function start(){
+ const field=$('seed'),seed=field.valueAsNumber;
+ if(!Number.isInteger(seed)||seed<1||seed>0xffffffff){
+  field.setAttribute('aria-invalid','true');
+  const error=$('pb-seed-error');
+  if(error)error.textContent='Enter a whole-number seed from 1 to 4294967295.';
+  field.focus();return;
+ }
+ clearSeedError();
  const id=$('stage').value,selectedPilot=$('pilot').value,art=globalThis.ArcadeBossSheets,ticket=++startRequest;
  const stage=Arcade.stages.get(id);
  if(!stage)return;
@@ -53,7 +70,12 @@ $('dash-key').onclick=()=>{const c=controls();if(!c)return;$('dash-key').textCon
  done:(r)=>{if(r.code){quickDash={code:r.code,key:r.key};if(r.code==='ShiftLeft')c.bindKey('dash',1,'ShiftRight');else c.clearKey('dash',1);}$('dash-key').textContent=dashButtonLabel();}});};
 controls()?.onChange(()=>{if(!controls().capturing)$('dash-key').textContent=dashButtonLabel();});$('dash-key').textContent=dashButtonLabel();
 const actions={jump:['Space'],shield:['KeyX'],power:['KeyF'],replace:['KeyE'],retry:['KeyR'],beam:['KeyC'],bomb:['KeyV']};
-window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){paused=!paused;held.clear();press.clear();if(paused)overlay('Paused','Take a breath. The simulation is stopped.','Resume');else $('curtain').hidden=true;e.preventDefault();return;}if(!held.has(e.code))press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
+function togglePause(){
+ if(!['playing','transition'].includes(world?.state))return;
+ paused=!paused;held.clear();press.clear();
+ if(paused)overlay('Paused','Take a breath. The simulation is stopped.','Resume');else $('curtain').hidden=true;
+}
+window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){togglePause();e.preventDefault();return;}if(!held.has(e.code))press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
 window.addEventListener('keyup',e=>held.delete(e.code));window.addEventListener('blur',()=>{held.clear();press.clear();if(['playing','transition'].includes(world?.state)&&!paused){paused=true;overlay('Paused','The game paused when this window lost focus.','Resume');}});
 function input(){const i={left:held.has('ArrowLeft')||held.has('KeyA'),right:held.has('ArrowRight')||held.has('KeyD'),up:held.has('ArrowUp')||held.has('KeyW'),down:held.has('ArrowDown')||held.has('KeyS'),dash:press.has('ShiftLeft')||press.has('ShiftRight')};for(const [a,codes]of Object.entries(actions))i[a]=codes.some(c=>press.has(c));press.clear();return i;}
 function text(s,x,y,size=18,color='#fff1d0',align='left'){ctx.font=`700 ${size}px system-ui`;ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(String(s),x,y);}
@@ -206,7 +228,7 @@ $('status').textContent=`${stages.length} encounters registered · Offline class
 const menuCurtain={result:$('result').textContent,message:$('message').textContent,button:$('resume').textContent};
 function mainMenu(){startRequest++;world=null;paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('start').disabled=false;$('start').textContent=startLabel;$('next').hidden=true;const fb=$('feedback-open');if(fb)fb.hidden=true;
  $('result').textContent=menuCurtain.result;$('message').textContent=menuCurtain.message;$('resume').textContent=menuCurtain.button;$('curtain').dataset.mode='menu';$('curtain').hidden=false;$('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;records();render();}
-globalThis.ArcadeApp={get world(){return world;},start,render,mainMenu,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
+globalThis.ArcadeApp={get world(){return world;},start,render,mainMenu,togglePause,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
  // In-game feedback window (feedback-link.js): stop the simulation without the Paused curtain. feedbackPause returns whether the run was already paused; feedbackResume(before) restarts it only if this pause stopped it.
  feedbackPause(){const before=paused;paused=true;held.clear();press.clear();return before;},
  feedbackResume(before){held.clear();press.clear();if(before===false)paused=false;}};

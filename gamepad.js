@@ -299,7 +299,7 @@
   // shell (menus.js) can open a panel (controller settings, a confirm) over the page's menu, which
   // then owns focus, B and Start until it closes.
   const controls = () => root.ArcadeControls || null;
-  const panel = () => { const m = root.ArcadeMenus; return (m && typeof m.activePanel === 'function' && m.activePanel()) || null; };
+  const panel = () => { const m = root.ArcadeMenus; return (m && typeof m.activePanel === 'function' && m.activePanel()) || root.ArcadeBarMenu?.panel() || null; };
   const page = {
     playing: () => !panel() && base.playing(),
     flying: base.flying,

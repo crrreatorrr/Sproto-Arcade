@@ -326,7 +326,7 @@
     }
     if (!active) return;
     e.stopPropagation(); // the game underneath must not act (R retry, Esc resume, ...)
-    if (e.code === 'Escape' && !e.repeat) { e.preventDefault(); active.back(); }
+    if (e.code === 'Escape' && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); active.back(); }
   }, true);
 
   // Story: the weapons bar sits along the bottom of the game screen; menus stop above it.
