@@ -10,11 +10,11 @@
   "bossId": "bitcoin_sheriff",
   "godMode": false,
   "ticks": 8860,
-  "endHash": "0740e48893e7a544"
+  "endHash": "a4a79d07651f62eb"
  },
  "log": {
   "schema": 1,
-  "simVersion": "0642bf5457b536f3",
+  "simVersion": "6ea85e136afcf1a7",
   "seed": 24312,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 12,
    "bossId": "bitcoin_sheriff",
    "ticks": 8860,
-   "endHash": "0740e48893e7a544"
+   "endHash": "a4a79d07651f62eb"
   },
   "godMode": false
  }

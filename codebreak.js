@@ -25,6 +25,9 @@ const CODE_CHARACTER_SCALE=.56;
 const CODE_MECHA_SCALE=.84;
 const CODE_BEAM_WARNING=48, CODE_BEAM_DURATION=24, CODE_SWEEP_DURATION=94;
 const HISTORICAL_CODE_HEAT_AIM=false;
+const SHERIFF_FIELD='art/gameplay/sheriff-heat-field.webp';
+const SHERIFF_FIELD_STYLE={tint:'#52312170',pan:true};
+const SHERIFF_CROUCH_EDGE=91*CODE_CHARACTER_SCALE;
 const SHERIFF_CHARGE='art/gameplay/sheriff-heat-charge.webp', SHERIFF_RAY='art/gameplay/sheriff-heat-ray.webp';
 const isSheriffHeatLaser=attack=>attack.beam==='horizontal' && !attack.sweep;
 const CODE_THRUSTER_FEET=[[[100,314],[191,306]],[[100,312],[208,301]],[[104,313],[184,302]],[[108,313],[198,306]]];
@@ -37,7 +40,7 @@ const codeArt=(name)=>picture('art/codebreak/'+name);
 const codeFrame=(group,index)=>codeArt(group+'-'+index+'.png');
 
 function codebreakImages() {
-  const images=[picture(SHERIFF_CHARGE),picture(SHERIFF_RAY),codeArt('shaft.webp'),codeArt('platform.png'),codeArt('arena.webp'),codeArt('head.png'),codeFrame('shot',4),codeArt('beam-vertical.png'),codeArt('beam-horizontal.png')];
+  const images=[picture(SHERIFF_CHARGE),picture(SHERIFF_FIELD),picture(SHERIFF_RAY),codeArt('shaft.webp'),codeArt('platform.png'),codeArt('arena.webp'),codeArt('head.png'),codeFrame('shot',4),codeArt('beam-vertical.png'),codeArt('beam-horizontal.png')];
   for (const group of ['fly','thrust','shot','wreck','attack0','attack1','attack2','attack3','attack4']) {
     for (let i=0;i<4;i++) images.push(codeFrame(group,i));
   }
@@ -104,14 +107,14 @@ function updateCodeAttack() {
     if (!HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack)) {
       // Lock the bottom of the damaging ray between standing and crouched head height.
       // During the climb the lock follows the platform, even if the player jumps away.
-      b.aimY=player.y-91*CODE_CHARACTER_SCALE-(climbing?camera:0);
+      b.aimY=player.y-SHERIFF_CROUCH_EDGE-(climbing?camera:0);
     }
   }
   if (attack.beam) {
     const lanes=codeBeamLanes(attack);
     if (b.age===attack.frames[0]) sound(940,150,.26,.085);
-    if (lanes.some(lane=>{const r=combatHitbox({x:lane.x,y:lane.y,w:lane.width,h:lane.height},'beams','codebreak.'+attack.beam);return lane.live && player.x+12>r.x && player.x-12<r.x+r.w &&
-        player.y>r.y && player.y-playerHeight()<r.y+r.h;})) hurt();
+    if (lanes.some(lane=>{const r=codeBeamHitRect(attack,lane);return lane.live && player.x+12>r.x && player.x-12<r.x+r.w &&
+        player.y>r.y && player.y-playerHeight()<r.y+r.h;})) hurt(!HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack));
   } else if (attack.frames.includes(b.age)) {
     const [x,y]=codeAttackMuzzle(attack.sprite);
     const direction=climbing?-Math.PI/2+clamp(SimMath.atan2(b.aimX-x,Math.max(90,y-b.aimY)),-1.28,1.28):
@@ -136,10 +139,12 @@ function codeBeamLanes(attack) {
   if (age< -CODE_BEAM_WARNING || age>=duration) return [];
   const vertical=attack.beam==='vertical', thickness=vertical?64:42;
   if (!HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack)) {
-    const lane={x:0,y:0,w:W,h:thickness};
-    const hit=combatHitbox(lane,'beams','codebreak.horizontal');
-    const bottom=boss.aimY+(boss.phase===1?camera:0);
-    return [{x:0,y:Math.round(bottom-hit.y-hit.h),width:W,height:thickness,live:age>=0}];
+    const footEdge=player.y-SHERIFF_CROUCH_EDGE;
+    // A grounded player can duck on any platform. Jumping stays inside the field.
+    const lockedEdge=boss.aimY+(boss.phase===1?camera:0);
+    const bottom=Math.round(player.grounded?footEdge:Math.max(lockedEdge,footEdge));
+    const top=Math.min(0,Math.floor(player.y-playerHeight())-1);
+    return [{x:0,y:top,width:W,height:Math.max(0,bottom-top),live:age>=0}];
   }
   let positions=[Math.round(vertical?boss.aimX:boss.aimY)];
   if (attack.sweep) {
@@ -156,6 +161,12 @@ function codeBeamLanes(attack) {
     height:vertical?H:thickness,
     live:age>=0
   }));
+}
+
+function codeBeamHitRect(attack,lane) {
+  const box={x:lane.x,y:lane.y,w:lane.width,h:lane.height};
+  return !HISTORICAL_CODE_HEAT_AIM && isSheriffHeatLaser(attack)?box:
+    combatHitbox(box,'beams','codebreak.'+attack.beam);
 }
 
 function drawCodeBeam(attack) {
@@ -194,13 +205,16 @@ function drawCodeBeamLane(attack,lane) {
 }
 
 function drawSheriffHeatRay(lane,attack) {
-  const hit=combatHitbox({x:lane.x,y:lane.y,w:lane.width,h:lane.height},'beams','codebreak.horizontal');
+  const hit=codeBeamHitRect(attack,lane);
   const atlas=picture(SHERIFF_RAY), elapsed=boss.age-attack.frames[0];
   ctx.save();
   ctx.translate(hit.x,hit.y);
   if (boss.phase===1 && boss.section%2===0) { ctx.translate(hit.w,0);ctx.scale(-1,1); }
+  drawSweepAtlas(ctx,picture(SHERIFF_FIELD),hit.w,hit.h,elapsed,CODE_BEAM_DURATION,SHERIFF_FIELD_STYLE);
+  const rim=Math.min(12,hit.h);
+  ctx.translate(0,hit.h-rim);
   ctx.fillStyle='#965025';
-  ctx.fillRect(0,0,hit.w,hit.h);
+  ctx.fillRect(0,0,hit.w,rim);
   if (atlas.naturalWidth) {
     ctx.imageSmoothingEnabled=false;
     ctx.globalCompositeOperation='screen';
@@ -209,7 +223,7 @@ function drawSheriffHeatRay(lane,attack) {
     for (const [index,alpha] of [[i,1-mix],[i+1,mix]]) {
       if (!alpha) continue;
       ctx.globalAlpha=alpha;
-      ctx.drawImage(atlas,index%4*sw,Math.floor(index/4)*sh,sw,sh,0,0,hit.w,hit.h);
+      ctx.drawImage(atlas,index%4*sw,Math.floor(index/4)*sh,sw,sh,0,0,hit.w,rim);
     }
   }
   ctx.restore();
