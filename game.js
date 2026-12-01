@@ -2714,12 +2714,16 @@ function drawSweepCharge(id,b,pose,sheetBox) {
   const bounds=sheets.entry(id).phases[phase].bounds;
   const point=spriteAtlasDestinationRect(bounds,[mx,my,6,6],box,false);
   const progress=Math.min(1,b.age/b.tell);
+  drawMuzzleGlow(atlas,box.x+box.w/2+point.x,box.y+box.h/2+point.y,
+    Math.round(130+220*progress),progress,effect.turn);
+}
+
+function drawMuzzleGlow(atlas,x,y,size,progress,turn) {
   const cell=atlas.naturalHeight, frames=atlas.naturalWidth/cell;
   const sequence=progress*(frames-1), current=Math.floor(sequence), blend=sequence-current;
-  const size=Math.round(130+220*progress);
   ctx.save();
-  ctx.translate(box.x+box.w/2+point.x,box.y+box.h/2+point.y);
-  ctx.rotate(effect.turn*progress);
+  ctx.translate(x,y);
+  ctx.rotate(turn*progress);
   ctx.imageSmoothingEnabled=false;
   ctx.globalCompositeOperation='screen';
   function glow(frame,alpha) {
@@ -3169,6 +3173,9 @@ function drawPlayerShield(folder,x,y,scale=1) {
   ctx.drawImage(ring,Math.round(x-w/2),Math.round(y-h/2),w,h);
 }
 
+const GOLDIE_BOLT_CHARGE='art/gameplay/goldie-bolt-charge.webp';
+const GOLDIE_BOLT_FLIGHT='art/gameplay/goldie-bolt-flight.webp';
+const GOLDIE_BOLT_MOUNTS=[[53,287],[39,274],[59,298],[52,288]];
 const goldieArt=kind=>attackArt('boss/higgsfield/goldie-jetpack/'+kind);
 const goldieHoverAngle=frame=>.032*SimMath.sin(frame*2*Math.PI/GOLDIE_HOVER_FRAMES);
 let goldieHoverSheet;
@@ -3212,6 +3219,18 @@ function goldieAttachment(x,y,pose) {
   return [x*cos-y*sin+pose.shift,x*sin+y*cos];
 }
 
+function drawGoldieBoltCharge(x,y) {
+  if (boss.attackIndex!==0 || densityShots.length || authoredTime()<100) return;
+  const age=boss.attackAge, shots=CHASE_ATTACKS[0].shots;
+  const first=shots[0][0], second=shots[1][0];
+  const start=age<=first?first-24:first+3, end=age<=first?first:second;
+  if (age<start || age>end) return;
+  const atlas=picture(GOLDIE_BOLT_CHARGE);
+  if (!atlas.naturalWidth) return;
+  const progress=(age-start)/(end-start);
+  drawMuzzleGlow(atlas,x,y,Math.round(40+130*progress),progress,.45);
+}
+
 function drawGoldieJetpack() {
   const sheets=globalThis.ArcadeBossSheets, age=boss.attackAge, shots=CHASE_ATTACKS[boss.attackIndex].shots;
   const first=shots[0][0], last=shots.at(-1)[0];
@@ -3223,7 +3242,16 @@ function drawGoldieJetpack() {
   }
   if (densityShots.length&&sheets) sheetPose=sheets.barragePose(densityShots,time,true);
   else sheetPose=sheets?.releasePose?.(boss,0,time,sheetPose)??sheetPose;
-  if(sheets?.drawBoss(ctx,11,0,sheetPose,{x:boss.x-100,y:boss.y-100,w:200,h:200,flip:true}))return;
+  const sheetBox={x:boss.x-100,y:boss.y-100,w:200,h:200,flip:true};
+  if (sheets?.drawBoss(ctx,11,0,sheetPose,sheetBox)) {
+    if (boss.attackIndex===0 && sheetPose.row===1) {
+      const [mx,my]=GOLDIE_BOLT_MOUNTS[sheetPose.column];
+      const box=sheets.legacyBox(11,0,sheetBox),bounds=sheets.entry(11).phases[0].bounds;
+      const point=spriteAtlasDestinationRect(bounds,[mx,my,6,6],box,false);
+      drawGoldieBoltCharge(box.x+box.w/2-point.x,box.y+box.h/2+point.y);
+    }
+    return;
+  }
   const pose=goldiePose();
   const size=GOLDIE_FRAME_SIZE;
   ctx.save();
@@ -3242,7 +3270,7 @@ function drawGoldieJetpack() {
   ctx.restore();
   const chargeAge=boss.attackAge-21;
   const charge=authoredTime()>=100 && chargeAge>0 && chargeAge<25?SimMath.sin(Math.PI*chargeAge/25):0;
-  if (charge>0) {
+  if (charge>0 && boss.attackIndex!==0) {
     const glow=attackArt('player/higgsfield/saucer/muzzle');
     const [x,y]=goldieAttachment(...GOLDIE_MUZZLE,pose);
     const width=22+34*charge;
@@ -3250,6 +3278,24 @@ function drawGoldieJetpack() {
     ctx.drawImage(glow,x-width/2,y-width/2,width,width);
   }
   ctx.restore();
+  if (boss.attackIndex===0) {
+    const [x,y]=goldieAttachment(...GOLDIE_MUZZLE,pose);
+    drawGoldieBoltCharge(boss.x+x*GOLDIE_SCALE,boss.y+y*GOLDIE_SCALE);
+  }
+}
+
+function drawGoldieBolt(shot) {
+  const atlas=picture(GOLDIE_BOLT_FLIGHT);
+  if (!atlas.naturalWidth) return false;
+  const box=boxes[shot.shape];
+  const hit=combatHitbox({x:shot.x-box.w/2,y:shot.y-box.h/2,w:box.w,h:box.h},
+    'projectiles',[shot.shape],shot);
+  // All eight cells share solid artwork across these central source pixels.
+  const scale=Math.max(hit.w/60,hit.h/18);
+  const cell=atlas.naturalWidth/8,frame=Math.floor(shot.age/2)%8;
+  ctx.drawImage(atlas,frame*cell,0,cell,atlas.naturalHeight,
+    hit.x+hit.w/2-64*scale,hit.y+hit.h/2-31*scale,cell*scale,atlas.naturalHeight*scale);
+  return true;
 }
 
 function chaseBuildingImage(index) {
@@ -3293,6 +3339,7 @@ function drawChase() {
   drawGoldieJetpack();
   drawGroundPlayer();
   for (const shot of bullets) {
+    if (shot.shape==='prism' && drawGoldieBolt(shot)) continue;
     const [name,w,h]=bossShotArt[shot.shape];
     ctx.save();
     ctx.translate(Math.round(shot.x),Math.round(shot.y));
@@ -3736,7 +3783,7 @@ function stageAssets(index) {
     for (const color of ['green','orange']) for (let i=0;i<2;i++) images.push(attackFrame('flight-flames/'+color,i));
     for (const part of ['hover','fire']) images.push(bossAttackImage('mecha/'+part));
   }
-  if (level.chase) images.push(goldieArt('poses/03'),goldieArt('thrusters/02'));
+  if (level.chase) images.push(goldieArt('poses/03'),goldieArt('thrusters/02'),picture(GOLDIE_BOLT_CHARGE),picture(GOLDIE_BOLT_FLIGHT));
   return images;
 }
 
