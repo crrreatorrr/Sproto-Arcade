@@ -17,7 +17,7 @@ import {fileURLToPath} from 'node:url';
 const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
 const root=path.resolve(process.argv[2]||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'));
-const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+const TYPES={'.css':'text/css','.woff2':'font/woff2','.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{
   const file=path.join(root,decodeURIComponent(new URL(req.url,'http://x').pathname));
   if(!file.startsWith(root)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}
@@ -145,11 +145,15 @@ try{
     assert.ok(await page.evaluate(()=>window.ArcadeFeedback.ready.then(Boolean)));
     const trials=()=>page.evaluate(()=>({paused:ArcadeApp.paused,state:ArcadeApp.world?.state,tick:ArcadeApp.world?.tick,elapsed:ArcadeApp.world?.phaseElapsed,x:ArcadeApp.world?.player.x,curtainHidden:document.getElementById('curtain').hidden,
       button:document.getElementById('feedback-open').getClientRects().length>0}));
+    await page.click('.pixel-bar [data-action="settings"]');
+    await page.click('.pixel-bar [data-tab="Controls"]');
     await page.click('#dash-key');await page.keyboard.press('KeyN');
     assert.match(await page.textContent('#dash-key'),/Reserved key/,'N cannot become the dash key');
     assert.equal(await page.evaluate(()=>ArcadeApp.dashKey),'ShiftLeft');
     await page.keyboard.press('KeyQ');
     assert.equal(await page.evaluate(()=>ArcadeApp.dashKey),'KeyQ');
+    await page.click('.pixel-bar [data-action="back"]');
+    await page.click('.pixel-bar [data-action="trials"]');
     await page.click('#start');
     await page.waitForFunction(()=>ArcadeApp.world?.state==='playing'&&ArcadeApp.world.tick>60&&!ArcadeApp.paused,null,{timeout:60000});
     await page.keyboard.down('KeyD');
@@ -186,6 +190,7 @@ try{
   for(const url of ['/legacy.html','/index.html']){ // 3. No hub session: the real SDK, a message, no pause.
     const {page,errors}=await newPage(false);
     await page.goto(origin+url);
+    if(url==='/index.html')await page.click('.pixel-bar [data-action="trials"]');
     await page.waitForFunction(()=>window.ArcadeFeedback?.ready,null,{timeout:60000});
     assert.ok(await page.evaluate(()=>window.ArcadeFeedback.ready.then(Boolean)));
     assert.equal(await page.evaluate(()=>window.ArcadeFeedback.allowed),false,url+": guests may not send");

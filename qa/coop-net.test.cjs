@@ -200,5 +200,24 @@ async function setup(opts={},inputs=goldenInput){
     assert.match(net,/outcome: \(o\) => \{[^\n]*ArcadeHub\?\.refreshTickets\?\.\(\)/,'a paid OP_OUTCOME re-reads the hub Ticket balance');
     pass('a paid co-op outcome refreshes the shown balance');
   }
+  // Leave pressed while the join is still in flight: the late match is left, not adopted.
+  {
+    let release,left=0,sent=[],handlers=0,intervals=0;
+    const late={send:(op,d)=>sent.push(op),onMessage:()=>{handlers++;},leave:()=>{left++;}};
+    const transport={rpc:async()=>({match_id:'m1',code:'ABCDE'}),join:()=>new Promise(r=>{release=()=>r(late);})};
+    const hooks={level:()=>0,pilot:()=>'sproto',maskOf:frameOfMask,frameOf:frameOfMask,start:async()=>({go(){}})};
+    const s=Net.createSession({transport,hooks,timers:{setInterval:()=>{intervals++;return 1;},clearInterval:()=>{}}});
+    let painted=0;s.onChange(()=>painted++);
+    const pending=s.create();
+    await new Promise(r=>setImmediate(r));
+    s.close();release();await pending;
+    assert.equal(left,1,'the late match is left');
+    assert.deepEqual(sent,[],'no HELLO or PING from a closed session');
+    assert.equal(handlers,0,'no message handler on the late match');
+    assert.equal(intervals,0,'no ping timer');
+    assert.equal(painted,0,'the lobby is not repainted by the closed session');
+    assert.equal(s.state.phase,'idle');
+    pass('a session closed during its join leaves the late match');
+  }
   console.log(JSON.stringify({status:'passed',...report},null,1));
 })().catch(e=>{console.error(e);process.exitCode=1;});

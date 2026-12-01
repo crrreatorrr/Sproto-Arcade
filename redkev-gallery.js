@@ -44,22 +44,23 @@ const RedkevGallery = (() => {
     return phaseIndex===1?'Brushstroke Barrage':'Roller Press';
   }
 
-  // Four screen-print impressions open into one another across the full strike area.
+  // Eight screen-print impressions open into one another across the full strike area.
   function drawInkFlood(ctx, getImage, width, height, elapsed, duration) {
     const atlas = getImage(inkFlood);
     const progress = elapsed / Math.max(1, duration - 1);
-    const frame = Math.min(3, Math.floor(progress * 4));
-    const blend = Math.max(0, progress * 4 - frame - .40) / .60;
+    const sequence = progress * 7;
+    const frame = Math.floor(sequence);
+    const blend = sequence - frame;
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#19244866';
     ctx.fillRect(0, 0, width, height);
     if (atlas?.naturalWidth) {
-      const sw = atlas.naturalWidth / 2, sh = atlas.naturalHeight / 2;
+      const sw = atlas.naturalWidth / 4, sh = atlas.naturalHeight / 2;
       function impression(index, opacity) {
         ctx.globalAlpha = opacity;
-        const sx = index % 2 * sw, sy = Math.floor(index / 2) * sh;
+        const sx = index % 4 * sw, sy = Math.floor(index / 4) * sh;
         // A pressure wave pulls the wet print sideways. Sample inside each cell so
         // the displaced ink still spans the strike from wall to wall.
         const inset = 24;
@@ -70,8 +71,9 @@ const RedkevGallery = (() => {
             sw - inset * 2, band * sh / height, 0, y, width, band);
         }
       }
-      impression(frame, .75 - .25 * progress);
-      if (frame < 3 && blend > 0) impression(frame + 1, blend * .64);
+      const opacity = .75 - .25 * progress;
+      impression(frame, opacity * (1 - blend));
+      if (frame < 7 && blend > 0) impression(frame + 1, opacity * blend);
     }
     ctx.restore();
   }
