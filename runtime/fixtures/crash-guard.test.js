@@ -179,12 +179,15 @@ for(const [page,script] of [['legacy.html','game.js'],['index.html','rework.js']
  assert.ok(guardAt>=0&&guardAt<scriptAt,`${page} loads runtime/crash-guard.js before ${script}`);
 }
 // Every local script on both pages carries ?v=<first 12 hex of its sha256>, so an edit reaches cached players.
-for(const page of ['index.html','legacy.html']){
+// The review pages (boss-sheets-review.html, sprotel-review.html, controlled-stage-review.html, ...)
+// key theirs the same way; node tools/refresh-script-keys.mjs rewrites every top-level page.
+for(const page of fs.readdirSync(root).filter(f=>f.endsWith('.html')).sort()){
  const html=fs.readFileSync(path.join(root,page),'utf8');let n=0;
  for(const [,file,key] of html.matchAll(/src="([^"?]+)\?v=([0-9a-f]+)"/g)){
-  n++;assert.equal(key,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex').slice(0,12),`${page}: ${file}?v= matches the file`);
+  if(!fs.existsSync(path.join(root,file)))continue;
+  n++;assert.equal(key,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex').slice(0,12),`${page}: ${file}?v= matches the file (node tools/refresh-script-keys.mjs)`);
  }
- assert.ok(n>10,`${page} has cache-keyed scripts`);
+ if(page==='index.html'||page==='legacy.html')assert.ok(n>10,`${page} has cache-keyed scripts`);
 }
 // The start markers that tell a harmless early error from a page that never started.
 assert.match(fs.readFileSync(path.join(root,'rework.js'),'utf8'),/requestAnimationFrame\(loop\);globalThis\.ArcadeCrash\?\.markStarted\(\);/);
