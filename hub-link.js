@@ -117,6 +117,13 @@
     },
     message: '',
     lastReplay: null,
+    /**
+     * The Tickets of the latest clear reported this page load, for the clear screen: null before
+     * any; {status:'none'} when it sends none (god mode, checkpoint); else {status, amount} with
+     * status 'sending' until the hub answers, then 'paid', 'queued' (not answered yet: kept for a
+     * later flush or visit) or 'refused' (with the hub's `reason`, e.g. a cap).
+     */
+    lastClear: null,
     unlockAll: /(?:^|[?&])unlockAll=1(?:&|$)/.test(root.location?.search ?? ''),
   };
   let sdk = null;
@@ -228,9 +235,18 @@
       }
     } else if (row.type === 'tickets') {
       const result = await sdk.earnTickets(row.amount, CLEAR_REASON, row.key);
+      // SDK 0.12.0: no live session (it ended mid-flush) answers ok:false and sends nothing. That
+      // is not a credit: keep the row for the next visit and leave the balance alone.
+      if (result?.ok === false) throw Object.assign(Error(result.reason || 'no_session'), { code: result.reason || 'no_session', unsent: true });
       if (typeof result?.balance === 'number') state.tickets = result.balance;
       if (result?.capped) state.message = 'Ticket cap reached for today.';
+      clearStatus(row, 'paid');
     }
+  }
+  /** Updates state.lastClear when `row` is the latest clear's Tickets row. */
+  function clearStatus(row, status, reason) {
+    if (row.type !== 'tickets' || state.lastClear?.key !== row.key) return;
+    state.lastClear = Object.defineProperty({ status, amount: row.amount, ...(reason ? { reason } : {}) }, 'key', { value: row.key });
   }
 
   async function flush() {
@@ -245,8 +261,11 @@
         done.add(row.key);
       } catch (e) {
         const code = e?.code ?? '';
-        // Caps and rule refusals are final; anything else (network) stays queued.
-        if (/cap|unknown_reason|amount_over_rule|bad_|duplicate|idem/.test(String(code))) done.add(row.key);
+        // Caps and rule refusals are final; anything else (network, timeout, too_soon, no
+        // session) stays queued.
+        const final = !e?.unsent && /cap|unknown_reason|amount_over_rule|bad_|duplicate|idem/.test(String(code));
+        if (final) done.add(row.key);
+        clearStatus(row, final ? 'refused' : 'queued', final ? String(code) : '');
         // The hub refuses a whole clear at a cap (it never credits part of one): say so, since the
         // clear screen already listed the Tickets as pending "within the hub's caps".
         if (row.type === 'tickets' && code === 'session_ticket_cap') state.message = 'Ticket cap reached for this hub visit: that clear earned no Tickets.';
@@ -420,6 +439,8 @@
       // earnTickets(amount, reason, key) has no data field, so the clear's log cannot ride along.
       // It stays in state.lastReplay (not on the stored row, to keep the outbox small).
       if (!checkpoint && !god) rows.push({ type: 'tickets', amount: TICKETS_PER_CLEAR, level, key: `arcade:clear:${level}:${uuid()}` });
+      const tickets = rows.find((r) => r.type === 'tickets');
+      state.lastClear = tickets ? Object.defineProperty({ status: 'sending', amount: tickets.amount }, 'key', { value: tickets.key }) : { status: 'none' };
       addPending(rows);
       queue(flush);
     }

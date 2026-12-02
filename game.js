@@ -858,8 +858,10 @@ function clearResults() {
   const P=window.ArcadeProgress,par=storyPar(levelIndex),ticks=time,hits=runStats.hits;
   const stats='Hits '+hits+'  ·  Hearts '+player.hp+'/'+MAX_HP;
   // Say what the clear paid. The hub bar reads "+20 per clear", which is not true of every clear.
+  // A paying clear says "Sending…" until the hub answers (refreshClearTicketLine).
   const reason=noTicketReason(phaseCheckpointRun,godUsed);
-  const tickets=!window.ArcadeHub?.connected?.()?'':reason?'\nNo Tickets for this clear: '+reason+'.':'\n+'+window.ArcadeHub.TICKETS_PER_CLEAR+' Tickets for this clear, within the hub\'s caps.';
+  clearTicketText=window.ArcadeHub?.connected?.()&&!reason?clearTicketLine(null):'';
+  const tickets=!window.ArcadeHub?.connected?.()?'':reason?'\nNo Tickets for this clear: '+reason+'.':'\n'+clearTicketText;
   if (godUsed) return 'Time '+fmtTicks(ticks)+'  ·  God mode: no rank and no best time'+tickets;
   if (phaseCheckpointRun) return 'Phase 2 from the checkpoint: '+fmtTicks(ticks)+'  ·  '+stats+'\nRank C  ·  Checkpoint clear. Your full-run best is unchanged.'+tickets;
   const rank=P?.rankFor?.({ticks,hits,par})??'B';
@@ -868,6 +870,27 @@ function clearResults() {
   return 'Time '+fmtTicks(ticks)+(Number.isFinite(par)?' (par '+fmtTicks(par)+')':'')+'  ·  '+stats+'\nRank '+rank+
     (saved?.improved?'  ·  New best!':best?'  ·  Best: '+best.rank+' in '+fmtTicks(best.ticks):'')+tickets;
 }
+// The clear screen's Ticket line follows the hub's answer (hub-link.js state.lastClear), so it never
+// says a clear paid before the hub credited it.
+let clearTicketText='';
+function clearTicketLine(last) {
+  const n=last?.amount??window.ArcadeHub?.TICKETS_PER_CLEAR??20;
+  if (!last || last.status==='sending') return 'Sending this clear to the hub for '+n+' Tickets…';
+  if (last.status==='paid') return '+'+n+' Tickets for this clear.';
+  if (last.status==='queued') return 'The hub has not answered yet: this clear\'s '+n+' Tickets stay queued and are sent again later.';
+  const why=last.reason==='daily_ticket_cap'?'today\'s Ticket cap is reached':last.reason==='session_ticket_cap'?'this hub visit\'s Ticket cap is reached':'the hub refused it ('+last.reason+')';
+  return 'No Tickets for this clear: '+why+'.';
+}
+function refreshClearTicketLine() {
+  if (!clearTicketText || !['clear','won'].includes(mode)) return;
+  const last=window.ArcadeHub?.state?.lastClear;
+  if (last?.status==='none') return;
+  const next=clearTicketLine(last);
+  if (next===clearTicketText) return;
+  ui.description.textContent=ui.description.textContent.replace(clearTicketText,next);
+  clearTicketText=next;
+}
+window.ArcadeHub?.onChange?.(()=>refreshClearTicketLine());
 // Level select: rank and best time beside each level, and how many are cleared.
 function paintLevelSelect() {
   const save=window.ArcadeHub?.state?.save,order=campaignLevelIndices();
@@ -1095,6 +1118,7 @@ function clearLevel() {
   }
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
   if (results) { ui.description.textContent=results+'\n'+ui.description.textContent; paintLevelSelect(); }
+  refreshClearTicketLine();
 }
 
 // ---- Cue line (browser only; refreshHud is a stub in the server build, so nothing here is simulated).

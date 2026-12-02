@@ -42,12 +42,17 @@ try{
  // What each clear paid, as the hub-connected player sees it (reportHubClear's rules).
  const paid=await page.evaluate(()=>{const real={c:ArcadeHub.connected,r:ArcadeHub.reportHubClear};ArcadeHub.connected=()=>true;ArcadeHub.reportHubClear=()=>{};const line=()=>ui.description.textContent.split('\n').find(l=>/Tickets/.test(l))||'';const out={};
   godMode=false;begin(0,false,1,777);time=9100;clearLevel();out.full=line();
+  // The line follows the hub's answer (hub-link.js state.lastClear), never ahead of it.
+  const keepLast=ArcadeHub.state.lastClear;
+  ArcadeHub.state.lastClear={status:'paid',amount:20};refreshClearTicketLine();out.fullPaid=line();
+  begin(0,false,1,777);time=9100;clearLevel();ArcadeHub.state.lastClear={status:'refused',amount:20,reason:'daily_ticket_cap'};refreshClearTicketLine();out.fullCapped=line();
+  ArcadeHub.state.lastClear=keepLast;
   begin(0,false,2,777);time=1500;clearLevel();out.checkpoint=line();
   godMode=true;begin(0,false,1,777);time=3000;clearLevel();godMode=false;out.god=line();
   begin(12,false,1,777);time=9100;clearLevel();out.redkev=line();out.redkevRank=/Rank [SAB]/.test(ui.description.textContent);
   {const keep=levelIndex;levelIndex=13;out.sprotel=noTicketReason(false,false)||'pays';levelIndex=keep;}
   ArcadeHub.connected=real.c;ArcadeHub.reportHubClear=real.r;begin(0,false,1,777);time=9100;clearLevel();out.offline=line();return out;});
- check('every clear says whether it paid, and why not',()=>assert.deepEqual(paid,{full:"+20 Tickets for this clear, within the hub's caps.",checkpoint:'No Tickets for this clear: it came after a phase-2 checkpoint retry, and only a full run pays.',god:'No Tickets for this clear: god mode was used.',redkev:"+20 Tickets for this clear, within the hub's caps.",redkevRank:true,sprotel:'pays',offline:''}));
+ check('every clear says whether it paid, and why not',()=>assert.deepEqual(paid,{full:'Sending this clear to the hub for 20 Tickets…',fullPaid:'+20 Tickets for this clear.',fullCapped:"No Tickets for this clear: today's Ticket cap is reached.",checkpoint:'No Tickets for this clear: it came after a phase-2 checkpoint retry, and only a full run pays.',god:'No Tickets for this clear: god mode was used.',redkev:'Sending this clear to the hub for 20 Tickets…',redkevRank:true,sprotel:'pays',offline:''}));
  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('sproto-arcade-story-v1')));
  check('the best is in the saved progress',()=>{assert.deepEqual(stored.best[0],{ticks:sTicks,hits:0,rank:'S'});assert.deepEqual(stored.cleared,[0,12]);assert.deepEqual(Object.keys(stored.best),['0','12']);});
  // Hits are counted from lost hearts while the level runs.
