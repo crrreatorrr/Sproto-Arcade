@@ -1125,7 +1125,7 @@ function clearLevel() {
   }
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
   if (results) { ui.description.textContent=results+'\n'+ui.description.textContent; paintLevelSelect(); }
-  refreshClearTicketLine();
+  if (typeof refreshClearTicketLine==='function') refreshClearTicketLine();
 }
 
 // ---- Cue line (browser only; refreshHud is a stub in the server build, so nothing here is simulated).
