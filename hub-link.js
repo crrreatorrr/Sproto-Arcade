@@ -1,4 +1,4 @@
-/* Sproto Arcade ↔ metaverse hub. Classic script; needs vendor/hub-sdk/hub-sdk.iife.js and
+/* Sproto Arcade ↔ metaverse hub. Classic script; needs vendor/hub-sdk/dist/hub-sdk.iife.js and
  * story-progress.js first. Opened from the Bar cabinet the page carries a one-time `#t=` ticket:
  * the SDK redeems it (the login) and every call below talks to the hub. Opened directly or from
  * file://, init finds no session and the game plays offline with local progress only.

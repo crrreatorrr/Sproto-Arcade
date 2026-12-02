@@ -3,7 +3,7 @@
  *
  * N twice pauses the game and opens the hub SDK's feedback window (metaverse-hub docs/feedback.md);
  * closing it puts the game back exactly as it was. The window, the screenshot and the sending all
- * live in the SDK (vendor/hub-sdk/hub-sdk.iife.js, HubSDK.installFeedback). This file only tells it
+ * live in the SDK (vendor/hub-sdk/dist/hub-sdk.iife.js, HubSDK.installFeedback). This file only tells it
  * how to pause each page, what "right now" looks like, and which game events to remember.
  *
  * Feedback is for signed-in hub players. Without a hub session the window is replaced by a

@@ -24,7 +24,7 @@ function page({online,earn,balance=0,event}){
     console,setTimeout,clearTimeout,TextEncoder,TextDecoder,URL,URLSearchParams,Date,JSON,Promise,crypto:{randomUUID:()=>'u'+calls.length}});
   ctx.window=ctx;
   if(online){
-    vm.runInContext(fs.readFileSync(path.join(root,'vendor/hub-sdk/hub-sdk.iife.js'),'utf8')+';window.HubSDK=HubSDK;',ctx,{filename:'hub-sdk.iife.js'});
+    vm.runInContext(fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8')+';window.HubSDK=HubSDK;',ctx,{filename:'hub-sdk.iife.js'});
     ctx.HubSDK=Object.assign({},ctx.HubSDK,{createHubSdk:()=>sdk});
   }
   for(const f of ['story-progress.js','hub-link.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
