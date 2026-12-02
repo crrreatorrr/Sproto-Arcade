@@ -12,14 +12,20 @@ for(const url of urls){const b=await openBrowser(url);try{
  const ctx=document.getElementById('arena').getContext('2d'),calls=[];const names=['drawImage','strokeRect','setLineDash','lineTo'];const originals={};for(const name of names){originals[name]=ctx[name];ctx[name]=function(...args){calls.push({name,args:name==='drawImage'?[String(args[0].src),...args.slice(1)]:args});return originals[name].apply(this,args);};}
  ArcadeApp.render();const warning=calls.slice();calls.length=0;for(const h of w.hazards)h.age=75;ArcadeApp.render();const active=calls.slice();for(const name of names)ctx[name]=originals[name];
  return {paused:ArcadeApp.paused,hazards:w.hazards.map(h=>({sprite:h.sprite,speed:Math.hypot(h.vx,h.vy),windup:h.windup,box:[h.x,h.y,h.w,h.h]})),warning,active};})()`);
- // First explicit render primes the adapter image cache; allow actual load and rerun.
- await wait(150);const loaded=await b.evaluate(`(()=>{const ctx=document.getElementById('arena').getContext('2d'),old=ctx.drawImage,calls=[];ctx.drawImage=function(...a){if(a[0].src?.includes('/projectiles/'))calls.push({src:a[0].src,box:a.slice(1)});return old.apply(this,a);};ArcadeApp.render();ctx.drawImage=old;return calls;})()`);
- const outlines=render.warning.filter(x=>x.name==='strokeRect'&&x.args[1]===420).length;
+ // First explicit render primes the adapter image cache; allow actual load and rerun. Boss hazards now
+ // draw through the stage's themed projectile art (ArcadeBossSheets.drawProjectile), not the generic
+ // art/gameplay/projectiles sprites, so the check follows those draw calls.
+ await wait(150);const loaded=await b.evaluate(`(()=>{const ctx=document.getElementById('arena').getContext('2d'),old=ctx.drawImage,calls=[],S=ArcadeBossSheets,draw=S.drawProjectile;let drawn=0;S.drawProjectile=function(c,id,shot,box){const t=c.getTransform(),before=drawn;const shown=draw.apply(this,arguments);calls.push({stage:id,sprite:shot.sprite,box:[box.w,box.h],facing:Math.sign(t.a),shown,images:drawn-before});return shown;};ctx.drawImage=function(...a){drawn++;return old.apply(this,a);};try{ArcadeApp.render();}finally{ctx.drawImage=old;S.drawProjectile=draw;}return calls;})()`);
+ // One warning outline per hazard. Themed shots outline their art-fitted collision geometry
+ // (sprite-hitboxes.js), which sits inside the authored 32x28 box rather than on it.
+ const strokes=render.warning.filter(x=>x.name==='strokeRect').map(x=>x.args);
+ const outlines=render.hazards.filter(({box:[x,y,w,h]})=>strokes.some(([sx,sy,sw,sh])=>sx>=x-1&&sy>=y-1&&sx+sw<=x+w+1&&sy+sh<=y+h+1)).length;
  const dashed=render.warning.some(x=>x.name==='setLineDash'&&x.args[0]?.length===2);
  const trajectories=render.warning.filter(x=>x.name==='lineTo').length;
  const exceptions=b.events.filter(x=>x.method==='Runtime.exceptionThrown');const errors=b.events.filter(x=>x.method==='Log.entryAdded'&&x.params.entry.level==='error').map(x=>x.params.entry.text);
- const passed=images.every(x=>x.loaded)&&loaded.length===5&&outlines===5&&dashed&&trajectories>=5&&!exceptions.length&&!errors.length&&render.paused;
- const row={url,status:passed?'passed':'failed',images,projectileDraws:loaded,warningCollisionOutlines:outlines,dashedWarnings:dashed,trajectoryLineSegments:trajectories,hazards:render.hazards,exceptions,errors};rows.push(row);
+ const themed=loaded.every(x=>x.shown&&x.images>0&&x.box[0]===32&&x.box[1]===28);
+ const passed=themed&&images.every(x=>x.loaded)&&loaded.length===5&&outlines===5&&dashed&&trajectories>=5&&!exceptions.length&&!errors.length&&render.paused;
+ const row={url,status:passed?'passed':'failed',images,projectileDraws:loaded,themedArtDrawn:themed,warningCollisionOutlines:outlines,dashedWarnings:dashed,trajectoryLineSegments:trajectories,hazards:render.hazards,exceptions,errors};rows.push(row);
  if(process.env.QA_CAPTURE){await b.evaluate("document.getElementById('curtain').hidden=true;for(const h of ArcadeApp.world.hazards)h.age=0;ArcadeApp.render()");const capture=await b.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.QA_CAPTURE+(url.startsWith('file:')?'-file.png':'-http.png'),Buffer.from(capture.data,'base64'));}
 }finally{await b.close();}}
 const result={build:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),workingTree:execFileSync('git',['status','--short'],{cwd:root,encoding:'utf8'}).trim(),kind:'actual-browser-synthetic-projectile-rendering',status:rows.every(r=>r.status==='passed')?'passed':'failed',rows,limitations:['Synthetic hazard arrangement checks actual renderer/image loading; it is not a played encounter or clear.','Canvas traces establish draw calls and collision-outline coordinates, not human comprehension.','Campaign legal-input controllers and human playtesting remain separate.']};console.log(JSON.stringify(result,null,2));if(result.status!=='passed')process.exitCode=1;
