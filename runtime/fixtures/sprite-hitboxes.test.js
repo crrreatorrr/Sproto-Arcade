@@ -81,6 +81,7 @@ functions(game,'startChase','updateChase');
 functions(game,'floorHeight','startChase');
 functions(code,'updateCodeShots','startCodebreakArena');functions(code,'updateCodePlayerShots','updateCodebreak');
 functions(code,'updateCodeAttack','codeBeamLanes');
+functions(code,'codeBeamHitRect','drawCodeBeam');
 vm.runInContext(`var LEVELS=[{id:1}],levelIndex=0,boss={phase:1,hp:10,max:10,gemAim:0},player={x:140,y:530,dash:0,shield:0,inv:0},boxes={orb:{w:40,h:40}},hits=0,damaged=0;
 var SimMath=Math,SAUCER_HALF_WIDTH=44,VAULT_MUZZLE=400,VAULT_BEAM_LIFE=40,VAULT_SWEEP_DISTANCE=28,vaultBeam={age:0,y:500},VERSE_GEM=[0,0],VERSE_GEM_CHARGE=0,VERSE_GEM_FIRE=0,VERSE_GEM_END=100;
 var naval=false;function isNaval(){return naval;}var players=null;function eachSeat(fn){return fn(player);}
@@ -119,7 +120,10 @@ for(const angle of [0,Math.PI/4,Math.PI/2]){
  assert.equal(legacy.hits,0,'inset collision stays correct at angle '+angle);
  vm.runInContext('delete SPRITE_HITBOXES.stages[12][0].projectiles["code:0"];updateCodeShots()',legacy);assert.equal(legacy.hits,1,'authored projected edge is restored');
 }
-vm.runInContext('hits=0;player.x=150;player.y=110;boss.age=50;boss.section=0;boss.attackIndex=0;function attackForCodebreak(){return {beam:"horizontal",frames:[60]};}function codeBeamLanes(){return [{x:100,y:100,width:100,height:20,live:true}];}updateCodeAttack()',legacy);assert.equal(legacy.hits,0);assert.equal(legacy.boss.age,51);
+vm.runInContext(code.slice(code.indexOf('const HISTORICAL_CODE_HEAT_AIM='),code.indexOf('const CODE_THRUSTER_FEET=')),legacy);
+const field=vm.runInContext("codeBeamHitRect({beam:'horizontal'}, {x:0,y:0,width:1280,height:553})",legacy);
+assert.deepEqual({...field},{x:0,y:0,w:1280,h:553},'the crouch attack fills the visible area up to its lower edge');
+vm.runInContext('hits=0;player.x=150;player.y=110;boss.age=50;boss.section=0;boss.attackIndex=0;function attackForCodebreak(){return {beam:"horizontal",sweep:true,frames:[60]};}function codeBeamLanes(){return [{x:100,y:100,width:100,height:20,live:true}];}updateCodeAttack()',legacy);assert.equal(legacy.hits,0);assert.equal(legacy.boss.age,51);
 vm.runInContext('delete SPRITE_HITBOXES.stages[12][0].beams["codebreak.horizontal"];updateCodeAttack()',legacy);assert.equal(legacy.hits,1);assert.equal(legacy.boss.age,52);
 vm.runInContext('boss.phase=2;boss.x=200;bullets=[{x:170,y:500,vx:0,vy:0,age:0,shape:"greenLaser"}];updateCodePlayerShots()',legacy);assert.equal(legacy.damaged,0,'phase2 collision radius can shrink without changing aim/tracking');
 vm.runInContext('SPRITE_HITBOXES.stages[12][1].boss.damage.radius=40;updateCodePlayerShots()',legacy);assert.equal(legacy.damaged,2);

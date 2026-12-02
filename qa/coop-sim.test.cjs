@@ -125,6 +125,25 @@ function edit(sim,fn){
   pass('a seat downed mid-air lands');
 }
 
+// Dredge Surge and Eclipse Breath hit each saucer independently. The bottom edge is y=513
+// and each saucer extends 31 pixels above its center.
+{
+  const sim=peer();
+  for(const stage of [3,7])for(const phase of [1,2])for(const heights of [[543,544],[544,543]]){
+    assert.ok(sim.coop.start(stage,['rivet','sproto763'],222));
+    edit(sim,(state,obj)=>{
+      const boss=obj(state.get('boss'));
+      boss.set('phase',phase);boss.set('move','ceilingSweep');boss.set('tell',100);boss.set('age',99);
+      boss.set('calm',0);boss.set('hold',0);
+      state.get('players').forEach((seat,i)=>{const p=obj(seat);p.set('y',heights[i]);p.set('inv',0);});
+    });
+    for(let tick=0;tick<55;tick++)sim.coop.step(0,0);
+    assert.deepEqual(Array.from(sim.coop.state().seats,p=>p.hp),heights.map(y=>y===543?4:5),
+      'one heart above the edge, no damage below it, stage '+stage+' phase '+phase);
+  }
+  pass('Dredge Surge and Eclipse Breath check each seat independently in both phases');
+}
+
 // 5. Duration parity of the 1.80x health: the same inputs (a solo golden's) drive one seat
 //    (partner dropped at tick 0, so solo health) and two seats (1.80x) moving in parallel. Seats are unkillable
 //    by a state edit, so the comparison measures damage output against health, not dodging.

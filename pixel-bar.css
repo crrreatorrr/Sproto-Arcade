@@ -59,3 +59,6 @@ body:has([data-bar-view]) .screen{width:100vw;height:100dvh}
 .pb-touch-pause{display:none;position:absolute;right:8px;top:8px;z-index:1;width:44px;height:44px;color:#ffe1ae;background:#183a3bea;border:2px solid #c9955a;font:22px BarPixel,monospace}
 @media(pointer:coarse){.pb-touch-pause:not([hidden]){display:block}}
 .pixel-bar:empty{display:none}
+.pixel-bar [data-slot=attract]{display:block;max-width:46rem}
+.pixel-bar #attract{margin:8px 0 0;color:#ffc778;font:inherit;font-size:clamp(11px,1.5vw,16px);line-height:1.35}
+.pixel-bar #trial-note{flex-basis:100%;margin:6px 0 0;color:#ffc778;font:inherit;font-size:.86em;letter-spacing:.04em;line-height:1.35}

@@ -231,7 +231,7 @@
       const result = await sdk.reportEvent(BOSS_EVENT, data, row.key);
       if (result?.granted === RELIC && !state.relics.includes(RELIC)) {
         state.relics = [...state.relics, RELIC];
-        state.message = 'Breakwater Coin earned! It now shows in the hub and unlocks gear in the other games.';
+        state.message = 'Breakwater Coin earned. Nothing was ever kept in it. It shows in the hub and unlocks gear in the other games.';
       }
     } else if (row.type === 'tickets') {
       const result = await sdk.earnTickets(row.amount, CLEAR_REASON, row.key);
@@ -370,6 +370,11 @@
     return log;
   }
 
+  /** Story flags and cabinet relics (revision 2). Same progress store as clears. */
+  function recordStory(patch) {
+    progress.update((save) => P.recordStory(save, patch, Date.now()));
+  }
+
   /**
    * Progress half of a clear, called by game.js for every clear (full runs and phase-2 checkpoint
    * runs alike). Records the cleared level and any Sprotos it opens for whoever owns the progress
@@ -461,6 +466,7 @@
     /** The progress store (hub SDK createProgressStore): owner(), sync(), flush() for checks. */
     progress,
     recordLocalClear,
+    recordStory,
     recordCoopBest,
     recordBest,
     reportHubClear,

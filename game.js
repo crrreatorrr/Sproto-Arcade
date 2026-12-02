@@ -200,6 +200,8 @@ for (const [name,attack] of Object.entries(MOONKEEP_ATTACKS)) {
 const MAX_HP=5, PHASE_ONE_HEALTH=1065;
 // Rules replaced by owner-approved changes keep their old form behind these constants, so the
 // archived replays in qa/golden-disabled still run (qa/server-sim-goldens.mjs sets them true).
+const HISTORICAL_SAUCER_ROTATIONS=false;
+const HISTORICAL_SPROTEL_ROTATION=false;
 const HISTORICAL_PHASE_SPLIT=false;
 const HISTORICAL_TELLS=false;
 const HISTORICAL_SAUCER_HITBOX=false;
@@ -504,9 +506,10 @@ function clearCoopLevel(){
     (online?'\nRewards: waiting for the hub to settle the match…':'\nLocal 2P clears save progress but earn no Tickets.');
   const next=nextCampaignLevel(levelIndex);
   if (online) setOverlay('won','Co-op clear',LEVELS[levelIndex].title,line,'Main menu');
-  else if (next<0) { levelSelect.value=String(replayLevel); setOverlay('won','Campaign clear','That’s all, Sprotos!',line,'Play again'); }
+  else if (next<0) { levelSelect.value=String(replayLevel); setOverlay('won','Campaign clear','CHANNEL CHANGED.',line+'\nThe vault wasn\'t a room. It was the way out.','Play again'); }
   else setOverlay('clear','Level clear',LEVELS[levelIndex].title,line+'\nNext up: '+LEVELS[next].title,'Next level');
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
+  if (!online) window.ArcadeDialogue?.onClear?.({index:levelIndex,checkpoint:phaseCheckpointRun,paysTickets:false,opened,won:next<0});
   if(!online)paintLevelSelect();
 }
 let mode = 'loading', player, boss, bullets, sparks, impacts, hazards, camera, time, banner, audio, transition, shake, levelIndex, phaseShift, vaultBeam;
@@ -644,21 +647,27 @@ function announce(message, frames = 110) {
   banner = frames;
   ui.notice.textContent = message;
   ui.notice.hidden = false;
+  // Spoken line under the banner. Does not change banner length (replay state).
+  window.ArcadeDialogue?.onAnnounce?.(message);
 }
 
 // ---- Fail screen and first-run card (browser only; setOverlay is a stub in the server build).
 // What ended the run, how far it got, one tip, and what Retry does. Built from the state at the
 // moment of the knockout, so hurt() keeps its own strings and the simulation is untouched.
 const sweepAtlases={
+  1:{art:'art/gameplay/breakwater-broadside.webp',tint:'#0b304a70',pan:true},
   2:{art:'art/gameplay/last-call-kaleidoscope.webp',tint:'#341c594d'},
+  3:{art:'art/gameplay/dredge-surge.webp',tint:'#19424670',pan:true},
   4:{art:'art/gameplay/pumpkin-patch-eruption.webp',tint:'#42210870',pan:true},
   5:{art:'art/gameplay/neon-salvage-storm.webp',tint:'#082d4270',pan:true},
   6:{art:'art/gameplay/circuit-relay-overload.webp',tint:'#19134872',pan:true},
+  7:{art:'art/gameplay/moon-eclipse.webp',tint:'#30274d70',pan:true},
   8:{art:'art/gameplay/crownfall-jackpot.webp',tint:'#29174766',pan:true},
   9:{art:'art/gameplay/broodwake-swarm.webp',tint:'#31143d70',pan:true},
-  10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true}
+  10:{art:'art/gameplay/showroom-supernova.webp',tint:'#1f294c70',pan:true},
+  14:{art:'art/gameplay/last-call-overflow.webp',tint:'#492b2470',pan:true}
 };
-const sweepNames={2:'Last Call Kaleidoscope',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood'};
+const sweepNames={1:'Breakwater Broadside',2:'Last Call Kaleidoscope',3:'Dredge Surge',4:'Pumpkin Patch Eruption',5:'Magnetic Salvage Storm',6:'Relay Overload',7:'Eclipse Breath',8:'Crownfall Jackpot',9:'Broodwake',10:'Showroom Supernova',13:'Ink Flood',14:'Last Call Overflow'};
 const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
@@ -683,6 +692,7 @@ function failReport(reason) {
   const barrageName=LEVELS[levelIndex].id===13?RedkevGallery.specialName(boss.phase-1):'missile barrage';
   const cause=fell?reason:barrage?'Knocked out by the '+barrageName+'.':
     isCodebreak()?'Knocked out by the Sheriff\'s '+attackForCodebreak().name.toLowerCase()+'.':
+    boss.move==='ceilingSweep'&&isFlying()&&!isNaval()?'Caught flying too high during '+sweepName()+'.':
     boss.move==='ceilingSweep'?(sweepNames[LEVELS[levelIndex].id]?'Caught standing in the '+sweepName()+'.':'Caught standing under the ceiling sweep.'):
     boss.move==='shieldPulse'?'Hit by the shield pulse.':
     boss.move?'Knocked out during '+moveLabel(boss.move).split(' · ')[0]+'.':'Knocked out.';
@@ -692,7 +702,7 @@ function failReport(reason) {
   else lines.push('Phase '+boss.phase+' · section '+(healthSection(boss)+1)+' of 4 · '+boss.name+' at '+Math.ceil(boss.hp/boss.max*100)+'%');
   if (barrage) lines.push(isFlying()||densityShots[0].vertical?FAIL_TIPS.barrage.gap:FAIL_TIPS.barrage.ground);
   else if (fell) lines.push('Tip: land on the wide platforms and save the air jump for a missed ledge.');
-  else if (!isCodebreak() && boss.move==='ceilingSweep') lines.push(isNaval()?'Tip: steer below the sweep or raise the shield ('+shieldPrompt()+').':FAIL_TIPS.ceilingSweep());
+  else if (!isCodebreak() && boss.move==='ceilingSweep') lines.push(isFlying()?'Tip: steer below the sweep or raise the shield ('+shieldPrompt()+').':FAIL_TIPS.ceilingSweep());
   else if (!isCodebreak() && boss.move==='shieldPulse') lines.push(FAIL_TIPS.shieldPulse());
   else lines.push(FAIL_TIPS.shot);
   // Reward wording follows reportHubClear() in hub-link.js.
@@ -770,6 +780,8 @@ function setOverlay(next, label, title, description, button) {
   ui.description.textContent = description;
   ui.start.textContent = button;
   if (!overlay.hidden) ui.start.focus();
+  window.ArcadeDialogue?.onMode?.(next);
+  if (next==='lost') window.ArcadeDialogue?.onKnockout?.(label, ui.description.textContent);
 }
 
 function showLevelControls() {
@@ -813,6 +825,7 @@ function begin(index = firstLevel, carryShield = false, checkpointPhase = 1, see
   // Co-op runs keep no solo replay log: the hub settles online co-op from the match itself.
   replayRecorder=phaseCheckpointRun||players?null:window.ArcadeReplay?.recorder({simVersion:window.ARCADE_SIM_VERSION,seed,level:LEVELS[index].id,pilot:selectedSproto.id,shieldWait})??null;
   if(typeof storyRunStart==='function')storyRunStart();
+  window.ArcadeDialogue?.onRunStart?.(index);
   refreshHud();
   prefetchLevel(index);
   if(nextCampaignLevel(index)>=0)prefetchLevel(nextCampaignLevel(index));
@@ -1117,15 +1130,23 @@ function clearLevel() {
   const results=typeof clearResults==='function'?clearResults():'';
   window.ArcadeHub?.reportHubClear(levelIndex,godUsed,replay,{checkpoint:phaseCheckpointRun});
   if (opened.length) paintSprotoLocks();
-  if (nextCampaignLevel(levelIndex)<0) {
+  const won=nextCampaignLevel(levelIndex)<0;
+  if (won) {
     levelSelect.value=String(replayLevel);
-    setOverlay('won','Campaign clear','That’s all, Sproto!',isChase()?'You escaped across the rooftops.':'The last giant is down.','Play again');
+    setOverlay('won','Campaign clear','CHANNEL CHANGED.','The vault wasn\'t a room. It was the way out.','Play again');
   } else {
     setOverlay('clear','Level clear',LEVELS[levelIndex].title,'Next up: '+LEVELS[nextCampaignLevel(levelIndex)].title,'Next level');
   }
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
   if (results) { ui.description.textContent=results+'\n'+ui.description.textContent; paintLevelSelect(); }
   if (typeof refreshClearTicketLine==='function') refreshClearTicketLine();
+  window.ArcadeDialogue?.onClear?.({
+    index: levelIndex,
+    checkpoint: phaseCheckpointRun,
+    paysTickets: Boolean(window.ArcadeHub?.connected?.()) && noTicketReason(phaseCheckpointRun, godUsed)==='',
+    opened,
+    won,
+  });
 }
 
 // ---- Cue line (browser only; refreshHud is a stub in the server build, so nothing here is simulated).
@@ -1192,7 +1213,7 @@ function barrageCueLine() {
 function setCue(message) {
   if (mode==='lost') message=''; // nothing stale behind the knockout screen
   if (ui.cue.textContent!==message) ui.cue.textContent=message;
-  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|INK FLOOD|LAST CALL KALEIDOSCOPE|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
+  ui.cue.classList.toggle('urgent',/^(CEILING SWEEP|BREAKWATER BROADSIDE|INK FLOOD|LAST CALL KALEIDOSCOPE|LAST CALL OVERFLOW|DREDGE SURGE|ECLIPSE BREATH|PUMPKIN PATCH ERUPTION|MAGNETIC SALVAGE STORM|RELAY OVERLOAD|CROWNFALL JACKPOT|BROODWAKE|SHOWROOM SUPERNOVA|SHIELD NOW)/.test(message)||message.includes('GUNS OFFLINE'));
 }
 
 function refreshHud() {
@@ -1214,6 +1235,7 @@ function refreshHud() {
     setCue(barrageCueLine()||(authoredTime()<110?'KEEP MOVING · JUMP THE GAPS':boss.attackAge<45?CHASE_ATTACKS[boss.attackIndex].name:''));
     ui.dash.textContent=player.dashWait?'DASH RECHARGING':'DASH READY';
     ui.dash.classList.toggle('ready',!player.dashWait);
+    window.ArcadeDialogue?.onQuiet?.(ui.cue.textContent);
     return;
   }
   if (boss) {
@@ -1224,7 +1246,7 @@ function refreshHud() {
   ui.dash.classList.toggle('ready',!player.dashWait);
   showCooldown(ui['missile-status'],player.missileWait);
   showCooldown(ui['bomb-status'],player.bombWait);
-  if (isCodebreak()) return refreshCodebreakHud();
+  if (isCodebreak()) { refreshCodebreakHud(); window.ArcadeDialogue?.onQuiet?.(ui.cue.textContent); return; }
   const barrage=barrageCueLine();
   if (densityShots.length) { setCue(barrage);return; }
   const m = boss?.move && moves[boss.move];
@@ -1238,13 +1260,14 @@ function refreshHud() {
     setCue('');
     return;
   }
-  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isNaval()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
+  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isFlying()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
     charging?(shieldNow?'SHIELD NOW · '+shieldPrompt():'SHIELD PULSE CHARGING · GET READY TO SHIELD ('+shieldPrompt()+')'):
     arenaTell&&LEVELS[levelIndex].id===13?'BRUSHSTROKE · WATCH THE MARKED LANE':
     arenaTell?(PHASE_TWO_HAZARDS[mechanicsIndex(levelIndex)]?.name??'Yacht cannon charging'):
     barrage?barrage:telling?moveLabel(boss.move):
     boss.hp && m && boss.age>boss.tell+m.active?(isFlying()?'EXPOSED  ·  Line up with the ring':'EXPOSED  ·  Jump to hit the weak spot'):'';
   setCue(message);
+  window.ArcadeDialogue?.onQuiet?.(ui.cue.textContent);
 }
 
 function showCooldown(label,frames) {
@@ -1603,14 +1626,27 @@ function ceilingSweepInProgress() {
   return boss.hp && boss.move==='ceilingSweep' && boss.age<boss.tell+moves.ceilingSweep.active;
 }
 
+function prepareCeilingSweep(b,rate) {
+  // A saucer at the ceiling needs 45 ticks to reach the safe lane at normal speed.
+  const windup=isFlying()&&!isNaval()?100:moves.ceilingSweep.tell;
+  b.tell=Math.ceil(windup*rate);
+  b.sweepDescent=Math.ceil(SWEEP_DESCENT_FRAMES*rate);
+  b.sweepHit=false;
+  if (players) for (const p of players) p.sweepHit=false;
+  bullets=bullets.filter(shot=>shot.own);
+  hazards=[];
+  vaultBeam=null;
+}
 function startMove() {
   const b=boss;
   if (players) coopRetarget(b);
   if(LEVELS[levelIndex].id===14){
-    const order=b.phase===2?b.staticMoves:b.moves;
+    const kit=b.phase===2?b.staticMoves:b.moves;
+    const order=HISTORICAL_SPROTEL_ROTATION?kit:[kit[0],'ceilingSweep',...kit.slice(1)];
     b.section=healthSection(b);b.move=order[b.step++%order.length];b.age=0;
     const warning=b.move==='sprotelSoundWave'?100:['sprotelDiskLaser','sprotelBeerStick'].includes(b.move)?90:60;
     b.tell=Math.max(moves[b.move].tell,Math.ceil(warning*bossAttackRate(b)));
+    if (b.move==='ceilingSweep') prepareCeilingSweep(b,bossAttackRate(b));
     b.startX=b.x;b.aimX=player.x;b.aimY=player.y;b.lanes=[];
     return;
   }
@@ -1637,7 +1673,7 @@ function startMove() {
     order.splice(order.indexOf(signature),1);
     order.unshift(signature);
   }
-  if (!flight) order.splice(1,0,'ceilingSweep');
+  if (!flight || !HISTORICAL_SAUCER_ROTATIONS) order.splice(1,0,'ceilingSweep');
   if (flight && b.phase===2) order.splice(2,0,'arenaHazard');
   // With two seats the pulse waits until every standing seat's shield can answer it.
   const shieldReady=players?standingSeats().every(p=>p.shieldWait<=shieldPulseWindup()-30):player.shieldWait<=shieldPulseWindup()-30;
@@ -1648,15 +1684,8 @@ function startMove() {
   const rate=bossAttackRate(b);
   b.tell=moves[b.move].tell;
   if (pulse) b.tell=Math.ceil(shieldPulseWindup()*rate);
-  else if (b.move==='ceilingSweep') {
-    b.tell=Math.ceil(b.tell*rate);
-    b.sweepDescent=Math.ceil(SWEEP_DESCENT_FRAMES*rate);
-    b.sweepHit=false;
-    if (players) for (const p of players) p.sweepHit=false;
-    bullets=bullets.filter(shot=>shot.own);
-    hazards=[];
-    vaultBeam=null;
-  } else if (mechanicsIndex(levelIndex)===0 && b.move==='arenaHazard') b.tell=Math.round(VAULT_WARNING_FRAMES*rate)-1;
+  else if (b.move==='ceilingSweep') prepareCeilingSweep(b,rate);
+  else if (mechanicsIndex(levelIndex)===0 && b.move==='arenaHazard') b.tell=Math.round(VAULT_WARNING_FRAMES*rate)-1;
   else if (b.move==='arenaHazard') b.tell=Math.ceil(44*rate);
   else if (isGroundColumn(b.move)) b.tell=Math.max(b.tell,Math.ceil(GROUND_WARNING_FRAMES*rate));
   // Floor on ordinary tells (plan item D3, owner sign-off 2026-11-11): the move clock runs `rate`
@@ -1693,7 +1722,7 @@ function launchMechaRocket(index, targetY) {
 
 function attackBoss(t) {
   const b=boss, x=b.x-146, hard=b.phase>=2;
-  if(LEVELS[levelIndex].id===14){
+  if(LEVELS[levelIndex].id===14 && b.move!=='ceilingSweep'){
     // Every release uses the attachment in its currently drawn animation cell.
     if(b.move==='sprotelBeer'&&(t===0||t===24)){
       const p=sprotelShotPoint(b,'beerThrow','beer',t);fire(p.x,p.y,-8.2,-5.8,'beer',false,.22);
@@ -1783,12 +1812,12 @@ function attackBoss(t) {
       if (t===0) sound(300,62,.36,.1);
       if (players) {
         eachSeat(p=>{
-          const inSweep=isNaval()?p.y-31<SWEEP_EDGE:!p.crouch||p.y-playerHeight()<SWEEP_EDGE;
+          const inSweep=isFlying()?p.y-31<SWEEP_EDGE:!p.crouch||p.y-playerHeight()<SWEEP_EDGE;
           if (!p.sweepHit && !p.shield && inSweep) { p.sweepHit=true; hurt(true,true); }
         });
         break;
       }
-      const inSweep=isNaval()?player.y-31<SWEEP_EDGE:!player.crouch||player.y-playerHeight()<SWEEP_EDGE;
+      const inSweep=isFlying()?player.y-31<SWEEP_EDGE:!player.crouch||player.y-playerHeight()<SWEEP_EDGE;
       if (!b.sweepHit && !player.shield && inSweep) {
         b.sweepHit=true;
         hurt(true,true);
@@ -2023,7 +2052,7 @@ function updateBoss() {
   const rate=bossAttackRate(b);
   const ticks=Math.floor(tick*rate)-Math.floor((tick-1)*rate);
   for (let i=0;i<ticks;i++) advanceBossMove(b);
-  if (hasMecha(b) && !calm && b.move!=='shieldPulse' && b.move!=='arenaHazard' && ++b.rocketClock%22===0 && b.rocketFlash<8) {
+  if (hasMecha(b) && !calm && b.move!=='ceilingSweep' && b.move!=='shieldPulse' && b.move!=='arenaHazard' && ++b.rocketClock%22===0 && b.rocketFlash<8) {
     launchMechaRocket(b.rocketIndex++,player.y);
   }
 }
@@ -2698,6 +2727,23 @@ function drawMecha(b) {
 
 // Muzzle centers in the 512px boss atlas cells. The active weapon row selects its mount.
 const sweepChargeMounts={
+  7:{art:'art/gameplay/moon-charge.webp',turn:-.35,
+    // The three breath poses show the jaw collecting light, then opening to release.
+    mounts:[[[84,268],[81,266],[78,266]],[[60,317],[62,318],[62,318]]]},
+  3:{art:'art/gameplay/dredge-charge.webp',turn:-.45,mounts:[
+    [[164,317,158,314],[166,481],[143,359,148,361]],
+    [[192,263],[187,321],[187,321]]
+  ]},
+  14:{art:'art/gameplay/last-call-overflow-charge.webp',turn:-.18,
+    // Shaker cap and cannon nozzle in each displayed 512px windup cell.
+    mounts:[
+      [[214,248],[185,245],[170,241],[129,241],[112,230],[88,219],[57,210],[38,207],[43,204]],
+      [[135,183],[88,202],[75,190],[38,185],[133,176],[111,193],[89,192],[61,170],[78,146]]
+    ]},
+  1:{art:'art/gameplay/breakwater-charge.webp',turn:.6,mounts:[
+    [[193,322,182,318],[222,319,140,310],[373,425,375,426]],
+    [[103,290,79,288],[351,335,333,326],[75,370,69,371]]
+  ]},
   10:{art:'art/gameplay/showroom-charge.webp',turn:.35,mounts:[
     [[57,425,44,423],[197,346,180,336],[305,435,281,428]],
     [[57,271,36,254],[159,269,135,262],[138,473,69,389]]
@@ -2736,13 +2782,30 @@ function drawSweepCharge(id,b,pose,sheetBox) {
   if (!effect || !b.hp || b.age>b.tell || phaseShift || densityShots.length) return;
   const atlas=picture(effect.art);
   if (!atlas.naturalWidth) return;
+  const progress=Math.min(1,b.age/b.tell);
+  if (id===7) {
+    const point=effect.mounts[b.phase-1][pose.column];
+    const [x,y]=globalThis.ArcadeBossSheets.dragonMountPoint(b,b.phase-1,time,sheetBox,point);
+    drawMuzzleGlow(atlas,x,y,Math.round(130+220*progress),progress,effect.turn);
+    return;
+  }
+  if (id===14) {
+    const box=sprotelLegacyBox(b.phase-1,sheetBox);
+    const animation=globalThis.ArcadeBossSheets.entry(id).phaseAnimations[b.phase-1][pose.animation];
+    const crop=animation.preservedFromMain?animation.bounds:animation.pages[Math.floor(pose.frame/4)].bounds;
+    const dest=spriteAtlasDestinationRect(animation.referenceBounds||animation.bounds,crop,box,false);
+    const [mx,my]=effect.mounts[b.phase-1][pose.frame];
+    const x=box.x+box.w/2+dest.x+(mx-crop[0])*dest.w/crop[2];
+    const y=box.y+box.h/2+dest.y+(my-crop[1])*dest.h/crop[3];
+    drawMuzzleGlow(atlas,x,y,Math.round(130+220*progress),progress,effect.turn);
+    return;
+  }
   const phase=b.phase-1, row=Math.max(0,Math.min(2,pose.row-1));
   const mount=effect.mounts[phase][row];
   const [mx,my]=mount.length===2?mount:mount.slice(pose.column===0?0:2);
   const sheets=globalThis.ArcadeBossSheets, box=sheets.legacyBox(id,phase,sheetBox);
   const bounds=sheets.entry(id).phases[phase].bounds;
   const point=spriteAtlasDestinationRect(bounds,[mx,my,6,6],box,false);
-  const progress=Math.min(1,b.age/b.tell);
   drawMuzzleGlow(atlas,box.x+box.w/2+point.x,box.y+box.h/2+point.y,
     Math.round(130+220*progress),progress,effect.turn);
 }
@@ -2827,8 +2890,9 @@ function renderBoss() {
     ctx.restore();
     return;
   }
-  const variant=id===7?combatWeaponVariant():sheets?.legacyVariant(b);
-  const defaultPose=sheets?.legacyPose(b.move,b.age,b.tell,m?.active||0,time,variant)??{row:0,column:0};
+  const variant=id===7?(b.move==='ceilingSweep'?0:combatWeaponVariant()):sheets?.legacyVariant(b);
+  const poseMove=id===14 && b.move==='ceilingSweep'?(b.phase===1?'sprotelDrinks':'sprotelCocktailCannon'):b.move;
+  const defaultPose=sheets?.legacyPose(poseMove,b.age,b.tell,m?.active||0,time,variant)??{row:0,column:0};
   const sheetPose=id===14?defaultPose:(densityShots.length&&sheets?.barragePose(densityShots,time,true))||
     (b.hp&&sheets?.releasePose?.(b,b.phase-1,time,defaultPose))||defaultPose;
   const flightPose=id===7?{...sheetPose,flightTick:time,flightOwner:b}:sheetPose;
@@ -3016,6 +3080,8 @@ function drawSweepAtlas(ctx, atlas, width, height, elapsed, duration, style) {
 
 function drawCeilingSweep() {
   const id=LEVELS[levelIndex].id;
+  // A barrage may freeze the move clock on the surge's final displayed frame.
+  if ((id===3 || id===7) && densityShots.length) return;
   if (sweepNames[id]) {
     // advanceBossMove increments age after applying the strike for the current tick.
     const elapsed=boss.age-boss.tell-1, duration=moves.ceilingSweep.active;
@@ -3696,6 +3762,7 @@ ui.start.addEventListener('click',e=>{
     // First level of this browser: one screen of controls, shown once (COACH_KEY).
     if (mode!=='coach' && !coachSeen()) { setOverlay('coach','How to play','Before you start',coachText(),'Got it · Start');return; }
     coachDone();
+    if (mode==='won') window.ArcadeDialogue?.onWonContinue?.();
     whenReady(index,()=>begin(index));
   }
 });
@@ -3965,6 +4032,7 @@ function loadInitialLevel(){
   sprotoSelect.addEventListener('click',()=>refreshTitleReadiness());
   ui.start.disabled=false;
   ui.start.textContent='Start level';
+  window.ArcadeDialogue?.onTitle?.();
   adoptSavedStart();
   requestAnimationFrame(loop);
   if(nextCampaignLevel(firstLevel)>=0)prefetchLevel(nextCampaignLevel(firstLevel));

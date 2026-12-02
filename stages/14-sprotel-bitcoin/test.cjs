@@ -110,14 +110,16 @@ const retry=vm.createContext({players:null,coopConfig:null,trustedPressed:new Se
   d.reset(13,'rivet',0,37);let snap=d.snapshot();snap.s.boss.phase=phase;snap.s.boss.hp=snap.s.boss.max=100000;snap.s.player.inv=20000;d.restore(snap);
   const seen=new Set(),moves=new Set(),tells=new Map(),releases=new Map();let maxSpeakers=0;
   for(let i=0;i<4000;i++){
-   d.step(0);const s=d.state();assert.equal(s.mode,'play');assert.equal(s.boss.phase,phase);assert.equal(s.phaseShift,0);
+   const overflow=d.state().boss.move==='ceilingSweep';
+   d.step(overflow?8:0); // Hold down through Last Call Overflow in both rotations.
+   const s=d.state();assert.equal(s.mode,'play');assert.equal(s.boss.phase,phase);assert.equal(s.phaseShift,0);
    if(s.boss.move){moves.add(s.boss.move);if(!tells.has(s.boss.move))tells.set(s.boss.move,s.time);}
    for(const shot of s.bullets)if(!shot.own){seen.add(shot.shape);assert.equal(shot.weaponPhase,phase-1);if(!releases.has(s.boss.move)&&shot.age<=1)releases.set(s.boss.move,s.time);}
    maxSpeakers=Math.max(maxSpeakers,s.bullets.filter(b=>b.shape==='speakerMissile').length);
   }
-  assert.deepEqual([...seen],phase===1?p1Shapes:p2Shapes);assert.equal(moves.size,phase===1?4:6);
+  assert.deepEqual([...seen],phase===1?p1Shapes:p2Shapes);assert(moves.has('ceilingSweep'));assert.equal(moves.size,phase===1?5:7);
   if(phase===2)assert.equal(maxSpeakers,3);
-  for(const [move,tell] of tells)if(move!=='sprotelBeerStick')assert(releases.get(move)-tell>=(['sprotelDiskLaser','sprotelSoundWave'].includes(move)?90:60),move+' has a real warning');
+  for(const [move,tell] of tells)if(move!=='sprotelBeerStick'&&move!=='ceilingSweep')assert(releases.get(move)-tell>=(['sprotelDiskLaser','sprotelSoundWave'].includes(move)?90:60),move+' has a real warning');
   story.push({phase,shapes:[...seen],moves:[...moves],maxSpeakers});
  }
  // Actual story attackBoss releases use the same attachment geometry, at the drawn frame.

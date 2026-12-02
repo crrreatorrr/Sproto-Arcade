@@ -51,17 +51,19 @@
     return '<div class="pb-shelf"><div class="pb-coasters">' +
       coaster('story','Story Campaign','The Long Way Home') + coaster('trials','Machine Trials','Boss runs &amp; phase practice') +
       '</div><nav class="pb-links" aria-label="Bar menu">' + button('settings','Settings') +
-      button('controls','Controls','data-menu="controls"') + button('hub','Return to Hub','data-menu="hub"') + '</nav></div>';
+      button('controls','Controls','data-menu="controls"') + button('hub','Return to Hub','data-menu="hub"') + '</nav></div>' +
+      (story ? slot('attract') : '');
   }
   function selector() {
     const fields = story ? '<label>Pilot<select id="pb-fighter"></select></label>' + slot('players') :
       field('Entry','entry') + field('Pilot','pilot') + field('Seed','seed');
     return card(story ? 'Story Campaign' : 'Machine Trials',
+      (story ? slot('attract') : '') +
       '<div class="pb-picker">' + button('prev','◀','aria-label="Previous encounter"') +
       '<div><small id="pb-position"></small><h3 id="pb-title"></h3></div>' +
       button('next','▶','aria-label="Next encounter"') + '</div><div class="pb-chips" aria-label="Nearby encounters"></div>' +
       '<div class="pb-fields">' + (story ? slot('stages') : field('All encounters','stages')) + fields + '</div><div class="pb-status">' +
-      slot('records') + (story ? '' : '<span id="pb-seed-error" role="alert"></span>') + '</div><div class="pb-actions">' + button('back','Back') + slot('launch') + '</div>');
+      slot('records') + (story ? '' : slot('trial-note') + '<span id="pb-seed-error" role="alert"></span>') + '</div><div class="pb-actions">' + button('back','Back') + slot('launch') + '</div>');
   }
   function digestStage(o) {
     return (o?.textContent || '').split(/\s+[—–]\s+/)[0].replace(/^\s*\d+\s*[.·:–—-]\s*/, '');
@@ -124,6 +126,8 @@
     if (view === 'help') html = card('How to play','<div class="pb-detail"><p>Move with the arrow keys or WASD. Jump twice to reach high platforms. Dash through marked openings and shield incoming attacks.</p>' +
       button('controls','View active bindings','data-menu="controls"') + '</div>' + button('back','Back'));
     bar.innerHTML = brand + html;
+    if (story && (view === 'home' || view === 'select')) mount('attract','attract');
+    if (!story && view === 'select') mount('trial-note','trial-note');
     if (view === 'select') {
       mount(story ? 'story-level-field' : stage.id,'stages');
       mount('start','launch');

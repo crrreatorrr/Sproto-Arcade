@@ -6,7 +6,7 @@
 </style>
 <header><h1>Sprotel Bitcoin · Animation review</h1><label>Phase<select id="phase"><option value="0">1 · Last Call</option><option value="1">2 · Happy Hour Arsenal</option></select></label><label>Action<select id="action"></select></label><label>Projectile<select id="projectile"><option value="">None</option></select></label><label>Release points<input id="origins" type="checkbox" checked></label><button id="play">Pause</button><label>Frame <output id="number">1 / 16</output><input id="frame" type="range" min="0" max="15" value="0"></label></header>
 <main><canvas id="canvas" width="1280" height="720" aria-label="Sprotel Bitcoin animated sprite preview"></canvas><p id="status" role="status">Loading available animation pages…</p><p>Controlled art preview. The animation plays at eight frames per second. Mecha actions use four 2×2 pages; Phase 1 projectiles retain four 2×2 pages; new Phase 2 projectiles use one 4×4 sheet. <a href="index.html?stage=14-sprotel-bitcoin">Play Machine Trials</a> · <a href="legacy.html">Story campaign</a></p></main>
-<script src="sprite-hitboxes.js?v=8b559e330f7a"></script><script src="sprotel-art.js?v=d7ee25332dcf"></script><script src="boss-sheets.js?v=276f64726815"></script>
+<script src="sprite-hitboxes.js?v=8b559e330f7a"></script><script src="sprotel-art.js?v=d7ee25332dcf"></script><script src="boss-sheets.js?v=d956b87f1a26"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d'),art=ArcadeBossSheets.entry(14);

@@ -30,8 +30,63 @@
     tidebreaker_belt: 'Tidebreaker Belt',
   };
 
+  // Save revision 2. v:1 saves (cleared / unlocked / best) still load. Story flags and the
+  // relics this cabinet hands out live under `story` and are omitted when a save has none.
+  // The storage key stays sproto-arcade-story-v1 so an old file is the same file.
+  const STORY_REVISION = 2;
+  const STORY_FLAGS = [
+    'opening_seen', 'vault_mission', 'got_cabinet_slug',
+    'woke_dave', 'woke_redkev', 'woke_morelight', 'woke_crapto', 'woke_halloween', 'woke_collector',
+    'woke_bongraker', 'woke_swole', 'woke_alpha', 'woke_copy', 'woke_botsales', 'woke_goldie', 'woke_sheriff',
+    'remote_part_dave', 'remote_part_morelight', 'remote_part_crapto', 'remote_part_halloween',
+    'remote_part_collector', 'remote_part_bongraker', 'remote_part_swole', 'remote_part_alpha',
+    'remote_part_copy', 'remote_part_botsales', 'remote_part_goldie',
+    'got_breakwater_coin', 'got_prism_fragment', 'got_empty_ring', 'got_arrow_reel', 'got_smoke_signal',
+    'got_void_warrant', 'got_remote', 'channel_changed',
+  ];
+  const STORY_RELICS = ['arrow_reel', 'breakwater_coin', 'cabinet_slug', 'prism_fragment', 'smoke_signal', 'the_remote', 'void_warrant', 'warden_empty_ring'];
+  const INTRO_KEYS = ['dave', 'redkev', 'morelight', 'crapto', 'halloween', 'collector', 'bongraker', 'swole', 'alpha', 'copy', 'botsales', 'goldie', 'sheriff'];
+
   function empty() {
-    return { v: 1, cleared: [], unlocked: [], updatedAt: 0 };
+    return { v: STORY_REVISION, cleared: [], unlocked: [], updatedAt: 0 };
+  }
+
+  function cleanStory(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const src = raw.flags && typeof raw.flags === 'object' && !Array.isArray(raw.flags) ? raw.flags : {};
+    const flags = {};
+    for (const key of STORY_FLAGS) if (src[key] === true) flags[key] = true;
+    if (Number.isInteger(src.continues) && src.continues > 0) flags.continues = Math.min(src.continues, 9999);
+    const relics = [...new Set((Array.isArray(raw.relics) ? raw.relics : []).filter((id) => STORY_RELICS.includes(id)))].sort();
+    const lastIntro = {};
+    if (raw.lastIntro && typeof raw.lastIntro === 'object' && !Array.isArray(raw.lastIntro)) {
+      for (const key of INTRO_KEYS) {
+        const value = raw.lastIntro[key];
+        if (Number.isInteger(value) && value >= 0 && value < 8) lastIntro[key] = value;
+      }
+    }
+    if (!Object.keys(flags).length && !relics.length && !Object.keys(lastIntro).length) return null;
+    const out = {};
+    if (Object.keys(flags).length) out.flags = flags;
+    if (relics.length) out.relics = relics;
+    if (Object.keys(lastIntro).length) out.lastIntro = lastIntro;
+    return out;
+  }
+
+  /** Union of two story blocks. Booleans stick once set, continues keeps the higher count,
+   * relics union, and the later save wins each intro cursor it actually stored. */
+  function mergeStory(a, b, aTime = 0, bTime = 0) {
+    const newer = bTime >= aTime ? b : a;
+    const older = newer === b ? a : b;
+    const flags = {};
+    for (const key of STORY_FLAGS) {
+      if (a?.flags?.[key] || b?.flags?.[key]) flags[key] = true;
+    }
+    const continues = Math.max(a?.flags?.continues || 0, b?.flags?.continues || 0);
+    if (continues > 0) flags.continues = continues;
+    const relics = [...new Set([...(a?.relics || []), ...(b?.relics || [])])];
+    const lastIntro = { ...(older?.lastIntro || {}), ...(newer?.lastIntro || {}) };
+    return cleanStory({ flags, relics, lastIntro });
   }
 
   /** Accepts anything (old saves, cloud data, junk) and returns a clean save. */
@@ -64,6 +119,8 @@
       }
       if (Object.keys(coopBest).length) out.coopBest = coopBest;
     }
+    const story = cleanStory(raw.story);
+    if (story) out.story = story;
     return out;
   }
 
@@ -136,13 +193,15 @@
   function merge(a, b) {
     const x = normalize(a), y = normalize(b);
     // Per level, keep the better result: rank first, then time.
+    // Story flags union. A v:1 save has no story block and merges as empty.
     return normalize({
-      v: 1,
+      v: STORY_REVISION,
       cleared: [...x.cleared, ...y.cleared],
       unlocked: [...x.unlocked, ...y.unlocked],
       updatedAt: Math.max(x.updatedAt, y.updatedAt),
       best: mergeBest(x, y, 'best'),
       coopBest: mergeBest(x, y, 'coopBest'),
+      story: mergeStory(x.story, y.story, x.updatedAt, y.updatedAt),
     });
   }
 
@@ -150,7 +209,19 @@
     const x = normalize(a), y = normalize(b);
     return x.cleared.join() === y.cleared.join() && x.unlocked.join() === y.unlocked.join() &&
       JSON.stringify(x.best || {}) === JSON.stringify(y.best || {}) &&
-      JSON.stringify(x.coopBest || {}) === JSON.stringify(y.coopBest || {});
+      JSON.stringify(x.coopBest || {}) === JSON.stringify(y.coopBest || {}) &&
+      JSON.stringify(x.story || {}) === JSON.stringify(y.story || {});
+  }
+
+  /** Merges story flags, relics and intro cursors into a save. Unknown keys are dropped.
+   * Returns the normalized save. A patch that changes nothing leaves updatedAt alone. */
+  function recordStory(save, patch, now = 0) {
+    const next = normalize(save);
+    const story = mergeStory(next.story, cleanStory(patch), next.updatedAt, now || next.updatedAt);
+    const candidate = normalize({ ...next, story, updatedAt: now || next.updatedAt });
+    if (same(next, candidate)) return next;
+    candidate.updatedAt = Math.max(next.updatedAt, now);
+    return normalize(candidate);
   }
 
   /** Records a clear and any Sproto it opens. Returns the new save and the ids newly unlocked. */
@@ -215,5 +286,5 @@
    */
   const MODEL = { empty, normalize, merge };
 
-  root.ArcadeProgress = { STORAGE_KEY, legacyPlayerKey, MODEL, LEVEL_COUNT, UNLOCKS, empty, normalize, merge, same, recordClear, recordBest, recordCoopBest, rankFor, betterBest, RANKS, isUnlocked, lockReason, load, store };
+  root.ArcadeProgress = { STORAGE_KEY, legacyPlayerKey, MODEL, LEVEL_COUNT, UNLOCKS, STORY_REVISION, STORY_FLAGS, STORY_RELICS, empty, normalize, merge, same, recordClear, recordStory, recordBest, recordCoopBest, rankFor, betterBest, RANKS, isUnlocked, lockReason, load, store };
 })(typeof window !== 'undefined' ? window : globalThis);
