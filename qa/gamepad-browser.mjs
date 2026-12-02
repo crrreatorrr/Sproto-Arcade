@@ -97,6 +97,14 @@ try{
     assert.deepEqual(await padKeys(page),['pad:keydown:ArrowRight','pad:keyup:ArrowRight'],'left stick moves right');
     await clearKeys(page);await press(page,[],[0,-1,0,0]);await press(page,[]);
     assert.deepEqual(await padKeys(page),[],'stick up does not jump on foot');
+    // Keyboard and pad holding the same key: one letting go must not release the other's hold.
+    await clearKeys(page);await page.keyboard.down('ArrowRight');await press(page,['RIGHT']);await press(page,[]);
+    assert.ok(await page.evaluate(()=>keys.has('ArrowRight')),'the pad letting go of RIGHT leaves the held keyboard arrow');
+    assert.ok(!(await padKeys(page)).includes('pad:keyup:ArrowRight'),'no synthetic keyup while the keyboard holds the key');
+    await press(page,['RIGHT']);await page.keyboard.up('ArrowRight');await frames(page);
+    assert.ok(await page.evaluate(()=>keys.has('ArrowRight')),'the keyboard letting go leaves the pad\'s hold');
+    await press(page,[]);
+    assert.ok(!(await page.evaluate(()=>keys.has('ArrowRight'))),'released once both let go');
     // Holding right while pausing: the key is released on the screen change.
     await clearKeys(page);await press(page,['RIGHT']);await press(page,['RIGHT','MENU']);
     assert.equal(await page.evaluate(()=>mode),'paused','Start pauses');
