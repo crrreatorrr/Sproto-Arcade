@@ -3389,7 +3389,19 @@ function drawLegacyDensity(){
     }
   }
 }
-function render(){renderLegacyScene();drawLegacyDensity();drawLegacyPhasePowerups();drawFeedback();}
+function render(){renderLegacyScene();drawLegacyDensity();drawLegacyPhasePowerups();drawFeedback();drawCoopWaiting();}
+// Online co-op stalled on the partner's frames for a few seconds (coop-net.js state.waiting):
+// say so over the frozen scene, so a network drop never looks like a hang.
+function drawCoopWaiting(){
+  const waiting=coopConfig?.kind==='online'&&mode==='play'?coopConfig.net?.state?.waiting:0;
+  if(!waiting)return;
+  ctx.save();
+  ctx.fillStyle='rgba(18,12,29,.72)';ctx.fillRect(0,H/2-34,W,68);
+  ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff3c4';
+  ctx.fillText('WAITING FOR YOUR PARTNER · '+waiting+' s',W/2,H/2-8);
+  ctx.font='14px system-ui';ctx.fillText('The run resumes when frames arrive; the hub drops a partner who stays away 15 s.',W/2,H/2+16);
+  ctx.restore();
+}
 function drawStoryBackdrop(phaseTwo) {
   drawBackground(phaseTwo);
   drawArenaMotion(phaseTwo);
@@ -3647,6 +3659,8 @@ window.ArcadeStoryCoop={startOnlineCoop,endOnlineCoop,snapshot:()=>players?seria
     // Desync recovery can change the mode: show the overlay that goes with it.
     if(mode==='play')setOverlay('play','','','','');else if(mode==='lost')coopKnockout();
   },
+  // coop-net.js gave up on the match (connection lost, or no partner input for too long).
+  lost:(text)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Connection lost',LEVELS[levelIndex]?.title??'',text,'Main menu');},
   cancel:(reason)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Match cancelled',LEVELS[levelIndex]?.title??'','The hub ended the match'+(reason?' ('+reason+')':'')+'. No rewards.','Main menu');},state:()=>players?{tick:time,mode,seats:players.map(p=>({hp:p.hp,connected:p.connected!==false}))}:null,
   dropSeat:(slot)=>{if(players)dropSeat(slot);},showOutcome:(text)=>{if(ui.description)ui.description.textContent+='\n'+text;}};
 

@@ -24,6 +24,18 @@
   // Frames stay this long after use, so a snapshot from a peer a few ticks behind can replay them.
   const HISTORY_TICKS = 240;
   const RTT_WARN_MS = 160, RTT_BLOCK_QUICK_MS = 250;
+  // The hub relays at most this many frames per OP_INPUT (arcade_coop.ts MAX_FRAMES).
+  const MAX_FRAMES = 32;
+  // A peer stalled on its partner's frames resends its own recent frames this often: frames lost in
+  // a network drop (the SDK drops sends while reconnecting, and the hub relays nothing to a seat
+  // that is away) are never sent again otherwise, and both peers would wait for each other forever.
+  const RESEND_MS = 500;
+  // After this long stalled the page shows a waiting notice; after STALL_GIVE_UP_MS the run ends
+  // with a message. The hub drops an absent seat after 15 s (SEAT_DROP), so a healthy match never
+  // stalls that long.
+  const WAIT_NOTICE_MS = 3000, STALL_GIVE_UP_MS = 30000;
+  // The hub's reconnect grace for a seat: the SDK stops reconnecting after it (match closes).
+  const RECONNECT_GIVE_UP_MS = 15000;
 
   const cleanCode = (text) => String(text ?? '').toUpperCase().split('').filter((c) => CODE_ALPHABET.includes(c)).join('').slice(0, 5);
 
@@ -44,13 +56,21 @@
     const frame = (mask) => frameCache[mask] || (frameCache[mask] = frameOf(mask));
     const emit = (type, detail) => opts.onEvent?.(type, detail);
 
+    // Sends this seat's frames `from`..`through` in hub-sized batches. False when any batch was
+    // dropped (the SDK's send returns false while the socket is down; older SDKs return nothing).
+    function sendFrames(from, through) {
+      for (let start = from; start <= through; start += MAX_FRAMES) {
+        const out = [];
+        for (let t = start; t <= Math.min(through, start + MAX_FRAMES - 1); t++) out.push(masks[seat].get(t));
+        if (send(OP.INPUT, { seat, from: start, frames: out }) === false) return false;
+      }
+      return true;
+    }
     function flush(force = false) {
       const pending = nextLocal - 1 - sentThrough;
       if (pending <= 0 || (!force && pending < SEND_EVERY)) return;
-      const from = sentThrough + 1, out = [];
-      for (let t = from; t < nextLocal; t++) out.push(masks[seat].get(t));
-      send(OP.INPUT, { seat, from, frames: out });
-      sentThrough = nextLocal - 1;
+      // A dropped batch stays pending and goes out with the next one.
+      if (sendFrames(sentThrough + 1, nextLocal - 1)) sentThrough = nextLocal - 1;
     }
     return {
       seat,
@@ -64,6 +84,17 @@
         }
         // Batches of SEND_EVERY ticks; while waiting on the partner, send whatever is pending.
         flush(nextLocal === before);
+      },
+      /**
+       * Called while stalled waiting for the partner's frame for `tick`: sends again every frame the
+       * partner can still be missing. The partner has run at least to tick - 1 - INPUT_DELAY (its
+       * frames for tick - 1 arrived here), so it needs this seat's frames from there on. A frame
+       * the partner already has is the same mask again, so a resend never changes the run.
+       */
+      resend(tick) {
+        if (closed) return;
+        const from = Math.max(1, tick - 1 - INPUT_DELAY);
+        if (from < nextLocal && sendFrames(from, nextLocal - 1)) sentThrough = Math.max(sentThrough, nextLocal - 1);
       },
       /** OP_INPUT from the server: the other seat's frames (the server stamps `seat`). */
       receive(payload) {
@@ -129,7 +160,9 @@
   function hubTransport() {
     const H = root.HubSDK, hub = root.ArcadeHub, sdk = hub?.sdk;
     if (!H?.realtimeFromSdk || !sdk) return null;
-    const rt = H.realtimeFromSdk(sdk, { serverUrl: hub.serverUrl ?? '' });
+    // Reconnect for as long as the hub keeps the seat; after that the match closes (rejoin_failed)
+    // and the page says the connection was lost, instead of reconnecting forever behind a frozen run.
+    const rt = H.realtimeFromSdk(sdk, { serverUrl: hub.serverUrl ?? '', reconnect: { giveUpAfterMs: RECONNECT_GIVE_UP_MS } });
     if (!rt) return null;
     return {
       async rpc(id, body) { await rt.connect(); return rt.rpc(id, body); },
@@ -137,8 +170,12 @@
         await rt.connect();
         const match = await rt.joinMatch({ matchId });
         return {
-          send: (op, payload) => match.send(op, JSON.stringify(payload)),
+          // SDK 0.12.0: while the socket is reconnecting, queued sends go out right after the
+          // re-join (send returns false only when the match is closed). A PING is not queued: a
+          // stale one would read as a huge round trip.
+          send: (op, payload) => match.send(op, JSON.stringify(payload), op === OP.PING ? undefined : { queue: true }),
           onMessage: (cb) => match.onMessage((msg) => { let data = null; try { data = msg.json(); } catch { data = null; } cb(Number(msg.opCode), data); }),
+          onClose: (cb) => match.onClose?.(cb),
           leave: () => match.leave(),
         };
       },
@@ -153,10 +190,34 @@
   function createSession({ transport, hooks, now = () => Date.now(), timers = root }) {
     let match = null, lockstep = null, seat = null, start = null, started = false, rtt = null, pingTimer = null, closed = false;
     const listeners = new Set();
-    const state = { phase: 'idle', code: '', seats: [], message: '', outcome: null, peer: null };
+    let stalledSince = null, lastResend = 0;
+    // waiting: whole seconds the run has been stalled on the partner (0 = not stalled, or briefly).
+    const state = { phase: 'idle', code: '', seats: [], message: '', outcome: null, peer: null, waiting: 0 };
     const update = (patch) => { Object.assign(state, patch); for (const cb of listeners) cb(state); };
 
-    function send(op, payload) { match?.send(op, payload); }
+    function send(op, payload) { return match ? match.send(op, payload) : false; }
+    /** The run cannot go on (connection lost, or a stall past STALL_GIVE_UP_MS): end it and say why. */
+    function lost(message) {
+      if (closed || state.phase === 'done' || state.phase === 'cancelled' || state.phase === 'error') return;
+      update({ phase: 'error', message, waiting: 0 });
+      hooks.lost?.(message);
+      api.close();
+    }
+    /** Once per story frame from ready(): resends while stalled, then a notice, then gives up. */
+    function stall(ok, tick) {
+      if (ok) {
+        stalledSince = null;
+        if (state.waiting) update({ waiting: 0 });
+        return;
+      }
+      const t = now();
+      if (stalledSince === null) { stalledSince = t; lastResend = t; return; }
+      if (t - lastResend >= RESEND_MS) { lastResend = t; lockstep.resend(tick); }
+      const waited = t - stalledSince;
+      if (waited >= STALL_GIVE_UP_MS) { lost('No input from your partner for ' + Math.round(STALL_GIVE_UP_MS / 1000) + ' s, so the match ended. No rewards.'); return; }
+      const seconds = waited >= WAIT_NOTICE_MS ? Math.floor(waited / 1000) : 0;
+      if (seconds !== state.waiting) update({ waiting: seconds });
+    }
     function onMessage(op, data) {
       switch (op) {
         case OP.LOBBY:
@@ -209,6 +270,9 @@
       }
       match = joined;
       match.onMessage(onMessage);
+      // The SDK closes the match when it gives up reconnecting (rejoin_failed) or the hub ends it.
+      // After OUTCOME or CANCEL that is expected; mid-match the run cannot go on.
+      match.onClose?.((reason) => { if (match === joined && reason !== 'left') lost('Lost the connection to the hub, so the match ended. No rewards.'); });
       send(OP.HELLO, ownLevel ? { v: V, pilot: hooks.pilot(), level: hooks.level() } : { v: V, pilot: hooks.pilot() });
       update({ phase: 'lobby', ...extra });
       pingTimer = timers.setInterval?.(() => send(OP.PING, { c: now() }), 2000) ?? null;
@@ -241,7 +305,12 @@
       },
       // The story loop's side of the lockstep (game.js storyFrame).
       sample(tick, input) { lockstep?.sample(tick, input); },
-      ready(tick) { return Boolean(lockstep?.ready(tick)); },
+      ready(tick) {
+        if (!lockstep) return false;
+        const ok = lockstep.ready(tick);
+        if (state.phase === 'play') stall(ok, tick);
+        return ok;
+      },
       take(tick) { return lockstep.take(tick); },
       buffered(tick) { return lockstep ? lockstep.buffered(tick) : 0; },
       afterTick(tick, hash, mode) { lockstep?.afterTick(tick, hash, mode); },
@@ -290,6 +359,7 @@
       // The hub match credited the Tickets itself: re-read the balance so the hub bar shows it.
       outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
       cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
+      lost: (text) => root.ArcadeStoryCoop?.lost?.(text),
     };
     function paint(s) {
       const badge = s.rtt == null ? '' : ' · RTT ' + Math.round(s.rtt) + ' ms' + (s.rtt > RTT_WARN_MS ? ' (laggy)' : '');
@@ -322,15 +392,26 @@
     if (RETRY_ERRORS.has(e?.code) && e.message) return e.message;
     return 'Online co-op unavailable: the hub could not open a co-op match right now. Local 2P works on this device.';
   }
+  // Why the hub paid a clear no Tickets (OP_OUTCOME rewards.refused, arcade_coop.ts paySeat).
+  function refusedText(code) {
+    if (code === 'daily_ticket_cap') return 'today\'s Ticket cap is reached';
+    if (code === 'session_ticket_cap') return 'this hub visit\'s Ticket cap is reached';
+    return 'the hub refused them (' + code + ')';
+  }
   function describeOutcome(o) {
     if (!o) return '';
     const r = o.rewards || {}, parts = [];
     if (r.tickets) parts.push('+' + r.tickets + ' Tickets');
     for (const relic of r.relics || []) parts.push('Relic: ' + relic);
+    if (o.status === 'clear' && r.refused) {
+      if (!parts.length) return 'No Tickets for this match: ' + refusedText(String(r.refused)) + '.';
+      parts.push('No Tickets: ' + refusedText(String(r.refused)) + '.');
+    }
     return o.status === 'clear' && parts.length ? 'Hub rewards: ' + parts.join(' · ') : 'No rewards for this match' + (o.reason ? ' (' + o.reason + ')' : '') + '.';
   }
 
   const ArcadeCoopNet = { V, MATCH, GAME_ID, OP, RPC, CODE_ALPHABET, INPUT_DELAY, SEND_EVERY, HASH_EVERY, JITTER_TICKS, RTT_WARN_MS, RTT_BLOCK_QUICK_MS,
+    MAX_FRAMES, RESEND_MS, WAIT_NOTICE_MS, STALL_GIVE_UP_MS, RECONNECT_GIVE_UP_MS,
     cleanCode, createLockstep, createSession, hubTransport, openLobby, describeOutcome, unavailableMessage, transport: null };
   root.ArcadeCoopNet = ArcadeCoopNet;
   if (typeof module !== 'undefined' && module.exports) module.exports = ArcadeCoopNet;
