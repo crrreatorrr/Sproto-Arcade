@@ -38,7 +38,7 @@ const STUB=`HubSDK=Object.assign({},HubSDK,{createHubSdk:function(options){windo
     earnTickets:async function(a,r,k){if(window.__slowEarn)await new Promise(function(ok){setTimeout(ok,window.__slowEarn);});calls.push(['earnTickets',a,r,k]);return {balance:60,capped:false};},
     exit:function(r){calls.push(['exit',r]);}
   };}});`;
-const SDK_STUB=fs.readFileSync(path.join(root,'vendor/hub-sdk/hub-sdk.iife.js'),'utf8')+';\n'+STUB;
+const SDK_STUB=fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8')+';\n'+STUB;
 const browser=await chromium.launch();
 const results={};
 async function open(page){
@@ -51,7 +51,7 @@ async function open(page){
 const locked=page=>page.evaluate(()=>[...document.querySelectorAll('#sproto-portraits button:disabled')].map(b=>b.dataset.fighter).sort());
 // Release pages pin scripts to content hashes; stub the SDK with or without
 // that query suffix while leaving every other script on the real browser path.
-const sdkScript=/\/vendor\/hub-sdk\/hub-sdk\.iife\.js(?:\?[^#]*)?$/;
+const sdkScript=/\/vendor\/hub-sdk\/dist\/hub-sdk\.iife\.js(?:\?[^#]*)?$/;
 // Clear a level the way play does: begin() then the game's own clearLevel().
 const clear=(page,level,god,phase=1)=>page.evaluate(([level,god,phase])=>{godMode=god;begin(level,false,phase);clearLevel();godMode=false;return window.ArcadeHub.state.save;},[level,god,phase]);
 try{

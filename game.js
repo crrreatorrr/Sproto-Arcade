@@ -842,7 +842,14 @@ function storyRunStart() {
   runStats={hits:0,hp:player.hp,absorbed:phasePowerupsState?.items.absorbedAt??null,seats:players?players.map(p=>({hp:p.hp,absorbed:p.absorbedAt})):null};
   Object.assign(feedback,{barrageAt:-Infinity,barrageLive:false,pops:[]});
   barrageCue={key:'',floor:0,endedAt:-Infinity};
-  if (audio?.state==='running') window.ArcadeAudio?.music.start(audio,LEVELS[levelIndex].id,boss?.phase===2?2:1);
+  const music=()=>window.ArcadeAudio?.music.start(audio,LEVELS[levelIndex].id,boss?.phase===2?2:1);
+  if (audio?.state==='running') music();
+  // Firefox and Safari can still report the context made in the Start click as 'suspended' here:
+  // start the music once resume() settles, if this run is still the one on screen.
+  else if (audio?.state==='suspended') {
+    const run=runStats;
+    Promise.resolve(audio.resume?.()).then(()=>{if(runStats===run&&audio?.state==='running'&&(mode==='play'||mode==='paused')&&!window.ArcadeAudio?.music.playing)music();}).catch(()=>{});
+  }
 }
 // Every tick, from refreshHud: a hit is a lost heart or a broken pickup shield.
 function trackRun() {
@@ -871,8 +878,10 @@ function clearResults() {
   const P=window.ArcadeProgress,par=storyPar(levelIndex),ticks=time,hits=runStats.hits;
   const stats='Hits '+hits+'  ·  Hearts '+player.hp+'/'+MAX_HP;
   // Say what the clear paid. The hub bar reads "+20 per clear", which is not true of every clear.
+  // A paying clear says "Sending…" until the hub answers (refreshClearTicketLine).
   const reason=noTicketReason(phaseCheckpointRun,godUsed);
-  const tickets=!window.ArcadeHub?.connected?.()?'':reason?'\nNo Tickets for this clear: '+reason+'.':'\n+'+window.ArcadeHub.TICKETS_PER_CLEAR+' Tickets for this clear, within the hub\'s caps.';
+  clearTicketText=window.ArcadeHub?.connected?.()&&!reason?clearTicketLine(null):'';
+  const tickets=!window.ArcadeHub?.connected?.()?'':reason?'\nNo Tickets for this clear: '+reason+'.':'\n'+clearTicketText;
   if (godUsed) return 'Time '+fmtTicks(ticks)+'  ·  God mode: no rank and no best time'+tickets;
   if (phaseCheckpointRun) return 'Phase 2 from the checkpoint: '+fmtTicks(ticks)+'  ·  '+stats+'\nRank C  ·  Checkpoint clear. Your full-run best is unchanged.'+tickets;
   const rank=P?.rankFor?.({ticks,hits,par})??'B';
@@ -881,6 +890,27 @@ function clearResults() {
   return 'Time '+fmtTicks(ticks)+(Number.isFinite(par)?' (par '+fmtTicks(par)+')':'')+'  ·  '+stats+'\nRank '+rank+
     (saved?.improved?'  ·  New best!':best?'  ·  Best: '+best.rank+' in '+fmtTicks(best.ticks):'')+tickets;
 }
+// The clear screen's Ticket line follows the hub's answer (hub-link.js state.lastClear), so it never
+// says a clear paid before the hub credited it.
+let clearTicketText='';
+function clearTicketLine(last) {
+  const n=last?.amount??window.ArcadeHub?.TICKETS_PER_CLEAR??20;
+  if (!last || last.status==='sending') return 'Sending this clear to the hub for '+n+' Tickets…';
+  if (last.status==='paid') return '+'+n+' Tickets for this clear.';
+  if (last.status==='queued') return 'The hub has not answered yet: this clear\'s '+n+' Tickets stay queued and are sent again later.';
+  const why=last.reason==='daily_ticket_cap'?'today\'s Ticket cap is reached':last.reason==='session_ticket_cap'?'this hub visit\'s Ticket cap is reached':'the hub refused it ('+last.reason+')';
+  return 'No Tickets for this clear: '+why+'.';
+}
+function refreshClearTicketLine() {
+  if (!clearTicketText || !['clear','won'].includes(mode)) return;
+  const last=window.ArcadeHub?.state?.lastClear;
+  if (last?.status==='none') return;
+  const next=clearTicketLine(last);
+  if (next===clearTicketText) return;
+  ui.description.textContent=ui.description.textContent.replace(clearTicketText,next);
+  clearTicketText=next;
+}
+window.ArcadeHub?.onChange?.(()=>refreshClearTicketLine());
 // Level select: rank and best time beside each level, and how many are cleared.
 function paintLevelSelect() {
   const save=window.ArcadeHub?.state?.save,order=campaignLevelIndices();
@@ -1109,6 +1139,7 @@ function clearLevel() {
   }
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
   if (results) { ui.description.textContent=results+'\n'+ui.description.textContent; paintLevelSelect(); }
+  if (typeof refreshClearTicketLine==='function') refreshClearTicketLine();
   window.ArcadeDialogue?.onClear?.({
     index: levelIndex,
     checkpoint: phaseCheckpointRun,
@@ -3431,7 +3462,19 @@ function drawLegacyDensity(){
     }
   }
 }
-function render(){renderLegacyScene();drawLegacyDensity();drawLegacyPhasePowerups();drawFeedback();}
+function render(){renderLegacyScene();drawLegacyDensity();drawLegacyPhasePowerups();drawFeedback();drawCoopWaiting();}
+// Online co-op stalled on the partner's frames for a few seconds (coop-net.js state.waiting):
+// say so over the frozen scene, so a network drop never looks like a hang.
+function drawCoopWaiting(){
+  const waiting=coopConfig?.kind==='online'&&mode==='play'?coopConfig.net?.state?.waiting:0;
+  if(!waiting)return;
+  ctx.save();
+  ctx.fillStyle='rgba(18,12,29,.72)';ctx.fillRect(0,H/2-34,W,68);
+  ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff3c4';
+  ctx.fillText('WAITING FOR YOUR PARTNER · '+waiting+' s',W/2,H/2-8);
+  ctx.font='14px system-ui';ctx.fillText('The run resumes when frames arrive; the hub drops a partner who stays away 15 s.',W/2,H/2+16);
+  ctx.restore();
+}
 function drawStoryBackdrop(phaseTwo) {
   drawBackground(phaseTwo);
   drawArenaMotion(phaseTwo);
@@ -3689,6 +3732,8 @@ window.ArcadeStoryCoop={startOnlineCoop,endOnlineCoop,snapshot:()=>players?seria
     // Desync recovery can change the mode: show the overlay that goes with it.
     if(mode==='play')setOverlay('play','','','','');else if(mode==='lost')coopKnockout();
   },
+  // coop-net.js gave up on the match (connection lost, or no partner input for too long).
+  lost:(text)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Connection lost',LEVELS[levelIndex]?.title??'',text,'Main menu');},
   cancel:(reason)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Match cancelled',LEVELS[levelIndex]?.title??'','The hub ended the match'+(reason?' ('+reason+')':'')+'. No rewards.','Main menu');},state:()=>players?{tick:time,mode,seats:players.map(p=>({hp:p.hp,connected:p.connected!==false}))}:null,
   dropSeat:(slot)=>{if(players)dropSeat(slot);},showOutcome:(text)=>{if(ui.description)ui.description.textContent+='\n'+text;}};
 

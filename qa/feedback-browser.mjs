@@ -25,7 +25,7 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const origin='http://127.0.0.1:'+server.address().port;
-const sdkScript=/\/vendor\/hub-sdk\/hub-sdk\.iife\.js(?:\?[^#]*)?$/;
+const sdkScript=/\/vendor\/hub-sdk\/dist\/hub-sdk\.iife\.js(?:\?[^#]*)?$/;
 // Appended to the real bundle: installFeedback stays real, the session is a stub.
 const SIGNED_IN=`;HubSDK=Object.assign({},HubSDK,{createHubSdk:function(){var sent=window.__feedbackSent=[];return {
   init:async function(){return {playerId:'p1',ranked:false,relics:[],effects:{},ticketsCapLeft:200,serverTime:0};},
@@ -42,7 +42,7 @@ async function newPage(signedIn){
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   await page.addInitScript(()=>{try{localStorage.setItem('sproto-arcade-coach-v1','1');}catch{}}); // first-run card already seen
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  if(signedIn)await page.route(sdkScript,async route=>{const body=fs.readFileSync(path.join(root,'vendor/hub-sdk/hub-sdk.iife.js'),'utf8');await route.fulfill({contentType:'text/javascript',body:body+SIGNED_IN});});
+  if(signedIn)await page.route(sdkScript,async route=>{const body=fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8');await route.fulfill({contentType:'text/javascript',body:body+SIGNED_IN});});
   return {page,errors};
 }
 const isOpen=page=>page.evaluate(()=>window.ArcadeFeedback.isOpen());

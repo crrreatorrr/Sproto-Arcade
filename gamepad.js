@@ -317,7 +317,15 @@
   // drive the menu or the game underneath it.
   const feedbackOpen = () => { const f = root.ArcadeFeedback; return Boolean(f && typeof f.isOpen === 'function' && f.isOpen()); };
 
+  // Keys the physical keyboard holds right now. The pad shares key codes with the keyboard, so a
+  // pad release must not send keyup for a key the keyboard still holds, and a keyboard release of
+  // a key the pad holds is pressed again for the pad on the next frame.
+  const keyboardHeld = new Set();
+  window.addEventListener('keydown', e => { if (e.isTrusted) keyboardHeld.add(e.code); }, { capture: true, passive: true });
+  window.addEventListener('keyup', e => { if (e.isTrusted) { keyboardHeld.delete(e.code); held.delete(e.code); } }, { capture: true, passive: true });
+  window.addEventListener('blur', () => keyboardHeld.clear());
   function send(type, code) {
+    if (type === 'keyup' && keyboardHeld.has(code)) return;
     window.dispatchEvent(new KeyboardEvent(type, { code, key: keyName(code), bubbles: true, cancelable: true }));
   }
   function releaseAll() {

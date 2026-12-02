@@ -11,12 +11,13 @@ function page({online,earn,balance=0,event}){
   const localStorage={getItem:k=>items.has(k)?items.get(k):null,setItem:(k,v)=>{items.set(k,String(v));},removeItem:k=>items.delete(k)};
   const sdk={
     async init(game){calls.push(['init',game]);return{playerId:'p1',relics:[]};},
-    // Like the real SDK: exit() ends the session, and an earn without one answers {balance:0} unsent.
+    // Like the real SDK (0.12.0): exit() ends the session, and an earn without one answers
+    // {balance:0, capped:false, ok:false, reason:'no_session'} unsent.
     getSession:()=>sdk.exited?null:{token:'t'},
     async loadSave(){calls.push(['loadSave']);return cloud;},
     async writeSave(data){calls.push(['writeSave',data]);cloud={data:JSON.parse(JSON.stringify(data)),updatedAt:1};return cloud;},
     async getTicketBalance(){calls.push(['getTicketBalance']);return{balance};},
-    async earnTickets(amount,reason,key){if(sdk.exited)return{balance:0,capped:false};calls.push(['earnTickets',amount,reason,key]);if(earn)return earn(amount,reason,key);return{balance:amount};},
+    async earnTickets(amount,reason,key){if(sdk.exited)return{balance:0,capped:false,ok:false,reason:'no_session'};calls.push(['earnTickets',amount,reason,key]);if(earn)return earn(amount,reason,key);return{balance:amount};},
     async reportEvent(name,data,key){calls.push(['reportEvent',name,data,key]);if(event)return event(name,data,key);return{};},
     exit(){calls.push(['exit']);sdk.exited=true;},
   };
@@ -24,7 +25,7 @@ function page({online,earn,balance=0,event}){
     console,setTimeout,clearTimeout,TextEncoder,TextDecoder,URL,URLSearchParams,Date,JSON,Promise,crypto:{randomUUID:()=>'u'+calls.length}});
   ctx.window=ctx;
   if(online){
-    vm.runInContext(fs.readFileSync(path.join(root,'vendor/hub-sdk/hub-sdk.iife.js'),'utf8')+';window.HubSDK=HubSDK;',ctx,{filename:'hub-sdk.iife.js'});
+    vm.runInContext(fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8')+';window.HubSDK=HubSDK;',ctx,{filename:'hub-sdk.iife.js'});
     ctx.HubSDK=Object.assign({},ctx.HubSDK,{createHubSdk:()=>sdk});
   }
   for(const f of ['story-progress.js','hub-link.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
@@ -130,6 +131,7 @@ const hubCalls=c=>c[0]!=='loadSave';
     assert.equal(hub.state.tickets,200,code+': the balance is not changed by a refusal');
     assert.match(hub.state.message,said,code+': the hub bar says the cap was reached');
     assert.match(hub.state.message,/no Tickets/i,code+': and that the clear paid nothing');
+    assert.deepEqual(plain(hub.state.lastClear),{status:'refused',amount:20,reason:code},code+': the clear screen learns the refusal');
   }
   // A network failure keeps the row; the next flush resends it under the same key, once.
   {
@@ -140,6 +142,7 @@ const hubCalls=c=>c[0]!=='loadSave';
     for(let i=0;i<5;i++)await settle();
     assert.equal(JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1')).length,1,'a network failure stays queued');
     assert.equal(hub.state.tickets,40);assert.equal(hub.state.message,'','no message for a retryable failure');
+    assert.equal(hub.state.lastClear.status,'queued','the clear screen says the Tickets are still queued');
     fail=false;
     hub.reportHubClear(99,false,null);hub.recordLocalClear(3);hub.reportHubClear(3,false,{schema:1});
     for(let i=0;i<8;i++)await settle();
@@ -148,6 +151,33 @@ const hubCalls=c=>c[0]!=='loadSave';
     assert.equal(keys[0],keys[1],'the retry reuses the idempotency key');
     assert.notEqual(keys[1],keys[2],'a new clear has its own key');
     assert.equal(hub.state.tickets,80,'the balance is what the server answered last');
+    assert.equal(hub.state.lastClear.status,'paid','the latest clear reads as paid once the hub answered');
+  }
+  // The clear screen only says a clear paid once the hub answered: 'sending' until then.
+  {
+    let release;const gate=new Promise(r=>{release=r;});
+    const {hub}=page({online:true,balance:10,earn:(amount)=>gate.then(()=>({balance:10+amount,capped:false}))});
+    await hub.ready;await settle();
+    assert.equal(hub.state.lastClear,null,'no clear yet');
+    hub.recordLocalClear(2);hub.reportHubClear(2,false,{schema:1});
+    await settle();
+    assert.equal(hub.state.lastClear.status,'sending','sending while the earn is in flight');
+    release();for(let i=0;i<5;i++)await settle();
+    assert.deepEqual(plain(hub.state.lastClear),{status:'paid',amount:20},'paid after the hub credited it');
+    hub.reportHubClear(2,true,{schema:1});
+    assert.equal(hub.state.lastClear.status,'none','a god-mode clear sends no Tickets');
+  }
+  // The session ends while the earn is on its way (getSession still read as live a moment ago):
+  // SDK 0.12.0 answers {ok:false, reason:'no_session'} without sending. That is not a credit: the
+  // row stays queued for the next visit and the balance is not zeroed.
+  {
+    const {hub,items}=page({online:true,balance:90,earn:()=>({balance:0,capped:false,ok:false,reason:'no_session'})});
+    await hub.ready;await settle();
+    hub.recordLocalClear(2);hub.reportHubClear(2,false,{schema:1});
+    for(let i=0;i<5;i++)await settle();
+    assert.deepEqual(JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1')).map(r=>r.type),['tickets'],'a no-session answer keeps the row');
+    assert.equal(hub.state.tickets,90,'the shown balance is not zeroed');
+    assert.equal(hub.state.lastClear.status,'queued');
   }
   // Return to hub while a level-1 clear's Coin report is still in flight: the Tickets row behind it
   // must stay queued for the next visit, not be dropped against a session that has just ended

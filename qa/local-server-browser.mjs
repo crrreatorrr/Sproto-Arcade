@@ -1,8 +1,25 @@
 // HTTP delivery check; does not change gameplay or record approval.
+//   node qa/local-server-browser.mjs [origin]
+// With no origin it serves this checkout itself on 127.0.0.1:QA_PORT (0 = any free port); before,
+// it assumed a server someone had started on :5201 and failed without one.
 import fs from 'node:fs';
+import {createServer} from 'node:http';
+import nodePath from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {openBrowser,wait,waitForStart} from './browser-cdp.mjs';
-const origin=process.argv[2]||'http://127.0.0.1:5201';
+const repo=nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)),'..');
+const TYPES={'.css':'text/css','.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2'};
+let server=null,origin=process.argv[2];
+if(!origin){
+ server=createServer((req,res)=>{
+  const file=nodePath.join(repo,decodeURIComponent(new URL(req.url,'http://x').pathname));
+  if(!file.startsWith(repo)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);res.end();return;}
+  res.writeHead(200,{'content-type':TYPES[nodePath.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
+ });
+ await new Promise(ok=>server.listen(Number(process.env.QA_PORT)||0,'127.0.0.1',ok));
+ origin='http://127.0.0.1:'+server.address().port;
+}
 const paths=['/index.html','/review-start.html','/art-review.html','/art/rework/review/index.html','/qa/playtest.html','/favicon.ico'];
 const http=[];
 for(const path of paths){const r=await fetch(origin+path);if(!r.ok)throw Error(path+' HTTP '+r.status);http.push({url:origin+path,status:r.status,bytes:(await r.arrayBuffer()).byteLength});}
@@ -24,4 +41,4 @@ try{
  const result={status:'passed',origin,serverRoot:'local-main-checkout',servedGameplayCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),http,selected,playing,guideImages:images.length,guideFailures:images.filter(i=>!i.ok),sliceLinks,browserErrors:errors.length,offlineEntryPreserved:fs.existsSync(new URL('../index.html',import.meta.url)),focus:'core gameplay; animation production stopped',generationJobsSubmitted:0,creditsSpentByThisTask:0};
  if(process.env.QA_OUTPUT)fs.writeFileSync(process.env.QA_OUTPUT,JSON.stringify(result,null,2)+'\n');
  console.log(JSON.stringify(result,null,2));
-}finally{await b.close();}
+}finally{await b.close();server?.close();}

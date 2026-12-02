@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Rewrites every local <script src="file?v=..."> key in index.html and legacy.html to the first 12
-// hex of the file's sha256, the rule runtime/fixtures/crash-guard.test.js enforces.
+// Rewrites every local <script src="file?v=..."> key in every top-level page (index.html,
+// legacy.html and the review pages: boss-sheets-review.html, sprotel-review.html,
+// controlled-stage-review.html, art-review.html, review-start.html) to the first 12 hex of the
+// file's sha256, the rule runtime/fixtures/crash-guard.test.js enforces.
 //   node tools/refresh-script-keys.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-for(const page of ['index.html','legacy.html']){
+for(const page of fs.readdirSync(root).filter(f=>f.endsWith('.html')).sort()){
   const file=path.join(root,page),html=fs.readFileSync(file,'utf8');
   const next=html.replace(/src="([^"?]+)\?v=([0-9a-f]+)"/g,(all,src)=>{
     const local=path.join(root,src);

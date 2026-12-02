@@ -75,7 +75,10 @@ try{
     // the stage-shift blast frames, retired when phase changes became a background crossfade
     // (commit dc54c09 removed drawStageShift and stageEffectFrame). A retired path that is still
     // requested is a leftover and fails the check.
-    const RETIRED=[/^art\/attacks\/boss\/higgsfield\/stage-effects\//];
+    // Also Marina's static engine-room arena (STATIC_ARENAS[0]): Marina became the speedboat
+    // level, which draws the ocean panoramas (speedboat.js), and Redkev, the other level on those
+    // mechanics, draws his own gallery, so levelAssets() no longer loads it for any level.
+    const RETIRED=[/^art\/attacks\/boss\/higgsfield\/stage-effects\//,/^art\/marina-remake\/engine-room\.jpg$/];
     const retired=baseline.paths.filter(p=>RETIRED.some(r=>r.test(p)));
     const stillLoaded=retired.filter(p=>union.has(p));
     if(stillLoaded.length)throw Error('Retired art is still requested: '+stillLoaded.slice(0,10).join(', '));
@@ -89,7 +92,9 @@ try{
       const {page,stats}=await openPage(browser,origin,'?level='+level);
       if(level===1){
         // A different Sproto than the default loads on demand before Start.
-        await page.click('#sproto-portraits button:nth-child(9)');
+        // The Pixel Bar pilot list (#45) picks it; the portrait row behind it is not shown.
+        const pilot=await page.evaluate(()=>document.querySelector('#sproto-portraits button:nth-child(9)').dataset.fighter);
+        await page.waitForSelector('#pb-fighter');await page.selectOption('#pb-fighter',pilot);
         await page.waitForFunction(()=>!document.getElementById('start').disabled,null,{timeout:60000});
       }
       await page.click('#start');

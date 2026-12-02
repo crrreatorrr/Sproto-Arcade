@@ -1,10 +1,28 @@
 // Run against either a source server or a built dist/ served from any URL.
-// node qa/pixel-bar-browser.mjs http://localhost:8000/ [screenshot-directory]
+// node qa/pixel-bar-browser.mjs [http://localhost:8000/] [screenshot-directory]
+// With no URL it serves this checkout on 127.0.0.1:QA_PORT (0 = any free port). Playwright loads
+// through require, like the other browser checks, so NODE_PATH finds a shared install.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {createReadStream,existsSync,statSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {createRequire} from 'node:module';
 import path from 'node:path';
-import {chromium} from 'playwright';
-const origin = new URL(process.argv[2] || 'http://localhost:8000/');
+import {fileURLToPath} from 'node:url';
+const {chromium} = createRequire(import.meta.url)('playwright');
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+let server = null;
+if (!process.argv[2]) {
+  const types = {'.css':'text/css','.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.ttf':'font/ttf'};
+  server = createServer((req,res)=>{
+    let file = path.join(repo,decodeURIComponent(new URL(req.url,'http://x').pathname));
+    if (file.startsWith(repo) && existsSync(file) && statSync(file).isDirectory()) file = path.join(file,'index.html');
+    if (!file.startsWith(repo) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'}); createReadStream(file).pipe(res);
+  });
+  await new Promise(ok=>server.listen(Number(process.env.QA_PORT)||0,'127.0.0.1',ok));
+}
+const origin = new URL(process.argv[2] || 'http://127.0.0.1:'+server.address().port+'/');
 const output = process.argv[3];
 if (output) await fs.mkdir(output,{recursive:true});
 const browser = await chromium.launch();
@@ -88,4 +106,4 @@ try {
   await mobile.waitForFunction(()=>!ArcadeApp.paused);
   await mobile.close();assert.deepEqual(errors,[]);
   console.log('PASS Pixel Bar: mode navigation, 14 encounters, native party and pilot setup, progress, validation, audio, nested input/display menus, pause freeze, resume, confirmed leave, campaign coach, and mobile touch.');
-} finally { await browser.close(); }
+} finally { await browser.close(); server?.close(); }

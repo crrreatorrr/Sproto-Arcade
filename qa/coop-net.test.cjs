@@ -16,8 +16,8 @@ const report={kind:'coop-net',checks:[]};const pass=n=>report.checks.push(n);
 const noTimers={setInterval:()=>null,clearInterval:()=>{}};
 const frameOfMask=mask=>({mask});
 
-function client(relay,name,inputs,level=1){
-  const sim=peer(),transport=relay.transport(name);
+function client(relay,name,inputs,level=1,{transport=relay.transport(name),now=()=>relay.clock}={}){
+  const sim=peer();
   let tick=0,mode='idle',clearTick=null;
   const self={sim,name,outcome:null,events:[],get tick(){return tick;},get mode(){return mode;}};
   const hooks={
@@ -26,7 +26,8 @@ function client(relay,name,inputs,level=1){
     tick:()=>tick,snapshot:()=>sim.coop.snapshot(),restore:s=>{sim.coop.restore(s);tick=sim.coop.state().tick;},
     outcome:o=>{self.outcome=o;},
   };
-  const session=Net.createSession({transport,hooks,now:()=>relay.clock,timers:noTimers});
+  hooks.lost=t=>{self.lost=t;};
+  const session=Net.createSession({transport,hooks,now,timers:noTimers});
   session.onChange(s=>{if(s.lastEvent)self.events.push(s.lastEvent.type);});
   self.session=session;
   // One fixed step of the story loop (game.js storyFrame, online branch).
@@ -168,6 +169,60 @@ async function setup(opts={},inputs=goldenInput){
     pass('grace then SEAT_DROP at an agreed tick, solo health from then on');
   }
 
+  // A short network drop: while bob's socket is down every send is dropped (the SDK's send returns
+  // false while reconnecting) and nothing reaches him, then it comes back. Frames lost that way
+  // were never sent again, so both peers waited forever for each other. A stalled peer now
+  // resends its recent frames, and the run goes on.
+  {
+    const relay=createRelay({latency:3});
+    let down=false,dropped=0;
+    const flaky=base=>({rpc:base.rpc,async join(id){const m=await base.join(id);return {...m,
+      send:(op,p)=>{if(down){dropped++;return false;}m.send(op,p);return true;},
+      onMessage:cb=>m.onMessage((op,d)=>{if(!down)cb(op,d);})};}});
+    const ms=()=>relay.clock*17;
+    const a=client(relay,'alice',goldenInput,1,{now:ms}),b=client(relay,'bob',goldenInput,1,{transport:flaky(relay.transport('bob')),now:ms});
+    await a.session.create();await b.session.join(a.session.state.code);
+    await run(relay,[a,b],300);
+    assert.ok(a.tick>150&&b.tick>150,'both play before the drop '+a.tick+' '+b.tick+' '+a.mode+b.mode);
+    down=true;await run(relay,[a,b],120);down=false;
+    assert.ok(dropped>0,'frames were dropped during the outage');
+    const stuck=Math.min(a.tick,b.tick);
+    await run(relay,[a,b],600);
+    assert.ok(Math.min(a.tick,b.tick)>stuck+250,'lockstep recovers after the drop: '+stuck+' -> '+Math.min(a.tick,b.tick));
+    assert.equal([...relay.matches.values()][0].desyncs,0,'resent frames are the same frames: no desync');
+    assert.equal(a.session.state.waiting,0,'no waiting notice once frames flow again');
+    pass('a short network drop recovers: stalled peers resend their frames');
+  }
+  // A longer stall says so on screen, then ends the run with a message instead of freezing.
+  {
+    const relay=createRelay({latency:3,graceSteps:1e9});
+    let down=false;
+    const mute=base=>({rpc:base.rpc,async join(id){const m=await base.join(id);return {...m,send:(op,p)=>{if(down)return false;m.send(op,p);return true;},onMessage:cb=>m.onMessage((op,d)=>{if(!down)cb(op,d);})};}});
+    const ms=()=>relay.clock*17;
+    const a=client(relay,'alice',goldenInput,1,{now:ms}),b=client(relay,'bob',goldenInput,1,{transport:mute(relay.transport('bob')),now:ms});
+    await a.session.create();await b.session.join(a.session.state.code);
+    await run(relay,[a,b],200);
+    down=true;
+    await run(relay,[a],300);
+    assert.ok(a.session.state.waiting>=3,'after a few seconds the stalled peer shows how long it has waited: '+a.session.state.waiting);
+    await run(relay,[a],Math.ceil(Net.STALL_GIVE_UP_MS/17));
+    assert.equal(a.session.state.phase,'error','the stalled run ends');
+    assert.match(a.lost||'',/partner/i,'with a message the page shows');
+    pass('a long stall shows a waiting notice, then ends with a message');
+  }
+  // The SDK gives up reconnecting (match closes with rejoin_failed): the page is told, not frozen.
+  {
+    const relay=createRelay();let closeCb=null;
+    const base=relay.transport('una');
+    const transport={rpc:base.rpc,async join(id){const m=await base.join(id);return {...m,onClose:cb=>{closeCb=cb;}};}};
+    const u=client(relay,'una',()=>0,1,{transport});
+    await u.session.create();
+    assert.equal(typeof closeCb,'function','the session listens for the match closing');
+    closeCb('rejoin_failed');
+    assert.equal(u.session.state.phase,'error');
+    assert.match(u.lost||'',/connection/i,'a lost connection is reported to the page');
+    pass('a match closed by a failed reconnect reports a lost connection');
+  }
   // Settlement: both clear -> rewards from the server only; an AFK seat earns nothing.
   {
     const ledger=[];
@@ -188,6 +243,15 @@ async function setup(opts={},inputs=goldenInput){
     await run(r3,[p,q],10);
     assert.equal(ledger.length,0);assert.equal(p.outcome.rewards.tickets,0);
     pass('god mode in either seat pays no one');
+  }
+  // The hub says why a clear paid no Tickets in rewards.refused (arcade_coop.ts paySeat).
+  {
+    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:20,relics:[]}}),'Hub rewards: +20 Tickets');
+    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:[],refused:'daily_ticket_cap'}}),"No Tickets for this match: today's Ticket cap is reached.");
+    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:[],refused:'session_ticket_cap'}}),"No Tickets for this match: this hub visit's Ticket cap is reached.");
+    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:['breakwater_coin'],refused:'session_closed'}}),'Hub rewards: Relic: breakwater_coin · No Tickets: the hub refused them (session_closed).');
+    assert.equal(Net.describeOutcome({status:'clear',reason:'afk',rewards:{tickets:0,relics:[]}}),'No rewards for this match (afk).');
+    pass('a co-op outcome says why it paid no Tickets');
   }
   // The page never grants co-op rewards itself.
   {
@@ -218,6 +282,60 @@ async function setup(opts={},inputs=goldenInput){
     assert.equal(painted,0,'the lobby is not repainted by the closed session');
     assert.equal(s.state.phase,'idle');
     pass('a session closed during its join leaves the late match');
+  }
+  // OP_START is checked before a level loads: a malformed one (no seat, a level outside the
+  // campaign, missing pilots or seed) ends the session with a message instead of throwing in the
+  // message handler or loading a level that does not exist.
+  for(const bad of [null,{},{seat:2,levelIndex:0,pilots:['a','b'],seed:1},{seat:0,levelIndex:99,pilots:['a','b'],seed:1},{seat:0,levelIndex:0,pilots:['a'],seed:1},{seat:1,levelIndex:0,pilots:['a','b'],seed:'x'}]){
+    let handler=null,started=0;
+    const transport={rpc:async()=>({match_id:'m1',code:'ABCDE'}),join:async()=>({send:()=>true,onMessage:cb=>{handler=cb;},leave:()=>{}})};
+    const s=Net.createSession({transport,timers:noTimers,hooks:{level:()=>1,pilot:()=>'rivet',maskOf:f=>f.mask,frameOf:frameOfMask,start:()=>{started++;return Promise.resolve({go(){}});}}});
+    await s.create();
+    assert.doesNotThrow(()=>handler(Net.OP.START,bad),'a bad START does not throw: '+JSON.stringify(bad));
+    assert.equal(started,0,'no level loads for '+JSON.stringify(bad));
+    assert.equal(s.state.phase,'error');
+    const good={seat:1,levelIndex:0,pilots:['a','b'],seed:5};
+    handler(Net.OP.START,good);assert.equal(started,0,'a closed session ignores a later START');
+  }
+  pass('a malformed OP_START is refused before any level loads');
+  // The lobby panel (fake DOM): offline it shows the message and no buttons; while the hub is
+  // still connecting it waits, then builds the buttons once the session is live; an error from an
+  // earlier request never closes the session the player started after it.
+  {
+    const mk=(tag)=>{let text='';const n={tag,children:[],dataset:{},get textContent(){return text;},set textContent(v){text=v;n.children=[];},append(...c){n.children.push(...c);},get firstChild(){return n.children[0];}};return n;};
+    const all=(n)=>[n,...n.children.flatMap(all)];
+    const hubState={status:'offline'};const subs=new Set();
+    const hub={get state(){return hubState;},connected:()=>hubState.status==='online',sdk:{getSession:()=>({token:'stale'})},onChange(fn){subs.add(fn);fn(hubState);return ()=>subs.delete(fn);}};
+    const saved={document:globalThis.document,ArcadeHub:globalThis.ArcadeHub,HubSDK:globalThis.HubSDK};
+    globalThis.document={createElement:mk};globalThis.ArcadeHub=hub;
+    globalThis.HubSDK={realtimeFromSdk:()=>({connect:async()=>{},rpc:async()=>{throw Object.assign(Error('down'),{code:'rpc_failed'});},joinMatch:async()=>{throw Error('down');}})};
+    try{
+      const page={level:()=>1,pilot:()=>'rivet',start:()=>new Promise(()=>{})};
+      const offline=mk('div');Net.openLobby(offline,page);
+      assert.equal(all(offline).filter(n=>n.tag==='button').length,0,'offline (a stale cached session, no live hub visit): no buttons');
+      assert.match(all(offline).map(n=>n.textContent).join(' '),/unavailable/);
+      hubState.status='connecting';
+      const later=mk('div');Net.openLobby(later,page);
+      assert.equal(all(later).filter(n=>n.tag==='button').length,0,'no buttons while the hub is still connecting');
+      hubState.status='online';for(const fn of [...subs])fn(hubState);
+      const buttons=all(later).filter(n=>n.tag==='button');
+      assert.equal(buttons.length,4,'the buttons appear once the hub session is live');
+      // Stale request: Create fails after the player already pressed Join; the Join session stays.
+      let rejectCreate;const joins=[];
+      Net.transport=()=>({rpc:(id)=>id==='arcade.coop_create'?new Promise((_,rej)=>{rejectCreate=rej;}):new Promise(()=>{joins.push(id);}),join:async()=>({send:()=>true,onMessage(){},leave(){}})});
+      const panel=mk('div');Net.openLobby(panel,page);
+      const [create,join]=all(panel).filter(n=>n.tag==='button');
+      const codeInput=all(panel).find(n=>n.tag==='input');codeInput.value='ABCDE';
+      create.onclick();join.onclick();
+      await null;
+      const status=all(panel).find(n=>n.role==='status');
+      const before=status.textContent;
+      rejectCreate(Object.assign(Error('late'),{code:'rpc_failed'}));
+      for(let i=0;i<5;i++)await null;
+      assert.equal(status.textContent,before,'a stale request\'s error does not replace the current status');
+      assert.deepEqual(joins,['arcade.coop_join'],'the Join request is still the live one');
+    }finally{Net.transport=null;Object.assign(globalThis,saved);}
+    pass('lobby: no buttons offline, waits for the hub, stale errors ignored');
   }
   console.log(JSON.stringify({status:'passed',...report},null,1));
 })().catch(e=>{console.error(e);process.exitCode=1;});
