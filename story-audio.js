@@ -119,7 +119,8 @@
       bass:'0.....0.1.....0.',lead:'7...8...7...4.2.',drums:'k..hs..hk.k.s.hh'}
   ];
   // Level id -> track. The chase and the climb use the faster phase-two forms from the start.
-  const LEVEL_TRACKS={1:0,13:0,2:3,3:2,4:0,5:1,6:1,7:2,8:3,9:3,10:1,11:2,12:1};
+  // Sprotel Bitcoin (14) keeps Last Light Bar's backgrounds, so it plays that track (vault).
+  const LEVEL_TRACKS={1:0,13:0,2:3,14:3,3:2,4:0,5:1,6:1,7:2,8:3,9:3,10:1,11:2,12:1};
   const music={timer:0,track:null,phase:1,step:0,next:0,ducked:false};
   const hz=note=>440*Math.pow(2,(note-69)/12);
   function degree(track,chord,step){
