@@ -283,5 +283,59 @@ async function setup(opts={},inputs=goldenInput){
     assert.equal(s.state.phase,'idle');
     pass('a session closed during its join leaves the late match');
   }
+  // OP_START is checked before a level loads: a malformed one (no seat, a level outside the
+  // campaign, missing pilots or seed) ends the session with a message instead of throwing in the
+  // message handler or loading a level that does not exist.
+  for(const bad of [null,{},{seat:2,levelIndex:0,pilots:['a','b'],seed:1},{seat:0,levelIndex:99,pilots:['a','b'],seed:1},{seat:0,levelIndex:0,pilots:['a'],seed:1},{seat:1,levelIndex:0,pilots:['a','b'],seed:'x'}]){
+    let handler=null,started=0;
+    const transport={rpc:async()=>({match_id:'m1',code:'ABCDE'}),join:async()=>({send:()=>true,onMessage:cb=>{handler=cb;},leave:()=>{}})};
+    const s=Net.createSession({transport,timers:noTimers,hooks:{level:()=>1,pilot:()=>'rivet',maskOf:f=>f.mask,frameOf:frameOfMask,start:()=>{started++;return Promise.resolve({go(){}});}}});
+    await s.create();
+    assert.doesNotThrow(()=>handler(Net.OP.START,bad),'a bad START does not throw: '+JSON.stringify(bad));
+    assert.equal(started,0,'no level loads for '+JSON.stringify(bad));
+    assert.equal(s.state.phase,'error');
+    const good={seat:1,levelIndex:0,pilots:['a','b'],seed:5};
+    handler(Net.OP.START,good);assert.equal(started,0,'a closed session ignores a later START');
+  }
+  pass('a malformed OP_START is refused before any level loads');
+  // The lobby panel (fake DOM): offline it shows the message and no buttons; while the hub is
+  // still connecting it waits, then builds the buttons once the session is live; an error from an
+  // earlier request never closes the session the player started after it.
+  {
+    const mk=(tag)=>{let text='';const n={tag,children:[],dataset:{},get textContent(){return text;},set textContent(v){text=v;n.children=[];},append(...c){n.children.push(...c);},get firstChild(){return n.children[0];}};return n;};
+    const all=(n)=>[n,...n.children.flatMap(all)];
+    const hubState={status:'offline'};const subs=new Set();
+    const hub={get state(){return hubState;},connected:()=>hubState.status==='online',sdk:{getSession:()=>({token:'stale'})},onChange(fn){subs.add(fn);fn(hubState);return ()=>subs.delete(fn);}};
+    const saved={document:globalThis.document,ArcadeHub:globalThis.ArcadeHub,HubSDK:globalThis.HubSDK};
+    globalThis.document={createElement:mk};globalThis.ArcadeHub=hub;
+    globalThis.HubSDK={realtimeFromSdk:()=>({connect:async()=>{},rpc:async()=>{throw Object.assign(Error('down'),{code:'rpc_failed'});},joinMatch:async()=>{throw Error('down');}})};
+    try{
+      const page={level:()=>1,pilot:()=>'rivet',start:()=>new Promise(()=>{})};
+      const offline=mk('div');Net.openLobby(offline,page);
+      assert.equal(all(offline).filter(n=>n.tag==='button').length,0,'offline (a stale cached session, no live hub visit): no buttons');
+      assert.match(all(offline).map(n=>n.textContent).join(' '),/unavailable/);
+      hubState.status='connecting';
+      const later=mk('div');Net.openLobby(later,page);
+      assert.equal(all(later).filter(n=>n.tag==='button').length,0,'no buttons while the hub is still connecting');
+      hubState.status='online';for(const fn of [...subs])fn(hubState);
+      const buttons=all(later).filter(n=>n.tag==='button');
+      assert.equal(buttons.length,4,'the buttons appear once the hub session is live');
+      // Stale request: Create fails after the player already pressed Join; the Join session stays.
+      let rejectCreate;const joins=[];
+      Net.transport=()=>({rpc:(id)=>id==='arcade.coop_create'?new Promise((_,rej)=>{rejectCreate=rej;}):new Promise(()=>{joins.push(id);}),join:async()=>({send:()=>true,onMessage(){},leave(){}})});
+      const panel=mk('div');Net.openLobby(panel,page);
+      const [create,join]=all(panel).filter(n=>n.tag==='button');
+      const codeInput=all(panel).find(n=>n.tag==='input');codeInput.value='ABCDE';
+      create.onclick();join.onclick();
+      await null;
+      const status=all(panel).find(n=>n.role==='status');
+      const before=status.textContent;
+      rejectCreate(Object.assign(Error('late'),{code:'rpc_failed'}));
+      for(let i=0;i<5;i++)await null;
+      assert.equal(status.textContent,before,'a stale request\'s error does not replace the current status');
+      assert.deepEqual(joins,['arcade.coop_join'],'the Join request is still the live one');
+    }finally{Net.transport=null;Object.assign(globalThis,saved);}
+    pass('lobby: no buttons offline, waits for the hub, stale errors ignored');
+  }
   console.log(JSON.stringify({status:'passed',...report},null,1));
 })().catch(e=>{console.error(e);process.exitCode=1;});

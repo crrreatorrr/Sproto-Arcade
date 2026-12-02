@@ -160,6 +160,9 @@
   function hubTransport() {
     const H = root.HubSDK, hub = root.ArcadeHub, sdk = hub?.sdk;
     if (!H?.realtimeFromSdk || !sdk) return null;
+    // ArcadeHub.sdk is kept after a failed or standalone init (feedback uses it), and it can still
+    // hold a cached session; only a live hub visit can open a co-op match.
+    if (hub.connected && !hub.connected()) return null;
     // Reconnect for as long as the hub keeps the seat; after that the match closes (rejoin_failed)
     // and the page says the connection was lost, instead of reconnecting forever behind a frozen run.
     const rt = H.realtimeFromSdk(sdk, { serverUrl: hub.serverUrl ?? '', reconnect: { giveUpAfterMs: RECONNECT_GIVE_UP_MS } });
@@ -196,6 +199,10 @@
     const update = (patch) => { Object.assign(state, patch); for (const cb of listeners) cb(state); };
 
     function send(op, payload) { return match ? match.send(op, payload) : false; }
+    function validStart(d) {
+      return Boolean(d) && (d.seat === 0 || d.seat === 1) && Number.isInteger(d.levelIndex) && d.levelIndex >= 0 && d.levelIndex < LEVEL_IDS.length &&
+        Array.isArray(d.pilots) && d.pilots.length === 2 && d.pilots.every((p) => typeof p === 'string' && p) && Number.isFinite(d.seed);
+    }
     /** The run cannot go on (connection lost, or a stall past STALL_GIVE_UP_MS): end it and say why. */
     function lost(message) {
       if (closed || state.phase === 'done' || state.phase === 'cancelled' || state.phase === 'error') return;
@@ -219,12 +226,16 @@
       if (seconds !== state.waiting) update({ waiting: seconds });
     }
     function onMessage(op, data) {
+      if (closed) return;
       switch (op) {
         case OP.LOBBY:
           update({ phase: 'lobby', code: data?.code ?? state.code, seats: Array.isArray(data?.seats) ? data.seats : [] });
           break;
         case OP.START: {
-          if (started) return;
+          if (started || closed) return;
+          // Checked before anything loads: a malformed START would throw here or load a level
+          // that does not exist.
+          if (!validStart(data)) { update({ phase: 'error', message: 'The hub sent a match start this page cannot play.' }); api.close(); return; }
           started = true;
           seat = data.seat;
           start = data;
@@ -337,13 +348,30 @@
   // ---- Lobby panel on the title card (browser only).
   function openLobby(panel, page) {
     if (!panel || panel.dataset.ready) return;
-    panel.dataset.ready = '1';
     const transport = root.ArcadeCoopNet.transport?.() ?? hubTransport();
     const el = (tag, attrs = {}, text = '') => { const n = root.document.createElement(tag); Object.assign(n, attrs); if (text) n.textContent = text; return n; };
     if (!transport) {
-      panel.append(el('p', {}, 'Online co-op unavailable: it needs a hub session. Open Sproto Arcade from the hub to play online; Local 2P works here.'));
+      if (panel.dataset.waiting) return;
+      panel.dataset.waiting = '1';
+      const hub = root.ArcadeHub, connecting = hub?.state?.status === 'connecting';
+      const note = el('p', {}, connecting ? 'Connecting to the hub…' : 'Online co-op unavailable: it needs a hub session. Open Sproto Arcade from the hub to play online; Local 2P works here.');
+      panel.append(note);
+      // Opened while the hub sign-in is still running: build the lobby once it settles.
+      if (connecting && hub.onChange) {
+        let done = false, off = null;
+        off = hub.onChange((s) => {
+          if (done || s.status === 'connecting') return;
+          done = true;
+          off?.();
+          delete panel.dataset.waiting;
+          if (hub.connected?.()) { panel.textContent = ''; openLobby(panel, page); }
+          else note.textContent = 'Online co-op unavailable: it needs a hub session. Open Sproto Arcade from the hub to play online; Local 2P works here.';
+        });
+        if (done) off?.();
+      }
       return;
     }
+    panel.dataset.ready = '1';
     const status = el('p', { role: 'status' }), seats = el('p'), code = el('input', { maxLength: 5, placeholder: 'CODE', ariaLabel: 'Room code', size: 6 });
     const buttons = [el('button', { type: 'button' }, 'Create room'), el('button', { type: 'button' }, 'Join'), el('button', { type: 'button' }, 'Quick match'), el('button', { type: 'button' }, 'Leave')];
     panel.append(el('div', {}, ''), status, seats);
@@ -378,10 +406,15 @@
     }
     // Room-code and level errors are the player's to fix; anything else (the hub has no co-op match
     // or RPC yet, or cannot be reached) means online co-op is not available right now.
-    const run = (fn) => fn().catch((e) => { session?.close(); status.textContent = unavailableMessage(e); });
-    buttons[0].onclick = () => run(() => fresh().create());
-    buttons[1].onclick = () => run(() => fresh().join(code.value));
-    buttons[2].onclick = () => run(async () => { const s = fresh(); await s.quick(); s.state.quick = true; });
+    // Only the request of the session still open reports its error: a slow Create that fails after
+    // the player pressed Join (or Leave) must not close the newer session.
+    const run = (make) => {
+      const s = fresh();
+      return make(s).catch((e) => { if (session !== s) return; s.close(); status.textContent = unavailableMessage(e); });
+    };
+    buttons[0].onclick = () => run((s) => s.create());
+    buttons[1].onclick = () => run((s) => s.join(code.value));
+    buttons[2].onclick = () => run(async (s) => { await s.quick(); s.state.quick = true; });
     buttons[3].onclick = () => { session?.close(); session = null; paint({ phase: 'idle', code: '', seats: [], message: '' }); };
   }
   const PLAYER_ERRORS = new Set(['bad_code', 'not_found', 'full', 'bad_level']);
