@@ -65,13 +65,27 @@ try{
   feedback.pops.push({x:640,y:300,at:time});render();const pop=[...ctx.getImageData(640,270,1,1).data];feedback.pops.length=0;render();const noPop=[...ctx.getImageData(640,270,1,1).data];Object.assign(player,keep);
   return{calm,low,flash,pop,noPop,same:before===hash()};});
  check('one-heart vignette, hit flash and weak-spot number draw; state hash unchanged',()=>{assert.ok(fx.low[0]>fx.calm[0]+25);assert.ok(fx.flash.slice(0,3).every((v,i)=>v>fx.calm[i]));assert.notDeepEqual(fx.pop,fx.noPop);assert.ok(fx.same);});
+ // Firefox and Safari can leave a context made in the Start click 'suspended' until resume()
+ // settles; the first level's music must still start once it is running.
+ const late=await page.evaluate(async()=>{
+  ArcadeAudio.music.stop();const keep=audio,real=new AudioContext();let state='suspended',wake=null;
+  audio=new Proxy(real,{get(t,k){if(k==='state')return state;if(k==='resume')return()=>new Promise(r=>{wake=()=>{state='running';r();};});const v=Reflect.get(t,k,t);return typeof v==='function'?v.bind(t):v;}});
+  begin(0,false,1,777);const before=ArcadeAudio.music.playing;
+  wake?.();await new Promise(r=>setTimeout(r,0));const after=ArcadeAudio.music.playing;
+  ArcadeAudio.music.stop();audio=keep;mode='paused';return{before,after,asked:Boolean(wake)};});
+ check('music starts once a suspended context resumes',()=>{assert.equal(late.before,null);assert.ok(late.asked,'resume() was asked');assert.equal(late.after,'harbour');});
  // Pause: ducked music, volume and mute, remembered after a reload.
  await page.evaluate(()=>{begin(0,false,1,777);});await page.keyboard.press('Escape');
- const paused=await page.evaluate(()=>({mode,ducked:ArcadeAudio.music.ducked,hidden:document.getElementById('audio-controls').hidden}));
- check('pause ducks the music and shows the sound controls',()=>{assert.equal(paused.mode,'paused');assert.ok(paused.ducked);assert.equal(paused.hidden,false);});
- await page.click('#volume-down');await page.click('#volume-down');await page.click('#mute');
- const set=await page.evaluate(()=>({volume:ArcadeAudio.volume,muted:ArcadeAudio.muted,label:document.getElementById('volume-level').textContent,button:document.getElementById('mute').textContent,stored:JSON.parse(localStorage.getItem('sproto-arcade-audio-v1'))}));
- check('volume and mute change and are stored',()=>{assert.ok(Math.abs(set.volume-.6)<1e-9);assert.equal(set.muted,true);assert.equal(set.label,'Muted');assert.equal(set.button,'Unmute');assert.deepEqual(set.stored,{volume:set.volume,muted:true});});
+ // The sound controls live in the Pixel Bar pause menu (Settings, Audio tab) since #45.
+ const bar=key=>page.locator('.pixel-bar [data-action="'+key+'"]');
+ await page.waitForSelector('[data-bar-view="pause"]');
+ const paused=await page.evaluate(()=>({mode,ducked:ArcadeAudio.music.ducked}));
+ await bar('settings').click();
+ const shown=await bar('quieter').isVisible()&&await bar('mute').isVisible();
+ check('pause ducks the music and shows the sound controls',()=>{assert.equal(paused.mode,'paused');assert.ok(paused.ducked);assert.ok(shown,'Settings shows volume and mute');});
+ for(let i=0;i<4;i++)await bar('quieter').click();await bar('mute').click();
+ const set=await page.evaluate(()=>({volume:ArcadeAudio.volume,muted:ArcadeAudio.muted,label:document.getElementById('pb-level').value,button:document.getElementById('pb-mute').textContent,stored:JSON.parse(localStorage.getItem('sproto-arcade-audio-v1'))}));
+ check('volume and mute change and are stored',()=>{assert.ok(Math.abs(set.volume-.6)<1e-9);assert.equal(set.muted,true);assert.equal(set.label,'60%');assert.equal(set.button,'Unmute audio');assert.deepEqual(set.stored,{volume:set.volume,muted:true});});
  await page.reload();await page.waitForFunction(()=>!document.getElementById('start').disabled,null,{timeout:120000});
  const again=await page.evaluate(()=>({volume:ArcadeAudio.volume,muted:ArcadeAudio.muted,option:levelSelect.options[0].textContent}));
  check('mute, volume and the best time persist across a reload',()=>{assert.ok(Math.abs(again.volume-.6)<1e-9);assert.equal(again.muted,true);assert.equal(again.option,`01 · Tidebreak Marina  —  S  ${sTime}`);});

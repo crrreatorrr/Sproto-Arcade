@@ -829,7 +829,14 @@ function storyRunStart() {
   runStats={hits:0,hp:player.hp,absorbed:phasePowerupsState?.items.absorbedAt??null,seats:players?players.map(p=>({hp:p.hp,absorbed:p.absorbedAt})):null};
   Object.assign(feedback,{barrageAt:-Infinity,barrageLive:false,pops:[]});
   barrageCue={key:'',floor:0,endedAt:-Infinity};
-  if (audio?.state==='running') window.ArcadeAudio?.music.start(audio,LEVELS[levelIndex].id,boss?.phase===2?2:1);
+  const music=()=>window.ArcadeAudio?.music.start(audio,LEVELS[levelIndex].id,boss?.phase===2?2:1);
+  if (audio?.state==='running') music();
+  // Firefox and Safari can still report the context made in the Start click as 'suspended' here:
+  // start the music once resume() settles, if this run is still the one on screen.
+  else if (audio?.state==='suspended') {
+    const run=runStats;
+    Promise.resolve(audio.resume?.()).then(()=>{if(runStats===run&&audio?.state==='running'&&(mode==='play'||mode==='paused')&&!window.ArcadeAudio?.music.playing)music();}).catch(()=>{});
+  }
 }
 // Every tick, from refreshHud: a hit is a lost heart or a broken pickup shield.
 function trackRun() {
