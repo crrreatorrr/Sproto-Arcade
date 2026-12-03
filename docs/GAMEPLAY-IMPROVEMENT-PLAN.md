@@ -306,7 +306,7 @@ The server build replaces `sound`, `refreshHud`, `showLevelControls`, `announce`
 3. **Batch 3, no sim change:** C1, C2, C4; C3 when audio exists.
 4. **Batch 4, sign-off items:** each D item on its own branch and its own commit, started only after written sign-off, never mixed into batches 1 to 3. If D1 and D3 are both approved, land them in one re-pin and regenerate C1's par times.
 
-Unlike the other game repos, `AGENTS.md` here lets completed and verified work go to GitHub `main` after local integration, without a force push. The rest of that file still applies: a branch per task named `<agent>/<slug>`, review by a different agent, checks run and reported, and no pull of Sproto Fighter or dependent shared repositories without checking the PR it names.
+Unlike the other game repos, `AGENTS.md` here lets completed and verified work go to GitHub `main` after local integration, without a force push. The rest of that file still applies: a branch per task named `<agent>/<slug>`, checks run and reported, and no pull of Sproto Fighter or dependent shared repositories without checking the PR it names.
 
 ## 7. Hub integration
 
