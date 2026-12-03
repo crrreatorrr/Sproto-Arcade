@@ -47,5 +47,4 @@ Claude Code, Codex and Cursor all work on this repo.
   completed and verified work here may go straight to GitHub `main`, never with a force push.
 - Don't edit files that another active task is changing.
 - Run the checks before integrating, and report any you could not run.
-- A different agent reviews the work: `agent-task review <path>`, or `/codex:adversarial-review` in
-  Claude Code.
+- Review your own work before integrating it. No other agent has to review it.
