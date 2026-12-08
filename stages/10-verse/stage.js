@@ -14,6 +14,8 @@
   update(w){const d=w.data,p=w.player;p.x+=2.5;p.y=A.clamp(p.y,65,665);
    for(const e of w.events){if(e.type==='counter'&&e.source==='demo-rift-'+d.crossings){d.crossings++;d.frontLive=false;d.rearm=0;w.cue('RIFT CLEARED — choose the next debris lane',150);if(!d.rewarded){d.rewarded=true;w.drop('verse-first-rift',p.x+100,Math.max(90,p.y-140));}}
     else if(e.type==='hit'&&e.source==='demo-rift-'+d.crossings){d.frontLive=false;d.rearm=90;w.cue('Rift held you back. Read the chevrons, then DASH through.',150);}}
+   // A rift that expires undashed is a miss, like a hit: re-arm it instead of pinning the player forever.
+   if(d.frontLive&&!w.hazards.some(h=>h.id===d.frontId)){d.frontLive=false;d.rearm=90;w.cue('Rift closed. It re-forms: DASH through.',150);}
    if(d.rearm>0)d.rearm--;
    if(d.crossings<3){const x=fronts[d.crossings];if(!d.frontLive&&!d.rearm&&p.x>=x-650)launchFront(w);if(!p.dash)p.x=Math.min(p.x,x-48);}
    if(w.phaseTick>600&&w.phaseTick%300===120){

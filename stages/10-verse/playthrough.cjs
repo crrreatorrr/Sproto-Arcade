@@ -27,5 +27,10 @@ function run(){const w=new ctx.Arcade.World(stage,{seed:41}),log={ticks:0,riftCo
 const result=run();assert.deepEqual(run(),result);
 // No-dash route cannot pass the first required crossing, even with shield.
 const noDash=new ctx.Arcade.World(stage,{seed:41});for(let i=0;i<1000;i++)noDash.step({right:true,shield:i%150===0});assert.equal(noDash.phaseIndex,0);assert.equal(noDash.data.crossings,0);assert.ok(noDash.player.x<=1002);
+// A rift left to expire counts as a miss: it re-arms, and dashing the new rift still crosses (no softlock).
+const idle=new ctx.Arcade.World(stage,{seed:41});const guard=(w,input)=>{const p=w.player,o=w.hazards.find(h=>h.rule==='ordinary'&&!h.resolved&&h.age>=h.windup&&Math.abs(h.x-p.x)<180&&Math.abs(h.y-(p.y-26))<100);if(o&&!p.shieldWait)input.shield=true;return input;};
+for(let i=0;i<2000;i++)idle.step(guard(idle,{right:true}));assert.equal(idle.state,'playing');assert.equal(idle.data.crossings,0);
+for(let i=0;i<1500&&idle.data.crossings===0&&idle.state==='playing';i++){const p=idle.player,front=idle.hazards.find(h=>h.rule==='dash'&&!h.resolved&&h.age>=h.windup&&h.x-p.x<190&&h.x>=p.x);idle.step(guard(idle,{right:true,dash:Boolean(front&&!p.dashWait)}));}
+assert.equal(idle.data.crossings,1,JSON.stringify({state:idle.state,tick:idle.tick,data:idle.data,x:idle.player.x}));
 const practice=new ctx.Arcade.World(stage,{seed:41,phase:1,practice:true});assert.equal(practice.weapons.snapshot(),null);practice.lose('fixture');practice.step({retry:true});assert.equal(practice.state,'playing');assert.equal(practice.phaseTick,0);
 console.log(JSON.stringify(result,null,2));
