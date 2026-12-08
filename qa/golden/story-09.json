@@ -10,11 +10,11 @@
   "bossId": "highsproto",
   "godMode": false,
   "ticks": 8325,
-  "endHash": "0b05f6cafc616b8b"
+  "endHash": "b1f81a91c402eaf3"
  },
  "log": {
   "schema": 1,
-  "simVersion": "65d224eaeb5184e2",
+  "simVersion": "a215ff3578a47c7e",
   "seed": 24309,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 9,
    "bossId": "highsproto",
    "ticks": 8325,
-   "endHash": "0b05f6cafc616b8b"
+   "endHash": "b1f81a91c402eaf3"
   },
   "godMode": false
  }

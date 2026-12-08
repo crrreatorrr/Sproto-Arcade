@@ -10,11 +10,11 @@
   "bossId": "sprotosales",
   "godMode": false,
   "ticks": 9211,
-  "endHash": "106c9e105390a51d"
+  "endHash": "ad0ed869dd7e0aab"
  },
  "log": {
   "schema": 1,
-  "simVersion": "65d224eaeb5184e2",
+  "simVersion": "a215ff3578a47c7e",
   "seed": 24310,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 10,
    "bossId": "sprotosales",
    "ticks": 9211,
-   "endHash": "106c9e105390a51d"
+   "endHash": "ad0ed869dd7e0aab"
   },
   "godMode": false
  }

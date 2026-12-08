@@ -10,11 +10,11 @@
   "bossId": "rune",
   "godMode": false,
   "ticks": 7716,
-  "endHash": "f5c8ce596d3da831"
+  "endHash": "0eb56ebd59b89ad4"
  },
  "log": {
   "schema": 1,
-  "simVersion": "65d224eaeb5184e2",
+  "simVersion": "a215ff3578a47c7e",
   "seed": 24306,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 6,
    "bossId": "rune",
    "ticks": 7716,
-   "endHash": "f5c8ce596d3da831"
+   "endHash": "0eb56ebd59b89ad4"
   },
   "godMode": false
  }

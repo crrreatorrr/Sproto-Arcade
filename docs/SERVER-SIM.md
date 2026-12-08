@@ -261,6 +261,7 @@ machine and far longer on a shared one; one process per level runs them side by 
 | 2026-12-01 | `ddb33088e81008b0` | Sprotel Bitcoin adds Last Call Overflow to both campaign phases. The other thirteen clear inputs replay identically. The stage 14 bot earned a new clear in 4,796 ticks. |
 | 2026-12-01 | `f3730c20c6e85775` | Crapto adds Dredge Surge to both Mudline flight rotations. The saucer can descend below the surge during the 100-tick windup. The pump pauses its automatic rockets for this move. |
 | 2026-12-01 | `65d224eaeb5184e2` | Big Swole adds Eclipse Breath to both Moonkeep flight rotations. The jet can dive below the moonfire during the 100-tick windup. |
+| 2026-12-08 | `a215ff3578a47c7e` | A dash taken on the ground no longer spends the air dash (ARC-003). All fourteen clear inputs replay with the same tick counts; the end hashes of stages 6, 8, 9 and 10 change. The old rule stays behind `HISTORICAL_GROUND_DASH_SPENDS_AIR` for the archived replays. |
 
 Moonkeep (level 7) now uses user-authorized UFO flight and vertical dragon patrols.
 Its production clear is earned again with the flight controller. Historical

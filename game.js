@@ -210,6 +210,8 @@ const HISTORICAL_MARINA_GROUND=false;
 // and the chase had no start grace.
 const HISTORICAL_PHASE_TWO_ENTRY=false;
 const HISTORICAL_CHASE_START=false;
+// 2026-12-08 (ARC-003): every dash, on the ground too, used to spend the air dash.
+const HISTORICAL_GROUND_DASH_SPENDS_AIR=false;
 // One saucer hitbox for ordinary shots and barrage missiles (plan item D7, owner sign-off
 // 2026-11-11). They used to test 58 and 18 px either side of the saucer's centre.
 const SAUCER_HALF_WIDTH=44;
@@ -1566,7 +1568,8 @@ function moveGround(p,dx) {
     p.dash=11;
     p.dashDir=Math.sign(dx) || 1;
     p.dashWait=24;
-    p.airDash=false;
+    // Only a dash taken in the air spends the air dash; a ground dash leaves it for the next jump.
+    if (HISTORICAL_GROUND_DASH_SPENDS_AIR || !p.grounded) p.airDash=false;
     p.crouch=false;
     sound(470,155,.13);
   }
