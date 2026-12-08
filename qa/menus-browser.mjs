@@ -284,6 +284,34 @@ try{
   assert.deepEqual(errors,[]);await page.close();
  }
 
+ { // Machine Trials (ARC-009, ARC-015): a jump press cannot skip a result, and a remapped retry key works on the knockout curtain.
+  const {page,errors}=await openTrials('1280x720');
+  await trialsStart(page);await frames(page,4);
+  const st=()=>page.evaluate(()=>({state:ArcadeApp.world.state,curtain:!document.getElementById('curtain').hidden}));
+  await page.evaluate(()=>ArcadeApp.world.clear());await frames(page,2);
+  await page.waitForTimeout(250);await page.keyboard.press('Space');await frames(page,3);
+  assert.deepEqual(await st(),{state:'clear',curtain:true},'Space 250 ms after a clear keeps the result');
+  await page.keyboard.press('Space');await page.keyboard.press('Enter');await frames(page,3);
+  assert.deepEqual(await st(),{state:'clear',curtain:true},'mashing keeps the result');
+  await page.waitForTimeout(900);await page.keyboard.press('Space');await frames(page,4);
+  assert.deepEqual(await st(),{state:'playing',curtain:false},'once the hold ends, Space presses Play again');
+  await page.evaluate(()=>ArcadeApp.world.lose('qa'));await frames(page,2);
+  await page.click('#resume');await frames(page,3);
+  assert.deepEqual(await st(),{state:'playing',curtain:false},'a mouse click on Retry is never held');
+  await page.keyboard.press('Escape');await page.click('#curtain [data-menu="controls"]:visible');
+  await page.click('#controls-panel button[data-action="retry"][data-kind="key"][data-slot="0"]');await page.keyboard.press('KeyT');
+  await page.click('#controls-back');await page.click('#resume');await frames(page,3);
+  await page.evaluate(()=>ArcadeApp.world.lose('qa'));await frames(page,2);
+  assert.match(await page.textContent('#message'),/Press T or retry/,'the knockout names the bound retry key');
+  await page.keyboard.press('KeyR');await frames(page,4);
+  assert.deepEqual(await st(),{state:'lost',curtain:true},'plain R no longer retries once retry moved to T');
+  await page.keyboard.press('KeyT');await frames(page,4);
+  assert.deepEqual(await st(),{state:'playing',curtain:false},'the remapped retry key restarts from the knockout curtain');
+  await page.evaluate(()=>ArcadeControls.reset());
+  pass('trials: result curtains ignore a jump press for 700 ms; the remapped retry key works on the knockout curtain');
+  assert.deepEqual(errors,[]);await page.close();
+ }
+
  { // Controller: open settings and rebind a button with the pad alone; B backs out.
   for(const [game,open] of [['story',()=>openStory('1280x720','?unlockAll=1',{pad:true})],['trials',()=>openTrials('1280x720',{pad:true})]]){
    const {page,errors}=await open();

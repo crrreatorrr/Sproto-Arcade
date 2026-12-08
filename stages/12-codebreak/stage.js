@@ -59,7 +59,7 @@
     w.hazard({id:'warrant-'+cycle,source:ID+'/warrant-drop',rule:'ordinary',x,y,w:70,h:24,vy:9,windup:75,active:45,recovery:10,cue:'WARRANT DROP — change ledge'});
     w.cue('WARRANT DROP · Reticle locks, then move to the next ledge',100);
   }
-  A.registerStage({id:ID,number:12,title:'Codebreak Ascent',operator:'Bitcoin Sheriff',operatorSprite:'sproto3106',color:'#d5af69',eligibleWeapons:['prism-rail','echo-decoy'],practiceSectors:[{id:1,label:'Climb · sector 2',phase:0},{id:2,label:'Climb · sector 3',phase:0}],phases:[{
+  A.registerStage({id:ID,number:12,title:'Codebreak Ascent',operator:'Bitcoin Sheriff',operatorSprite:'sproto3106',color:'#d5af69',eligibleWeapons:['prism-rail'],practiceSectors:[{id:1,label:'Climb · sector 2',phase:0},{id:2,label:'Climb · sector 3',phase:0}],phases:[{
     name:'Warrant climb',machine:'Warrant Rig',mode:'vertical',camera:'vertical',hudLabel:'ASCENT',objective:'Climb the authored ledges to the summit',spawn:{x:260,y:640},practiceSpawn:{x:260,y:640},pilot:w=>({x:1120,y:w.player.y-178}),pilotHeight:45,
     enter(w){
       w.platform({id:'launch',x:80,y:640,w:480,h:24});

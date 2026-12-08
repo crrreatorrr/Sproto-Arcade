@@ -11,3 +11,7 @@ In Story, both dragon forms climb or dive during their attack windups. Breath, w
 The dense missile walls move 12% faster, start each wave six ticks sooner, and place missiles in more of the lanes outside the moving opening.
 
 `node stages/07-moonkeep/altitude.cjs` checks close high and low hits, escape routes, and the barrage tuning in both modes. `node stages/07-moonkeep/test.cjs` checks flight controls, moving targets, breath origins and travel directions, the dash gate, and a full base-kit clear. Seed37 clears both phases in975ticks with4HP. `node stages/12-codebreak/pacing.cjs` checks the five-stage pressure population and cleanup. Moonkeep emits both seed and orb styles, peaks at two live and two active pressure shots, and first emits at tick660.
+
+## Pickups (ARC-007, 2026-12-08)
+
+Prism Rail is eligible. Echo Decoy is excluded: no attack here is an eligible aimed volley (none calls `w.redirectVolley`), so a decoy would take the slot and a charge for nothing. `runtime/fixtures/decoy-eligibility.test.js` enforces this.

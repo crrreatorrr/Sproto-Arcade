@@ -1137,5 +1137,19 @@
     stageLoads.set(key,loading);return loading;
   }
   function loadEverything(){return Promise.all(Object.keys(manifest).map(preloadStage));}
-  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,dragonMountPoint,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawGalleryBrush,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,preloadStage,loadEverything};
+  // ARC-011: the sheets of every stage played stayed decoded for the whole session (16 MB per
+  // 2048 px sheet). Releasing drops the cached images of every stage outside keepIds that is not
+  // loading; art shared with a kept stage stays, and a released stage loads again when it is next
+  // needed (stageReady turns false). Returns how many images were released.
+  function releaseStages(keepIds){
+    const keep=new Set([...keepIds].map(id=>Number.parseInt(id,10))),kept=new Set();
+    for(const id of keep)for(const asset of stageAssets(id))for(const path of [asset.path,asset.canonical?.path])if(path)kept.add(path);
+    let released=0;
+    for(const id of Object.keys(manifest)){
+      const key=Number.parseInt(id,10);if(keep.has(key)||stageLoads.has(key))continue;
+      for(const asset of stageAssets(id))for(const path of [asset.path,asset.canonical?.path])if(path&&!kept.has(path)&&images.delete(path))released++;
+    }
+    return released;
+  }
+  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,dragonMountPoint,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawGalleryBrush,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,preloadStage,loadEverything,releaseStages,imageCacheSize:()=>images.size};
 })(globalThis);

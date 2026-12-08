@@ -188,6 +188,9 @@
       }
       this.updateEffects();this.collectPickups(input);
       if(!barrage&&this.state==='playing')this.phase.update?.(this);
+      // ARC-011: removed targets and platforms used to stay in the arrays for the whole phase. Every
+      // reader already skips them, so drop them in place (stages and weapons hold the arrays).
+      for(const list of [this.targets,this.platforms])if(list.some(e=>e.removed)){let n=0;for(const e of list)if(!e.removed)list[n++]=e;list.length=n;}
       if(!barrage){
         this.updateCamera();
         if(this.state==='playing')this.updateDensity();
@@ -335,6 +338,8 @@
           const targetBox=hitbox(this,'targets',t.id,t);
           if(swept(old,{...old,x:s.x,y:s.y},targetBox,targetBox)){
             if(s.type==='mine'){this.blast(s);break;}
+            // A target marked deflect:'auto' stops baseline autofire without taking damage; specials and pickups still hit it.
+            if(t.deflect==='auto'&&/^auto-/.test(String(s.id))&&t.open!==false){s.removed=true;this.events.push({type:'targetDeflect',target:t.id,source:s.id});break;}
             if(this.damageTarget(t,s.damage,s.id)){
               s.hit.add(t.id);if(!s.piercing)s.removed=true;
               if(s.type==='waterMine')this.effects.push({type:'navalSplash',x:s.x+s.w/2,y:s.y+s.h/2,ttl:16});

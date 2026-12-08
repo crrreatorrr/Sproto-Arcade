@@ -292,11 +292,14 @@
   const page = {
     story: {
       playing: () => storyMode() === 'play',
-      pauseLive: () => storyMode() === 'play' || storyMode() === 'paused'
+      pauseLive: () => storyMode() === 'play' || storyMode() === 'paused',
+      retryLive: () => false
     },
     trials: {
       playing: () => { const a = trialsApp(), c = document.getElementById('curtain'); return Boolean(a && a.world && !a.paused && c && c.hidden); },
-      pauseLive: () => { const a = trialsApp(); return Boolean(a && a.world && /^(playing|transition)$/.test(a.world.state)); }
+      pauseLive: () => { const a = trialsApp(); return Boolean(a && a.world && /^(playing|transition)$/.test(a.world.state)); },
+      // The knockout and clear curtains keep instant retry (rework.js reads KeyR there too).
+      retryLive: () => { const a = trialsApp(); return Boolean(a && a.world && !a.paused && /^(lost|clear)$/.test(a.world.state)); }
     }
   }[profileName];
   const panelOpen = () => { const m = root.ArcadeMenus; return Boolean(m && typeof m.activePanel === 'function' && m.activePanel()); };
@@ -367,8 +370,13 @@
     if (allDefault(state, profileName)) return;
     const canonical = translate(state, profileName, e.code);
     if (canonical === null) return;
-    const live = page.playing() || (canonical === 'Escape' && page.pauseLive());
-    if (!live) return;
+    // On a result curtain only the retry key is live: the bound retry key becomes KeyR.
+    const live = page.playing() || (canonical === 'Escape' && page.pauseLive()) || (canonical === 'KeyR' && page.retryLive());
+    if (!live) {
+      // A plain R that no longer means retry must not restart from a result curtain either.
+      if (e.code === 'KeyR' && page.retryLive()) { e.preventDefault(); e.stopPropagation(); downAs.set(e.code, ''); }
+      return;
+    }
     if (canonical === '') { e.preventDefault(); e.stopPropagation(); downAs.set(e.code, ''); return; }
     if (!holders.has(canonical)) holders.set(canonical, new Set());
     holders.get(canonical).add(e.code);

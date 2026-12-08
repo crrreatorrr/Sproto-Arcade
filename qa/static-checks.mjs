@@ -17,6 +17,15 @@ for(const entry of ['index.html','legacy.html']){
   assert(fs.existsSync(path.join(root,src.split('?')[0])),`${entry} missing ${src}`);scriptCount++;
  }
 }
+// A page link must name a page tools/build-web.mjs ships in dist/, or it 404s on the web (ARC-014).
+const shipped=JSON.parse(fs.readFileSync(path.join(root,'tools/build-web.mjs'),'utf8').match(/const PAGES=(\[[^\]]*\])/)[1].replace(/'/g,'"'));
+let linkCount=0;
+for(const entry of shipped){
+ for(const [,href] of fs.readFileSync(path.join(root,entry),'utf8').matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)){
+  if(/^([a-z]+:|\/\/|#|\/)/i.test(href))continue; // other sites, the hub's absolute paths and in-page anchors
+  assert(shipped.includes(href.split(/[?#]/)[0]),`${entry} links ${href}, which the web build does not ship (tools/build-web.mjs PAGES)`);linkCount++;
+ }
+}
 vm.runInContext(fs.readFileSync(path.join(root,'assets.js'),'utf8')+';globalThis.QA_ART=ART;',context);
 let assetCount=0;
 const missing=[];
@@ -27,4 +36,4 @@ function visit(value){
 }
 visit(context.QA_ART);
 assert.deepEqual(missing,[],'Missing fighter frames');
-console.log(JSON.stringify({status:'passed',stages:context.QA_LEVELS.length,localScriptReferences:scriptCount,fighterFrameReferences:assetCount,kind:'static-reference-check'},null,2));
+console.log(JSON.stringify({status:'passed',stages:context.QA_LEVELS.length,localScriptReferences:scriptCount,shippedPageLinks:linkCount,fighterFrameReferences:assetCount,kind:'static-reference-check'},null,2));

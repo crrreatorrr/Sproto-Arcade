@@ -212,6 +212,11 @@ const HISTORICAL_PHASE_TWO_ENTRY=false;
 const HISTORICAL_CHASE_START=false;
 // 2026-12-08 (ARC-003): every dash, on the ground too, used to spend the air dash.
 const HISTORICAL_GROUND_DASH_SPENDS_AIR=false;
+// 2026-12-08 (ARC-005): phase 2 used to keep the x where phase 1 ended, for example mid-rush.
+const HISTORICAL_PHASE_TWO_KEEPS_X=false;
+// 2026-12-08 (ARC-006): Sprotel's sound-wave speaker missiles used the ordinary 145-tick shot life
+// and vanished mid-arena, about 520 px from the speaker.
+const HISTORICAL_SPEAKER_MISSILE_LIFE=false;
 // One saucer hitbox for ordinary shots and barrage missiles (plan item D7, owner sign-off
 // 2026-11-11). They used to test 58 and 18 px either side of the saucer's centre.
 const SAUCER_HALF_WIDTH=44;
@@ -831,6 +836,7 @@ function begin(index = firstLevel, carryShield = false, checkpointPhase = 1, see
   refreshHud();
   prefetchLevel(index);
   if(nextCampaignLevel(index)>=0)prefetchLevel(nextCampaignLevel(index));
+  releaseLevelArt([index,nextCampaignLevel(index)].filter(i=>i>=0));
 }
 
 // ---- Run results, ranks, music cues and hit feedback. Browser only: called from begin(),
@@ -1480,6 +1486,9 @@ function enemyShotContact(shot,halfWidth,top,bottom) {
   return player.x+halfWidth>b.x&&player.x-halfWidth<b.x+b.w&&b.y+b.h>top&&b.y<bottom;
 }
 
+// Sprotel's speaker missiles fly at 3.6 px/tick (times the shot rate), so they need about 300 ticks
+// to cross the arena from the speaker; the off-screen bounds still remove them as they leave.
+const SPEAKER_MISSILE_LIFE=330;
 function fire(x,y,vx,vy,shape,own,gravity=0,bounces=0,laser=false) {
   const rate=own?PLAYER_SHOT_RATE*(boxes[shape].speed??1):
     ENEMY_ATTACK_RATE*(isChase()?1:boss.shotRate*(boss.phase===2?1.12:1)*(1+boss.section*.07));
@@ -2140,6 +2149,9 @@ function advanceStageShift() {
 // to strike after the banner has gone, and the walker's side rockets wait for the banner too.
 const PHASE_TWO_BANNER=85;
 function enterPhaseTwo() {
+  // The phase-1 drift back home stops at the stage shift, so start phase 2 at home. The shift's
+  // blackout hides the move.
+  if (!HISTORICAL_PHASE_TWO_KEEPS_X) boss.x=boss.startX=BOSS_HOME;
   boss.phase=2;
   boss.section=0;
   boss.hp=boss.max=boss.phaseTwoHealth;
@@ -2250,7 +2262,7 @@ function updateBullets() {
       }
       continue;
     }
-    if (shot.age>145 || shot.x<-55 || shot.x>W+55 || shot.y<-135 || shot.y>FLOOR+36) {
+    if (shot.age>(shot.shape==='speakerMissile'&&!HISTORICAL_SPEAKER_MISSILE_LIFE?SPEAKER_MISSILE_LIFE:145) || shot.x<-55 || shot.x>W+55 || shot.y<-135 || shot.y>FLOOR+36) {
       shot.dead=true;
       continue;
     }
@@ -3917,14 +3929,15 @@ function levelAssets(index) {
   return images;
 }
 
-const assetGroups=new Map(), readyGroups=new Set();
+const assetGroups=new Map(), readyGroups=new Set(), groupImages=new Map();
 function loadGroup(key,make) {
   if (!assetGroups.has(key)) {
     const images=make();
+    groupImages.set(key,images);
     const loading=Promise.all(images.map(img=>img.decode())).then(()=>{readyGroups.add(key);});
     // A failed image stays broken in the picture() cache, so drop it and let a retry fetch it again.
     loading.catch(()=>{
-      assetGroups.delete(key);
+      assetGroups.delete(key);groupImages.delete(key);
       for (const img of images) if (!img.complete || !img.naturalWidth) for (const [path,cached] of pictures) if (cached===img) pictures.delete(path);
     });
     assetGroups.set(key,loading);
@@ -3946,6 +3959,19 @@ const isReady=(index,id=selectedSproto.id)=>readyGroups.has('core') && readyGrou
 const loadFor=(index,id=selectedSproto.id)=>Promise.all([loadCore(),loadLevel(index),loadSproto(id),loadBossArt(index)]).then(result=>{prefetchTransition(index);return result;});
 function prefetchLevel(index) {
   if (index<LEVELS.length) Promise.all([loadLevel(index),loadBossArt(index)]).catch(()=>{});
+}
+// ARC-011: a long session used to keep every level's backgrounds and boss sheets decoded (about
+// 550 MB of pictures after the whole campaign). Starting a level releases the art of the levels
+// other than `keep` (this one and the next); art they share with a kept level, the core and the
+// pilots stays. A released level loads again when it is chosen (isReady turns false).
+function releaseLevelArt(keep) {
+  // A level still loading is left alone, like every non-level group.
+  const release=[...groupImages.keys()].filter(key=>key.startsWith('level:') && !keep.includes(Number(key.slice(6))) && readyGroups.has(key));
+  const kept=new Set(), drop=new Set();
+  for (const [key,images] of groupImages) for (const img of images) (release.includes(key)?drop:kept).add(img);
+  for (const key of release) { groupImages.delete(key); assetGroups.delete(key); readyGroups.delete(key); }
+  for (const [path,cached] of pictures) if (drop.has(cached) && !kept.has(cached)) pictures.delete(path);
+  globalThis.ArcadeBossSheets?.releaseStages?.(keep.map(i=>LEVELS[i].id));
 }
 
 // Runs start once the level and Sproto groups are decoded; the button reads Loading… meanwhile.

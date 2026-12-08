@@ -10,11 +10,11 @@
   "bossId": "bigswole",
   "godMode": false,
   "ticks": 9027,
-  "endHash": "40ff166fe27f1689"
+  "endHash": "f88d7ee083a43b42"
  },
  "log": {
   "schema": 1,
-  "simVersion": "3d3636bd9d65bdff",
+  "simVersion": "73e537e53045abaa",
   "seed": 24307,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 7,
    "bossId": "bigswole",
    "ticks": 9027,
-   "endHash": "40ff166fe27f1689"
+   "endHash": "f88d7ee083a43b42"
   },
   "godMode": false
  }

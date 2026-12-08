@@ -44,7 +44,7 @@ try{
   await start('11-rooftop','1');await b.evaluate('ArcadeApp.world.clear()');await wait(55);const hidden=await b.evaluate("document.getElementById('next').hidden");if(!hidden)throw Error('Practice clear exposed campaign continuation');return {hidden,forcedClear:true};
  });
  await check('next encounter appears after full clear and advances selector',async()=>{
-  await start('01-marina');await b.evaluate('ArcadeApp.world.clear()');await wait(55);const visible=await b.evaluate("!document.getElementById('next').hidden");await b.evaluate("globalThis.__qaPrevWorld=ArcadeApp.world;document.getElementById('next').click()");await waitForStart(b);
+  await start('01-marina');await b.evaluate('ArcadeApp.world.clear()');await wait(55);const visible=await b.evaluate("!document.getElementById('next').hidden");await b.evaluate("globalThis.__qaPrevWorld=ArcadeApp.world;document.getElementById('next').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1}))");await waitForStart(b);
   const world=await b.evaluate('({id:ArcadeApp.world.stage.id,state:ArcadeApp.world.state,practice:ArcadeApp.world.practice})');
   const selector=await b.evaluate("document.getElementById('stage').value");if(!visible||world.id==='01-marina'||world.state!=='playing'||world.practice||selector!==world.id)throw Error(JSON.stringify({visible,world,selector}));return {visible,world,selector,forcedClear:true};
  });

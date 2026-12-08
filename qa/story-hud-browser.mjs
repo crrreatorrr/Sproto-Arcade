@@ -19,13 +19,15 @@ const drive=(page,options)=>page.evaluate(({phase,god,until,limit,setup,each})=>
  return result;
 },{phase:0,god:true,limit:6000,setup:'',each:'',...options});
 const check=(name,fn)=>{fn();cases.push(name);};
+// Knockout reports end at a line break: story-dialogue.js (onKnockout) may add its own lines after
+// them, such as Voice: "INSERT COIN.", so a report pattern ends with (?:\n|$), not $ (ARC-013).
 try{
  { // Redkev: sweep, ground barrage and fail reports. Tidebreak: shield and checkpoint.
   const {page,errors}=await openStory(browser,13);
   let r=await drive(page,{phase:1,until:"boss.move==='ceilingSweep'&&boss.age>=2"});
   check('Redkev has no advance sweep warning',()=>{assert.equal(r.cue,'');assert.equal(r.urgent,false);assert.ok(r.age<=2&&r.age<r.tell);});
   r=await drive(page,{until:"mode!=='play'",setup:"godMode=false;player.hp=1;player.inv=0;"});
-  check('sweep knockout names the sweep, the phase and the retry cost',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Caught standing in the Ink Flood\.\nPhase 1 · section 1 of 4 · Redkev at \d+%\nTip: the Ink Flood cannot be dashed.*crouch \(↓\).*shield \(X\)\.\nRetry restarts phase 1\.$/);});
+  check('sweep knockout names the sweep, the phase and the retry cost',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Caught standing in the Ink Flood\.\nPhase 1 · section 1 of 4 · Redkev at \d+%\nTip: the Ink Flood cannot be dashed.*crouch \(↓\).*shield \(X\)\.\nRetry restarts phase 1\.(?:\n|$)/);});
   r=await drive(page,{phase:1,until:"boss.move&&boss.move!=='ceilingSweep'&&boss.age===2&&boss.age<boss.tell&&time>60"});
   const label=await page.evaluate(()=>moveLabel(boss.move));
   check('ordinary attacks are named during the tell',()=>{assert.equal(r.cue,label);assert.ok(label.length>3);});
@@ -45,7 +47,7 @@ try{
   r=await drive(page,{until:"ui.cue.textContent.startsWith('SHIELD NOW')||mode!=='play'"});
   check('shield now cue',()=>assert.equal(r.cue,'SHIELD NOW · X'));
   r=await drive(page,{until:"mode!=='play'",setup:"godMode=false;player.hp=1;player.inv=0;"});
-  check('pulse knockout explains the phase-2 retry rule',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Hit by the shield pulse\.\nPhase 2 · section 3 of 4 · Fat Head Dave at \d+%\nTip: only the shield stops a pulse.*\nRETRY PHASE 2: full health, phase 2 only\. That clear saves your progress as a rank C checkpoint clear\.\nRESTART LEVEL: from phase 1\. Only a full run earns a rank and a best time\.$/);});
+  check('pulse knockout explains the phase-2 retry rule',()=>{assert.equal(r.mode,'lost');assert.match(r.description,/^Hit by the shield pulse\.\nPhase 2 · section 3 of 4 · Fat Head Dave at \d+%\nTip: only the shield stops a pulse.*\nRETRY PHASE 2: full health, phase 2 only\. That clear saves your progress as a rank C checkpoint clear\.\nRESTART LEVEL: from phase 1\. Only a full run earns a rank and a best time\.(?:\n|$)/);});
   const choice=await page.evaluate(()=>({cue:ui.cue.textContent,full:document.getElementById('restart-full').hidden,start:ui.start.textContent}));
   check('phase-2 knockout offers the full run beside the checkpoint retry, with no stale cue',()=>{assert.equal(choice.cue,'');assert.equal(choice.full,false);assert.equal(choice.start,'Retry phase 2');});
   await page.click('#restart-full');await page.waitForFunction(()=>mode==='play',null,{timeout:60000});
