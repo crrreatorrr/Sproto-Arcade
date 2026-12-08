@@ -836,6 +836,7 @@ function begin(index = firstLevel, carryShield = false, checkpointPhase = 1, see
   refreshHud();
   prefetchLevel(index);
   if(nextCampaignLevel(index)>=0)prefetchLevel(nextCampaignLevel(index));
+  releaseLevelArt([index,nextCampaignLevel(index)].filter(i=>i>=0));
 }
 
 // ---- Run results, ranks, music cues and hit feedback. Browser only: called from begin(),
@@ -3928,14 +3929,15 @@ function levelAssets(index) {
   return images;
 }
 
-const assetGroups=new Map(), readyGroups=new Set();
+const assetGroups=new Map(), readyGroups=new Set(), groupImages=new Map();
 function loadGroup(key,make) {
   if (!assetGroups.has(key)) {
     const images=make();
+    groupImages.set(key,images);
     const loading=Promise.all(images.map(img=>img.decode())).then(()=>{readyGroups.add(key);});
     // A failed image stays broken in the picture() cache, so drop it and let a retry fetch it again.
     loading.catch(()=>{
-      assetGroups.delete(key);
+      assetGroups.delete(key);groupImages.delete(key);
       for (const img of images) if (!img.complete || !img.naturalWidth) for (const [path,cached] of pictures) if (cached===img) pictures.delete(path);
     });
     assetGroups.set(key,loading);
@@ -3957,6 +3959,19 @@ const isReady=(index,id=selectedSproto.id)=>readyGroups.has('core') && readyGrou
 const loadFor=(index,id=selectedSproto.id)=>Promise.all([loadCore(),loadLevel(index),loadSproto(id),loadBossArt(index)]).then(result=>{prefetchTransition(index);return result;});
 function prefetchLevel(index) {
   if (index<LEVELS.length) Promise.all([loadLevel(index),loadBossArt(index)]).catch(()=>{});
+}
+// ARC-011: a long session used to keep every level's backgrounds and boss sheets decoded (about
+// 550 MB of pictures after the whole campaign). Starting a level releases the art of the levels
+// other than `keep` (this one and the next); art they share with a kept level, the core and the
+// pilots stays. A released level loads again when it is chosen (isReady turns false).
+function releaseLevelArt(keep) {
+  // A level still loading is left alone, like every non-level group.
+  const release=[...groupImages.keys()].filter(key=>key.startsWith('level:') && !keep.includes(Number(key.slice(6))) && readyGroups.has(key));
+  const kept=new Set(), drop=new Set();
+  for (const [key,images] of groupImages) for (const img of images) (release.includes(key)?drop:kept).add(img);
+  for (const key of release) { groupImages.delete(key); assetGroups.delete(key); readyGroups.delete(key); }
+  for (const [path,cached] of pictures) if (drop.has(cached) && !kept.has(cached)) pictures.delete(path);
+  globalThis.ArcadeBossSheets?.releaseStages?.(keep.map(i=>LEVELS[i].id));
 }
 
 // Runs start once the level and Sproto groups are decoded; the button reads Loading… meanwhile.

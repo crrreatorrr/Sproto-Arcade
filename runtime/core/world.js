@@ -188,6 +188,9 @@
       }
       this.updateEffects();this.collectPickups(input);
       if(!barrage&&this.state==='playing')this.phase.update?.(this);
+      // ARC-011: removed targets and platforms used to stay in the arrays for the whole phase. Every
+      // reader already skips them, so drop them in place (stages and weapons hold the arrays).
+      for(const list of [this.targets,this.platforms])if(list.some(e=>e.removed)){let n=0;for(const e of list)if(!e.removed)list[n++]=e;list.length=n;}
       if(!barrage){
         this.updateCamera();
         if(this.state==='playing')this.updateDensity();

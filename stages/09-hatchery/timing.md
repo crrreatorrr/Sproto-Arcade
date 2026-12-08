@@ -26,3 +26,7 @@ Run the stage clear fixture and `node stages/12-codebreak/pacing.cjs` after inte
 ## Pickups (ARC-007, 2026-12-08)
 
 Prism Rail and Ricochet Mine are eligible. Echo Decoy is excluded: no attack here is an eligible aimed volley (none calls `w.redirectVolley`), so a decoy would take the slot and a charge for nothing. `runtime/fixtures/decoy-eligibility.test.js` enforces this.
+
+## Finished pods (ARC-011, 2026-12-08)
+
+Once a pod hatches or breaks, its shell target and footing platform leave the world's arrays (they were already inactive), and its flat remnant is drawn for 300 more ticks instead of for the rest of the phase. Over 12,000 fuzz ticks the live set stays at 4 targets / 7 platforms in Phase 1 and 3 / 3 in Phase 2 (previously 64 / 67 and 52 / 52). The seed 37 clear is unchanged (1425 ticks, HP 5).

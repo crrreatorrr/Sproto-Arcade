@@ -25,7 +25,7 @@ assert.equal(w.state,'clear');assert.ok(w.player.hp>0);assert.equal(w.weapons,nu
 console.log('PASS Hatchery base-kit full run',w.tick,'ticks HP',w.player.hp);
 const podWorld=new A.World(stage),pod=podWorld.data.pods[0],shell=podWorld.targets.find(t=>t.id===pod.id+'-shell'),foot=podWorld.platforms.find(t=>t.id===pod.id+'-foot');
 assert.equal(pod.state,'shell');assert.equal(foot.active,undefined);podWorld.damageTarget(shell,2,'fixture-shot');assert.equal(pod.state,'broken');assert.equal(foot.active,false);assert.ok(podWorld.data.openUntil>0);
-const hatchWorld=new A.World(stage);hatchWorld.phaseTick=299;hatchWorld.step({});assert.equal(hatchWorld.data.pods[0].state,'hatched');assert.equal(hatchWorld.platforms.find(t=>t.id==='pod-a-foot').active,false);assert.ok(hatchWorld.hazards.some(h=>h.source==='09-hatchery/hatch-timer'));
+const hatchWorld=new A.World(stage),hatchFoot=hatchWorld.platforms.find(t=>t.id==='pod-a-foot');hatchWorld.phaseTick=299;hatchWorld.step({});assert.equal(hatchWorld.data.pods[0].state,'hatched');assert.equal(hatchFoot.active,false);assert.ok(hatchWorld.hazards.some(h=>h.source==='09-hatchery/hatch-timer'));
 const lane=new A.World(stage,{phase:1,practice:true});lane.step({});const core=lane.targets.find(t=>t.id==='crawler-hatch');assert.equal(core.open,false);const blocker=lane.targets.find(t=>t.id==='conveyor-first-shell');const oldX=blocker.x;lane.step({});assert.ok(blocker.x<oldX);lane.damageTarget(blocker,2,'fixture-shot');lane.step({});assert.equal(core.open,true);assert.equal(lane.data.pods[0].state,'broken');
 const untouched=new A.World(stage,{phase:1});untouched.phaseTick=10;stage.phases[1].update(untouched);assert.equal(untouched.targets[0].hp,18);assert.equal(untouched.state,'playing');
 // ARC-008: with no input, autofire glances off the conveyor shells, so Phase 2 never clears on its own.
@@ -36,3 +36,14 @@ for(const seed of [17,37,777]){const idle=new A.World(stage,{seed,phase:1,practi
  p2.shots.push({id:'beam-qa',x:shell.x-20,y:shell.y+40,w:16,h:12,vx:28,vy:0,damage:4,piercing:true,ttl:10,hit:new Set(),type:'beam'});p2.updateShots();assert.equal(p2.data.pods[0].state,'broken','the C missile cracks it');
  const p1=new A.World(stage),tier=p1.targets.find(t=>t.id==='pod-a-shell');p1.shots.push({id:'auto-qa',x:tier.x-20,y:tier.y+40,w:10,h:6,vx:16,vy:0,damage:1,ttl:10,hit:new Set()});p1.updateShots();assert.equal(tier.hp,1,'Phase 1 footing shells still take autofire');}
 console.log('PASS pod shell/break/hatch footing lifecycle, moving shell and actual lane gate; idle Phase 2 does not clear');
+// ARC-011: finished pods leave the world's arrays. 12,000 ticks of a seeded random player in each
+// practice phase (player and core kept alive) used to end with 64 targets and 67 platforms (phase 1)
+// and 52 and 52 (phase 2); the live set now stays small.
+for(const phase of [0,1]){const fuzz=new A.World(stage,{seed:4242,phase,practice:true});let r=4242,most={targets:0,platforms:0,pods:0};
+ const keys=['left','right','jump','dash','beam','bomb'];
+ for(let i=0;i<12000&&fuzz.state==='playing';i++){r=(r*1103515245+12345)>>>0;const input={};for(const [k,key] of keys.entries())if((r>>>(k*4))%5===0)input[key]=true;fuzz.player.hp=Math.max(fuzz.player.hp,3);for(const t of fuzz.targets)if(t.id==='incubator-core'||t.id==='crawler-hatch')t.hp=1e9;fuzz.step(input);
+  most={targets:Math.max(most.targets,fuzz.targets.length),platforms:Math.max(most.platforms,fuzz.platforms.length),pods:Math.max(most.pods,fuzz.data.pods.length)};}
+ assert.equal(fuzz.state,'playing','the fuzz run stays in phase '+(phase+1));assert.ok(fuzz.tick>=12000);
+ assert.ok(most.targets<=12&&most.platforms<=16&&most.pods<=10,'phase '+(phase+1)+' arrays stay bounded: '+JSON.stringify(most));
+ assert.ok(fuzz.targets.every(t=>!t.removed)&&fuzz.platforms.every(p=>!p.removed),'no removed entries remain');
+ console.log('PASS Hatchery phase',phase+1,'arrays stay bounded over 12000 ticks',JSON.stringify(most));}
