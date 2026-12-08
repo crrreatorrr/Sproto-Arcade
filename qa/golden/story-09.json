@@ -2,7 +2,7 @@
  "level": 9,
  "title": "The Hatchery",
  "bossId": "highsproto",
- "source": "tools/story-bot.mjs",
+ "source": "tools/refresh-story-goldens.mjs; existing story-bot inputs fully replayed on current simulation",
  "expect": {
   "ok": true,
   "kind": "boss",
@@ -14,7 +14,7 @@
  },
  "log": {
   "schema": 1,
-  "simVersion": "85de0f77142bb4d4",
+  "simVersion": "73e537e53045abaa",
   "seed": 24309,
   "rules": {
    "mode": "story",
@@ -30,7 +30,8 @@
    "kind": "boss",
    "stage": 9,
    "bossId": "highsproto",
-   "ticks": 8242
+   "ticks": 8242,
+   "endHash": "bd6f1defb7340988"
   },
   "godMode": false
  }

@@ -214,6 +214,9 @@ const HISTORICAL_CHASE_START=false;
 const HISTORICAL_GROUND_DASH_SPENDS_AIR=false;
 // 2026-12-08 (ARC-005): phase 2 used to keep the x where phase 1 ended, for example mid-rush.
 const HISTORICAL_PHASE_TWO_KEEPS_X=false;
+// 2026-12-08 (ARC-006): Sprotel's sound-wave speaker missiles used the ordinary 145-tick shot life
+// and vanished mid-arena, about 520 px from the speaker.
+const HISTORICAL_SPEAKER_MISSILE_LIFE=false;
 // One saucer hitbox for ordinary shots and barrage missiles (plan item D7, owner sign-off
 // 2026-11-11). They used to test 58 and 18 px either side of the saucer's centre.
 const SAUCER_HALF_WIDTH=44;
@@ -1482,6 +1485,9 @@ function enemyShotContact(shot,halfWidth,top,bottom) {
   return player.x+halfWidth>b.x&&player.x-halfWidth<b.x+b.w&&b.y+b.h>top&&b.y<bottom;
 }
 
+// Sprotel's speaker missiles fly at 3.6 px/tick (times the shot rate), so they need about 300 ticks
+// to cross the arena from the speaker; the off-screen bounds still remove them as they leave.
+const SPEAKER_MISSILE_LIFE=330;
 function fire(x,y,vx,vy,shape,own,gravity=0,bounces=0,laser=false) {
   const rate=own?PLAYER_SHOT_RATE*(boxes[shape].speed??1):
     ENEMY_ATTACK_RATE*(isChase()?1:boss.shotRate*(boss.phase===2?1.12:1)*(1+boss.section*.07));
@@ -2255,7 +2261,7 @@ function updateBullets() {
       }
       continue;
     }
-    if (shot.age>145 || shot.x<-55 || shot.x>W+55 || shot.y<-135 || shot.y>FLOOR+36) {
+    if (shot.age>(shot.shape==='speakerMissile'&&!HISTORICAL_SPEAKER_MISSILE_LIFE?SPEAKER_MISSILE_LIFE:145) || shot.x<-55 || shot.x>W+55 || shot.y<-135 || shot.y>FLOOR+36) {
       shot.dead=true;
       continue;
     }

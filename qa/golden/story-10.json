@@ -2,7 +2,7 @@
  "level": 10,
  "title": "Verse Gate",
  "bossId": "sprotosales",
- "source": "tools/story-bot.mjs",
+ "source": "tools/refresh-story-goldens.mjs; existing story-bot inputs fully replayed on current simulation",
  "expect": {
   "ok": true,
   "kind": "boss",
@@ -14,7 +14,7 @@
  },
  "log": {
   "schema": 1,
-  "simVersion": "85de0f77142bb4d4",
+  "simVersion": "73e537e53045abaa",
   "seed": 24310,
   "rules": {
    "mode": "story",
@@ -30,7 +30,8 @@
    "kind": "boss",
    "stage": 10,
    "bossId": "sprotosales",
-   "ticks": 9229
+   "ticks": 9229,
+   "endHash": "d8996847533ac91b"
   },
   "godMode": false
  }

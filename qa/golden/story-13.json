@@ -2,7 +2,7 @@
  "level": 13,
  "title": "Red Kev's Gallery",
  "bossId": "redkev",
- "source": "tools/story-bot.mjs",
+ "source": "tools/refresh-story-goldens.mjs; existing story-bot inputs fully replayed on current simulation",
  "expect": {
   "ok": true,
   "kind": "boss",
@@ -14,7 +14,7 @@
  },
  "log": {
   "schema": 1,
-  "simVersion": "85de0f77142bb4d4",
+  "simVersion": "73e537e53045abaa",
   "seed": 24313,
   "rules": {
    "mode": "story",
@@ -30,7 +30,8 @@
    "kind": "boss",
    "stage": 13,
    "bossId": "redkev",
-   "ticks": 6842
+   "ticks": 6842,
+   "endHash": "a769193404e8c366"
   },
   "godMode": false
  }
