@@ -212,6 +212,8 @@ const HISTORICAL_PHASE_TWO_ENTRY=false;
 const HISTORICAL_CHASE_START=false;
 // 2026-12-08 (ARC-003): every dash, on the ground too, used to spend the air dash.
 const HISTORICAL_GROUND_DASH_SPENDS_AIR=false;
+// 2026-12-08 (ARC-005): phase 2 used to keep the x where phase 1 ended, for example mid-rush.
+const HISTORICAL_PHASE_TWO_KEEPS_X=false;
 // One saucer hitbox for ordinary shots and barrage missiles (plan item D7, owner sign-off
 // 2026-11-11). They used to test 58 and 18 px either side of the saucer's centre.
 const SAUCER_HALF_WIDTH=44;
@@ -2140,6 +2142,9 @@ function advanceStageShift() {
 // to strike after the banner has gone, and the walker's side rockets wait for the banner too.
 const PHASE_TWO_BANNER=85;
 function enterPhaseTwo() {
+  // The phase-1 drift back home stops at the stage shift, so start phase 2 at home. The shift's
+  // blackout hides the move.
+  if (!HISTORICAL_PHASE_TWO_KEEPS_X) boss.x=boss.startX=BOSS_HOME;
   boss.phase=2;
   boss.section=0;
   boss.hp=boss.max=boss.phaseTwoHealth;

@@ -10,11 +10,11 @@
   "bossId": "vela",
   "godMode": false,
   "ticks": 6653,
-  "endHash": "03014d795046dd41"
+  "endHash": "fbfeffd5fad39712"
  },
  "log": {
   "schema": 1,
-  "simVersion": "3d3636bd9d65bdff",
+  "simVersion": "85de0f77142bb4d4",
   "seed": 24302,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 2,
    "bossId": "vela",
    "ticks": 6653,
-   "endHash": "03014d795046dd41"
+   "endHash": "fbfeffd5fad39712"
   },
   "godMode": false
  }

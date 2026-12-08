@@ -10,11 +10,11 @@
   "bossId": "sprotel",
   "godMode": false,
   "ticks": 4796,
-  "endHash": "3a0ec1f9e160e0cc"
+  "endHash": "6c3c03d778b1c29d"
  },
  "log": {
   "schema": 1,
-  "simVersion": "3d3636bd9d65bdff",
+  "simVersion": "85de0f77142bb4d4",
   "seed": 24314,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 14,
    "bossId": "sprotel",
    "ticks": 4796,
-   "endHash": "3a0ec1f9e160e0cc"
+   "endHash": "6c3c03d778b1c29d"
   },
   "godMode": false
  }

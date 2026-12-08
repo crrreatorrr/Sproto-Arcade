@@ -10,11 +10,11 @@
   "bossId": "zephyr",
   "godMode": false,
   "ticks": 7745,
-  "endHash": "8228e29565dcf6cf"
+  "endHash": "0985ceb97bfbb233"
  },
  "log": {
   "schema": 1,
-  "simVersion": "3d3636bd9d65bdff",
+  "simVersion": "85de0f77142bb4d4",
   "seed": 24304,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 4,
    "bossId": "zephyr",
    "ticks": 7745,
-   "endHash": "8228e29565dcf6cf"
+   "endHash": "0985ceb97bfbb233"
   },
   "godMode": false
  }

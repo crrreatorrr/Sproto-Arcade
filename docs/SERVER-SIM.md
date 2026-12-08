@@ -263,6 +263,7 @@ machine and far longer on a shared one; one process per level runs them side by 
 | 2026-12-01 | `65d224eaeb5184e2` | Big Swole adds Eclipse Breath to both Moonkeep flight rotations. The jet can dive below the moonfire during the 100-tick windup. |
 | 2026-12-08 | `a215ff3578a47c7e` | A dash taken on the ground no longer spends the air dash (ARC-003). All fourteen clear inputs replay with the same tick counts; the end hashes of stages 6, 8, 9 and 10 change. The old rule stays behind `HISTORICAL_GROUND_DASH_SPENDS_AIR` for the archived replays. |
 | 2026-12-08 | `3d3636bd9d65bdff` | A co-op seat knocked out mid-dash stops where it fell instead of sliding to the arena edge (ARC-004). Solo clears and fuzz hashes are unchanged. |
+| 2026-12-08 | `85de0f77142bb4d4` | Phase 2 starts with the boss at its home x instead of wherever phase 1 ended, for example mid-rush (ARC-005). Goldens 3, 5, 6, 8, 9, 10 and 13 are new bot runs; the others are their previous inputs, which still clear, restamped. The old entry stays behind `HISTORICAL_PHASE_TWO_KEEPS_X` for the archived replays. `qa/golden/fuzz.json` and `story-par.js` were rewritten. |
 
 Moonkeep (level 7) now uses user-authorized UFO flight and vertical dragon patrols.
 Its production clear is earned again with the flight controller. Historical

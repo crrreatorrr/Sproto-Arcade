@@ -10,11 +10,11 @@
   "bossId": "bront",
   "godMode": false,
   "ticks": 6079,
-  "endHash": "63821b2730d8a6f0"
+  "endHash": "e6bdc3711d1fb16e"
  },
  "log": {
   "schema": 1,
-  "simVersion": "3d3636bd9d65bdff",
+  "simVersion": "85de0f77142bb4d4",
   "seed": 24314,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 1,
    "bossId": "bront",
    "ticks": 6079,
-   "endHash": "63821b2730d8a6f0"
+   "endHash": "e6bdc3711d1fb16e"
   },
   "godMode": false
  }
