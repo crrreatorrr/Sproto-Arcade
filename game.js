@@ -1424,7 +1424,9 @@ function hurt(contact = false, force = false) {
   shake=12;
   puff(player.x,player.y-58,'#fff0cc',15);
   sound(135,47,.21,.11);
-  if (!player.hp && players) { player.reviveProgress=0; if (!standingSeats().length) coopKnockout(); }
+  // A seat knocked out mid-dash stops where it fell: downed seats skip the dash countdown, so a
+  // dash left running would carry it at dash speed to the arena edge.
+  if (!player.hp && players) { player.dash=0; player.reviveProgress=0; if (!standingSeats().length) coopKnockout(); }
   else if (!player.hp) setOverlay('lost','Knockout','Down for the count!',boss.name + ' wins this round.', isChase()?'Retry chase':'Rematch boss');
 }
 

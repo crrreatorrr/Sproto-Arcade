@@ -1,7 +1,9 @@
 /* Story dash state, on the real story simulation extracted from game.js (tools/build-server-sim.mjs,
  * the same source as dist/arcade-sim.server.js).
  * - ARC-003: a dash taken on the ground does not spend the air dash. Ground dash, wait until the
- *   dash is ready again (the HUD's DASH READY), jump, dash: the air dash fires. */
+ *   dash is ready again (the HUD's DASH READY), jump, dash: the air dash fires.
+ * - ARC-004: a co-op seat knocked out mid-dash stays where it fell instead of sliding at dash
+ *   speed to the edge of the arena. */
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..');
 const LEFT=1,RIGHT=2,JUMP=16,JUMP_HELD=32,DASH=64;
@@ -40,4 +42,23 @@ const LEFT=1,RIGHT=2,JUMP=16,JUMP_HELD=32,DASH=64;
     console.log('ARC-003: air dash available after a ground dash',JSON.stringify({control,after}));
   }
 
+  { // ARC-004
+    const sim=load(),T=sim._test;
+    assert.equal(sim.coop.start(2,['rivet','sproto763'],99),true);
+    for(let t=0;t<120;t++)sim.coop.step(0,0);
+    T.clearShots();
+    const a=T.seat(0),b=T.seat(1);
+    Object.assign(a,{inv:100000});
+    Object.assign(b,{x:290,hp:1,inv:0,shield:0,shieldUntil:0});
+    sim.coop.step(0,RIGHT|DASH);
+    assert.ok(b.dash>0,'seat 1 is dashing');
+    T.hurt(1,true);
+    assert.equal(b.hp,0,'seat 1 is knocked out mid-dash');
+    const downX=b.x;
+    for(let t=0;t<60;t++){T.clearShots();sim.coop.step(0,0);}
+    assert.equal(sim.coop.state().mode,'play');
+    assert.ok(Math.abs(b.x-downX)<=1,'the downed seat stays where it fell: x '+downX+' -> '+b.x+', dash '+b.dash);
+    assert.equal(b.dash,0,'the downed seat is not left mid-dash');
+    console.log('ARC-004: downed seat stays at x',downX);
+  }
 })().catch(e=>{console.error(e);process.exitCode=1;});
