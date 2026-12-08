@@ -266,6 +266,24 @@ try{
   assert.deepEqual(errors,[]);await page.close();
  }
 
+ { // Machine Trials (ARC-002): a quick dash remap left open in the pause menu ends on Resume, so play gets its keys back.
+  const {page,errors}=await openTrials('1280x720');
+  await trialsStart(page);await frames(page,4);
+  await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>ArcadeApp.paused),true);
+  await page.click('#curtain [data-action="settings"]:visible');await page.click('#curtain [data-tab="Controls"]:visible');
+  await page.click('#dash-key');assert.ok(await page.evaluate(()=>ArcadeApp.remapping),'the quick remap is listening');
+  await page.click('#curtain [data-action="back"]:visible');await page.click('#resume');await frames(page,2);
+  assert.equal(await page.evaluate(()=>ArcadeApp.paused),false);
+  assert.equal(await page.evaluate(()=>ArcadeApp.remapping),false,'Resume ends the capture');
+  assert.equal(await page.textContent('#dash-key'),'Shift · Dash (remap)');
+  const x0=await page.evaluate(()=>ArcadeApp.world.player.x);
+  await page.keyboard.down('ArrowRight');await frames(page,20);await page.keyboard.up('ArrowRight');
+  assert.ok(await page.evaluate(x0=>ArcadeApp.world.player.x>x0+20,x0),'held Right moves the player after Resume');
+  await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>ArcadeApp.paused),true,'Esc pauses again');
+  pass('trials: Resume after an unfinished quick dash remap returns every key to play');
+  assert.deepEqual(errors,[]);await page.close();
+ }
+
  { // Controller: open settings and rebind a button with the pad alone; B backs out.
   for(const [game,open] of [['story',()=>openStory('1280x720','?unlockAll=1',{pad:true})],['trials',()=>openTrials('1280x720',{pad:true})]]){
    const {page,errors}=await open();

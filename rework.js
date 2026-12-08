@@ -66,7 +66,7 @@ function start(){
 }
 $('next').onclick=()=>{const n=stages.findIndex(s=>s.id===world.stage.id)+1;if(stages[n]){$('stage').value=stages[n].id;refreshEntries();start();}};
 function overlay(title,message,button){$('curtain').dataset.mode=title==='Paused'?'paused':world?.state==='lost'?'lost':world?.state==='clear'?'clear':'menu';$('next').hidden=!(world?.state==='clear'&&!world.practice&&stages.findIndex(s=>s.id===world.stage.id)<stages.length-1);$('result').textContent=title;$('message').textContent=message;$('resume').textContent=button;const fb=$('feedback-open');if(fb)fb.hidden=!(title==='Paused'&&globalThis.ArcadeFeedback?.allowed);$('curtain').hidden=false;}
-$('entry').onchange=records;$('start').onclick=start;$('stage').onchange=()=>{startRequest++;$('start').disabled=false;$('start').textContent=startLabel;refreshEntries();paintTrialNote();};$('resume').onclick=()=>{if(paused){paused=false;held.clear();press.clear();$('curtain').hidden=true;}else if(world?.state==='lost'){world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();press.clear();acc=0;}else start();};
+$('entry').onchange=records;$('start').onclick=start;$('stage').onchange=()=>{startRequest++;$('start').disabled=false;$('start').textContent=startLabel;refreshEntries();paintTrialNote();};$('resume').onclick=()=>{endCapture();if(paused){paused=false;held.clear();press.clear();$('curtain').hidden=true;}else if(world?.state==='lost'){world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();press.clear();acc=0;}else start();};
 // Quick dash remap: press-to-bind through controls.js, so it is saved and shown in controller settings. A key another action uses is refused.
 let quickDash=null;const dashButtonLabel=()=>(quickDash&&quickDash.code===dashKeyCode()?quickDash.key:controls()?controls().keyLabel(dashKeyCode()):'Shift')+' · Dash (remap)';
 $('dash-key').onclick=()=>{const c=controls();if(!c)return;$('dash-key').textContent='Press a key for dash…';c.beginCapture({action:'dash',slot:0,device:'key',strict:true,
@@ -74,9 +74,11 @@ $('dash-key').onclick=()=>{const c=controls();if(!c)return;$('dash-key').textCon
  done:(r)=>{if(r.code){quickDash={code:r.code,key:r.key};if(r.code==='ShiftLeft')c.bindKey('dash',1,'ShiftRight');else c.clearKey('dash',1);}$('dash-key').textContent=dashButtonLabel();}});};
 controls()?.onChange(()=>{if(!controls().capturing)$('dash-key').textContent=dashButtonLabel();});$('dash-key').textContent=dashButtonLabel();
 const actions={jump:['Space'],shield:['KeyX'],power:['KeyF'],replace:['KeyE'],retry:['KeyR'],beam:['KeyC'],bomb:['KeyV']};
+// A key capture started from the pause menu (quick dash remap) must not outlive the menu, or it swallows every key in play.
+function endCapture(){const c=controls();if(c?.capturing)c.cancelCapture();}
 function togglePause(){
  if(!['playing','transition'].includes(world?.state))return;
- paused=!paused;held.clear();press.clear();
+ paused=!paused;held.clear();press.clear();if(!paused)endCapture();
  if(paused)overlay('Paused','Take a breath. The simulation is stopped.','Resume');else $('curtain').hidden=true;
 }
 window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyR'&&(e.metaKey||e.ctrlKey))return;if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){togglePause();e.preventDefault();return;}if(!held.has(e.code))press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
