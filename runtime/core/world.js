@@ -335,6 +335,8 @@
           const targetBox=hitbox(this,'targets',t.id,t);
           if(swept(old,{...old,x:s.x,y:s.y},targetBox,targetBox)){
             if(s.type==='mine'){this.blast(s);break;}
+            // A target marked deflect:'auto' stops baseline autofire without taking damage; specials and pickups still hit it.
+            if(t.deflect==='auto'&&/^auto-/.test(String(s.id))&&t.open!==false){s.removed=true;this.events.push({type:'targetDeflect',target:t.id,source:s.id});break;}
             if(this.damageTarget(t,s.damage,s.id)){
               s.hit.add(t.id);if(!s.piercing)s.removed=true;
               if(s.type==='waterMine')this.effects.push({type:'navalSplash',x:s.x+s.w/2,y:s.y+s.h/2,ttl:16});

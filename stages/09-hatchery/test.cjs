@@ -15,7 +15,11 @@ for(let t=0;t<6000&&w.state!=='clear'&&w.state!=='lost';t++){
    const input={left:dx<-5,right:dx>5,jump:p.grounded||(!jumped&&p.vy>0&&p.y>target.y-20),shield:p.shieldWait===0};
    if(input.jump&&!p.grounded)jumped=true;w.step(input);
   }else w.step({});
- }else w.step({right:p.facing<0,shield:p.shieldWait===0,jump:p.grounded&&w.phaseTick>=690&&w.phaseTick%300===120});
+ }else{
+  // Conveyor shells deflect autofire: crack the one in the firing lane with the standard missile (C).
+  const lane=w.data.pods.some(q=>q.state==='shell'&&q.x+78>p.x&&q.x<1250&&p.y-26>=q.y&&p.y-26<=q.y+100);
+  w.step({right:p.facing<0,shield:p.shieldWait===0,beam:lane&&!p.beamWait,jump:p.grounded&&w.phaseTick>=690&&w.phaseTick%300===120});
+ }
 }
 assert.equal(w.state,'clear');assert.ok(w.player.hp>0);assert.equal(w.weapons,null);
 console.log('PASS Hatchery base-kit full run',w.tick,'ticks HP',w.player.hp);
@@ -24,4 +28,11 @@ assert.equal(pod.state,'shell');assert.equal(foot.active,undefined);podWorld.dam
 const hatchWorld=new A.World(stage);hatchWorld.phaseTick=299;hatchWorld.step({});assert.equal(hatchWorld.data.pods[0].state,'hatched');assert.equal(hatchWorld.platforms.find(t=>t.id==='pod-a-foot').active,false);assert.ok(hatchWorld.hazards.some(h=>h.source==='09-hatchery/hatch-timer'));
 const lane=new A.World(stage,{phase:1,practice:true});lane.step({});const core=lane.targets.find(t=>t.id==='crawler-hatch');assert.equal(core.open,false);const blocker=lane.targets.find(t=>t.id==='conveyor-first-shell');const oldX=blocker.x;lane.step({});assert.ok(blocker.x<oldX);lane.damageTarget(blocker,2,'fixture-shot');lane.step({});assert.equal(core.open,true);assert.equal(lane.data.pods[0].state,'broken');
 const untouched=new A.World(stage,{phase:1});untouched.phaseTick=10;stage.phases[1].update(untouched);assert.equal(untouched.targets[0].hp,18);assert.equal(untouched.state,'playing');
-console.log('PASS pod shell/break/hatch footing lifecycle, moving shell and actual lane gate');
+// ARC-008: with no input, autofire glances off the conveyor shells, so Phase 2 never clears on its own.
+for(const seed of [17,37,777]){const idle=new A.World(stage,{seed,phase:1,practice:true});let deflected=0;
+ for(let i=0;i<3000&&idle.state==='playing';i++){idle.step({});deflected+=idle.events.filter(e=>e.type==='targetDeflect').length;}
+ assert.notEqual(idle.state,'clear','idle Phase 2 must not clear (seed '+seed+')');assert.equal(idle.targets.find(t=>t.id==='crawler-hatch').hp,18,'the hatch takes no autofire damage behind a shell');assert.ok(deflected>0,'autofire hits the shell and stops');}
+{const p2=new A.World(stage,{phase:1,practice:true});const shell=p2.targets.find(t=>t.id==='conveyor-first-shell');p2.shots.push({id:'auto-qa',x:shell.x-20,y:shell.y+40,w:10,h:6,vx:16,vy:0,damage:1,ttl:10,hit:new Set()});p2.updateShots();assert.equal(shell.hp,2,'autofire does no damage to a conveyor shell');
+ p2.shots.push({id:'beam-qa',x:shell.x-20,y:shell.y+40,w:16,h:12,vx:28,vy:0,damage:4,piercing:true,ttl:10,hit:new Set(),type:'beam'});p2.updateShots();assert.equal(p2.data.pods[0].state,'broken','the C missile cracks it');
+ const p1=new A.World(stage),tier=p1.targets.find(t=>t.id==='pod-a-shell');p1.shots.push({id:'auto-qa',x:tier.x-20,y:tier.y+40,w:10,h:6,vx:16,vy:0,damage:1,ttl:10,hit:new Set()});p1.updateShots();assert.equal(tier.hp,1,'Phase 1 footing shells still take autofire');}
+console.log('PASS pod shell/break/hatch footing lifecycle, moving shell and actual lane gate; idle Phase 2 does not clear');
