@@ -23,7 +23,8 @@ const pilots=[['rivet','Golden Sproto'],['sproto3106','Sproto Sheriff'],['sproto
 for(const [order,s] of stages.entries())$('stage').add(new Option(String(order+1).padStart(2,'0')+' · '+s.title,s.id));
 for(const [id,name] of pilots)$('pilot').add(new Option(name,id));
 // Stored text that parses to null, a number or an array (old or hand-edited data) reads as no records, not a crash at boot.
-function readRecords(){try{const r=JSON.parse(localStorage.getItem('arcade-v1-records')||'{}');return r&&typeof r==='object'&&!Array.isArray(r)?r:{};}catch{return {};}}
+// Only finite positive tick counts are records: "NaN", null or text would show as "NaNs" and poison the next Math.min.
+function readRecords(){try{const r=JSON.parse(localStorage.getItem('arcade-v1-records')||'{}');if(!r||typeof r!=='object'||Array.isArray(r))return {};const out={};for(const [k,v] of Object.entries(r))if(typeof v==='number'&&Number.isFinite(v)&&v>0)out[k]=v;return out;}catch{return {};}}
 function recordKey(w){return w.stage.id+':'+(w.checkpointRetry?'checkpoint:phase1':w.practice?`practice:phase${w.options.phase}:sector${w.options.sector}`:'full');}
 function records(){const r=readRecords(),id=$('stage').value,o=$('entry').selectedOptions[0],phase=Number(o?.dataset.phase??o?.value)||0,sector=Number(o?.dataset.sector)||0;const f=r[id+':full'],p=r[id+`:practice:phase${phase}:sector${sector}`];$('records').textContent=`Best full run: ${f?(f/60).toFixed(1)+'s':'—'} · Best selected practice: ${p?(p/60).toFixed(1)+'s':'—'}`;}
 function refreshEntries(){const s=Arcade.stages.get($('stage').value);$('entry').replaceChildren(new Option('Full run · Phase 1','0'),...(s?.phases.length>1?[new Option('Practice · Phase 2','1')]:[]));for(const sec of s?.practiceSectors||[]){const o=new Option('Practice · '+sec.label,'sector-'+sec.id);o.dataset.phase=sec.phase??0;o.dataset.sector=sec.id;$('entry').add(o);}records();}

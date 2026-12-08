@@ -1,9 +1,21 @@
-/* Machine Trials result curtain (rework.js): the key guard on the result buttons.
+/* Machine Trials result curtain (rework.js): stored records and the key guard on the result buttons.
    The real functions are taken from rework.js; only their environment is stood in. qa/menus-browser.mjs
    drives the same curtain in Chromium. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync(path.resolve(__dirname,'../../rework.js'),'utf8');
 const line=re=>{const m=source.match(re);assert.ok(m,'rework.js still defines '+re);return m[0];};
+
+// ARC-016: a stored record that is not a finite positive tick count is no record at all.
+{
+ let stored=null;const scope=vm.createContext({localStorage:{getItem:()=>stored}});
+ vm.runInContext(line(/function readRecords\(\)\{[^\n]+/),scope);
+ const read=text=>{stored=text;return JSON.parse(JSON.stringify(vm.runInContext('readRecords()',scope)));};
+ assert.deepEqual(read(JSON.stringify({'02-last-light:full':'NaN','01-marina:full':600,'a:full':null,'b:full':-5,'c:full':0,'d:full':'720','e:full':1e999})),{'01-marina:full':600});
+ assert.deepEqual(read('{"x:full":"NaN"}'),{},'a "NaN" record reads as none, so the HUD shows "—", not "NaNs"');
+ for(const bad of ['null','5','[1,2]','not json',null])assert.deepEqual(read(bad),{});
+ // The clear path then writes a real number, not NaN.
+ const r=read('{"x:full":"NaN"}');assert.equal(Math.min(r['x:full']||Infinity,900),900);
+}
 
 // ARC-009: Space or pad A (a click with detail 0) cannot press Retry, Play again or Next for 700 ms
 // after a knockout or clear curtain opens; each ignored press holds them back another 350 ms.
@@ -29,4 +41,4 @@ const line=re=>{const m=source.match(re);assert.ok(m,'rework.js still defines '+
  scope.paused=false;curtain.hidden=true;opened();now+=100;assert.equal(guarded({detail:0}),false,'not once the curtain is gone');
  assert.equal(guarded(undefined),false,'a direct call (no event) is not held');
 }
-console.log('PASS Trials result buttons ignore key and pad presses for 700 ms after a result (ARC-009)');
+console.log('PASS Trials records keep only finite positive ticks (ARC-016); result buttons ignore key and pad presses for 700 ms after a result (ARC-009)');
