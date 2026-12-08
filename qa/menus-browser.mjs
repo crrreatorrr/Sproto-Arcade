@@ -284,6 +284,24 @@ try{
   assert.deepEqual(errors,[]);await page.close();
  }
 
+ { // Machine Trials (ARC-009): a jump press cannot skip a result.
+  const {page,errors}=await openTrials('1280x720');
+  await trialsStart(page);await frames(page,4);
+  const st=()=>page.evaluate(()=>({state:ArcadeApp.world.state,curtain:!document.getElementById('curtain').hidden}));
+  await page.evaluate(()=>ArcadeApp.world.clear());await frames(page,2);
+  await page.waitForTimeout(250);await page.keyboard.press('Space');await frames(page,3);
+  assert.deepEqual(await st(),{state:'clear',curtain:true},'Space 250 ms after a clear keeps the result');
+  await page.keyboard.press('Space');await page.keyboard.press('Enter');await frames(page,3);
+  assert.deepEqual(await st(),{state:'clear',curtain:true},'mashing keeps the result');
+  await page.waitForTimeout(900);await page.keyboard.press('Space');await frames(page,4);
+  assert.deepEqual(await st(),{state:'playing',curtain:false},'once the hold ends, Space presses Play again');
+  await page.evaluate(()=>ArcadeApp.world.lose('qa'));await frames(page,2);
+  await page.click('#resume');await frames(page,3);
+  assert.deepEqual(await st(),{state:'playing',curtain:false},'a mouse click on Retry is never held');
+  pass('trials: result curtains ignore a jump press for 700 ms; a mouse click is never held');
+  assert.deepEqual(errors,[]);await page.close();
+ }
+
  { // Controller: open settings and rebind a button with the pad alone; B backs out.
   for(const [game,open] of [['story',()=>openStory('1280x720','?unlockAll=1',{pad:true})],['trials',()=>openTrials('1280x720',{pad:true})]]){
    const {page,errors}=await open();
