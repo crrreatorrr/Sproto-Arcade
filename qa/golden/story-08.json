@@ -10,11 +10,11 @@
   "bossId": "alpha777",
   "godMode": false,
   "ticks": 8012,
-  "endHash": "1cca39e001640ee3"
+  "endHash": "fa7a132b50f4e4e1"
  },
  "log": {
   "schema": 1,
-  "simVersion": "65d224eaeb5184e2",
+  "simVersion": "3d3636bd9d65bdff",
   "seed": 24308,
   "rules": {
    "mode": "story",
@@ -31,7 +31,7 @@
    "stage": 8,
    "bossId": "alpha777",
    "ticks": 8012,
-   "endHash": "1cca39e001640ee3"
+   "endHash": "fa7a132b50f4e4e1"
   },
   "godMode": false
  }

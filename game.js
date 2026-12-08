@@ -210,6 +210,8 @@ const HISTORICAL_MARINA_GROUND=false;
 // and the chase had no start grace.
 const HISTORICAL_PHASE_TWO_ENTRY=false;
 const HISTORICAL_CHASE_START=false;
+// 2026-12-08 (ARC-003): every dash, on the ground too, used to spend the air dash.
+const HISTORICAL_GROUND_DASH_SPENDS_AIR=false;
 // One saucer hitbox for ordinary shots and barrage missiles (plan item D7, owner sign-off
 // 2026-11-11). They used to test 58 and 18 px either side of the saucer's centre.
 const SAUCER_HALF_WIDTH=44;
@@ -1422,7 +1424,9 @@ function hurt(contact = false, force = false) {
   shake=12;
   puff(player.x,player.y-58,'#fff0cc',15);
   sound(135,47,.21,.11);
-  if (!player.hp && players) { player.reviveProgress=0; if (!standingSeats().length) coopKnockout(); }
+  // A seat knocked out mid-dash stops where it fell: downed seats skip the dash countdown, so a
+  // dash left running would carry it at dash speed to the arena edge.
+  if (!player.hp && players) { player.dash=0; player.reviveProgress=0; if (!standingSeats().length) coopKnockout(); }
   else if (!player.hp) setOverlay('lost','Knockout','Down for the count!',boss.name + ' wins this round.', isChase()?'Retry chase':'Rematch boss');
 }
 
@@ -1566,7 +1570,8 @@ function moveGround(p,dx) {
     p.dash=11;
     p.dashDir=Math.sign(dx) || 1;
     p.dashWait=24;
-    p.airDash=false;
+    // Only a dash taken in the air spends the air dash; a ground dash leaves it for the next jump.
+    if (HISTORICAL_GROUND_DASH_SPENDS_AIR || !p.grounded) p.airDash=false;
     p.crouch=false;
     sound(470,155,.13);
   }
