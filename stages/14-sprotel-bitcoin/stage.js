@@ -92,6 +92,6 @@
  A.registerStage({id:'14-sprotel-bitcoin',number:14,order:2.5,mechanics:2,densityBarrage:false,
   enabled:()=>typeof SPROTEL_READY!=='undefined'&&SPROTEL_READY,
   title:'Sprotel Bitcoin',operator:'Sprotel Bitcoin',operatorSprite:'sprotel',color:'#18d7e3',scenery:'art/level-02.jpg',sceneryFoot:.801,phaseTwoScenery:'art/phase-two/prism-vault.webp',phaseTwoSceneryFoot:.758,
-  eligibleWeapons:['prism-rail','echo-decoy'],phases:[phase(0),phase(1)]
+  eligibleWeapons:['prism-rail'],phases:[phase(0),phase(1)]
  });
 })(Arcade);

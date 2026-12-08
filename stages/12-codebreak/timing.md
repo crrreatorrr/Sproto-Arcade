@@ -89,3 +89,7 @@ Phase2 pressure: roller/diamond,2.4px/tick,90tick warning,120tick cadence, max2,
 Verified actual seed37 base-kit climb/summit clear1614ticks,HP4, upper and summit dash counters, checkpoint restart and shield-only rejection. Procedural sampling over1200ticks has max3.489px tick movement, six scanner states, fixed feet/pilot/vent and draw smoke. The five-stage pacing.cjs additionally checks the actual158tick scanner deadline, both pressure styles surviving warning, live cap2 and protected-state removal. Codebreak's extended3000tick closed-vent sample emitted13shots, peak2live/1active, first780; retained health/target sample is a density fixture, not a human playtest.
 
 Run the stage clear fixture and `node stages/12-codebreak/pacing.cjs` after integrating the shared runtime pacing helper. Automated controllers cover technical base-kit routes; human feel/difficulty playtesting remains outstanding.
+
+## Pickups (ARC-007, 2026-12-08)
+
+Prism Rail is eligible. Echo Decoy is excluded: no attack here is an eligible aimed volley (none calls `w.redirectVolley`), so a decoy would take the slot and a charge for nothing. `runtime/fixtures/decoy-eligibility.test.js` enforces this.

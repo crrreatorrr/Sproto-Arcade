@@ -22,3 +22,7 @@ Phase2 pressure: roller/seed,2.2px/tick,90tick warning,150tick cadence, max2, no
 Verified seed37 base-kit clear1516ticks,HP5 (1425 since ARC-008), plus independent shell/break/hatch footing lifecycle, moving shell and actual firing-lane gate checks. Extended3000tick floor sample emitted6pressure shots, both styles reached active travel, peak2live/2active, first660. Health/targets were retained only in that technical density sample.
 
 Run the stage clear fixture and `node stages/12-codebreak/pacing.cjs` after integrating the shared runtime pacing helper. Automated controllers cover technical base-kit routes; human feel/difficulty playtesting remains outstanding.
+
+## Pickups (ARC-007, 2026-12-08)
+
+Prism Rail and Ricochet Mine are eligible. Echo Decoy is excluded: no attack here is an eligible aimed volley (none calls `w.redirectVolley`), so a decoy would take the slot and a charge for nothing. `runtime/fixtures/decoy-eligibility.test.js` enforces this.
