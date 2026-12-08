@@ -284,7 +284,7 @@ try{
   assert.deepEqual(errors,[]);await page.close();
  }
 
- { // Machine Trials (ARC-009): a jump press cannot skip a result.
+ { // Machine Trials (ARC-009, ARC-015): a jump press cannot skip a result, and a remapped retry key works on the knockout curtain.
   const {page,errors}=await openTrials('1280x720');
   await trialsStart(page);await frames(page,4);
   const st=()=>page.evaluate(()=>({state:ArcadeApp.world.state,curtain:!document.getElementById('curtain').hidden}));
@@ -298,7 +298,17 @@ try{
   await page.evaluate(()=>ArcadeApp.world.lose('qa'));await frames(page,2);
   await page.click('#resume');await frames(page,3);
   assert.deepEqual(await st(),{state:'playing',curtain:false},'a mouse click on Retry is never held');
-  pass('trials: result curtains ignore a jump press for 700 ms; a mouse click is never held');
+  await page.keyboard.press('Escape');await page.click('#curtain [data-menu="controls"]:visible');
+  await page.click('#controls-panel button[data-action="retry"][data-kind="key"][data-slot="0"]');await page.keyboard.press('KeyT');
+  await page.click('#controls-back');await page.click('#resume');await frames(page,3);
+  await page.evaluate(()=>ArcadeApp.world.lose('qa'));await frames(page,2);
+  assert.match(await page.textContent('#message'),/Press T or retry/,'the knockout names the bound retry key');
+  await page.keyboard.press('KeyR');await frames(page,4);
+  assert.deepEqual(await st(),{state:'lost',curtain:true},'plain R no longer retries once retry moved to T');
+  await page.keyboard.press('KeyT');await frames(page,4);
+  assert.deepEqual(await st(),{state:'playing',curtain:false},'the remapped retry key restarts from the knockout curtain');
+  await page.evaluate(()=>ArcadeControls.reset());
+  pass('trials: result curtains ignore a jump press for 700 ms; the remapped retry key works on the knockout curtain');
   assert.deepEqual(errors,[]);await page.close();
  }
 

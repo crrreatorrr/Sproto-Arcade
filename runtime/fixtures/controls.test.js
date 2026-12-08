@@ -73,16 +73,16 @@ check('labels',()=>{
 });
 
 // ---- The browser layer with a stand-in window: storage, capture and live translation.
-function page(profile,{stored,throwing=false,playing=true}={}){
+function page(profile,{stored,throwing=false,playing=true,state='playing',curtain=true}={}){
  const listeners={},sent=[],store=new Map(stored?[['sproto-arcade-controls-v1:'+profile,stored]]:[]);
  class KeyboardEvent{constructor(type,init){Object.assign(this,init,{type,isTrusted:false});}}
  const win={KeyboardEvent,console,
   localStorage:{getItem:k=>{if(throwing)throw Error('blocked');return store.has(k)?store.get(k):null;},setItem:(k,v)=>{if(throwing)throw Error('blocked');store.set(k,v);}},
   addEventListener:(t,f)=>(listeners[t]??=[]).push(f),dispatchEvent:e=>{sent.push(e.type+':'+e.code+(e.repeat?':repeat':''));return true;}};
- const doc={currentScript:{dataset:{profile}},getElementById:()=>({hidden:true})};
+ const doc={currentScript:{dataset:{profile}},getElementById:()=>({hidden:curtain})};
  const ctx=vm.createContext({...win,document:doc,mode:playing?'play':'title'});
  Object.assign(ctx,{addEventListener:win.addEventListener,dispatchEvent:win.dispatchEvent});
- if(profile==='trials')ctx.ArcadeApp={world:{state:'playing'},paused:!playing};
+ if(profile==='trials')ctx.ArcadeApp={world:{state},paused:!playing};
  vm.runInContext(source,ctx);
  const key=(type,code,extra={})=>{const e={type,code,key:code,isTrusted:true,repeat:false,target:{tagName:'BODY'},stopped:false,immediate:false,prevented:false,
   stopPropagation(){this.stopped=true;},stopImmediatePropagation(){this.immediate=true;this.stopped=true;},preventDefault(){this.prevented=true;},...extra};
@@ -116,6 +116,22 @@ check('menus, typed fields and modifiers are never translated',()=>{
  const q=page('story');q.C.bindKey('jump',0,'KeyJ');
  assert.equal(q.key('keydown','KeyJ',{target:{tagName:'INPUT'}}).stopped,false);assert.equal(q.key('keydown','KeyJ',{ctrlKey:true}).stopped,false);
  const pausedTrials=page('trials',{playing:false});pausedTrials.C.bindKey('pause',1,'KeyP');pausedTrials.key('keydown','KeyP');assert.deepEqual(pausedTrials.sent,['keydown:Escape'],'the extra pause key also resumes');
+});
+check('Trials result curtains: a remapped retry key restarts, plain R no longer does, other keys stay untouched (ARC-015)',()=>{
+ for(const state of ['lost','clear']){
+  const p=page('trials',{state,curtain:false});p.C.bindKey('retry',0,'KeyT');
+  let e=p.key('keydown','KeyT');assert.ok(e.stopped&&e.prevented,state+': T is taken');assert.deepEqual(p.sent,['keydown:KeyR'],state+': T reaches the curtain as R');
+  p.key('keyup','KeyT');assert.deepEqual(p.sent,['keydown:KeyR','keyup:KeyR']);
+  e=p.key('keydown','KeyR');assert.ok(e.stopped,state+': plain R is swallowed, as in play');assert.equal(p.sent.length,2);
+  assert.ok(p.key('keyup','KeyR').stopped);
+  for(const code of ['Space','ArrowRight','Enter'])assert.equal(p.key('keydown',code).stopped,false,state+': '+code+' is left to the menu keys');
+ }
+ const kept=page('trials',{state:'lost',curtain:false});kept.C.bindKey('jump',0,'KeyJ');
+ assert.equal(kept.key('keydown','KeyR').stopped,false,'R still bound to retry reaches the page itself');assert.deepEqual(kept.sent,[]);
+ const paused=page('trials',{state:'lost',curtain:false,playing:false});paused.C.bindKey('retry',0,'KeyT');
+ assert.equal(paused.key('keydown','KeyT').stopped,false,'not while paused');
+ const story=page('story',{playing:false});story.C.bindKey('jump',0,'KeyJ');
+ assert.equal(story.key('keydown','KeyR').stopped,false,'story menus keep reading R themselves');
 });
 check('press-to-bind: Esc cancels, reserved keys are refused, the key is consumed, pad B cancels a key',()=>{
  const p=page('trials'),log=[];let done=null;
