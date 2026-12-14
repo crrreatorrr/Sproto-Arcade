@@ -39,6 +39,8 @@ Trials (`index.html`, `rework.js`, `stages/`) is the offline default page and is
 
 File missing: 0. Placeholder: 3. Partial: 4.
 
+ChatGPT image prompts for every item below are in `docs/2D-ART-PROMPTS.md`.
+
 ## 1. Machine Trials weapon pickups and weapon effects
 
 **Expected path or key.** One manifest per weapon, loaded by `index.html:26`:
