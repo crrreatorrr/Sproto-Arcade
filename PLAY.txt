@@ -25,6 +25,11 @@ armored target may require a valve, relay, reflection or successful counter.
 Full clears offer the next encounter. Practice results are kept separately
 by phase and sector. Same seed and inputs reproduce simulation behavior.
 
+SOUND: music, ambience and effects start on your first click, key or touch
+(browsers block sound before that). Volume, mute and the Music / Effects
+levels are in the pause screen's settings. Sound files load after the page
+does; until they arrive the game uses its built-in synth sounds.
+
 Original campaign: legacy.html. Reference review: art-review.html.
 Placeholder machines are intentional. Production animation and human balance
 validation remain gated; see docs/GATES.md and README.md for evidence.

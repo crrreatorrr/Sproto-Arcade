@@ -55,6 +55,8 @@ body:has([data-bar-view]) .screen{width:100vw;height:100dvh}
 .pb-heading > div{min-width:0}
 .pixel-bar .pb-context{margin:6px 0 12px;color:#d9e1c7;border-top:2px dashed #8c896a;padding-top:8px}
 #pb-meter{width:min(55px,12vw);height:14px;accent-color:#ffd283}
+.pb-mix meter{width:min(55px,12vw);height:14px;accent-color:#ffd283}
+@media(max-height:540px){.pb-detail{gap:4px}.pb-volume button{min-height:30px;padding-block:2px}}
 #pb-seed-error:not(:empty){display:block;color:#ffd1a3;margin:6px 0}
 .pb-touch-pause{display:none;position:absolute;right:8px;top:8px;z-index:1;width:44px;height:44px;color:#ffe1ae;background:#183a3bea;border:2px solid #c9955a;font:22px BarPixel,monospace}
 @media(pointer:coarse){.pb-touch-pause:not([hidden]){display:block}}

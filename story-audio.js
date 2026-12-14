@@ -1,7 +1,14 @@
-/* Story-mode audio: synthesised effects and music. Browser only and presentation only: the
- * simulation calls sound(freq, end, length, volume) and never reads anything back, and the server
- * build replaces sound() with a stub. No audio files; everything is Web Audio oscillators and
- * filtered noise. Volume and mute are saved in localStorage (sproto-arcade-audio-v1). */
+/* Story-mode audio: the ArcadeAudio facade and the synth fallback. Browser only and presentation
+ * only: the simulation calls sound(freq, end, length, volume) and never reads anything back, and the
+ * server build replaces sound() with a stub. Volume and mute are saved in localStorage
+ * (sproto-arcade-audio-v1, exactly {volume,muted}).
+ *
+ * When sound-engine.js (window.ArcadeSound) is loaded first, this file routes through it
+ * (docs/audio/SOUND_ARCHITECTURE.md §4.2): sfx() asks ArcadeSound.legacy() for a sample and plays its
+ * synth voice on the engine's sfx.legacy bus only when there is none; music calls become director
+ * events, and the 4-track sequencer below is the director's fallback when a theme has no buffer.
+ * Without the engine (a bare vm, or the engine failed to load) everything works as before: Web Audio
+ * oscillators and filtered noise on this file's own graph. */
 (function(root){
   'use strict';
   const STORAGE_KEY='sproto-arcade-audio-v1';
@@ -15,15 +22,46 @@
     }
   }catch{/* storage refused: defaults for this visit */}
   const listeners=new Set();
-  let ctx=null,master=null,sfxBus=null,musicBus=null,noiseBuffer=null;
+  let ctx=null,master=null,sfxBus=null,musicBus=null,noiseBuffer=null,engineMode=false,pitch=1;
   const level=()=>settings.muted?0:settings.volume;
+  // The shared engine, when sound-engine.js loaded first; its director when music-director.js did.
+  const engine=()=>{const e=root.ArcadeSound;return e&&e.__engine?e:null;};
+  const director=()=>engine()?.director||null;
   function save(){
     try{root.localStorage?.setItem(STORAGE_KEY,JSON.stringify(settings));}catch{/* storage refused */}
     if(master)master.gain.setTargetAtTime(level(),ctx.currentTime,.02);
+    try{engine()?.masterLevel?.(level());}catch{/* engine refused */}
     for(const fn of listeners)fn({...settings});
+  }
+  function makeNoise(){
+    noiseBuffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+    const data=noiseBuffer.getChannelData(0);
+    // A fixed generator, so the noise is the same on every load. Never shared with the game.
+    let s=0x2f6e2b1;
+    for(let i=0;i<data.length;i++){s^=s<<13;s^=s>>>17;s^=s<<5;data[i]=((s>>>0)/2147483648)-1;}
+  }
+  // With the engine: its one context and its buses (sfx.legacy keeps the old 1.5 synth gain;
+  // music.synth is a director-owned gain into the music bus).
+  function attachEngine(audio){
+    const E=engine();
+    if(!E)return false;
+    try{
+      E.adopt(audio);
+      const shared=E.context();
+      if(!shared)return false;
+      if(engineMode&&ctx===shared)return true;
+      const sfx=E.bus('sfx.legacy'),mus=E.bus('music.synth');
+      if(!sfx||!mus)return false;
+      ctx=shared;sfxBus=sfx;musicBus=mus;master=null;engineMode=true;
+      makeNoise();
+      E.masterLevel?.(level());
+      return true;
+    }catch{return false;}
   }
   // Called with the page's AudioContext, which exists only after the first click on Start.
   function attach(audio){
+    if(attachEngine(audio))return true;
+    if(engineMode)return Boolean(ctx);
     if(!audio||ctx===audio)return Boolean(ctx);
     ctx=audio;
     master=ctx.createGain();master.gain.value=level();
@@ -32,15 +70,12 @@
     master.connect(limiter).connect(ctx.destination);
     sfxBus=ctx.createGain();sfxBus.gain.value=1.5;sfxBus.connect(master);
     musicBus=ctx.createGain();musicBus.gain.value=MUSIC_LEVEL;musicBus.connect(master);
-    noiseBuffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
-    const data=noiseBuffer.getChannelData(0);
-    // A fixed generator, so the noise is the same on every load. Never shared with the game.
-    let s=0x2f6e2b1;
-    for(let i=0;i<data.length;i++){s^=s<<13;s^=s>>>17;s^=s<<5;data[i]=((s>>>0)/2147483648)-1;}
+    makeNoise();
     return true;
   }
   function tone(bus,{type='triangle',from,to=from,length,volume,at=0,attack=.004,cutoff=0}){
     const start=ctx.currentTime+at,osc=ctx.createOscillator(),gain=ctx.createGain();
+    from*=pitch;to*=pitch;
     osc.type=type;osc.frequency.setValueAtTime(Math.max(20,from),start);
     if(to!==from)osc.frequency.exponentialRampToValueAtTime(Math.max(20,to),start+length);
     gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(volume,start+attack);
@@ -52,9 +87,12 @@
   function noise(bus,{length,volume,from=3000,to=from,type='lowpass',q=.8,at=0}){
     const start=ctx.currentTime+at,source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
     source.buffer=noiseBuffer;source.loop=true;
+    from*=pitch;to*=pitch;
     filter.type=type;filter.Q.value=q;filter.frequency.setValueAtTime(from,start);
     if(to!==from)filter.frequency.exponentialRampToValueAtTime(Math.max(30,to),start+length);
-    gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.0005,start+length);
+    // A 3 ms attack: starting at full gain clicked.
+    gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(volume,start+Math.min(.003,length/4));
+    gain.gain.exponentialRampToValueAtTime(.0005,start+length);
     source.connect(filter).connect(gain).connect(bus);source.start(start,(start*7919)%1);source.stop(start+length+.02);
   }
   // ---- Effects, keyed by the (freq, end) pair each call site in game.js and codebreak.js passes.
@@ -93,13 +131,21 @@
     '310:70':(l,v)=>{tone(sfxBus,{type:'sawtooth',from:310,to:70,length:l,volume:v*.6,cutoff:1400});noise(sfxBus,{length:l,volume:v*.6,from:1800,to:100});},
     '165:38':(l,v)=>{tone(sfxBus,{type:'sine',from:165,to:38,length:l,volume:v});noise(sfxBus,{length:l,volume:v,from:2600,to:60});noise(sfxBus,{length:l*.4,volume:v*.6,from:6000,to:900,type:'highpass',at:.03});}
   };
+  // The synth voices' own pitch jitter (±3%, engine mode only), from a private generator.
+  let jitterSeed=0x1b873593;
+  const jitter=()=>{jitterSeed^=jitterSeed<<13;jitterSeed^=jitterSeed>>>17;jitterSeed^=jitterSeed<<5;return 1+(((jitterSeed>>>0)/4294967296)*2-1)*.03;};
   /** The body of game.js's sound(). Returns false when the caller should use its own oscillator. */
   function sfx(audio,freq,end,length,volume){
     if(!attach(audio)||ctx.state!=='running')return false;
+    // A sample from the engine when one is decoded for this call site; otherwise the synth voice.
+    if(engineMode){try{if(engine().legacy(freq+':'+end,length,volume))return true;}catch{/* synth below */}}
     const voice=VOICES[freq+':'+end];
-    if(voice)voice(length,volume);
-    // Unlisted pairs (the arena hazards' level-dependent pitch) keep the original sweep, on the bus.
-    else tone(sfxBus,{type:'triangle',from:freq,to:end,length,volume,attack:.001});
+    pitch=engineMode?jitter():1;
+    try{
+      if(voice)voice(length,volume);
+      // Unlisted pairs (the arena hazards' level-dependent pitch) keep the original sweep, on the bus.
+      else tone(sfxBus,{type:'triangle',from:freq,to:end,length,volume,attack:.001});
+    }finally{pitch=1;}
     return true;
   }
 
@@ -152,28 +198,71 @@
       music.next+=scheduleStep(music.track,music.phase,music.step++,Math.max(0,music.next-ctx.currentTime));
     }
   }
-  function startMusic(audio,levelId,phase=1){
-    if(!attach(audio))return false;
+  function startSequencer(levelId,phase){
     const track=TRACKS[LEVEL_TRACKS[levelId]??0];
     music.track=track;music.phase=levelId===11||levelId===12?2:phase===2?2:1;music.step=0;music.next=ctx.currentTime+.08;
-    duck(false);
     if(!music.timer)music.timer=root.setInterval(pump,40);
-    pump();return true;
+    pump();
   }
   // The next bar picks up the phase-two form.
-  function musicPhase(phase){if(music.track&&phase===2&&music.phase!==2){music.phase=2;music.step=Math.ceil(music.step/16)*16;}}
-  function duck(on){
-    music.ducked=Boolean(on);
-    if(musicBus)musicBus.gain.setTargetAtTime(on?DUCKED:MUSIC_LEVEL,ctx.currentTime,.08);
-  }
-  function stopMusic(){
+  function sequencerPhase(phase){if(music.track&&phase===2&&music.phase!==2){music.phase=2;music.step=Math.ceil(music.step/16)*16;}}
+  function stopSequencer(){
     if(music.timer){root.clearInterval(music.timer);music.timer=0;}
     music.track=null;
   }
+  // Where the sequencer's current bar started and how long a bar is (for the director's crossfades).
+  function sequencerGrid(){
+    if(!music.track||!ctx)return null;
+    const sixteenth=60/(music.track.bpm*(music.phase===2?1.1:1))/4;
+    return {t0:music.next-(music.step%16)*sixteenth,bar:16*sixteenth};
+  }
+  // The director's fallback when a run theme has no decoded buffer (§6.4).
+  const synth={
+    start(levelId,form){if(!ctx)return null;startSequencer(levelId,form);return sequencerGrid();},
+    phase(phase){sequencerPhase(phase);return sequencerGrid();},
+    stop:stopSequencer,
+    grid:sequencerGrid,
+    name(levelId){return TRACKS[LEVEL_TRACKS[levelId]??0].name;}
+  };
+  function startMusic(audio,levelId,phase=1){
+    if(!attach(audio))return false;
+    const d=routed();
+    if(d){
+      music.ducked=false;
+      try{d.event('run.start',{mode:'story',levelId,phase:phase===2?2:1});}catch{/* audio is never authoritative */}
+      return true;
+    }
+    startSequencer(levelId,phase);
+    duck(false);
+    return true;
+  }
+  // Engine mode: the director owns music once this facade shares the engine's context.
+  const routed=()=>engineMode?director():null;
+  function musicPhase(phase){
+    const d=routed();
+    if(d){if(phase===2)try{d.event('phase.two.start');}catch{/* ignored */}return;}
+    sequencerPhase(phase);
+  }
+  function duck(on){
+    music.ducked=Boolean(on);
+    const d=director();
+    if(d)try{d.event('pause',{on:music.ducked});}catch{/* ignored */}
+    if(!engineMode&&musicBus)musicBus.gain.setTargetAtTime(on?DUCKED:MUSIC_LEVEL,ctx.currentTime,.08);
+  }
+  function stopMusic(){
+    const d=director();
+    if(d){try{d.event('stop');}catch{/* ignored */}}
+    stopSequencer();
+  }
+  try{director()?.setSynth?.(synth);}catch{/* no director */}
+  try{engine()?.masterLevel?.(level());}catch{/* no engine */}
 
   root.ArcadeAudio={
     sfx,voices:Object.keys(VOICES),tracks:TRACKS.map(track=>track.name),levelTracks:{...LEVEL_TRACKS},
-    music:{start:startMusic,phase:musicPhase,duck,stop:stopMusic,get playing(){return music.track?.name??null;},get form(){return music.phase;},get ducked(){return music.ducked;}},
+    music:{start:startMusic,phase:musicPhase,duck,stop:stopMusic,
+      get playing(){const d=routed();return d?d.legacy.playing:music.track?.name??null;},
+      get form(){const d=routed();return d?d.legacy.form:music.phase;},
+      get ducked(){return music.ducked;}},
     get volume(){return settings.volume;},
     get muted(){return settings.muted;},
     setVolume(value){settings.volume=clamp(Math.round(Number(value)*20)/20||0,0,1);save();},

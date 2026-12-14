@@ -32,12 +32,19 @@
     },
     {
       "file": "audio/music/mus_boss_hatchery_p2.m4a",
-      "bytes": 1059437
+      "bytes": 1061208
     }
   ],
   "processing": {
     "source_trimmed_to_bars": 32,
     "xfade_bars": 1,
     "source_take": "mus_boss_hatchery_p2"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 3078621,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
   }
 }

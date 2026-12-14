@@ -34,12 +34,19 @@
     },
     {
       "file": "audio/music/mus_boss_redkev_p1.m4a",
-      "bytes": 985495
+      "bytes": 989763
     }
   ],
   "processing": {
     "source_trimmed_to_bars": 32,
     "xfade_bars": 4,
     "source_take": "mus_boss_redkev_p1"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 2880000,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
   }
 }

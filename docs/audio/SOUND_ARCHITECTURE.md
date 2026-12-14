@@ -165,7 +165,8 @@ node tools/build-audio-packs.mjs --extract <dir>   # write pack contents back ou
      - `bpm`, `beatsPerBar` (default 4), `bars` (music and ambience loops);
      - `hitAt` (seconds from the start to the downbeat or impact, for stingers and risers);
      - `duck` (`"impact"` | `"stinger"` | null);
-     - optional `loopStart`/`loopEnd` overrides.
+     - optional `loopStart`/`loopEnd` overrides;
+     - `loopByFormat.m4a` (`loopStart`/`loopEnd` for the padded `.m4a` of a loop, see §6.1), filled from the report's `m4aLoop` record.
 6. **Before any audio exists,** commit an empty index (`sounds:{}`, `triggers:{}`, `scopes:{}`), so the pages, tests and the synth fallback all work from day one.
 
 ### 3.3 Format choice at runtime (one format only)
@@ -617,6 +618,12 @@ Plus `sfx_heartbeat_loop` (sfx.world).
   - `loopStart = lead`;
   - `loopEnd = lead + bars*bar`;
   - `lead = buffer.duration - bars*bar` if that is between 0 and 0.06 s (AAC priming), else 0.
+- Explicit loop points win over that rule. Every music loop has them, from `tools/encode-loop-m4a.mjs`:
+  - AAC smears the first and last frame of a file (the encoder sees silence past each edge), so a gapless loop of a whole `.m4a` clicks even when its `.ogg` is clean.
+  - The tool re-encodes each loop's `.m4a` from its `.ogg`, wrapped in its own audio: the last 9,600 samples (0.2 s) before, the first 9,600 after.
+  - It records `m4aLoop {sampleRate, loopSamples, prerollSamples, padSamples}` in the report. The pack index then gets `loopStart 0`, `loopEnd = loopSamples/sampleRate` (the decoded `.ogg` length, without Opus pre-skip) and `loopByFormat.m4a = {loopStart: 0.2, loopEnd: 0.2 + loopEnd}`.
+  - The engine tags each decoded buffer with its pack format and picks the matching loop points, so offsets and wraps stay inside the loop region in both formats.
+  - `tools/audio-asset-qa.mjs` checks the `.m4a` seam on that region; `node tools/encode-loop-m4a.mjs --check` checks the records. Run the tool again for every new or reprocessed loop (ambience beds included), then rebuild the packs.
 - Every start, stop and crossfade is scheduled ≥50 ms ahead with `start(when)` and gain ramps. A 25 ms `setInterval` plus `onFrame` drives `director.update(now)`.
 
 ### 6.2 States
@@ -736,7 +743,7 @@ Every encounter gets the same low-health, final-section, barrage, pause, defeat 
 | `qa/audio-director.test.cjs` | Node, run-all | WP1 | See "Director test checks" below |
 | `qa/audio-engine.test.cjs` | Node, run-all | WP1 | Fake AudioContext. Bus graph and limiter settings; `maxInstances`, group caps, priority steal-oldest; coalescing; frame-budget suppression; variants without an immediate repeat; pitch and gain jitter within bounds; `panFor` clamped to ±0.6; trigger specificity; `legacy()` false when no buffer, then synth; `sproto-arcade-audio-v1` stays exactly `{volume,muted}` while the mix goes to `sproto-arcade-audio-mix-v1`; no throw with no context or index |
 | `tools/build-audio-packs.mjs --check` | Node, run-all | WP1 (WP5 adds it to the list) | Packs and index match the sources byte for byte |
-| `tools/audio-asset-qa.mjs` | Node + ffmpeg, **manual** (CI has no ffmpeg) | WP5 | Runs `process-audio.mjs --check --kind <kind> [--loop]` on every source (loudness, peak, clipping, seam, leading silence < 5 ms for SFX). Checks each loop's duration ≈ `bars*bar` within 20 ms and that the ogg and m4a durations match. Writes `docs/audio/ASSET_QA.json` |
+| `tools/audio-asset-qa.mjs` | Node + ffmpeg, **manual** (CI has no ffmpeg) | WP5 | Runs `process-audio.mjs --check --kind <kind> [--loop]` on every source (loudness, peak, clipping, seam, leading silence < 5 ms for SFX). Checks each loop's duration ≈ `bars*bar` within 20 ms (a larger offset still within the director's 2%-of-a-bar grid tolerance is a warning) and that the ogg and m4a durations match. A padded loop `.m4a` is checked on its loop region. Writes `docs/audio/ASSET_QA.json` |
 | `runtime/fixtures/story-audio.test.js`, `qa/story-results-browser.mjs`, `qa/story-hud-browser.mjs`, `qa/pixel-bar-browser.mjs` | existing | — | Must pass **unchanged**: this is the compatibility proof |
 | `qa/server-sim-goldens.mjs` (both modes), `node tools/build-server-sim.mjs --check`, `tools/check-server-bundle.mjs`, `qa/replay-golden-browser.mjs` | existing | — | Simulation version and determinism unchanged |
 | `qa/audio-story-browser.mjs` | Playwright, http | WP2 | See "Story browser test" below |
@@ -844,7 +851,7 @@ Every encounter gets the same low-health, final-section, barrage, pause, defeat 
 Integration order: WP1 and WP5 merge first, then WP2, WP3 and WP4 in any order. After step E delivers audio, the lead runs `node tools/build-audio-packs.mjs`, then `node tools/refresh-script-keys.mjs`, then `node qa/run-all.mjs .`, then the browser checks, then `node tools/build-web.mjs`.
 
 ### 9.4 Risks and open points
-- **AAC priming and padding on m4a loops:** handled with `lead` detection (§6.1) and the asset-QA duration check. WebKit decoding must be verified by a human on Safari.
+- **AAC priming and padding on m4a loops:** handled with wrapped `.m4a` encodes and per-format loop points (§6.1), checked by asset QA. Seams were also checked decoded by macOS `afconvert` (CoreAudio, the decoder Safari uses). Listening on Safari itself is still a human check.
 - **Safari Opus support** varies by version. The decode probe (§3.3) decides, with a late switch to m4a.
 - **Gamepad-only first input** may not count as user activation. The context then resumes on the next key, click or touch. This is the documented limitation.
 - **Memory:** about 23 MB per decoded 60 s loop. Mitigated by decode on demand, the LRU cap and release.

@@ -27,5 +27,6 @@
       "file": "audio/ui/ui_dialogue_open.m4a",
       "bytes": 6566
     }
-  ]
+  ],
+  "processing": "AAC copy re-encoded from the Opus file 3 dB lower: the first AAC encode overshot the UI peak limit (-0.3 dBTP)"
 }

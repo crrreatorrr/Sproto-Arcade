@@ -10,10 +10,12 @@ export async function waitForStart(b,timeout=60000){
  for(const end=Date.now()+timeout;Date.now()<end;await wait(50))if(await b.evaluate('!!globalThis.ArcadeApp?.world&&ArcadeApp.world!==globalThis.__qaPrevWorld&&!ArcadeApp.paused'))return;
  throw Error('the encounter did not start within '+timeout+' ms');
 }
-export async function openBrowser(url,{initScripts=[]}={}){
+// allowFileAccess:false launches without --allow-file-access-from-files, as a player's browser runs a
+// page opened from disk (qa/audio-file-browser.mjs); every other caller keeps the flag.
+export async function openBrowser(url,{initScripts=[],allowFileAccess=true}={}){
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'arcade-qa-cdp-'));
  const chrome=process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
- const child=spawn(chrome,['--headless=new','--no-first-run','--no-default-browser-check','--disable-gpu','--allow-file-access-from-files','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+ const child=spawn(chrome,['--headless=new','--no-first-run','--no-default-browser-check','--disable-gpu',...(allowFileAccess?['--allow-file-access-from-files']:[]),'--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
  let socket,seq=0;const pending=new Map(),events=[];
  try{
   const file=path.join(profile,'DevToolsActivePort');

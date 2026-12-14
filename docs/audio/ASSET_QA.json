@@ -1,0 +1,1739 @@
+{
+ "status": "passed",
+ "kind": "audio-asset-qa",
+ "checked": 100,
+ "passed": 98,
+ "warnings": 2,
+ "failed": 0,
+ "tool": "process-audio.mjs --check",
+ "note": "Automated measurement only; listening review is separate.",
+ "failures": [],
+ "warningList": [
+  "audio/music/mus_boss_crown_p1.ogg: loop length 68.544s is -27.8 ms off 32 bars at 112 bpm (68.571s); within the director grid tolerance (2% of a bar), which follows the real loop length",
+  "audio/music/mus_boss_crown_p2.ogg: loop length 68.544s is -27.8 ms off 32 bars at 112 bpm (68.571s); within the director grid tolerance (2% of a bar), which follows the real loop length",
+  "audio/sfx/sfx_player_fire_laser_01.m4a: in no manifest entry",
+  "audio/sfx/sfx_player_fire_laser_01.ogg: in no manifest entry"
+ ],
+ "files": [
+  {
+   "file": "audio/ui/ui_move.ogg",
+   "id": "ui_move",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.135417,
+    "lufs": -70,
+    "truePeak": -4.6,
+    "samplePeak": -4.9,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_move.m4a",
+   "id": "ui_move",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.129,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_confirm.ogg",
+   "id": "ui_confirm",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.321979,
+    "lufs": -70,
+    "truePeak": -4.2,
+    "samplePeak": -4.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_confirm.m4a",
+   "id": "ui_confirm",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.315,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_back.ogg",
+   "id": "ui_back",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.288521,
+    "lufs": -70,
+    "truePeak": -4.8,
+    "samplePeak": -4.8,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_back.m4a",
+   "id": "ui_back",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.282,
+    "lufs": -70,
+    "truePeak": -4.3,
+    "samplePeak": -4.3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_pause.ogg",
+   "id": "ui_pause",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.311771,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_pause.m4a",
+   "id": "ui_pause",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.305,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_unpause.ogg",
+   "id": "ui_unpause",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.452625,
+    "lufs": -17.8,
+    "truePeak": -4.5,
+    "samplePeak": -4.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_unpause.m4a",
+   "id": "ui_unpause",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.446,
+    "lufs": -17.8,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_toggle.ogg",
+   "id": "ui_toggle",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.398188,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_toggle.m4a",
+   "id": "ui_toggle",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.392,
+    "lufs": -29.3,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_adjust.ogg",
+   "id": "ui_adjust",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.382875,
+    "lufs": -70,
+    "truePeak": -4.1,
+    "samplePeak": -4.3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_adjust.m4a",
+   "id": "ui_adjust",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.376,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_error.ogg",
+   "id": "ui_error",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.279875,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_error.m4a",
+   "id": "ui_error",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.273,
+    "lufs": -70,
+    "truePeak": -4.7,
+    "samplePeak": -4.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_start_game.ogg",
+   "id": "ui_start_game",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.360063,
+    "lufs": -25.3,
+    "truePeak": -4.7,
+    "samplePeak": -4.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_start_game.m4a",
+   "id": "ui_start_game",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.353,
+    "lufs": -25.4,
+    "truePeak": -5,
+    "samplePeak": -5.1,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_menu_open.ogg",
+   "id": "ui_menu_open",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.18025,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_menu_open.m4a",
+   "id": "ui_menu_open",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.174,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_remap_listen.ogg",
+   "id": "ui_remap_listen",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.364646,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_remap_listen.m4a",
+   "id": "ui_remap_listen",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.358,
+    "lufs": -70,
+    "truePeak": -4.8,
+    "samplePeak": -4.9,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_remap_bound.ogg",
+   "id": "ui_remap_bound",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.314375,
+    "lufs": -70,
+    "truePeak": -4.3,
+    "samplePeak": -4.3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_remap_bound.m4a",
+   "id": "ui_remap_bound",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.308,
+    "lufs": -70,
+    "truePeak": -4.6,
+    "samplePeak": -4.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_toast.ogg",
+   "id": "ui_toast",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.114104,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_toast.m4a",
+   "id": "ui_toast",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.107,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_dialogue_line.ogg",
+   "id": "ui_dialogue_line",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.125438,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_dialogue_line.m4a",
+   "id": "ui_dialogue_line",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.119,
+    "lufs": -70,
+    "truePeak": -3.4,
+    "samplePeak": -3.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_dialogue_open.ogg",
+   "id": "ui_dialogue_open",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.439625,
+    "lufs": -20.4,
+    "truePeak": -5.2,
+    "samplePeak": -5.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_dialogue_open.m4a",
+   "id": "ui_dialogue_open",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.433,
+    "lufs": -22.9,
+    "truePeak": -3.2,
+    "samplePeak": -3.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_rank_reveal.ogg",
+   "id": "ui_rank_reveal",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.720938,
+    "lufs": -27.8,
+    "truePeak": -4.2,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_rank_reveal.m4a",
+   "id": "ui_rank_reveal",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.714,
+    "lufs": -28,
+    "truePeak": -5.1,
+    "samplePeak": -5.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_tickets.ogg",
+   "id": "ui_tickets",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.754688,
+    "lufs": -27.6,
+    "truePeak": -4.2,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_tickets.m4a",
+   "id": "ui_tickets",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.748,
+    "lufs": -27.6,
+    "truePeak": -4.5,
+    "samplePeak": -4.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_cue.ogg",
+   "id": "ui_cue",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.1905,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_cue.m4a",
+   "id": "ui_cue",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.184,
+    "lufs": -70,
+    "truePeak": -4.3,
+    "samplePeak": -4.3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_cue_urgent.ogg",
+   "id": "ui_cue_urgent",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.434625,
+    "lufs": -16.7,
+    "truePeak": -4.3,
+    "samplePeak": -4.3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_cue_urgent.m4a",
+   "id": "ui_cue_urgent",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.428,
+    "lufs": -16.8,
+    "truePeak": -4.1,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_coop_join.ogg",
+   "id": "ui_coop_join",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.686813,
+    "lufs": -21.3,
+    "truePeak": -4.6,
+    "samplePeak": -4.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_coop_join.m4a",
+   "id": "ui_coop_join",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.68,
+    "lufs": -21.4,
+    "truePeak": -4.6,
+    "samplePeak": -4.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_coop_go.ogg",
+   "id": "ui_coop_go",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.793292,
+    "lufs": -17.2,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/ui_coop_go.m4a",
+   "id": "ui_coop_go",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.787,
+    "lufs": -17.3,
+    "truePeak": -4.2,
+    "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/music/mus_menu_cabinet.ogg",
+   "id": "mus_menu_cabinet",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 65.461104,
+    "lufs": -16,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.65
+   }
+  },
+  {
+   "file": "audio/music/mus_menu_cabinet.m4a",
+   "id": "mus_menu_cabinet",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3141821 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 65.454604,
+    "lufs": -16,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.62
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_marina_p1.ogg",
+   "id": "mus_boss_marina_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 61.097417,
+    "lufs": -16,
+    "truePeak": -5.5,
+    "samplePeak": -5.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.78
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_marina_p1.m4a",
+   "id": "mus_boss_marina_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2932364 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 61.090917,
+    "lufs": -16.1,
+    "truePeak": -5.2,
+    "samplePeak": -5.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.6
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_marina_p2.ogg",
+   "id": "mus_boss_marina_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 48.0065,
+    "lufs": -16,
+    "truePeak": -3.5,
+    "samplePeak": -3.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.52
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_marina_p2.m4a",
+   "id": "mus_boss_marina_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2304000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 48,
+    "lufs": -16.1,
+    "truePeak": -2.7,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.67
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_redkev_p1.ogg",
+   "id": "mus_boss_redkev_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 60.0065,
+    "lufs": -15.9,
+    "truePeak": -4.1,
+    "samplePeak": -4.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.45
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_redkev_p1.m4a",
+   "id": "mus_boss_redkev_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2880000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 60,
+    "lufs": -16,
+    "truePeak": -3.9,
+    "samplePeak": -3.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 6.73
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_redkev_p2.ogg",
+   "id": "mus_boss_redkev_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 66.435104,
+    "lufs": -16,
+    "truePeak": -5.3,
+    "samplePeak": -5.3,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.27
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_redkev_p2.m4a",
+   "id": "mus_boss_redkev_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3188573 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 66.428604,
+    "lufs": -16.1,
+    "truePeak": -4.8,
+    "samplePeak": -4.8,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.98
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_lastlight_p1.ogg",
+   "id": "mus_boss_lastlight_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 64.144438,
+    "lufs": -16,
+    "truePeak": -1.7,
+    "samplePeak": -1.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 11.18
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_lastlight_p1.m4a",
+   "id": "mus_boss_lastlight_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3078621 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 64.137938,
+    "lufs": -16,
+    "truePeak": -1.1,
+    "samplePeak": -1.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 10.81
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_lastlight_p2.ogg",
+   "id": "mus_boss_lastlight_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 66.217542,
+    "lufs": -16,
+    "truePeak": -3.4,
+    "samplePeak": -3.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.69
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_lastlight_p2.m4a",
+   "id": "mus_boss_lastlight_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3178130 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 66.211042,
+    "lufs": -16,
+    "truePeak": -1.6,
+    "samplePeak": -1.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 8.22
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_sprotel_p1.ogg",
+   "id": "mus_boss_sprotel_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 64.0065,
+    "lufs": -16,
+    "truePeak": -4.8,
+    "samplePeak": -4.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.58
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_sprotel_p1.m4a",
+   "id": "mus_boss_sprotel_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3072000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 64,
+    "lufs": -16.1,
+    "truePeak": -3.8,
+    "samplePeak": -3.8,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.95
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_sprotel_p2.ogg",
+   "id": "mus_boss_sprotel_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 62.0065,
+    "lufs": -16,
+    "truePeak": -4.5,
+    "samplePeak": -4.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 6.9
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_sprotel_p2.m4a",
+   "id": "mus_boss_sprotel_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2976000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 62,
+    "lufs": -16,
+    "truePeak": -3.7,
+    "samplePeak": -4,
+    "leadingSilence": 0,
+    "seamJumpDb": 6.29
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_mudline_p1.ogg",
+   "id": "mus_boss_mudline_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 62.0065,
+    "lufs": -16,
+    "truePeak": -5.3,
+    "samplePeak": -5.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.61
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_mudline_p1.m4a",
+   "id": "mus_boss_mudline_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2976000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 62,
+    "lufs": -16,
+    "truePeak": -4.6,
+    "samplePeak": -4.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 3.97
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_mudline_p2.ogg",
+   "id": "mus_boss_mudline_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 62.0065,
+    "lufs": -16,
+    "truePeak": -5.1,
+    "samplePeak": -5.3,
+    "leadingSilence": 0,
+    "seamJumpDb": 2.38
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_mudline_p2.m4a",
+   "id": "mus_boss_mudline_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2976000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 62,
+    "lufs": -16.1,
+    "truePeak": -4.1,
+    "samplePeak": -4.3,
+    "leadingSilence": 0,
+    "seamJumpDb": 2.23
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_ranch_p1.ogg",
+   "id": "mus_boss_ranch_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 66.435104,
+    "lufs": -16,
+    "truePeak": -3.1,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 8.28
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_ranch_p1.m4a",
+   "id": "mus_boss_ranch_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3188573 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 66.428604,
+    "lufs": -16,
+    "truePeak": -3.1,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 8.38
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_ranch_p2.ogg",
+   "id": "mus_boss_ranch_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 68.583646,
+    "lufs": -16,
+    "truePeak": -3.9,
+    "samplePeak": -3.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.25
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_ranch_p2.m4a",
+   "id": "mus_boss_ranch_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3291703 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 68.577146,
+    "lufs": -16,
+    "truePeak": -3.8,
+    "samplePeak": -3.8,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.41
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_neon_p1.ogg",
+   "id": "mus_boss_neon_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 63.057396,
+    "lufs": -16,
+    "truePeak": -2.8,
+    "samplePeak": -3,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.86
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_neon_p1.m4a",
+   "id": "mus_boss_neon_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3026443 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 63.050896,
+    "lufs": -16,
+    "truePeak": -1.9,
+    "samplePeak": -2,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.74
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_neon_p2.ogg",
+   "id": "mus_boss_neon_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 63.057396,
+    "lufs": -16,
+    "truePeak": -3.7,
+    "samplePeak": -3.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.96
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_neon_p2.m4a",
+   "id": "mus_boss_neon_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3026443 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 63.050896,
+    "lufs": -16.1,
+    "truePeak": -2.9,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 6.55
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_circuit_p1.ogg",
+   "id": "mus_boss_circuit_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 60.0065,
+    "lufs": -16,
+    "truePeak": -4.2,
+    "samplePeak": -4.3,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.17
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_circuit_p1.m4a",
+   "id": "mus_boss_circuit_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2880000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 60,
+    "lufs": -16,
+    "truePeak": -3.2,
+    "samplePeak": -3.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.17
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_circuit_p2.ogg",
+   "id": "mus_boss_circuit_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 42.587146,
+    "lufs": -16,
+    "truePeak": -4.2,
+    "samplePeak": -4.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 9.6
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_circuit_p2.m4a",
+   "id": "mus_boss_circuit_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2043871 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 42.580646,
+    "lufs": -16,
+    "truePeak": -3.2,
+    "samplePeak": -3.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 9.16
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_moonkeep_p1.ogg",
+   "id": "mus_boss_moonkeep_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 58.071021,
+    "lufs": -16,
+    "truePeak": -4.9,
+    "samplePeak": -5.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.55
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_moonkeep_p1.m4a",
+   "id": "mus_boss_moonkeep_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2787097 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 58.064521,
+    "lufs": -16.1,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.17
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_moonkeep_p2.ogg",
+   "id": "mus_boss_moonkeep_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 60.0065,
+    "lufs": -16,
+    "truePeak": -5.7,
+    "samplePeak": -5.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.53
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_moonkeep_p2.m4a",
+   "id": "mus_boss_moonkeep_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2880000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 60,
+    "lufs": -16.1,
+    "truePeak": -5.6,
+    "samplePeak": -5.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.33
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_crown_p1.ogg",
+   "id": "mus_boss_crown_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "warning",
+   "problems": [],
+   "notes": [
+    "loop length 68.544s is -27.8 ms off 32 bars at 112 bpm (68.571s); within the director grid tolerance (2% of a bar), which follows the real loop length"
+   ],
+   "measured": {
+    "duration": 68.543646,
+    "lufs": -16,
+    "truePeak": -5.2,
+    "samplePeak": -5.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.05
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_crown_p1.m4a",
+   "id": "mus_boss_crown_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3289783 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 68.537146,
+    "lufs": -16.1,
+    "truePeak": -4.7,
+    "samplePeak": -4.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.15
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_crown_p2.ogg",
+   "id": "mus_boss_crown_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "warning",
+   "problems": [],
+   "notes": [
+    "loop length 68.544s is -27.8 ms off 32 bars at 112 bpm (68.571s); within the director grid tolerance (2% of a bar), which follows the real loop length"
+   ],
+   "measured": {
+    "duration": 68.543646,
+    "lufs": -15.9,
+    "truePeak": -3.6,
+    "samplePeak": -3.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.94
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_crown_p2.m4a",
+   "id": "mus_boss_crown_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3289783 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 68.537146,
+    "lufs": -16,
+    "truePeak": -3.2,
+    "samplePeak": -3.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 1.49
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_hatchery_p1.ogg",
+   "id": "mus_boss_hatchery_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 64.144438,
+    "lufs": -16,
+    "truePeak": -3.6,
+    "samplePeak": -3.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.37
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_hatchery_p1.m4a",
+   "id": "mus_boss_hatchery_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3078621 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 64.137938,
+    "lufs": -16,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 4
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_hatchery_p2.ogg",
+   "id": "mus_boss_hatchery_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 64.144438,
+    "lufs": -16,
+    "truePeak": -3.3,
+    "samplePeak": -3.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.27
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_hatchery_p2.m4a",
+   "id": "mus_boss_hatchery_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3078621 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 64.137938,
+    "lufs": -16.1,
+    "truePeak": -3.5,
+    "samplePeak": -3.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 3.8
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_verse_p1.ogg",
+   "id": "mus_boss_verse_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 58.1315,
+    "lufs": -16,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.47
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_verse_p1.m4a",
+   "id": "mus_boss_verse_p1",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2790000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 58.125,
+    "lufs": -16,
+    "truePeak": -4,
+    "samplePeak": -4.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.83
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_verse_p2.ogg",
+   "id": "mus_boss_verse_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 58.1315,
+    "lufs": -16,
+    "truePeak": -4.9,
+    "samplePeak": -5,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.07
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_verse_p2.m4a",
+   "id": "mus_boss_verse_p2",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2790000 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 58.125,
+    "lufs": -16.1,
+    "truePeak": -4.4,
+    "samplePeak": -4.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.32
+   }
+  },
+  {
+   "file": "audio/music/mus_chase_rooftop.ogg",
+   "id": "mus_chase_rooftop",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 66.359438,
+    "lufs": -16,
+    "truePeak": -4.1,
+    "samplePeak": -4.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 8.41
+   }
+  },
+  {
+   "file": "audio/music/mus_chase_rooftop.m4a",
+   "id": "mus_chase_rooftop",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+3184941 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 66.352938,
+    "lufs": -16,
+    "truePeak": -2.7,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.3
+   }
+  },
+  {
+   "file": "audio/music/mus_climb_codebreak.ogg",
+   "id": "mus_climb_codebreak",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 56.370125,
+    "lufs": -16,
+    "truePeak": -3.7,
+    "samplePeak": -3.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.95
+   }
+  },
+  {
+   "file": "audio/music/mus_climb_codebreak.m4a",
+   "id": "mus_climb_codebreak",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2705454 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 56.363625,
+    "lufs": -16,
+    "truePeak": -3.3,
+    "samplePeak": -3.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.72
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_codebreak_siege.ogg",
+   "id": "mus_boss_codebreak_siege",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 58.188313,
+    "lufs": -16.1,
+    "truePeak": -5,
+    "samplePeak": -5.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.03
+   }
+  },
+  {
+   "file": "audio/music/mus_boss_codebreak_siege.m4a",
+   "id": "mus_boss_codebreak_siege",
+   "kind": "music",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+2792727 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 58.181813,
+    "lufs": -16.1,
+    "truePeak": -3.5,
+    "samplePeak": -3.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 3.69
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_player_fire_laser_01.m4a",
+   "id": "sfx_player_fire_laser_01",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "in no manifest entry"
+   ],
+   "measured": {
+    "duration": 0.339,
+    "lufs": -70,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_player_fire_laser_01.ogg",
+   "id": "sfx_player_fire_laser_01",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "in no manifest entry"
+   ],
+   "measured": {
+    "duration": 0.346021,
+    "lufs": -70,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  }
+ ]
+}

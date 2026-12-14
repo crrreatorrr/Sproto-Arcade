@@ -1954,9 +1954,7 @@
       "gainDb": -4,
       "pitchJitter": 0.03,
       "scope": "boot",
-      "triggers": [
-        "hud.lowhealth"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -1969,7 +1967,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "hud.lowhealth"
+      ],
+      "owner": "music-director.js (low_health modifier)"
     },
     {
       "id": "sfx_weapon_pickup_spawn",
@@ -2611,9 +2613,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "boss.intro"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -2626,7 +2626,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "boss.intro"
+      ],
+      "owner": "music-director.js (boss_intro)"
     },
     {
       "id": "sting_level_start",
@@ -2675,10 +2679,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "level.clear",
-        "boss.victory"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -2691,7 +2692,12 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "level.clear",
+        "boss.victory"
+      ],
+      "owner": "music-director.js (victory)"
     },
     {
       "id": "sting_defeat",
@@ -2708,10 +2714,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "player.knockout",
-        "level.lost"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -2724,7 +2727,12 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "player.knockout",
+        "level.lost"
+      ],
+      "owner": "music-director.js (defeat)"
     },
     {
       "id": "sting_retry",
@@ -2741,9 +2749,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "retry.phase"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -2756,7 +2762,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "retry.phase"
+      ],
+      "owner": "music-director.js (retry hint)"
     },
     {
       "id": "sting_new_record",
@@ -2773,9 +2783,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "record.new"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -2788,7 +2796,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "record.new"
+      ],
+      "owner": "music-director.js (record)"
     },
     {
       "id": "sting_unlock",
@@ -2805,9 +2817,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "unlock.sproto"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -2820,7 +2830,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "unlock.sproto"
+      ],
+      "owner": "music-director.js (unlock)"
     },
     {
       "id": "sting_relic",
@@ -2869,9 +2883,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "campaign.won"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -2884,7 +2896,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "campaign.won"
+      ],
+      "owner": "music-director.js (campaign_end)"
     },
     {
       "id": "sting_opening",
@@ -2933,9 +2949,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "phase.shift.start"
-      ],
+      "triggers": [],
       "status": "pending",
       "legacyKey": "STAGE_BLAST (155+23L:37+12L, muted)",
       "pending": {
@@ -2949,7 +2963,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "phase.shift.start"
+      ],
+      "owner": "music-director.js (phase_shift riser)"
     },
     {
       "id": "sfx_phase_hit",
@@ -12121,9 +12139,7 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
-        "ambience.menu"
-      ],
+      "triggers": [],
       "status": "pending",
       "pending": {
         "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
@@ -12136,7 +12152,11 @@
         },
         "takes": 1,
         "generated_files": []
-      }
+      },
+      "directorTriggers": [
+        "ambience.menu"
+      ],
+      "owner": "music-director.js (menu bed)"
     },
     {
       "id": "amb_ocean_dawn",
@@ -13723,12 +13743,13 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
+      "triggers": [],
+      "status": "new",
+      "owner": "music-director.js (menu)",
+      "directorTriggers": [
         "music.menu",
         "music.title"
-      ],
-      "status": "new",
-      "owner": "music worker"
+      ]
     },
     {
       "id": "mus_boss_marina_p1",

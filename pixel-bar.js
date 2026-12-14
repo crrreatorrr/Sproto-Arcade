@@ -100,10 +100,27 @@
     const tabs = ['Audio','Controls','Display'].map(t => button('tab',t,'data-tab="' + t + '" aria-pressed="' + (t===section) + '"')).join('');
     let content = '';
     if (section==='Audio') content = '<div class="pb-volume"><span>Master volume</span>' + button('quieter','−','aria-label="Volume down"') +
-      '<meter id="pb-meter" min="0" max="1" aria-label="Master volume"></meter><output id="pb-level"></output>' + button('louder','+','aria-label="Volume up"') + '</div>' + button('mute','Mute audio','id="pb-mute"');
+      '<meter id="pb-meter" min="0" max="1" aria-label="Master volume"></meter><output id="pb-level"></output>' + button('louder','+','aria-label="Volume up"') + '</div>' +
+      (mixer() ? mixRow('music','Music') + mixRow('sfx','Effects') : '') + button('mute','Mute audio','id="pb-mute"');
     if (section==='Controls') content = button('controls','Configure controls','data-menu="controls"') + (story ? '' : slot('dash'));
     if (section==='Display') content = button('fullscreen',document.fullscreenElement ? 'Full screen: On' : 'Full screen: Off','data-menu="fullscreen" aria-pressed="' + !!document.fullscreenElement + '"');
     return card('Settings','<div class="pb-tabs" aria-label="Settings sections">' + tabs + '</div><div class="pb-detail">' + content + '</div>' + button('back','Back'));
+  }
+  // Music and Effects levels (0–1, steps of 0.05) live in the sound engine (ArcadeSound.mix, stored
+  // apart from the master volume); without the engine the rows are not drawn.
+  const mixer = () => { try { return window.ArcadeSound?.mix || null; } catch { return null; } };
+  const mixLevel = key => { const v = Number(mixer()?.[key]); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; };
+  let mixWatched = false;
+  function mixRow(key, label) {
+    return '<div class="pb-volume pb-mix"><span>' + label + '</span>' + button(key + '-down','−','aria-label="' + label + ' down"') +
+      '<meter id="pb-' + key + '-meter" min="0" max="1" aria-label="' + label + ' volume"></meter><output id="pb-' + key + '"></output>' +
+      button(key + '-up','+','aria-label="' + label + ' up"') + '</div>';
+  }
+  function stepMix(action) {
+    const mix = mixer(), key = action.split('-')[0];
+    if (!mix) return;
+    const next = Math.max(0, Math.min(1, Math.round((mixLevel(key) + (action.endsWith('-up') ? .05 : -.05)) * 20) / 20));
+    try { if (key === 'music') mix.setMusic(next); else mix.setSfx(next); } catch { /* the engine keeps its own value */ }
   }
   function audioReadout() {
     if (!$('pb-level')) return;
@@ -112,6 +129,14 @@
     $('pb-level').value = Math.round(a.volume * 100) + '%';
     $('pb-mute').textContent = a.muted ? 'Unmute audio' : 'Mute audio';
     $('pb-mute').setAttribute('aria-pressed', String(a.muted));
+    const mix = mixer();
+    if (!mix) return;
+    if (!mixWatched && typeof mix.onChange === 'function') { mixWatched = true; try { mix.onChange(() => audioReadout()); } catch { /* readout still follows clicks */ } }
+    for (const key of ['music','sfx']) {
+      if (!$('pb-' + key)) continue;
+      $('pb-' + key + '-meter').value = mixLevel(key);
+      $('pb-' + key).value = Math.round(mixLevel(key) * 100) + '%';
+    }
   }
   function show(next, focus) {
     restore();
@@ -177,6 +202,7 @@
       case 'tab': section=b.dataset.tab; show('settings','[data-tab="' + section + '"]'); break;
       case 'quieter': case 'louder': window.ArcadeAudio.setVolume(window.ArcadeAudio.volume + (b.dataset.action==='louder' ? .05 : -.05)); audioReadout(); break;
       case 'mute': window.ArcadeAudio.setMuted(!window.ArcadeAudio.muted); audioReadout(); break;
+      case 'music-down': case 'music-up': case 'sfx-down': case 'sfx-up': stepMix(b.dataset.action); audioReadout(); break;
       case 'back': back(); break;
     }
   });

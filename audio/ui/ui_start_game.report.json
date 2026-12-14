@@ -10,11 +10,11 @@
     "leadingSilence": 0
   },
   "after": {
-    "duration": 1.366563,
+    "duration": 1.360063,
     "lufs": -25.2,
     "truePeak": -4.5,
     "samplePeak": -4.6,
-    "leadingSilence": 0.007,
+    "leadingSilence": 0,
     "ok": true,
     "problems": []
   },
@@ -27,5 +27,6 @@
       "file": "audio/ui/ui_start_game.m4a",
       "bytes": 17773
     }
-  ]
+  ],
+  "processing": "leading 6.5 ms trimmed from the committed Opus file with ffmpeg atrim (re-encoded Opus 64k / AAC 96k); tail untouched"
 }
