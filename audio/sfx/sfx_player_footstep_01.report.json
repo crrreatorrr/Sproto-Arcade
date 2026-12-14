@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_footstep_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -61.2,
+    "truePeak": -43.6,
+    "samplePeak": -43.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.081333,
+    "lufs": -70,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_footstep_01.ogg",
+      "bytes": 1324
+    },
+    {
+      "file": "audio/sfx/sfx_player_footstep_01.m4a",
+      "bytes": 2132
+    }
+  ]
+}

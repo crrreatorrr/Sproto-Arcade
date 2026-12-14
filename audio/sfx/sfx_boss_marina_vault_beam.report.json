@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_marina_vault_beam",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.48,
+    "lufs": -21.7,
+    "truePeak": -9.4,
+    "samplePeak": -9.6,
+    "leadingSilence": 0.242
+  },
+  "after": {
+    "duration": 1.218208,
+    "lufs": -17.8,
+    "truePeak": -2.3,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_marina_vault_beam.ogg",
+      "bytes": 9723
+    },
+    {
+      "file": "audio/sfx/sfx_boss_marina_vault_beam.m4a",
+      "bytes": 16138
+    }
+  ]
+}

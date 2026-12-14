@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_marina_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -21.7,
+    "truePeak": -3.6,
+    "samplePeak": -3.6,
+    "leadingSilence": 0.039
+  },
+  "after": {
+    "duration": 4.262021,
+    "lufs": -22.5,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_marina_transform.ogg",
+      "bytes": 29153
+    },
+    {
+      "file": "audio/sfx/sfx_boss_marina_transform.m4a",
+      "bytes": 53291
+    }
+  ]
+}

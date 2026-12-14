@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_ceiling_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.6,
+    "lufs": -32.2,
+    "truePeak": -19.8,
+    "samplePeak": -19.8,
+    "leadingSilence": 0.024
+  },
+  "after": {
+    "duration": 0.948729,
+    "lufs": -17.7,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_ceiling_sweep.ogg",
+      "bytes": 7499
+    },
+    {
+      "file": "audio/sfx/sfx_boss_ceiling_sweep.m4a",
+      "bytes": 12867
+    }
+  ]
+}

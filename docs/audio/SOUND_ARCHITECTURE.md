@@ -76,7 +76,7 @@ Rules the audio code follows:
 
 Packs are committed, so a plain checkout plays from `index.html` or `legacy.html` on file://.
 
-**Current sizes:** 54 sounds are packed (28 music, 21 UI, 4 shared pack, 1 player laser variant). One format's packs total 28.95 MB (ogg) or 38.66 MB (m4a); the largest part is `boot.m4a.js` at 1.97 MB (`boot.ogg.js` 1.50 MB). Sources: `audio/music` 48 MB, `audio/sfx` 0.5 MB, `audio/ui` 0.4 MB.
+**Current sizes:** 121 sounds are packed (28 music, the UI set, the shared pack, the generated player, boss-common and Tidebreak Marina SFX). One format's packs total 29.60 MB (ogg) or 39.84 MB (m4a); the boot packs are 1.60 MB (ogg) and 2.15 MB (m4a), and `combat` 0.23 MB (ogg) and 0.42 MB (m4a). Run `node qa/build-budget.mjs .` for exact current numbers.
 
 ### 3.2 `tools/build-audio-packs.mjs` (Node, no ffmpeg)
 It wraps already-encoded files; it never re-encodes.
@@ -111,7 +111,8 @@ Only the chosen format's packs are injected.
 
 | Scope | Contents today | Requested by | Priority |
 |---|---|---|---|
-| `boot` | 21 UI sounds, `mus_menu_cabinet`, the shared pack (§6.1), `sfx_player_fire_laser` (1 variant) | The engine itself, after `load` plus `requestIdleCallback({timeout:3000})` (`setTimeout(1500)` without it) | 2 |
+| `boot` | UI sounds, `mus_menu_cabinet`, the shared pack (§6.1) and the generated player SFX (`sfx_player_*`) | The engine itself, after `load` plus `requestIdleCallback({timeout:3000})` (`setTimeout(1500)` without it) | 2 |
+| `combat` | The shared boss and impact SFX (the "Boss common" section of `SOUND_MAP.md`: boss hits, death, columns, `sfx_impact_*`) | The engine, whenever any `encounter:<slug>` is wanted, at that encounter's priority (so 1 for the current one, 4 for a prefetch). Kept out of `boot` to hold the boot budget (§3.5) | same as the encounter |
 | `trials` | Nothing generated, so no pack exists | `trials-audio.js` after load + idle, and at each Trials run start (a no-op today) | 3 |
 | `encounter:<slug>` | Part 0: the P1 theme (or chase, or climb); part `.p2`: the P2 or siege theme. Beds and boss SFX join when generated | Story: `begin()`, the director's `run.start`, `prefetchLevel(levelIndex)`, `refreshTitleReadiness()` in title or won mode. Trials: each run start | 1 (part `.p2`: +0.5) |
 | next encounter | As above | Story: `prefetchLevel(next)`. Trials: the next stage in the `#stage` list | 4 |
@@ -127,9 +128,9 @@ Only the chosen format's packs are injected.
 - `play()`/`emit()` of an id with data but no buffer starts its decode and returns null (that call is silent).
 - Base64 strings are kept after decoding, so an evicted buffer can be decoded again.
 
-**Memory:** decoded PCM is capped at 128 MB, or 96 MB when `navigator.deviceMemory <= 4` or on iOS (iPhone/iPad/iPod UA, or a touch Mac). LRU eviction never removes a buffer a live voice plays, nor one in `boot`, `trials` or a scope wanted at priority ≤ 3. The base64 strings come on top.
+**Memory:** decoded PCM is capped at 128 MB, or 96 MB when `navigator.deviceMemory <= 4` or on iOS (iPhone/iPad/iPod UA, or a touch Mac). LRU eviction never removes a buffer a live voice plays, nor one in `boot`, `trials` or a scope wanted at priority ≤ 3 (`combat` is, once an encounter has been current). The base64 strings come on top.
 
-**Release:** `packs.release(scope)` drops the scope's base64 and its idle buffers (a playing buffer goes later, by LRU). `boot` and `trials` are never released. Callers: Story `releaseLevelArt(keep)` (every encounter not in `keep`) and `returnToTitle()` (every encounter but the selected level); Trials at each run start (every encounter but the current and next).
+**Release:** `packs.release(scope)` drops the scope's base64 and its idle buffers (a playing buffer goes later, by LRU). `boot`, `trials` and `combat` are never released. Callers: Story `releaseLevelArt(keep)` (every encounter not in `keep`) and `returnToTitle()` (every encounter but the selected level); Trials at each run start (every encounter but the current and next).
 
 **Startup never waits:** no pack loads before `load` plus idle, and a missing buffer means fall back (§4.9), never wait.
 

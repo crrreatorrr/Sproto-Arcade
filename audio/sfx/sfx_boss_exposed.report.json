@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_exposed",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -41.1,
+    "truePeak": -25.8,
+    "samplePeak": -25.8,
+    "leadingSilence": 0.056
+  },
+  "after": {
+    "duration": 0.267813,
+    "lufs": -70,
+    "truePeak": -2.8,
+    "samplePeak": -2.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_exposed.ogg",
+      "bytes": 2701
+    },
+    {
+      "file": "audio/sfx/sfx_boss_exposed.m4a",
+      "bytes": 4507
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_death_debris",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -37.4,
+    "truePeak": -15.9,
+    "samplePeak": -15.9,
+    "leadingSilence": 0.158
+  },
+  "after": {
+    "duration": 1.499833,
+    "lufs": -28.5,
+    "truePeak": -2.2,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_death_debris.ogg",
+      "bytes": 11928
+    },
+    {
+      "file": "audio/sfx/sfx_boss_death_debris.m4a",
+      "bytes": 19432
+    }
+  ]
+}

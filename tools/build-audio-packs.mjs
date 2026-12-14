@@ -38,10 +38,10 @@ const rel=f=>path.relative(root,f).split(path.sep).join('/');
 const readJson=(file,fallback)=>{try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch{return fallback;}};
 const J=v=>JSON.stringify(v);
 
-/** 'encounter:1' or 'encounter:marina' -> 'encounter:marina'; boot and trials stay; others are guessed. */
+/** 'encounter:1' or 'encounter:marina' -> 'encounter:marina'; boot, trials and combat stay; others are guessed. */
 export function normalizeScope(scope,id){
   const s=String(scope||'').trim();
-  if(s==='boot'||s==='trials')return s;
+  if(s==='boot'||s==='trials'||s==='combat')return s;
   const m=/^(?:encounter|level|boss):(.+)$/.exec(s);
   if(m){
     if(LEVEL_SLUGS[m[1]])return 'encounter:'+LEVEL_SLUGS[m[1]];

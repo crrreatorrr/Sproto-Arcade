@@ -1,0 +1,32 @@
+{
+  "id": "sfx_boss_eruption_column_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.72,
+    "lufs": -17.6,
+    "truePeak": -4.1,
+    "samplePeak": -4.1,
+    "leadingSilence": 0.006
+  },
+  "after": {
+    "duration": 0.698625,
+    "lufs": -18.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_eruption_column_01.ogg",
+      "bytes": 5850
+    },
+    {
+      "file": "audio/sfx/sfx_boss_eruption_column_01.m4a",
+      "bytes": 9656
+    }
+  ],
+  "note": "Source onset trimmed by 160 ms (a -55 dB noise floor before the swell) before processing."
+}
