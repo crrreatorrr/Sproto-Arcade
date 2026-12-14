@@ -73,7 +73,7 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 | `sfx_player_boat_splash` | pending | sfx / player | 2 |  | 80 / 4 | encounter:1 | `player.land.naval`, `player.boat.wake` |  | 0.8 | Speedboat hull slapping down on water, big splash with spray |
 | `sfx_player_ufo_engine` | pending | sfx / player | 1 | yes | 80 / 1 | boot | `player.vehicle.ufo` |  | 6 | Small flying saucer hovering, warbling sci-fi hum with a soft pulsing oscillation, constant |
 | `sfx_player_jet_engine` | pending | sfx / player | 1 | yes | 80 / 1 | encounter:7 | `player.vehicle.jet` |  | 6 | Small jet fighter cruising, steady turbine whine and air rush, constant |
-| `sfx_player_lowhealth_heartbeat` | pending | sfx / player | 1 | yes | 90 / 1 | boot | `hud.lowhealth` |  | 4 | Heavy slow heartbeat, two deep thumping beats repeating, tense, dry |
+| `sfx_player_lowhealth_heartbeat` | existing (shared pack) | sfx / player | 1 | yes | 90 / 1 | boot | `hud.lowhealth` |  | 4 | Heavy slow heartbeat, two deep thumping beats repeating, tense, dry |
 | `sfx_weapon_pickup_spawn` | pending | sfx / player | 1 |  | 80 / 4 | boot | `weapon.pickup.spawn` |  | 0.8 | Weapon crate materializing, rising digital shimmer with a soft thump |
 | `sfx_weapon_pickup_collect` | pending | sfx / player | 2 |  | 80 / 4 | boot | `weapon.pickup.collect`, `weapon.switch` |  | 0.8 | Picking up a weapon, chunky mechanical reload clack with a bright chip chime |
 | `sfx_weapon_empty` | pending | sfx / player | 1 |  | 80 / 4 | boot | `weapon.empty` |  | 0.5 | Weapon out of ammo, dry hollow click click |
@@ -108,9 +108,9 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 | `sting_relic` | pending | music / world | 1 |  | 95 / 1 | boot | `unlock.relic` |  | 2.5 | Item get jingle, short bright chiptune flourish, clear ending |
 | `sting_campaign_end` | pending | music / world | 1 |  | 95 / 1 | boot | `campaign.won` |  | 6 | Grand final victory fanfare, full chiptune band with brass-like synth leads, drum roll and cymbal swell, big clear ending |
 | `sting_opening` | pending | music / world | 1 |  | 95 / 1 | boot | `story.opening` |  | 4 | Ominous arcade cabinet power-on, deep electrical hum, coin drop clink and an eerie detuned synth chord swell, clear ending |
-| `sfx_phase_riser` | pending | sfx / boss | 1 |  | 95 / 1 | boot | `phase.shift.start` | `STAGE_BLAST (155+23L:37+12L, muted)` | 5 | Long rising tension riser, building noise sweep with accelerating pulses and a climbing pitch, ends abruptly at its peak |
-| `sfx_phase_hit` | pending | sfx / boss | 1 |  | 95 / 1 | boot | `phase.two.start` |  | 2 | Huge impact hit, deep boom with metallic crash and a short reverb tail |
-| `sfx_boss_intro_impact` | pending | sfx / boss | 1 |  | 95 / 1 | boot | `boss.intro.impact` |  | 2 | Deep cinematic impact boom with a long metallic resonance |
+| `sfx_phase_riser` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | boot | `phase.shift.start` | `STAGE_BLAST (155+23L:37+12L, muted)` | 5 | Long rising tension riser, building noise sweep with accelerating pulses and a climbing pitch, ends abruptly at its peak |
+| `sfx_phase_hit` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | boot | `phase.two.start` |  | 2 | Huge impact hit, deep boom with metallic crash and a short reverb tail |
+| `sfx_boss_intro_impact` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | boot | `boss.intro.impact` |  | 2 | Deep cinematic impact boom with a long metallic resonance |
 | `sfx_barrage_warning` | pending | sfx / world | 1 |  | 95 / 1 | boot | `hud.barrage.warning`, `barrage.start` |  | 1.5 | Missile alarm klaxon, two-tone warning blare repeated twice |
 | `sfx_barrage_clear` | pending | ui / ui | 1 |  | 60 / 1 | boot | `hud.barrage.end`, `barrage.end` |  | 1 | All clear chime, two descending relief tones, soft |
 

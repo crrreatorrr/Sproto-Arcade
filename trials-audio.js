@@ -31,11 +31,21 @@ function off(){return api.enabled===false||root.ArcadeAudioHooks?.enabled===fals
 function levelId(w){return Number.parseInt(w?.stage?.id,10)||0;}
 function slug(w){return SLUGS[levelId(w)]||'unknown';}
 function note(kind,name,tick,payload){api.traced++;const t=api.trace;t.push(payload===undefined?{tick,kind,name}:{tick,kind,name,payload});if(t.length>TRACE_MAX)t.splice(0,t.length-TRACE_MAX);}
+// There is something to hear only with a running engine context and an unmuted master; otherwise
+// the hooks still trace and still drive the director (music state), but skip the SFX lookups.
+function quiet(){
+ const S=root.ArcadeSound;
+ if(!S||typeof S.emit!=='function'||S.state!=='running')return true;
+ const a=root.ArcadeAudio;
+ return Boolean(a&&(a.muted||!(a.volume>0)));
+}
 // SFX: try each name in order; stop at the first that plays (emit returns a voice).
 function sfx(names,opts,tick){
- const list=Array.isArray(names)?names:[names];
- note('sfx',list[0],tick);
- const S=root.ArcadeSound;if(!S||typeof S.emit!=='function')return null;
+ const list=Array.isArray(names)?names:null;
+ note('sfx',list?list[0]:names,tick);
+ if(quiet())return null;
+ const S=root.ArcadeSound;
+ if(!list){try{return S.emit(names,opts)||null;}catch(e){logOnce(e);return null;}}
  for(const name of list){let voice=null;try{voice=S.emit(name,opts);}catch(e){logOnce(e);}if(voice)return voice;}
  return null;
 }
@@ -47,39 +57,58 @@ function packs(){return root.ArcadeSound?.packs||null;}
 const sheets=()=>root.ArcadeBossSheets;
 const at=(w,x,extra)=>({x,viewLeft:w.camera?.x||0,viewWidth:1280,...extra});
 function bossX(w){try{const box=sheets()?.machineBox?.(w);if(box&&Number.isFinite(box.x))return box.x+(box.w||0)/2;}catch{}const t=w.targets?.[0];return t?t.x+(t.w||0)/2:(w.camera?.x||0)+1000;}
-function vehicle(w){const ph=w.phase||{};return ph.naval?'boat':w.stage?.number===7?'jet':['flight','orbit'].includes(ph.mode)?'ufo':levelId(w)===12?'codebreak':'foot';}
+const isFlying=ph=>Boolean(ph)&&(ph.mode==='flight'||ph.mode==='orbit');
+function vehicle(w){const ph=w.phase;return ph?.naval?'boat':w.stage?.number===7?'jet':isFlying(ph)?'ufo':levelId(w)===12?'codebreak':'foot';}
 
-// ---------- Per-step snapshot (one per world, plain values only) ----------
+// ---------- Long sounds this file started ----------
+// The transform foley follows the phase-change clip: a pause stops it, a resume restarts it at the
+// clip's position, and a retry, the main menu or the end of the run stops it for good.
+const held={transform:null,meta:null};
+function stopHeld(fade=.08,keepMeta=false){
+ const v=held.transform;held.transform=null;if(!keepMeta)held.meta=null;
+ if(v&&typeof v.stop==='function')try{v.stop(fade);}catch(e){logOnce(e);}
+}
+
+// ---------- Per-step snapshot (one per world; records are reused, so a quiet step allocates nothing) ----------
 const snapshots=new WeakMap();
-function playerSnap(p){return{grounded:!!p.grounded,vy:+p.vy||0,airJump:!!p.airJump,dash:p.dash|0,shield:p.shield|0,shieldWait:p.shieldWait|0,dashWait:p.dashWait|0,hp:p.hp|0};}
-function shotSnap(w){const m=new Map();for(const s of w.shots||[])if(!s.removed)m.set(s.id,{type:s.type,bounces:s.bounces,id:String(s.id)});return m;}
-function ppSnap(pp){const m=new Map();for(const k of pp?.pickups||[])m.set(k.id,{kind:k.kind,expiresAt:k.expiresAt,x:k.x+(k.w||0)/2});return m;}
-function slotSnap(w){try{return w.weapons?.snapshot?.()||null;}catch{return null;}}
-function decoySnap(w){const d=w.weapons?.decoy;return d?{until:d.until}:null;}
+function copyPlayer(r,p){r.grounded=!!p.grounded;r.vy=+p.vy||0;r.airJump=!!p.airJump;r.dash=p.dash|0;r.shield=p.shield|0;r.shieldWait=p.shieldWait|0;r.dashWait=p.dashWait|0;r.hp=p.hp|0;return r;}
+function resetPp(s,w){
+ const pp=w.phasePowerups||null;
+ s.pp=pp;s.ppItems.clear();s.ppNow=w.phaseElapsed;s.ppShield=!!(pp&&pp.shieldUntil>w.phaseElapsed);s.ppAbsorbed=pp?.absorbedAt??null;
+ if(pp)for(const k of pp.pickups||[])s.ppItems.set(k.id,{kind:k.kind,expiresAt:k.expiresAt,x:k.x+(k.w||0)/2,seen:0});
+}
 function seedPhase(s,w){
  const p=w.player||{};
- s.phaseIndex=w.phaseIndex;s.p=playerSnap(p);s.shots=shotSnap(w);
- s.effects=new WeakSet(w.effects||[]);s.pickups=new Set((w.pickups||[]).map(k=>k.id));
- s.slot=slotSnap(w);s.decoy=decoySnap(w);
- s.pp=w.phasePowerups||null;s.ppItems=ppSnap(s.pp);s.ppNow=w.phaseElapsed;s.ppShield=!!(s.pp&&s.pp.shieldUntil>w.phaseElapsed);s.ppAbsorbed=s.pp?.absorbedAt??null;
+ s.phaseIndex=w.phaseIndex;copyPlayer(s.p,p);
+ s.shots.clear();for(const shot of w.shots||[])if(!shot.removed)s.shots.set(shot.id,{type:shot.type,bounces:shot.bounces,id:String(shot.id),seen:0});
+ s.effects=new WeakSet(w.effects||[]);
+ s.pickups.clear();for(const k of w.pickups||[])s.pickups.set(k.id,0);
+ const slot=w.weapons?.slot;s.hasSlot=!!slot;s.weapon=slot?slot.weapon:null;
+ s.decoyUntil=w.weapons?.decoy?w.weapons.decoy.until:null;
+ resetPp(s,w);
  s.barrage=!!w.densityBarrage;s.density=new WeakSet();s.launched=new WeakSet();
  for(const h of w.hazards||[]){if(h.density)s.density.add(h);else if(h.age>=(h.windup||0))s.launched.add(h);}
- s.pose=null;s.lastFire={};s.lastLand=-99;s.lastAuto=-99;
+ s.pose.set=false;s.lastFire[1]=s.lastFire[2]=s.lastFire[3]=-99;s.lastLand=-99;s.lastAuto=-99;
 }
-function seed(w){const s={world:w,attempt:w.attempt,tick:w.tick,state:w.state,events:w.events,eventCount:w.events?.length|0,low:false};seedPhase(s,w);return s;}
+function seed(w){
+ const s={world:w,attempt:w.attempt,tick:w.tick,state:w.state,events:w.events,eventCount:w.events?.length|0,low:false,stamp:0,
+  p:{},shots:new Map(),pickups:new Map(),ppItems:new Map(),pose:{set:false,row:0,column:0,animation:null,frame:0,release:null},lastFire:{1:-99,2:-99,3:-99}};
+ seedPhase(s,w);return s;
+}
 
+let pickupShieldEvent=false;
 function observe(w){
  if(!w||typeof w!=='object'||!w.stage||!w.player)return;
  let s=snapshots.get(w);
  if(!s||s.attempt!==w.attempt||w.tick<s.tick){snapshots.set(w,seed(w));return;}
  if(w.tick===s.tick&&w.events===s.events&&(w.events?.length|0)===s.eventCount)return;
  const tick=w.tick,n=levelId(w),name=slug(w),before=s.p;
- const flags={pickupShield:false};
+ pickupShieldEvent=false;
  // 1. World events, deduped on array identity (the same array survives transition/lost/clear);
  // entries appended to an array already seen (advancePhase/lose/clear outside a step) are new.
  const list=w.events||[],from=list===s.events?s.eventCount:0;
  s.events=list;s.eventCount=list.length;
- for(let i=from;i<list.length;i++)handleEvent(w,s,list[i],flags,name,n,tick);
+ for(let i=from;i<list.length;i++)handleEvent(w,s,list[i],name,n,tick);
  // 2. Phase entry (transition finished, P2 starts with a new player and empty arrays).
  if(w.phaseIndex!==s.phaseIndex&&w.state==='playing'){
   director('phase.two.start',{levelId:n,phase:w.phaseIndex+1},tick);
@@ -93,73 +122,77 @@ function observe(w){
   return;
  }
  if(!wasPlaying){seedPhase(s,w);return;}
- const p=w.player,ph=w.phase||{},flying=['flight','orbit'].includes(ph.mode),naval=!!ph.naval,veh=vehicle(w);
+ const stamp=++s.stamp;
+ const p=w.player,ph=w.phase,flying=isFlying(ph),naval=!!ph?.naval;
  // 3. Player.
  if(!flying){
   if(p.vy<=-11&&p.vy<before.vy-4&&!p.dash){
    const air=before.airJump&&!p.airJump;
-   sfx(air?'player.jump.air':'player.jump',at(w,p.x,{vehicle:veh}),tick);
+   sfx(air?'player.jump.air':'player.jump',at(w,p.x,{vehicle:vehicle(w)}),tick);
   }
   if(p.grounded&&!before.grounded&&before.vy>1.2&&tick-s.lastLand>=8){
-   s.lastLand=tick;sfx(naval?['player.land.naval','player.land']:'player.land',at(w,p.x,{heavy:before.vy>=12,vehicle:veh}),tick);
+   s.lastLand=tick;sfx(naval?['player.land.naval','player.land']:'player.land',at(w,p.x,{heavy:before.vy>=12,vehicle:vehicle(w)}),tick);
   }
  }
- if(p.dash>before.dash)sfx(naval||flying?['player.dash.vehicle','player.dash']:'player.dash',at(w,p.x,{vehicle:veh}),tick);
+ if(p.dash>before.dash)sfx(naval||flying?['player.dash.vehicle','player.dash']:'player.dash',at(w,p.x,{vehicle:vehicle(w)}),tick);
  if(p.shield>before.shield)sfx('player.shield.up',at(w,p.x),tick);
  if(before.shieldWait>0&&!p.shieldWait)sfx('player.shield.ready',at(w,p.x),tick);
  if(before.dashWait>0&&!p.dashWait)sfx('player.dash.ready',at(w,p.x),tick);
  // 4. Player shots, mine bounces, blasts, decoys and splashes.
- const shots=shotSnap(w),gone=[];let torpedo=false;
- for(const [id,cur] of shots){
-  const old=s.shots.get(id);
+ let torpedo=false,mineGone=false;
+ for(const shot of w.shots||[]){
+  if(shot.removed)continue;
+  const old=s.shots.get(shot.id);
   if(!old){
-   if(/^auto-/.test(id)){if(tick-s.lastAuto>=9){s.lastAuto=tick;sfx(flying&&!naval?['player.fire.flight','player.fire']:n===12?['player.fire.codebreak','player.fire']:'player.fire',at(w,p.x,{vehicle:veh}),tick);}}
-   else if(/^beam-/.test(id))sfx(veh==='jet'?'player.missile.fire':['player.redlaser.fire','player.beam.fire'],at(w,p.x,{vehicle:veh}),tick);
-   else if(/^ball-/.test(id))sfx(['player.heavy.fire','player.ball.fire'],at(w,p.x,{vehicle:veh}),tick);
-   else if(/^torpedo-/.test(id)){if(!torpedo){torpedo=true;sfx('player.torpedo.fire',at(w,p.x,{vehicle:veh}),tick);}}
-   else if(/^water-mine-/.test(id))sfx('player.watermine.fire',at(w,p.x,{vehicle:veh}),tick);
+   const id=String(shot.id);
+   s.shots.set(shot.id,{type:shot.type,bounces:shot.bounces,id,seen:stamp});
+   if(/^auto-/.test(id)){if(tick-s.lastAuto>=9){s.lastAuto=tick;sfx(flying&&!naval?['player.fire.flight','player.fire']:n===12?['player.fire.codebreak','player.fire']:'player.fire',at(w,p.x,{vehicle:vehicle(w)}),tick);}}
+   else if(/^beam-/.test(id))sfx(vehicle(w)==='jet'?'player.missile.fire':['player.redlaser.fire','player.beam.fire'],at(w,p.x,{vehicle:vehicle(w)}),tick);
+   else if(/^ball-/.test(id))sfx(['player.heavy.fire','player.ball.fire'],at(w,p.x,{vehicle:vehicle(w)}),tick);
+   else if(/^torpedo-/.test(id)){if(!torpedo){torpedo=true;sfx('player.torpedo.fire',at(w,p.x,{vehicle:vehicle(w)}),tick);}}
+   else if(/^water-mine-/.test(id))sfx('player.watermine.fire',at(w,p.x,{vehicle:vehicle(w)}),tick);
    else if(/^prism-/.test(id))sfx('weapon.prism-rail.fire',at(w,p.x),tick);
    else if(/^mine-/.test(id))sfx('weapon.ricochet-mine.fire',at(w,p.x),tick);
-  }else if(cur.type==='mine'&&Number.isFinite(old.bounces)&&cur.bounces<old.bounces){
-   sfx(/^mine-/.test(id)?'weapon.ricochet-mine.bounce':'player.projectile.bounce',at(w,p.x),tick);
+   continue;
   }
+  if(shot.type==='mine'&&Number.isFinite(old.bounces)&&shot.bounces<old.bounces)
+   sfx(/^mine-/.test(old.id)?'weapon.ricochet-mine.bounce':'player.projectile.bounce',at(w,p.x),tick);
+  old.type=shot.type;old.bounces=shot.bounces;old.seen=stamp;
  }
- for(const [id,old] of s.shots)if(!shots.has(id))gone.push(old);
- s.shots=shots;
+ for(const [id,old] of s.shots)if(old.seen!==stamp){s.shots.delete(id);if(old.type==='mine'&&/^mine-/.test(old.id))mineGone=true;}
  for(const e of w.effects||[]){
   if(s.effects.has(e))continue;s.effects.add(e);
-  if(e.type==='blast'){
-   const mine=gone.some(o=>o.type==='mine'&&/^mine-/.test(o.id));
-   sfx(mine?'weapon.ricochet-mine.blast':'player.bomb.explode',at(w,e.x,{radius:e.radius}),tick);
-  }else if(e.type==='decoy')sfx('weapon.echo-decoy.deploy',at(w,e.x),tick);
+  if(e.type==='blast')sfx(mineGone?'weapon.ricochet-mine.blast':'player.bomb.explode',at(w,e.x,{radius:e.radius}),tick);
+  else if(e.type==='decoy')sfx('weapon.echo-decoy.deploy',at(w,e.x),tick);
   else if(e.type==='navalSplash')sfx('projectile.impact.water',at(w,e.x),tick);
  }
- // 5. Weapon pickups, slot changes and the decoy lure.
- const slot=slotSnap(w),ids=new Set((w.pickups||[]).map(k=>k.id));
- for(const k of w.pickups||[])if(!s.pickups.has(k.id))sfx('weapon.pickup.spawn',at(w,k.x,{weapon:k.weapon}),tick);
- let collected=false;for(const id of s.pickups)if(!ids.has(id))collected=true;
- const switched=!!(s.slot&&slot&&s.slot.weapon!==slot.weapon);
- if(collected)sfx(switched?'weapon.switch':'weapon.pickup.collect',at(w,p.x,{weapon:slot?.weapon}),tick);
- else if(switched)sfx('weapon.switch',at(w,p.x,{weapon:slot.weapon}),tick);
- if(s.slot&&!slot)sfx('weapon.empty',at(w,p.x),tick);
- s.pickups=ids;s.slot=slot;
- const decoy=decoySnap(w);
- if(s.decoy&&!decoy&&tick<s.decoy.until)sfx('weapon.echo-decoy.lure',at(w,p.x),tick);
- s.decoy=decoy;
+ // 5. Weapon pickups, slot changes and the decoy lure (the slot read directly: no snapshot copy).
+ for(const k of w.pickups||[]){if(!s.pickups.has(k.id))sfx('weapon.pickup.spawn',at(w,k.x,{weapon:k.weapon}),tick);s.pickups.set(k.id,stamp);}
+ let collected=false;for(const [id,seen] of s.pickups)if(seen!==stamp){s.pickups.delete(id);collected=true;}
+ const slot=w.weapons?.slot,weapon=slot?slot.weapon:null;
+ const switched=s.hasSlot&&!!slot&&s.weapon!==weapon;
+ if(collected)sfx(switched?'weapon.switch':'weapon.pickup.collect',at(w,p.x,{weapon:weapon??undefined}),tick);
+ else if(switched)sfx('weapon.switch',at(w,p.x,{weapon}),tick);
+ if(s.hasSlot&&!slot)sfx('weapon.empty',at(w,p.x),tick);
+ s.hasSlot=!!slot;s.weapon=weapon;
+ const decoy=w.weapons?.decoy,decoyUntil=decoy?decoy.until:null;
+ if(s.decoyUntil!==null&&!decoy&&tick<s.decoyUntil)sfx('weapon.echo-decoy.lure',at(w,p.x),tick);
+ s.decoyUntil=decoyUntil;
  // 6. Phase heart/shield pickups (collect comes from the phasePickup event).
  const pp=w.phasePowerups||null;
- if(pp!==s.pp){s.pp=pp;s.ppItems=ppSnap(pp);s.ppNow=w.phaseElapsed;s.ppShield=!!(pp&&pp.shieldUntil>w.phaseElapsed);s.ppAbsorbed=pp?.absorbedAt??null;}
+ if(pp!==s.pp)resetPp(s,w);
  else if(pp){
-  const now=w.phaseElapsed,items=ppSnap(pp);
-  for(const [id,k] of items){
-   const kind=k.kind==='life'?'heart':'shield',old=s.ppItems.get(id);
-   if(!old)sfx('pickup.'+kind+'.spawn',at(w,k.x),tick);
-   else if(old.expiresAt-s.ppNow>60&&k.expiresAt-now<=60)sfx('pickup.'+kind+'.expire_warning',at(w,k.x),tick);
+  const now=w.phaseElapsed;
+  for(const k of pp.pickups||[]){
+   const old=s.ppItems.get(k.id),kind=k.kind==='life'?'heart':'shield';
+   if(!old){s.ppItems.set(k.id,{kind:k.kind,expiresAt:k.expiresAt,x:k.x+(k.w||0)/2,seen:stamp});sfx('pickup.'+kind+'.spawn',at(w,k.x+(k.w||0)/2),tick);continue;}
+   if(old.expiresAt-s.ppNow>60&&k.expiresAt-now<=60)sfx('pickup.'+kind+'.expire_warning',at(w,old.x),tick);
+   old.expiresAt=k.expiresAt;old.x=k.x+(k.w||0)/2;old.seen=stamp;
   }
-  for(const [id,k] of s.ppItems)if(!items.has(id)&&now>=k.expiresAt)sfx('pickup.'+(k.kind==='life'?'heart':'shield')+'.expire',at(w,k.x),tick);
-  s.ppItems=items;s.ppNow=now;
+  for(const [id,k] of s.ppItems)if(k.seen!==stamp){s.ppItems.delete(id);if(now>=k.expiresAt)sfx('pickup.'+(k.kind==='life'?'heart':'shield')+'.expire',at(w,k.x),tick);}
+  s.ppNow=now;
   const shield=pp.shieldUntil>now,absorbed=pp.absorbedAt??null;
-  if(absorbed!==s.ppAbsorbed&&absorbed!==null&&!flags.pickupShield)sfx('pickup.shield.absorb',at(w,p.x),tick);
+  if(absorbed!==s.ppAbsorbed&&absorbed!==null&&!pickupShieldEvent)sfx('pickup.shield.absorb',at(w,p.x),tick);
   else if(s.ppShield&&!shield&&absorbed===s.ppAbsorbed)sfx(['pickup.shield.end','pickup.shield.timeout'],at(w,p.x),tick);
   s.ppShield=shield;s.ppAbsorbed=absorbed;
  }
@@ -171,9 +204,7 @@ function observe(w){
   director('barrage',{on:barrage},tick);
  }
  let wave=null;
- for(const h of w.hazards||[]){
-  if(h.density){if(!s.density.has(h)){s.density.add(h);if(!h.removed)wave??=h;}continue;}
- }
+ for(const h of w.hazards||[])if(h.density&&!s.density.has(h)){s.density.add(h);if(!h.removed)wave??=h;}
  if(wave)sfx(['boss.'+name+'.barrage.wave','boss.'+name+'.barrage.fire'],at(w,wave.x+(wave.w||0)/2),tick);
  // 8. Per-projectile launch (the same window projectileHitsTrial records), own WeakSet.
  const B=sheets();
@@ -200,16 +231,16 @@ function observe(w){
  // 10. Low health (hp 1 of 5).
  const low=p.hp>0&&p.hp<=1;
  if(low!==s.low){s.low=low;director('lowhealth',{on:low},tick);}
- s.p=playerSnap(p);
+ copyPlayer(s.p,p);
 }
-function handleEvent(w,s,e,flags,name,n,tick){
+function handleEvent(w,s,e,name,n,tick){
  const p=w.player||{},type=e&&e.type;
  if(type==='hit')sfx('player.hit',at(w,p.x,{source:e.source,rule:e.rule}),tick);
  else if(type==='counter'){
   const rule=e.rule==='dash'||e.rule==='shield'?e.rule:'ordinary';
   sfx(rule==='ordinary'?((p.dash>0||s.p.dash>0)?'player.dash.evade':'player.shield.block'):'player.counter.'+rule,at(w,p.x,{source:e.source}),tick);
  }
- else if(type==='pickupShield'){flags.pickupShield=true;sfx('pickup.shield.absorb',at(w,p.x),tick);}
+ else if(type==='pickupShield'){pickupShieldEvent=true;sfx('pickup.shield.absorb',at(w,p.x),tick);}
  else if(type==='phasePickup')sfx('pickup.'+(e.kind==='life'?'heart':'shield')+'.collect',at(w,p.x),tick);
  else if(type==='targetHit'||type==='targetDefeat'||type==='targetDeflect'){
   const t=(w.targets||[]).find(v=>v.id===e.target),x=t?t.x+(t.w||0)/2:bossX(w),prism=/^prism-/.test(String(e.source||''));
@@ -220,39 +251,44 @@ function handleEvent(w,s,e,flags,name,n,tick){
  else if(type==='reflection'||type==='coverReturn')sfx('boss.lastlight.'+type,at(w,Number.isFinite(e.x)?e.x:bossX(w)),tick);
  else if(type==='phase'){
   director('phase.shift.start',{levelId:n,slug:name},tick);
-  sfx(['boss.'+name+'.transform.start','boss.'+name+'.transform'],at(w,bossX(w)),tick);
+  stopHeld(.05);
+  const names=['boss.'+name+'.transform.start','boss.'+name+'.transform'],x=bossX(w);
+  held.meta={names,x,world:w};
+  held.transform=sfx(names,at(w,x),tick);
  }
  else if(type==='loss'){
+  stopHeld(.12);
   sfx(e.source==='fall'?['player.fall','player.death']:['player.death','player.knockout'],at(w,p.x),tick);
   screen('lost','Try the next opening',tick);
  }
  else if(type==='clear'){
+  stopHeld(.12);
   director('boss.defeat',{slug:name,levelId:n},tick);
-  sfx(['boss.'+name+'.death','boss.death.explode'],at(w,bossX(w),{delay:.2}),tick);
+  sfx(['boss.'+name+'.death','boss.death.explode'],at(w,bossX(w),{delay:.23}),tick); // just after the 230 ms final-blow window (music-director.js)
  }
 }
 function poseSync(w,s,n,name,tick){
  const B=sheets();if(!B?.attackPose)return;
  let pose;try{pose=B.attackPose(w);}catch(e){logOnce(e);return;}
  if(!pose)return;
- const prev=s.pose,phase=w.phaseIndex+1;
- s.pose={row:pose.row,column:pose.column,animation:pose.animation,frame:pose.frame,release:pose.release,tick};
- const opts=()=>at(w,bossX(w));
+ // The previous pose, read before its reused record is overwritten.
+ const prev=s.pose,had=prev.set,pRow=prev.row,pColumn=prev.column,pAnim=prev.animation,pFrame=prev.frame,pRelease=prev.release,phase=w.phaseIndex+1;
+ prev.set=true;prev.row=pose.row;prev.column=pose.column;prev.animation=pose.animation;prev.frame=pose.frame;prev.release=pose.release;
  if(n===14){
   const a=pose.animation,f=pose.frame;
   if(!a||a==='idle'||a==='walk'||!Number.isFinite(f))return;
-  if(f<8&&(!prev||prev.animation!==a||prev.frame>=8))sfx('boss.sprotel.p'+phase+'.'+a+'.windup',opts(),tick);
-  if(f>=8&&f<=11&&(!prev||prev.animation!==a||prev.frame<8))sfx('boss.sprotel.p'+phase+'.'+a+'.fire',opts(),tick);
+  if(f<8&&(!had||pAnim!==a||pFrame>=8))sfx('boss.sprotel.p'+phase+'.'+a+'.windup',at(w,bossX(w)),tick);
+  if(f>=8&&f<=11&&(!had||pAnim!==a||pFrame<8))sfx('boss.sprotel.p'+phase+'.'+a+'.fire',at(w,bossX(w)),tick);
   return;
  }
  const row=pose.row,col=pose.column;
  if(!(row>=1&&row<=3))return;
  const label=ROWS[row-1];
- if(col===0&&!(prev&&prev.row===row&&prev.column===0))sfx('boss.'+name+'.p'+phase+'.'+label+'.windup',opts(),tick);
+ if(col===0&&!(had&&pRow===row&&pColumn===0))sfx('boss.'+name+'.p'+phase+'.'+label+'.windup',at(w,bossX(w)),tick);
  if(col===2){
-  const released=!!(pose.release&&pose.release!==prev?.release);
-  const edge=!prev||prev.column!==2||prev.row!==row||released;
-  if(edge&&(released||tick-(s.lastFire[row]??-99)>=3)){s.lastFire[row]=tick;sfx('boss.'+name+'.p'+phase+'.'+label+'.fire',opts(),tick);}
+  const released=!!(pose.release&&pose.release!==pRelease);
+  const edge=!had||pColumn!==2||pRow!==row||released;
+  if(edge&&(released||tick-(s.lastFire[row]??-99)>=3)){s.lastFire[row]=tick;sfx('boss.'+name+'.p'+phase+'.'+label+'.fire',at(w,bossX(w)),tick);}
  }
 }
 
@@ -260,15 +296,16 @@ function poseSync(w,s,n,name,tick){
 let lastScreen=null;
 function screen(mode,label,tick){
  if(mode===lastScreen)return;lastScreen=mode;
- if(mode==='menu')director('menu',undefined,tick);else director('screen',{mode,label},tick);
+ if(mode==='menu'){stopHeld(.12);director('menu',undefined,tick);}else director('screen',{mode,label},tick);
 }
-const frame={world:undefined,attempt:null,paused:false,transitionNoted:null};
+const frame={world:undefined,attempt:null,paused:false,transitionNoted:null,shiftTotal:0,shiftRemaining:0};
 function nextLevelId(w){
  try{const sel=document.getElementById('stage');const opts=sel?[...sel.options].map(o=>o.value):[];const i=opts.indexOf(w.stage.id);return i>=0&&opts[i+1]?Number.parseInt(opts[i+1],10)||0:0;}catch{return 0;}
 }
 function runStart(w,retry){
  const n=levelId(w),next=nextLevelId(w);
  lastScreen='run';
+ stopHeld(.08);
  director('run.start',{mode:'trials',levelId:n,phase:(w.phaseIndex|0)+1,retry:!!retry},w.tick);
  const P=packs();if(!P)return;
  try{
@@ -288,6 +325,16 @@ function syncWorld(){
  }else if(w&&w.attempt!==frame.attempt){frame.attempt=w.attempt;frame.transitionNoted=null;runStart(w,true);}
  return w;
 }
+// Pause: the director applies the engine's pause duck (music and ambience); this file stops the
+// transform foley it started and, on resume mid-transform, restarts it at the clip's position.
+function pauseChanged(w,paused){
+ director('pause',{on:paused},w.tick);
+ if(paused){stopHeld(.08,true);return;}
+ const m=held.meta;
+ if(!m||m.world!==w||w.state!=='transition'||!(frame.shiftRemaining>.3))return;
+ const offset=frame.shiftTotal-frame.shiftRemaining;
+ if(offset>0)held.transform=sfx(m.names,at(w,m.x,{offset}),w.tick);
+}
 function poll(){
  if(off())return;
  const app=root.ArcadeApp;if(!app)return;
@@ -295,14 +342,15 @@ function poll(){
  // Steps that ran without the projectileHitsTrial hook (it is absent or was replaced) are caught up here.
  if(w)observe(w);
  const paused=!!app.paused;
- if(paused!==frame.paused){frame.paused=paused;if(w)director('pause',{on:paused},w.tick);}
  if(w&&w.state==='transition'){
   const pos=app.transition;
   const clip=pos!==null&&pos!==undefined&&Number.isFinite(pos);
   const remaining=Math.max(0,clip?(299-pos)/60:(90-(w.transitionTick|0))/60);
+  frame.shiftTotal=clip?5:1.5;frame.shiftRemaining=remaining;
   if(frame.transitionNoted===null){frame.transitionNoted=w.tick;note('director','phase.shift.progress',w.tick);}
-  director('phase.shift.progress',{remaining,total:clip?5:1.5,running:!paused},w.tick);
- }else frame.transitionNoted=null;
+  director('phase.shift.progress',{remaining,total:frame.shiftTotal,running:!paused},w.tick);
+ }else{frame.transitionNoted=null;if(held.meta&&w?.state!=='transition'&&!paused)held.meta=null;}
+ if(paused!==frame.paused){frame.paused=paused;if(w)pauseChanged(w,paused);}
 }
 function readCurtain(){
  const curtain=document.getElementById('curtain');if(!curtain)return;

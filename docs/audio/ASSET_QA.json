@@ -1,8 +1,8 @@
 {
  "status": "passed",
  "kind": "audio-asset-qa",
- "checked": 100,
- "passed": 98,
+ "checked": 108,
+ "passed": 106,
  "warnings": 2,
  "failed": 0,
  "tool": "process-audio.mjs --check",
@@ -684,6 +684,142 @@
     "lufs": -17.3,
     "truePeak": -4.2,
     "samplePeak": -4.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_player_lowhealth_heartbeat.ogg",
+   "id": "sfx_player_lowhealth_heartbeat",
+   "kind": "sfx",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 6.0465,
+    "lufs": -24.9,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0.009,
+    "seamJumpDb": 2.72
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_player_lowhealth_heartbeat.m4a",
+   "id": "sfx_player_lowhealth_heartbeat",
+   "kind": "sfx",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+289920 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 6.04,
+    "lufs": -24.9,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0.009,
+    "seamJumpDb": 3.26
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_phase_riser.ogg",
+   "id": "sfx_phase_riser",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "leading silence 0.262s (over 5 ms); scheduled by hitAt 3.98 s, so the onset does not need to be on the frame"
+   ],
+   "measured": {
+    "duration": 4.006542,
+    "lufs": -18.2,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0.262
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_phase_riser.m4a",
+   "id": "sfx_phase_riser",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "leading silence 0.262s (over 5 ms); scheduled by hitAt 3.98 s, so the onset does not need to be on the frame"
+   ],
+   "measured": {
+    "duration": 4,
+    "lufs": -18.2,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0.262
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_phase_hit.ogg",
+   "id": "sfx_phase_hit",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.473063,
+    "lufs": -15.9,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_phase_hit.m4a",
+   "id": "sfx_phase_hit",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.466,
+    "lufs": -15.9,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_intro_impact.ogg",
+   "id": "sfx_boss_intro_impact",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.637125,
+    "lufs": -13.7,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_intro_impact.m4a",
+   "id": "sfx_boss_intro_impact",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.63,
+    "lufs": -13.7,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
     "leadingSilence": 0
    }
   },

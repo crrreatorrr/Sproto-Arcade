@@ -986,7 +986,7 @@
       },
       "takes": 1,
       "est_credits": 7,
-      "status": "pending",
+      "status": "shared-pack",
       "node_id": null
     },
     {
@@ -1494,7 +1494,7 @@
       },
       "takes": 1,
       "est_credits": 9,
-      "status": "pending",
+      "status": "shared-pack",
       "node_id": null
     },
     {
@@ -1510,7 +1510,7 @@
       },
       "takes": 1,
       "est_credits": 4,
-      "status": "pending",
+      "status": "shared-pack",
       "node_id": null
     },
     {
@@ -1526,7 +1526,7 @@
       },
       "takes": 1,
       "est_credits": 4,
-      "status": "pending",
+      "status": "shared-pack",
       "node_id": null
     },
     {

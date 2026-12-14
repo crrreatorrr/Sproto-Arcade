@@ -733,7 +733,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "xXhaGLUCRJu4X7fFhvKw",
         "prompt": "Connection lost sound, descending detuned chip notes with a static crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -765,7 +765,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "0LN9ULHuopDXW91omGQq",
         "prompt": "Character select, punchy chip blip with a little springy pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -797,7 +797,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "MZCHOc614cG56UWm3Wol",
         "prompt": "Very soft arcade marquee tick, faint electronic click, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -834,7 +834,7 @@
       "status": "pending",
       "legacyKey": "500:250",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "87TLKmwE4qhGdyUktpqX",
         "prompt": "Small blaster spark shot, quick bright zap with a tiny crackle, very short, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -871,7 +871,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "Hlg8a81e2p6FYHKuAgdM",
         "prompt": "Small green laser pew, clean sci-fi zap, very short and light, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -922,7 +922,7 @@
       "status": "pending",
       "legacyKey": "590:860",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "veRQlHAvKpeQeR8vbIz0",
         "prompt": "Small homing missile launch, quick ignition pop and hissing whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -956,7 +956,7 @@
       "status": "pending",
       "legacyKey": "215:560",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "qhTNCY4xygSAji370QU6",
         "prompt": "Red arm laser cannon deploying and firing, servo click then thick buzzing laser blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -989,7 +989,7 @@
       "status": "pending",
       "legacyKey": "215:560 (isNaval)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "HFargTlhyaBJpf49ZmvG",
         "prompt": "Speedboat torpedo tubes firing three torpedoes, pneumatic thunks and bubbly water whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1022,7 +1022,7 @@
       "status": "pending",
       "legacyKey": "260:430",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "TApzNKxdAtbvNYMHfNUs",
         "prompt": "Small bomb lobbed, quick throwing whoosh with a light metallic rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1056,7 +1056,7 @@
       "status": "pending",
       "legacyKey": "260:630",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "2CgANRnqfAzN398btnfG",
         "prompt": "Bouncy ball launcher, rubbery pop and springy boing whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1089,7 +1089,7 @@
       "status": "pending",
       "legacyKey": "260:630 (isNaval)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "UR3c0oNsWhUItuaI1vgo",
         "prompt": "Water mine dropped off a boat, heavy plop with bubbly splash, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1127,7 +1127,7 @@
       "status": "pending",
       "legacyKey": "170:72",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "8lKamEA8xIMNKjLtFckH",
         "prompt": "Small bomb explosion, punchy crunchy boom with debris crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1161,7 +1161,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "QsZGRgnhnTPOykCJIDDq",
         "prompt": "Rubber ball bouncing on a hard floor, single springy boing thud, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1196,7 +1196,7 @@
       "status": "pending",
       "legacyKey": "195:400",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "kT1LkAWuNt0aGoSklEPA",
         "prompt": "Small character jump, springy rising boing whoosh, quick and light, close-mic, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1228,7 +1228,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "wjugIUoK7slOWy3JYFDf",
         "prompt": "Mid-air double jump, airy puff with a bright rising chirp, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1264,7 +1264,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "wkRCT09FTd5rTrF03sAD",
         "prompt": "Small character landing on a hard floor, soft thud with a light scuff, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1300,7 +1300,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "83oVUgLOB7qlE1JGdw3J",
         "prompt": "Single light footstep on a hard floor, soft rubber sole tap, very short, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1332,7 +1332,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "YcIwmShdueogH5LjAT1p",
         "prompt": "Quick crouch, soft cloth rustle and small thump, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1367,7 +1367,7 @@
       "status": "pending",
       "legacyKey": "470:155",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "BWwIS02p919fFawGb00L",
         "prompt": "Fast dash burst, sharp airy whoosh with a quick energy zip, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1400,7 +1400,7 @@
       "status": "pending",
       "legacyKey": "470:155 (moveSaucer)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "0JUpQMTpsohjLVlZ4GiZ",
         "prompt": "Vehicle boost dash, short jet thruster blast with rushing air, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1432,7 +1432,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": "rALtu1gkI5gYdq4bswa9",
         "prompt": "Ability recharged ping, small bright two-tone chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1465,7 +1465,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Perfect dodge, quick phasing whoosh with a shimmering reverse swell, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1498,7 +1498,7 @@
       "status": "pending",
       "legacyKey": "480:850",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Energy shield activating, bright shimmering hum swell with a crisp crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1533,7 +1533,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Energy shield blocking a hit, sharp electric deflect zing with a bassy thump, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1565,7 +1565,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Energy shield fading out, short descending shimmer, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1597,7 +1597,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Shield recharged, soft glassy ping, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1634,7 +1634,7 @@
       "status": "pending",
       "legacyKey": "135:47",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small character taking damage, crunchy electric hit with a short pained digital squelch, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1666,7 +1666,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Muted dull thud with a soft invulnerable ping, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1699,7 +1699,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Player knocked out, crunchy impact followed by a descending glitchy power-down whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1731,7 +1731,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Falling into a pit, long descending whistle fading away, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1764,7 +1764,7 @@
       "status": "pending",
       "legacyKey": "520:880",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Teammate revived, rising sparkling energy swell with a bright chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1796,7 +1796,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Soft charging tick, gentle rising electronic blip, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1828,7 +1828,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small outboard speedboat engine running steadily, buzzing motor drone with water spray and hull slap, constant",
         "settings": {
@@ -1863,7 +1863,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Speedboat hull slapping down on water, big splash with spray, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -1895,7 +1895,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small flying saucer hovering, warbling sci-fi hum with a soft pulsing oscillation, constant",
         "settings": {
@@ -1927,7 +1927,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small jet fighter cruising, steady turbine whine and air rush, constant",
         "settings": {
@@ -1951,27 +1951,25 @@
       "loop": true,
       "priority": 90,
       "maxInstances": 1,
-      "gainDb": -4,
-      "pitchJitter": 0.03,
+      "gainDb": -8,
+      "pitchJitter": 0,
       "scope": "boot",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
-        "prompt": "Heavy slow heartbeat, two deep thumping beats repeating, tense, dry",
-        "settings": {
-          "duration_seconds": 4,
-          "prompt_influence": 0.5,
-          "loop": true
-        },
-        "takes": 1,
-        "generated_files": []
-      },
+      "status": "existing",
       "directorTriggers": [
         "hud.lowhealth"
       ],
-      "owner": "music-director.js (low_health modifier)"
+      "owner": "music-director.js (low_health modifier)",
+      "source": {
+        "tool": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow": "3jOmPvrjWMphsQEldbTm",
+        "pack": "audio-overhaul/shared-pack",
+        "shared_id": "sfx_heartbeat_loop",
+        "generation_id": "VfVqy8tEsrfw2vbMkFPX",
+        "credits": 0,
+        "note": "shared generic pack (AUDIO_SPEC §9), cost logged under phase0"
+      }
     },
     {
       "id": "sfx_weapon_pickup_spawn",
@@ -1993,7 +1991,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Weapon crate materializing, rising digital shimmer with a soft thump, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2028,7 +2026,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Picking up a weapon, chunky mechanical reload clack with a bright chip chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2060,7 +2058,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Weapon out of ammo, dry hollow click click, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2094,7 +2092,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Railgun firing a prism beam, charged electric snap into a piercing glassy beam crack, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2128,7 +2126,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Piercing beam passing through a target, sharp crystalline zing, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2160,7 +2158,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mine launcher, hollow metallic thunk with spinning whirr, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2194,7 +2192,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Metal mine ricocheting off a wall, sharp clank ping, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2228,7 +2226,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mine detonating, punchy metallic explosion with shrapnel rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2260,7 +2258,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hologram decoy deploying, wobbling echo whoosh with a digital stutter, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2292,7 +2290,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Decoy drawing fire, glitchy echoing chirp with a reverse swell then pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2324,7 +2322,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Health heart appearing, soft magical sparkle pop with a warm chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2356,7 +2354,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Shield power-up appearing, glassy shimmer pop with a metallic chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2390,7 +2388,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Collecting a health heart, warm rising three-note chip arpeggio with sparkle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2424,7 +2422,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Collecting a shield power-up, bright electric shimmer swell and crisp lock-on chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2457,7 +2455,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Soft blinking warning tick, quiet high blip, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2490,7 +2488,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Power-up vanishing, quick descending fizzle poof, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2522,7 +2520,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bubble shield shattering after absorbing a hit, glassy energy burst and crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2554,7 +2552,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bubble shield running out, wobbling descending hum that pops softly, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2586,7 +2584,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Health fully restored, rapid ascending chip arpeggio of five notes with sparkle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -2950,24 +2948,24 @@
       "pitchJitter": 0,
       "scope": "boot",
       "triggers": [],
-      "status": "pending",
+      "status": "existing",
       "legacyKey": "STAGE_BLAST (155+23L:37+12L, muted)",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
-        "prompt": "Long rising tension riser, building noise sweep with accelerating pulses and a climbing pitch, ends abruptly at its peak, retro arcade style, punchy, slightly crunchy",
-        "settings": {
-          "duration_seconds": 5,
-          "prompt_influence": 0.45,
-          "loop": false
-        },
-        "takes": 1,
-        "generated_files": []
-      },
       "directorTriggers": [
         "phase.shift.start"
       ],
-      "owner": "music-director.js (phase_shift riser)"
+      "owner": "music-director.js (phase_shift riser)",
+      "source": {
+        "tool": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow": "3jOmPvrjWMphsQEldbTm",
+        "pack": "audio-overhaul/shared-pack",
+        "shared_id": "sfx_boss_riser",
+        "generation_id": "4betUHILLC8DgiRMWpXf",
+        "credits": 0,
+        "note": "shared generic pack (AUDIO_SPEC §9), cost logged under phase0"
+      },
+      "hitAt": 3.98,
+      "duck": "impact"
     },
     {
       "id": "sfx_phase_hit",
@@ -2984,22 +2982,24 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
+      "triggers": [],
+      "status": "existing",
+      "source": {
+        "tool": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow": "3jOmPvrjWMphsQEldbTm",
+        "pack": "audio-overhaul/shared-pack",
+        "shared_id": "sfx_boss_phase_hit",
+        "generation_id": "wdid3WFbPuNXBfmTPDlp",
+        "credits": 0,
+        "note": "shared generic pack (AUDIO_SPEC §9), cost logged under phase0"
+      },
+      "hitAt": 0.14,
+      "duck": "impact",
+      "directorTriggers": [
         "phase.two.start"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
-        "prompt": "Huge impact hit, deep boom with metallic crash and a short reverb tail, retro arcade style, punchy, slightly crunchy",
-        "settings": {
-          "duration_seconds": 2,
-          "prompt_influence": 0.45,
-          "loop": false
-        },
-        "takes": 1,
-        "generated_files": []
-      }
+      "owner": "music-director.js (phase hit on the transform clock)"
     },
     {
       "id": "sfx_boss_intro_impact",
@@ -3016,22 +3016,24 @@
       "gainDb": 0,
       "pitchJitter": 0,
       "scope": "boot",
-      "triggers": [
+      "triggers": [],
+      "status": "existing",
+      "source": {
+        "tool": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
+        "flow": "3jOmPvrjWMphsQEldbTm",
+        "pack": "audio-overhaul/shared-pack",
+        "shared_id": "sfx_boss_intro_impact",
+        "generation_id": "pW7G5XSF3aLEvTwjUI5k",
+        "credits": 0,
+        "note": "shared generic pack (AUDIO_SPEC §9), cost logged under phase0"
+      },
+      "hitAt": 0.18,
+      "duck": "impact",
+      "directorTriggers": [
         "boss.intro.impact"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
-        "prompt": "Deep cinematic impact boom with a long metallic resonance, retro arcade style, punchy, slightly crunchy",
-        "settings": {
-          "duration_seconds": 2,
-          "prompt_influence": 0.45,
-          "loop": false
-        },
-        "takes": 1,
-        "generated_files": []
-      }
+      "owner": "music-director.js (boss intro downbeat)"
     },
     {
       "id": "sfx_barrage_warning",
@@ -3054,7 +3056,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Missile alarm klaxon, two-tone warning blare repeated twice, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3087,7 +3089,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "All clear chime, two descending relief tones, soft, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3124,7 +3126,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Shot hitting an exposed robot core, punchy meaty electric impact with crunch, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3163,7 +3165,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bullet deflecting off heavy armor plating, sharp metallic ping ricochet, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3198,7 +3200,7 @@
       "status": "pending",
       "legacyKey": "750:970",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Critical weak point hit, bright crunchy impact with a high chime ding, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3234,7 +3236,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy missile impact on a metal machine, chunky explosive thud with clang, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3267,7 +3269,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Armor plates sliding open with a hiss and a rising alert chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3303,7 +3305,7 @@
       "status": "pending",
       "legacyKey": "102:42",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy boulders crashing onto a stone floor, deep rumbling impact, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3336,7 +3338,7 @@
       "status": "pending",
       "legacyKey": "97:38",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Huge machine slamming onto the ground, massive deep thud with debris, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3371,7 +3373,7 @@
       "status": "pending",
       "legacyKey": "380:65",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dimensional rift column bursting from the floor, warping zap with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3406,7 +3408,7 @@
       "status": "pending",
       "legacyKey": "138:65",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ground column erupting, rocky burst with rumble, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3441,7 +3443,7 @@
       "status": "pending",
       "legacyKey": "190:68",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small side rocket launching from a mecha, quick ignition hiss and whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3474,7 +3476,7 @@
       "status": "pending",
       "legacyKey": "230:44",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Massive energy shockwave pulse, deep bassy whoom with electric crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3507,7 +3509,7 @@
       "status": "pending",
       "legacyKey": "300:62 (fallback; per-boss specials below)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Wide energy wave sweeping across a room, rushing roar with a sizzling edge, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3539,7 +3541,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy machine charging forward, revving engine with stomping metal thuds, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3571,7 +3573,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Slow heavy missile launch, deep thump and low rumbling rocket burn, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3605,7 +3607,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Pressurized blast from a vent, hissing whump, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3638,7 +3640,7 @@
       "status": "pending",
       "legacyKey": "(380+35L):140",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Arena trap firing a projectile, mechanical clack and energy zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3670,7 +3672,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Single massive impact hit, crunchy bass slam with short reverb, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3706,7 +3708,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small chained explosion on a damaged machine, crackly pop with sparks, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3740,7 +3742,7 @@
       "status": "pending",
       "legacyKey": "235:900",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant robot exploding, huge deep explosion with metal debris and a long rumble, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3772,7 +3774,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Metal debris raining down and clattering on the floor, sparks fizzing, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3804,7 +3806,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Large machine powering down, descending electric whine and sputter, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3838,7 +3840,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Water projectile splashing on a hard floor, wet slap and spray, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3872,7 +3874,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Energy bolt hitting a wall, crackling zap burst, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3906,7 +3908,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crystal shard shattering on impact, bright glass crack, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3940,7 +3942,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Sludge glob splatting on the ground, thick wet splat, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -3974,7 +3976,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Metal scrap projectile clanging on the floor, sharp clank and rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4008,7 +4010,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Fireball impact, whooshing flame burst and crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4042,7 +4044,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Paint ball splattering against a wall, wet gloppy splat, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4076,7 +4078,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Glass bottle smashing, glass shatter and beer splash, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4110,7 +4112,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Egg pod bursting on impact, wet squelch and shell crunch, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4144,7 +4146,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small missile hitting the ground, punchy explosion, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4179,7 +4181,7 @@
       "status": "pending",
       "note": "Breakwater Tug, row A: cyan seawater teardrop (bow water cannon)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Pressurized water cannon blast, thick wet whoosh with splashy spit and a short hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4214,7 +4216,7 @@
       "status": "pending",
       "note": "Breakwater Tug, row B: spiralling water spear (winch lance)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Winch cable whirr into a spiralling water jet launch, twisting hiss with a metallic ratchet click, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4249,7 +4251,7 @@
       "status": "pending",
       "note": "Breakwater Tug, row C: foamy wake crescent (surge pump)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Surge pump heave, low wet thump launching a foamy wave, frothy splash tail, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4284,7 +4286,7 @@
       "status": "pending",
       "note": "Breakwater Tug tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Tugboat diesel revving up, piston clunk and building steam pressure hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4317,7 +4319,7 @@
       "status": "pending",
       "note": "Breakwater Tug idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Tugboat diesel engine idling on water, steady chugging rhythm with hull water lapping",
         "settings": {
@@ -4352,7 +4354,7 @@
       "status": "pending",
       "note": "Dry Dock Press, row A: twin high-pressure water lances",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Twin high-pressure water jets firing together, sharp hydraulic burst with hissing spray, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4387,7 +4389,7 @@
       "status": "pending",
       "note": "Dry Dock Press, row B: steam mortar shell",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Steam mortar launch, hollow metal tube thoomp with a steam whistle burst, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4422,7 +4424,7 @@
       "status": "pending",
       "note": "Dry Dock Press, row C: foamy water fan",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Wide fan of water spray bursting from nozzles, broad splashy hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4457,7 +4459,7 @@
       "status": "pending",
       "note": "Dry Dock Press tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hydraulic press building pressure, groaning metal, valves clanking, rising steam hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4490,7 +4492,7 @@
       "status": "pending",
       "note": "Dry Dock Press idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy hydraulic dock press idling, slow pumping thrum with steam leaks and metal creaks",
         "settings": {
@@ -4523,7 +4525,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Big tugboat horn blast followed by a diesel engine revving and a heavy wave crash, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4556,7 +4558,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Tugboat transforming into a giant hydraulic press, grinding gears, metal plates clanking and locking, steam blasts, final deep pneumatic slam, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4592,7 +4594,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: waterjet torpedo",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Waterjet torpedo launching from a tube, compressed air pop and bubbling whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4625,7 +4627,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Breakwater Broadside\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Broadside of water cannons firing in a rolling sequence of booms, ending in a huge wave crash, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4657,7 +4659,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Steam vent valve bursting open, loud pressurized hiss with a metal clank, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4691,7 +4693,7 @@
       "status": "pending",
       "legacyKey": "570:130",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Deck cannon laser, charged electric zap into a sustained buzzing beam, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4726,7 +4728,7 @@
       "status": "pending",
       "note": "Red Interceptor, row A: red cannon-plasma capsule (twin forward cannons)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Twin plasma cannons firing, hot crackling energy pops with a short electric sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4761,7 +4763,7 @@
       "status": "pending",
       "note": "Red Interceptor, row B: long red ember-beam lance (reactor beam)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Reactor ember beam lance, searing laser zap with crackling embers, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4796,7 +4798,7 @@
       "status": "pending",
       "note": "Red Interceptor, row C: broad red spiky explosive orb (lower launcher)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy energy orb launcher, deep throbbing whump with spiky electrical crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4831,7 +4833,7 @@
       "status": "pending",
       "note": "Red Interceptor tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small spaceship reactor spooling up, rising sci-fi whine with a pulsing alarm throb, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4864,7 +4866,7 @@
       "status": "pending",
       "note": "Red Interceptor idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small sci-fi interceptor spaceship hovering, smooth jet hum with a pulsing reactor throb",
         "settings": {
@@ -4899,7 +4901,7 @@
       "status": "pending",
       "note": "Red Siege Cruiser (paint shots), row A: twin red plasma cannons / paint shot",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy twin plasma cannon volley with a wet paint splat, thick energy boom, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4934,7 +4936,7 @@
       "status": "pending",
       "note": "Red Siege Cruiser (paint shots), row B: dorsal red torpedo pods",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Torpedo pod launch, pneumatic thunk and rocket ignition hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -4969,7 +4971,7 @@
       "status": "pending",
       "note": "Red Siege Cruiser (paint shots), row C: golden-core red energy mortar",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Energy mortar lob, deep hollow thoomp with bubbling plasma gurgle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5004,7 +5006,7 @@
       "status": "pending",
       "note": "Red Siege Cruiser (paint shots) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Siege cruiser cannons charging, heavy capacitor whine with a rattling paint can, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5037,7 +5039,7 @@
       "status": "pending",
       "note": "Red Siege Cruiser (paint shots) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Large spaceship cruiser idling, deep engine rumble and slow reactor hum",
         "settings": {
@@ -5070,7 +5072,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Spaceship swooping in fast, jet roar passing overhead and braking into a hover with a red alarm pulse, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5103,7 +5105,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Sleek spaceship reconfiguring into a heavy siege cruiser, servo whirs, metal plates sliding and locking, reactor powering up into a deep boom, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5139,7 +5141,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: printmaking brush (Roller Press / Brushstroke Barrage)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ink roller press launching paint blobs, sticky rolling squelch and wet whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5172,7 +5174,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Ink Flood\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Huge wave of thick ink flooding across the floor, viscous gushing slosh and splatter, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5204,7 +5206,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant mechanical stamping press slamming down, heavy iron clang with hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5236,7 +5238,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ring of energy portals opening, swirling warping whoosh with a resonant hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5268,7 +5270,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Big paintbrush stroke swiping across canvas, wet bristly swish with splatter, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5303,7 +5305,7 @@
       "status": "pending",
       "note": "Prism Projector, row A: cyan-white light lance",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bright laser beam firing through a crystal lens, clean high zap with a shimmering ring, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5338,7 +5340,7 @@
       "status": "pending",
       "note": "Prism Projector, row B: magenta crystal shard",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crystal shard shot, glassy ping with a sharp sparkly whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5373,7 +5375,7 @@
       "status": "pending",
       "note": "Prism Projector, row C: amber-cyan concentric light pulse",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Concentric light pulse, wobbling sine wave whoom with chime overtones, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5408,7 +5410,7 @@
       "status": "pending",
       "note": "Prism Projector tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Film projector reel whirring up, aperture iris clicking open, electric hum rising, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5441,7 +5443,7 @@
       "status": "pending",
       "note": "Prism Projector idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Old film projector running, mechanical reel flutter and lamp hum",
         "settings": {
@@ -5476,7 +5478,7 @@
       "status": "pending",
       "note": "Mirror Gantry, row A: rainbow refraction ray",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Refracted prism laser splitting, layered harmonic zaps with glassy shimmer, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5511,7 +5513,7 @@
       "status": "pending",
       "note": "Mirror Gantry, row B: mirror-glass shard",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mirror glass shard fired, crisp glass crack and slicing whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5546,7 +5548,7 @@
       "status": "pending",
       "note": "Mirror Gantry, row C: hexagonal rainbow light ring",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Expanding ring of light, resonant crystal bowl tone with a sparkling sweep, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5581,7 +5583,7 @@
       "status": "pending",
       "note": "Mirror Gantry tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mirror panels rotating on a metal gantry, track rumble and glass resonance building, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5614,7 +5616,7 @@
       "status": "pending",
       "note": "Mirror Gantry idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mirrored gantry machine humming, glass rattles over a steady electric drone",
         "settings": {
@@ -5647,7 +5649,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Spotlight switching on with a heavy clunk, projector whirring up and a crystal shimmer, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5680,7 +5682,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Projector booth unfolding into a mirror gantry, glass panels clinking into place, motors whirring, crystal resonance swelling to a bright chime hit, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5716,7 +5718,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: prism missile",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Prism missile launch, glassy whoosh with a crystalline ring, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5749,7 +5751,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Last Call Kaleidoscope\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Sweeping kaleidoscope of laser beams, phasing synth zaps whirling across with glass sparkle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5782,7 +5784,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Laser beam reflecting off a mirror, glassy ricochet ping with a bright zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5814,7 +5816,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crystal chandelier shards falling and shattering on the floor, tinkling glass crash, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5849,7 +5851,7 @@
       "status": "pending",
       "note": "Jukebox Bartender mecha animation beerThrow (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Beer bottle hurled, whoosh with liquid sloshing inside and a glass clink, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5884,7 +5886,7 @@
       "status": "pending",
       "note": "Jukebox Bartender mecha animation cocktailThrow (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Cocktail glasses tossed, ice cubes rattling and liquid swish with a light glass clink, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5919,7 +5921,7 @@
       "status": "pending",
       "note": "Jukebox Bartender mecha animation marlin (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Big fish launched from a cannon, wet heavy whump with a slippery flapping whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5954,7 +5956,7 @@
       "status": "pending",
       "note": "Jukebox Bartender mecha animation diskLaser (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Vinyl record scratch into a laser beam blast, record spin-up whirr then zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -5990,7 +5992,7 @@
       "status": "pending",
       "note": "Jukebox Bartender mecha tell (shared)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bartender robot servos winding up, jukebox click and bottle rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6023,7 +6025,7 @@
       "status": "pending",
       "note": "Jukebox Bartender mecha idle loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jukebox robot idling, low servo hum, faint vinyl crackle and clinking bottles",
         "settings": {
@@ -6056,7 +6058,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) animation beerStick (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy club swing, deep whoosh ending in a beer keg clang thud, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6091,7 +6093,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) animation cocktailCannon (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Cocktail cannon blast, pressurized pop with fizzy liquid spray, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6126,7 +6128,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) animation snacks (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Snack dispenser firing pretzels, nachos and popcorn, crunchy rapid popping bursts, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6161,7 +6163,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) animation marlin (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant fish fired from a harpoon launcher, mechanical harpoon thunk with a wet whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6196,7 +6198,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) animation diskLaser (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Turntable spinning up fast with a scratch, heavy bass laser blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6229,7 +6231,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) animation soundWave (release frame 8)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Huge speaker stack firing missiles, booming bass drop with feedback whine and rocket whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6267,7 +6269,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) tell (shared)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Four-armed robot arms whirring into position, heavy servos and glass clinking, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6300,7 +6302,7 @@
       "status": "pending",
       "note": "Happy Hour Arsenal (four-armed) idle loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Large four-armed robot idling, deep servo hum, speaker cabinet buzz and rattling ice",
         "settings": {
@@ -6333,7 +6335,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jukebox needle drop and record scratch, then heavy robot footsteps and a bottle cap popping, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6366,7 +6368,7 @@
       "status": "pending",
       "note": "no transition clip: riser without picture",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bartender robot rebuilding into a four-armed party robot, servos whirring, metal arms locking, speaker thump and a fizzing bottle pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6399,7 +6401,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Last Call Overflow\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Wave of spilled beer flooding the floor, foamy gushing slosh with bottle clatter, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6433,7 +6435,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy robot footstep on a wooden floor, metallic thud with glass rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6465,7 +6467,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Record needle drop and turntable whirring up with targeting beeps, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6497,7 +6499,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Speaker feedback squeal rising over a swelling amplifier hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6529,7 +6531,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy wooden club smashing the floor, splintering thud with beer splash, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6564,7 +6566,7 @@
       "status": "pending",
       "note": "Sludge Dredger, row A: olive sludge jet",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Thick sludge jet spurting, gloopy wet spray with gurgle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6599,7 +6601,7 @@
       "status": "pending",
       "note": "Sludge Dredger, row B: mud clod",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mud clod launched, heavy wet slap whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6634,7 +6636,7 @@
       "status": "pending",
       "note": "Sludge Dredger, row C: foamy slime splash",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Foamy slime burst, bubbly squelch with a wet pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6669,7 +6671,7 @@
       "status": "pending",
       "note": "Sludge Dredger tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dredger intake sucking sludge, rising gurgling suction with a pump groan, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6702,7 +6704,7 @@
       "status": "pending",
       "note": "Sludge Dredger idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dredging machine idling, sloshing tank, sludge bubbles and diesel chug",
         "settings": {
@@ -6737,7 +6739,7 @@
       "status": "pending",
       "note": "Floodgate Pump (flying mecha), row A: backflush stream",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "High-pressure backflush stream, roaring water jet burst with pipe rumble, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6772,7 +6774,7 @@
       "status": "pending",
       "note": "Floodgate Pump (flying mecha), row B: mud slug",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dense mud slug fired from a pipe, heavy pneumatic thunk and wet splat, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6807,7 +6809,7 @@
       "status": "pending",
       "note": "Floodgate Pump (flying mecha), row C: flood crest",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Rushing flood crest wave launched, short surging water roar, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6842,7 +6844,7 @@
       "status": "pending",
       "note": "Floodgate Pump (flying mecha) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant pump building pressure, groaning pipes, chains rattling, hiss rising, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6875,7 +6877,7 @@
       "status": "pending",
       "note": "Floodgate Pump (flying mecha) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Flying pump machine hovering, thrusters humming, water churning in tanks",
         "settings": {
@@ -6908,7 +6910,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Huge sludge pump rising from a trench, deep gurgling roar with dripping mud and a diesel rev, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6941,7 +6943,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dredger rebuilding into a flying pump machine, pipes clanking, chains rattling, water draining, thrusters igniting with a roar, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -6977,7 +6979,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: sludge torpedo",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Sludge torpedo launch, wet gloppy thump and bubbling rocket hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7010,7 +7012,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Dredge Surge\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Massive surge of sludge sweeping across, deep gurgling roar with splattering, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7042,7 +7044,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Floor pressure jets erupting, violent hissing water geysers, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7077,7 +7079,7 @@
       "status": "pending",
       "note": "Lantern Harvester (orange salvage crane), row A: jagged bronze bolt dart",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crane bolt launcher firing a metal dart, springy twang with a clanking ratchet, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7112,7 +7114,7 @@
       "status": "pending",
       "note": "Lantern Harvester (orange salvage crane), row B: dark iron scrap shards",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Scrap metal shards blasted, jangling clattering burst of iron pieces, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7147,7 +7149,7 @@
       "status": "pending",
       "note": "Lantern Harvester (orange salvage crane), row C: orange salvage gears",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Spinning gears flung, whirring metal ring with clinking rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7182,7 +7184,7 @@
       "status": "pending",
       "note": "Lantern Harvester (orange salvage crane) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crane winch cranking, ratchet clicks and a creaking boom with lantern glass rattling, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7215,7 +7217,7 @@
       "status": "pending",
       "note": "Lantern Harvester (orange salvage crane) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Old salvage crane idling, sputtering engine and creaking chains",
         "settings": {
@@ -7250,7 +7252,7 @@
       "status": "pending",
       "note": "Harvest Express (pumpkin train), row A: fire-seed lance",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Fiery seed shot, crackling flame whoosh with sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7285,7 +7287,7 @@
       "status": "pending",
       "note": "Harvest Express (pumpkin train), row B: coal ember",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Coal ember flung from a firebox, fiery crackle pop and whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7320,7 +7322,7 @@
       "status": "pending",
       "note": "Harvest Express (pumpkin train), row C: pumpkin-rind crescent",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Pumpkin rind slicing through the air, wet vegetable chop with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7355,7 +7357,7 @@
       "status": "pending",
       "note": "Harvest Express (pumpkin train) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Steam locomotive building steam, chuffing faster with the firebox roaring, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7388,7 +7390,7 @@
       "status": "pending",
       "note": "Harvest Express (pumpkin train) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Steam train idling, rhythmic chuffing, hissing steam and firebox crackle",
         "settings": {
@@ -7421,7 +7423,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Old crane engine sputtering to life, chains rattling and a spooky lantern creak, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7454,7 +7456,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Salvage crane rebuilding into a steam train, metal wrenching, wheels clanking onto rails, ending in a steam whistle blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7490,7 +7492,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: jack-o-lantern pumpkin missile",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Pumpkin fired from a cannon, hollow gourd thunk with fiery whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7523,7 +7525,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Pumpkin Patch Eruption\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Pumpkins bursting out of the ground, rumbling earth burst and squashy explosions, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7555,7 +7557,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Old steam train whistle blast, long and eerie, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7587,7 +7589,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Train couplings clanking apart, heavy metal clunk and chain rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7619,7 +7621,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Rolling harvest cutter, rattling spinning blades rumbling on dirt, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7651,7 +7653,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Threshing wheel thump with dripping lantern fire sizzling, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7686,7 +7688,7 @@
       "status": "pending",
       "note": "Collector hover-rig, row A: cyan data-packet lance",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Digital data bolt firing, glitchy bitcrushed zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7721,7 +7723,7 @@
       "status": "pending",
       "note": "Collector hover-rig, row B: teal capacitor cell",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Capacitor cell launched, electric charge snap with buzzing hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7756,7 +7758,7 @@
       "status": "pending",
       "note": "Collector hover-rig, row C: cyan glitch wave",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Glitch wave burst, stuttering digital warble whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7791,7 +7793,7 @@
       "status": "pending",
       "note": "Collector hover-rig tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Magnetic claw powering up, rising magnet whine with electric crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7824,7 +7826,7 @@
       "status": "pending",
       "note": "Collector hover-rig idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hovering salvage rig, smooth antigravity hum with a magnetic buzz",
         "settings": {
@@ -7859,7 +7861,7 @@
       "status": "pending",
       "note": "Billboard Rig walker, row A: cyan data-packet lance (billboard projector)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Neon billboard projector firing, buzzing neon tube zap with a sharp electric crack, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7894,7 +7896,7 @@
       "status": "pending",
       "note": "Billboard Rig walker, row B: teal capacitor cell (heavy)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy battery cell launched from a walker, thick electric thunk with sparks, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7929,7 +7931,7 @@
       "status": "pending",
       "note": "Billboard Rig walker, row C: cyan glitch wave (wide)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Wide glitch shockwave, distorted digital rumble sweeping out, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7964,7 +7966,7 @@
       "status": "pending",
       "note": "Billboard Rig walker tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant walker legs shifting, hydraulic stomps and flickering billboard panels buzzing, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -7997,7 +7999,7 @@
       "status": "pending",
       "note": "Billboard Rig walker idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Billboard walker idling, neon tubes buzzing and hydraulic legs hissing",
         "settings": {
@@ -8030,7 +8032,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hover rig descending, antigravity whine rising and a heavy magnetic clamp clang, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8063,7 +8065,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hover rig docking into a giant billboard walker, magnetic clamps locking, hydraulic legs extending, neon signs buzzing to life, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8099,7 +8101,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: neon city capsule",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Neon capsule missile launch, synthetic whoosh with electric fizz, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8132,7 +8134,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Magnetic Salvage Storm\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Magnetic storm sweeping across, scrap metal whirling and clanging over a heavy magnet hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8164,7 +8166,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Powerful electromagnet snatch, sudden magnetic clang and pulling whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8196,7 +8198,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Railway signal light firing, electric relay clack and zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8231,7 +8233,7 @@
       "status": "pending",
       "note": "Relay Walker, row A: lime circuit lightning lance",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Lightning bolt discharge, sharp electric crack with buzz, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8266,7 +8268,7 @@
       "status": "pending",
       "note": "Relay Walker, row B: blue-white fork spark",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Forked spark arc, crackling tesla zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8301,7 +8303,7 @@
       "status": "pending",
       "note": "Relay Walker, row C: amber circuit crescent",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crescent energy wave, humming electrical swoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8336,7 +8338,7 @@
       "status": "pending",
       "note": "Relay Walker tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Electrical relays clicking rapidly, capacitors charging with a rising whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8369,7 +8371,7 @@
       "status": "pending",
       "note": "Relay Walker idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Walking robot idling, power cables humming and relays ticking",
         "settings": {
@@ -8404,7 +8406,7 @@
       "status": "pending",
       "note": "Gate Spider, row A: lime pulse dart",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Rapid pulse dart, quick electronic blip zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8439,7 +8441,7 @@
       "status": "pending",
       "note": "Gate Spider, row B: lime capacitor orb",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Capacitor orb discharged, crackling electric ball whoomp, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8474,7 +8476,7 @@
       "status": "pending",
       "note": "Gate Spider, row C: lime tesla crescent",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Tesla coil arc, loud buzzing electrical sweep, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8509,7 +8511,7 @@
       "status": "pending",
       "note": "Gate Spider tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Spider robot legs clicking, power surging with an alarm-like electrical whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8542,7 +8544,7 @@
       "status": "pending",
       "note": "Gate Spider idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Four-legged spider robot idling, servo ticks, electric hum and cooling fans",
         "settings": {
@@ -8575,7 +8577,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Security gate slamming shut, relays clicking and a walking robot powering on with an electric surge, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8608,7 +8610,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Walking robot reconfiguring into a spider robot, legs unfolding with servo whirs and clicks, ending in a power surge crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8644,7 +8646,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: circuit capacitor",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Capacitor missile launch, electric pop with buzzing whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8677,7 +8679,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Relay Overload\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Overloading electrical relays sweeping across, massive arcing crackle and power surge, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8709,7 +8711,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Electrical relay shattering, sparking crack and fizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8741,7 +8743,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Energy firewall surging forward, roaring electric hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8773,7 +8775,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ceiling turret firing, mechanical servo whir and quick laser shot, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8808,7 +8810,7 @@
       "status": "pending",
       "note": "Siege Dragon, row A: orange dragonfire spit (dragonBreath)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dragon fire breath spit, roaring flame burst with sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8843,7 +8845,7 @@
       "status": "pending",
       "note": "Siege Dragon, row B: white-hot ember dart (dragonCannons)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mechanical dragon cannon firing hot embers, metallic bang with fiery crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8878,7 +8880,7 @@
       "status": "pending",
       "note": "Siege Dragon, row C: dark-blue siege orb (dragonWingShot)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Wing-mounted cannon launching a heavy orb, deep boom with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8913,7 +8915,7 @@
       "status": "pending",
       "note": "Siege Dragon tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mechanical dragon inhaling, deep growl with a furnace roar building, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -8946,7 +8948,7 @@
       "status": "pending",
       "note": "Siege Dragon idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mechanical dragon flying, heavy wing beats, metal joints creaking and furnace rumble",
         "settings": {
@@ -8981,7 +8983,7 @@
       "status": "pending",
       "note": "Rampart Dragon (ice), row A: ice-blue dragonfire lance",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Frost dragon breath, icy crackling blast with a cold hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9016,7 +9018,7 @@
       "status": "pending",
       "note": "Rampart Dragon (ice), row B: icy light bolt",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ice bolt shot, crystalline crack and frosty whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9051,7 +9053,7 @@
       "status": "pending",
       "note": "Rampart Dragon (ice), row C: ice armored energy shell",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Armored ice shell fired, heavy frozen thunk with cracking ice, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9086,7 +9088,7 @@
       "status": "pending",
       "note": "Rampart Dragon (ice) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Frost dragon growling, cold wind swirling and ice crackling as it builds, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9119,7 +9121,7 @@
       "status": "pending",
       "note": "Rampart Dragon (ice) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Armored frost dragon flying, heavy wing beats, chains clanking in icy wind",
         "settings": {
@@ -9152,7 +9154,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Two mechanical dragons roaring with heavy wing beats and clanking metal, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9185,7 +9187,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mechanical dragons armoring up, heavy plates clanking, chains rattling, a roar that turns into an icy blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9221,7 +9223,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: firefang dragonhead",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dragon-head missile launch, fiery roar whoosh with a metal clank, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9254,7 +9256,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Eclipse Breath\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Enormous dragon breath sweep, long roaring flame torrent, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9288,7 +9290,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Huge mechanical dragon wing flap, heavy whoosh with metal creak, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9320,7 +9322,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mechanical dragon jaws snapping shut, heavy metal chomp, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9352,7 +9354,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Molten slag spilling and splashing, heavy lava gloop with sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9387,7 +9389,7 @@
       "status": "pending",
       "note": "Jackpot Knight, row A: gold casino coin",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Gold coin shot, metallic clink ping with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9422,7 +9424,7 @@
       "status": "pending",
       "note": "Jackpot Knight, row B: playing-card dart",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Playing card flicked, quick papery thwip, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9457,7 +9459,7 @@
       "status": "pending",
       "note": "Jackpot Knight, row C: red casino-chip capsule",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Casino chip launcher, clacky plastic chip rattle and pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9492,7 +9494,7 @@
       "status": "pending",
       "note": "Jackpot Knight tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Slot machine lever pulled, reels spinning up with fast ticking, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9525,7 +9527,7 @@
       "status": "pending",
       "note": "Jackpot Knight idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Armored slot machine knight idling, reel ticking, electric hum and armor creaks",
         "settings": {
@@ -9560,7 +9562,7 @@
       "status": "pending",
       "note": "Crown Joust Rig, row A: golden lance",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Golden lance thrust, sharp metallic shing with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9595,7 +9597,7 @@
       "status": "pending",
       "note": "Crown Joust Rig, row B: three-coin mortar",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mortar lobbing coins, hollow thoomp with jingling coins, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9630,7 +9632,7 @@
       "status": "pending",
       "note": "Crown Joust Rig, row C: spinning casino-chip disc",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Spinning disc launched, whirring buzz-saw spin, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9665,7 +9667,7 @@
       "status": "pending",
       "note": "Crown Joust Rig tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jousting rig charging on rails, metal wheels grinding and a horn blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9698,7 +9700,7 @@
       "status": "pending",
       "note": "Crown Joust Rig idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Rail sled machine idling, metal rail hum and armor plates rattling",
         "settings": {
@@ -9731,7 +9733,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Slot machine lever pulled, reels spinning and stopping on a jackpot bell with heavy armor clank, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9764,7 +9766,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Slot machine knight transforming into a jousting rig, reels spinning, armor clanking, ending on a jackpot bell, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9800,7 +9802,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: coin roulette rocket",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Roulette rocket launch, spinning ball rattle with rocket whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9833,7 +9835,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Crownfall Jackpot\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jackpot payout cascade, avalanche of coins pouring with bells ringing, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9865,7 +9867,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Slot machine reel stopping, heavy clunk with a ding, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9897,7 +9899,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Astrolabe gears clicking and star bolts firing, chiming zaps, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9932,7 +9934,7 @@
       "status": "pending",
       "note": "Incubator Crane, row A: amber egg capsule",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Egg capsule launched, soft organic pop with a wet whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -9967,7 +9969,7 @@
       "status": "pending",
       "note": "Incubator Crane, row B: lime spore jet",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Spore jet spray, hissing puff of spores, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10002,7 +10004,7 @@
       "status": "pending",
       "note": "Incubator Crane, row C: lavender-green spore burst",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Spore pod bursting, wet puffy pop with sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10037,7 +10039,7 @@
       "status": "pending",
       "note": "Incubator Crane tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Incubator crane claw creaking, wet organic squelch and hydraulic hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10070,7 +10072,7 @@
       "status": "pending",
       "note": "Incubator Crane idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Incubator crane idling, bubbling fluid, soft hydraulic hum and organic gurgle",
         "settings": {
@@ -10105,7 +10107,7 @@
       "status": "pending",
       "note": "Brood Crawler, row A: amber egg pod",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Egg pod lobbed, squishy thump with a shell click, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10140,7 +10142,7 @@
       "status": "pending",
       "note": "Brood Crawler, row B: lime seed dart",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Seed dart spit, quick wet thwip, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10175,7 +10177,7 @@
       "status": "pending",
       "note": "Brood Crawler, row C: honeycomb shell burst",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Honeycomb shell bursting, waxy crack and buzzing scatter, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10210,7 +10212,7 @@
       "status": "pending",
       "note": "Brood Crawler tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Tracked crawler grinding forward, conveyor clatter and wet hissing vents, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10243,7 +10245,7 @@
       "status": "pending",
       "note": "Brood Crawler idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Tracked crawler idling, treads rumbling, conveyor rattle and bubbling tanks",
         "settings": {
@@ -10276,7 +10278,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Egg shell cracking open with a wet squelch and an incubator crane hissing to life, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10309,7 +10311,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crane rebuilding into a tracked crawler, conveyor belts starting, treads clanking, wet organic squelches, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10345,7 +10347,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: egg spore seedpod",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Seedpod missile launch, organic pop with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10378,7 +10380,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Broodwake\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Brood of creatures waking, swarming skittering wave with squelches, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10410,7 +10412,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Egg shell cracking, crisp brittle crunch, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10442,7 +10444,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Egg hatching, wet squelch with the shell bursting open, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10474,7 +10476,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bio pods popping off, bubbly squishy pops, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10509,7 +10511,7 @@
       "status": "pending",
       "note": "Sales Carrier, row A: crimson plasma bolt",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Plasma bolt blaster, punchy sci-fi shot with crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10544,7 +10546,7 @@
       "status": "pending",
       "note": "Sales Carrier, row B: ruby sales-token disc",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Token disc launched, metallic spinning whirr with a cash register ding, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10579,7 +10581,7 @@
       "status": "pending",
       "note": "Sales Carrier, row C: gold refraction-shard spray",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Shard spray, scattered glassy sci-fi zaps, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10614,7 +10616,7 @@
       "status": "pending",
       "note": "Sales Carrier tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Carrier drones unfolding, servo whirs and a cheerful synth chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10647,7 +10649,7 @@
       "status": "pending",
       "note": "Sales Carrier idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Space carrier ship hovering, smooth engine hum with drones buzzing",
         "settings": {
@@ -10682,7 +10684,7 @@
       "status": "pending",
       "note": "Orbital Showroom, row A: segmented crimson ray",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Segmented laser ray, pulsing stuttered beam zaps, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10717,7 +10719,7 @@
       "status": "pending",
       "note": "Orbital Showroom, row B: ruby hub shard",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ruby shard fired, crystalline crack with energy whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10752,7 +10754,7 @@
       "status": "pending",
       "note": "Orbital Showroom, row C: burgundy energy cartridge",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Energy cartridge ejected and fired, mechanical clack then plasma boom, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10787,7 +10789,7 @@
       "status": "pending",
       "note": "Orbital Showroom tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Orbital station charging, deep power hum rising with a jingle chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10820,7 +10822,7 @@
       "status": "pending",
       "note": "Orbital Showroom idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Huge orbital space station humming, deep reactor drone with soft chimes",
         "settings": {
@@ -10853,7 +10855,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Space carrier warping in with a deep whoosh, then a cheerful sales jingle chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10886,7 +10888,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Space carrier docking into an orbital showroom, metal clamps, airlock hiss, reactor powering up to a cosmic boom, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10922,7 +10924,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: bothead hologram capsule",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hologram capsule missile launch, glitchy synthetic whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10955,7 +10957,7 @@
       "status": "pending",
       "note": "ceiling-sweep special \"Showroom Supernova\"",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Supernova explosion wave sweeping out, rising cosmic roar into a bright blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -10988,7 +10990,7 @@
       "status": "pending",
       "legacyKey": "320:730",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant gem laser charging, rising crystalline hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11021,7 +11023,7 @@
       "status": "pending",
       "legacyKey": "890:185",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant gem laser firing, massive crystal beam blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11053,7 +11055,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Small drones firing a quick volley, rapid tiny laser chirps, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11089,7 +11091,7 @@
       "legacyKey": "340:110",
       "note": "Pursuit Jetpack, row A: gold-navy tracer capsule (JETPACK BOLTS)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Tracer bolt shot, quick sharp zip with sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11124,7 +11126,7 @@
       "status": "pending",
       "note": "Pursuit Jetpack, row B: blue ion streak (PLASMA COMETS)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ion streak blast, bright electric zip whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11159,7 +11161,7 @@
       "status": "pending",
       "note": "Pursuit Jetpack, row C: engine flare (ARC BOMBS)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Engine flare lobbed, rocket burst whoosh with crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11194,7 +11196,7 @@
       "status": "pending",
       "note": "Pursuit Jetpack tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jetpack throttling up, rising jet whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11227,7 +11229,7 @@
       "status": "pending",
       "note": "Pursuit Jetpack idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jetpack hovering, steady jet thrust roar with whine",
         "settings": {
@@ -11262,7 +11264,7 @@
       "status": "pending",
       "note": "Intercept Glider (Trials), row A: golden pulse capsule",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Pulse capsule fired, punchy energy thump, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11297,7 +11299,7 @@
       "status": "pending",
       "note": "Intercept Glider (Trials), row B: gold-nacelle rocket",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mini rocket fired from a nacelle, quick ignition hiss and whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11332,7 +11334,7 @@
       "status": "pending",
       "note": "Intercept Glider (Trials), row C: blue ion beam",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ion beam blast, sustained electric zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11367,7 +11369,7 @@
       "status": "pending",
       "note": "Intercept Glider (Trials) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Glider wings unfolding, servo whirs and jet engine spool-up, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11400,7 +11402,7 @@
       "status": "pending",
       "note": "Intercept Glider (Trials) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jet glider flying, smooth jet engine with rushing wind",
         "settings": {
@@ -11433,7 +11435,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jetpack igniting with a roaring whoosh and flying past overhead, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11466,7 +11468,7 @@
       "status": "pending",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Jetpack wings unfolding into a glider, metal panels sliding, jet engines roaring up, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11502,7 +11504,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: goldbar rocket",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Gold bar rocket launch, heavy metal clank and rocket roar, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11538,7 +11540,7 @@
       "legacyKey": "300:100 / 710:100",
       "note": "Warrant Rig (climb), row A: brass sheriff round (rotary cannon / railguns)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Rotary cannon shot, brass gunshot crack with a ricochet ping, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11573,7 +11575,7 @@
       "status": "pending",
       "note": "Warrant Rig (climb), row B: shoulder-pod warning capsule (shoulder missiles)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Shoulder pod missile launch, pneumatic thunk and rocket hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11608,7 +11610,7 @@
       "status": "pending",
       "note": "Warrant Rig (climb), row C: sheriff-badge pulse (plasma cannon / chest emitter)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Badge-shaped energy pulse, metallic ring with an electric whoom, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11643,7 +11645,7 @@
       "status": "pending",
       "note": "Warrant Rig (climb) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mecha cocking its cannon, heavy revolver hammer click and spur jingle, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11676,7 +11678,7 @@
       "status": "pending",
       "note": "Warrant Rig (climb) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mecha with thrusters hovering in a shaft, thruster hum, data hiss and spur jingle",
         "settings": {
@@ -11711,7 +11713,7 @@
       "status": "pending",
       "note": "Siege mecha (summit), row A: brass rotary slug",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Gatling rotary cannon spin-up burst firing brass slugs, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11746,7 +11748,7 @@
       "status": "pending",
       "note": "Siege mecha (summit), row B: sheriff-badge stun pulse",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Stun pulse blast, electric buzz with a metallic ring, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11780,7 +11782,7 @@
       "legacyKey": "940:150",
       "note": "Siege mecha (summit), row C: blue-white stun lance (ion laser)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Ion laser beam, sustained high-voltage zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11815,7 +11817,7 @@
       "status": "pending",
       "note": "Siege mecha (summit) tell (shared by rows A/B/C)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Siege mecha locking down, heavy hydraulic clamps and alarm beeps, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11848,7 +11850,7 @@
       "status": "pending",
       "note": "Siege mecha (summit) idle/engine loop",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy siege mecha idling, deep engine rumble, hydraulic hiss, spur jingle",
         "settings": {
@@ -11881,7 +11883,7 @@
       "status": "pending",
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heavy robot spurs jingling, revolver hammer cocking and thrusters igniting with a deep boom, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11915,7 +11917,7 @@
       "legacyKey": "310:70 (muted)",
       "note": "phase-change clip (5 s)",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Mecha reaching the summit and locking into siege mode, heavy hydraulic locks, servo whirs and a deep boom, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11951,7 +11953,7 @@
       "status": "pending",
       "note": "density barrage / heavy row: badge bullet",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Badge bullet missile launch, metallic ping and whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -11983,7 +11985,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Heat laser beam, roaring searing hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -12015,7 +12017,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Targeting beam warning, rising electronic whine with beeps, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -12047,7 +12049,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Target reticle locking on, quick electronic beeps into a lock tone, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -12079,7 +12081,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Security scanner beam sweeping, electric hum with beeping, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -12112,7 +12114,7 @@
       "status": "pending",
       "legacyKey": "165:38",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant robot wrecked, metal collapsing, electrical sparks and crashing debris, retro arcade style, punchy, slightly crunchy",
         "settings": {
@@ -12142,7 +12144,7 @@
       "triggers": [],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Quiet wooden bar after hours, muffled distant arcade cabinet hum, soft fridge buzz, occasional glass clink, warm room tone",
         "settings": {
@@ -12178,7 +12180,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Open sea at dawn, gentle waves and hull slap, spray, seagulls calling, distant foghorn and a bell buoy",
         "settings": {
@@ -12210,7 +12212,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Night squall at sea, gusting wind, heavy rain on water, rolling swell, creaking hull and distant thunder",
         "settings": {
@@ -12242,7 +12244,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hushed art museum hall, large room reverb, distant footsteps on marble, ventilation hum, faint murmur, a clock ticking",
         "settings": {
@@ -12274,7 +12276,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Vast domed rotunda, deep reverb, low organ-like drone, dripping and sloshing ink, slow throbbing pulse",
         "settings": {
@@ -12306,7 +12308,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Beach bar at night, surf beyond the palms, crickets, clinking glasses and ice, muffled jukebox through a wall, ceiling fan",
         "settings": {
@@ -12338,7 +12340,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crystal vault, delicate crystalline chimes, chandelier tinkle, electric projector hum, distant casino murmur",
         "settings": {
@@ -12370,7 +12372,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bar at closing time, chairs scraping, bottles clinking, glass washer running, low chatter fading, a jukebox crackle",
         "settings": {
@@ -12402,7 +12404,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crystal vault turned into a party room, crystalline chimes over a low speaker feedback hum and thumping muffled bass",
         "settings": {
@@ -12434,7 +12436,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Sewer trench in rain, steady rain, drips in pipes, sludge gurgling and bubbling, distant machinery in an echoing culvert",
         "settings": {
@@ -12466,7 +12468,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Giant floodgate hangar, roaring waterfalls as a wide wash, pump thrum, chains clanking, hydraulic hiss",
         "settings": {
@@ -12498,7 +12500,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Farmland at dusk, wind through wheat, crickets, a creaking windmill, distant cow, idling crane engine",
         "settings": {
@@ -12530,7 +12532,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Haunted barn at night, water wheel splashing and creaking, crackling lantern flames, owl, wind through wooden boards",
         "settings": {
@@ -12562,7 +12564,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Rainy neon city street at night, rain on asphalt, buzzing neon tubes, hover traffic whooshing by, market chatter, distant sirens",
         "settings": {
@@ -12594,7 +12596,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Underground transit tunnel, rail hum, electrical crackle, distant station chimes, low rumble of trains far away",
         "settings": {
@@ -12626,7 +12628,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "High-tech maglev concourse, wordless chime announcements, maglev hum passing, security scanner beeps, hushed crowd",
         "settings": {
@@ -12658,7 +12660,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Underground control bunker, server fans, relay clicks, fluorescent light buzz, distant alarm, electric crackle",
         "settings": {
@@ -12690,7 +12692,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Castle battlements at night, howling wind, snow hiss, flapping banners, distant bell",
         "settings": {
@@ -12722,7 +12724,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Smoky forge, bubbling lava, bellows breathing, distant anvil strikes, fire roar and chimney draft",
         "settings": {
@@ -12754,7 +12756,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Royal power hall, electrical conduit hum, chain clinks, distant furnace, slot machine reels ticking in the walls",
         "settings": {
@@ -12786,7 +12788,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Cathedral sanctuary, big reverb, astrolabe gears ticking, candle flicker, faint choir-like pad, glass resonance",
         "settings": {
@@ -12818,7 +12820,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Organic nursery, wet squelches, egg shells creaking, low heartbeat-like pulse, insect clicks, spore puffs",
         "settings": {
@@ -12850,7 +12852,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Laboratory, specimen tanks bubbling, fluid pumps, conveyor rattle, sterile hum, monitor beeps",
         "settings": {
@@ -12882,7 +12884,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Deep space route, low cosmic drone, debris pinging, shimmering aurora tones, distant radio static",
         "settings": {
@@ -12914,7 +12916,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Dimensional showroom in space, crystalline resonance, portal hum on both sides, faint cheerful music from nowhere in vast reverb",
         "settings": {
@@ -12946,7 +12948,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "City rooftop at night, strong wind, traffic far below, distant sirens, occasional helicopter far away",
         "settings": {
@@ -12978,7 +12980,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Vertical data shaft, deep airy wind with reverb, data stream hiss, relay clicks, distant hard drive chatter",
         "settings": {
@@ -13010,7 +13012,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Digital cathedral, low choir-like synth drone, electrical arcs crackling, deep hum",
         "settings": {
@@ -13042,7 +13044,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "A few seagulls calling overhead, outdoors",
         "settings": {
@@ -13074,7 +13076,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant ship foghorn, long low blast over water",
         "settings": {
@@ -13106,7 +13108,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant rolling thunder over the sea",
         "settings": {
@@ -13138,7 +13140,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Grandfather clock chiming once in a large hall",
         "settings": {
@@ -13171,7 +13173,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Crystal chandelier swaying, delicate tinkling glass",
         "settings": {
@@ -13203,7 +13205,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Bar last call bell, brass bell rung three times",
         "settings": {
@@ -13235,7 +13237,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant pipe groaning and a burst of gushing water in a tunnel",
         "settings": {
@@ -13267,7 +13269,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant farm cow moo and a rooster crow, outdoors",
         "settings": {
@@ -13299,7 +13301,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Owl hooting in a barn at night",
         "settings": {
@@ -13332,7 +13334,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Subway train rushing past in a tunnel, roaring rails and whoosh, Doppler pass",
         "settings": {
@@ -13364,7 +13366,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant futuristic police siren passing in a city",
         "settings": {
@@ -13396,7 +13398,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Maglev train gliding past, smooth rising and falling electric hum whoosh",
         "settings": {
@@ -13428,7 +13430,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant alarm klaxon echoing through a bunker",
         "settings": {
@@ -13460,7 +13462,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant mechanical dragon roar echoing over castle walls",
         "settings": {
@@ -13492,7 +13494,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant blacksmith anvil strikes, three clangs in a forge",
         "settings": {
@@ -13524,7 +13526,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant slot machine bells and reel ticks, small payout jingle",
         "settings": {
@@ -13556,7 +13558,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Organic pod squelching and pulsing wetly",
         "settings": {
@@ -13588,7 +13590,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Lab monitor beeping and a fluid pump hiss",
         "settings": {
@@ -13620,7 +13622,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Distant space radio static with faint garbled transmission tones",
         "settings": {
@@ -13652,7 +13654,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Portal humming swell, warping resonant whoosh",
         "settings": {
@@ -13684,7 +13686,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Helicopter flying past overhead in the city, Doppler",
         "settings": {
@@ -13716,7 +13718,7 @@
       ],
       "status": "pending",
       "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
+        "reason": "not generated yet; generate from docs/audio/prompts.json",
         "node_id": null,
         "prompt": "Hard drives chattering and relays clicking in a server room",
         "settings": {

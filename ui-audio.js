@@ -313,6 +313,40 @@
     })).observe(card, { attributes: true, attributeFilter: ['hidden'] });
   }
 
+  // ------------------------------------------------------------------ audio locked (gamepad-only players)
+  // Browsers start audio only after a key press, click or tap; a controller button may not count.
+  // While the engine's context is not running and the player is on a controller, a quiet line at
+  // the bottom of the screen says so. It hides once the context runs (or when sound is muted).
+  const hint = doc.createElement('p');
+  hint.id = 'audio-locked-hint';
+  hint.className = 'audio-locked-hint';
+  hint.setAttribute('role', 'status');
+  hint.hidden = true;
+  hint.textContent = 'Sound starts after one key press, click or tap.';
+  api.lockHint = hint;
+  function padPresent() {
+    try {
+      if (doc.documentElement.dataset.input === 'gamepad') return true;
+      if (typeof root.navigator.getGamepads !== 'function') return false;
+      for (const pad of root.navigator.getGamepads() || []) if (pad && pad.connected !== false) return true;
+    } catch { /* no pad API */ }
+    return false;
+  }
+  const checkLock = guard(() => {
+    const S = root.ArcadeSound, a = root.ArcadeAudio;
+    const locked = Boolean(S && S.__engine && S.state !== 'running' && !(a && a.muted) && !doc.hidden);
+    const show = locked && padPresent();
+    if (hint.hidden === !show) return;
+    if (show && !hint.isConnected) doc.body.append(hint);
+    hint.hidden = !show;
+  });
+  if (doc.body) {
+    root.setInterval(checkLock, 1000);
+    root.addEventListener('gamepadconnected', checkLock);
+    for (const type of ['pointerdown', 'keydown', 'touchend']) root.addEventListener(type, () => root.setTimeout(checkLock, 120), { capture: true, passive: true });
+    checkLock();
+  }
+
   // ------------------------------------------------------------------ online co-op lobby (coop-net.js)
   const lobby = $('coop-lobby');
   if (lobby) {

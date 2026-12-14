@@ -7,6 +7,9 @@
 //    through the legacy table when the context is running,
 //  - with god mode: phase.shift.start, phase.shift.progress and phase.two.start, then boss.defeat;
 //    the director's state history passes through boss_p1 → phase_shift → boss_p2 → victory,
+//  - pause (the Story pause menu and the feedback pause) applies the engine's pause duck to music
+//    and ambience, and resume releases it; leaving for the title stops the run music and releases
+//    every encounter pack but the selected one,
 //  - determinism: the same seed and no input give the same ArcadeReplay.hashState(simState())
 //    after 900 ticks with ArcadeAudioHooks.enabled true and false,
 //  - no console errors or page exceptions.
@@ -64,6 +67,29 @@ try{
   const s=await states();
   if(!s.some(n=>/boss_(intro|p1)/.test(n)))throw Error('states: '+s.join(' → '));
   return s.join(' → ');
+ });
+ const duckState=()=>b.evaluate(`({mode,ducked:ArcadeAudio.music.ducked,director:ArcadeSound.director.legacy?.ducked??null,
+  music:ArcadeSound.bus('music.duck')?.gain.value??null,amb:ArcadeSound.bus('amb.duck')?.gain.value??null})`);
+ await check('pause menu: engine pause duck on music and ambience; resume releases it',async()=>{
+  await b.evaluate(`pause()`);
+  if(!await until(`mode==='paused'`,3000))throw Error('no pause');
+  await until(`ArcadeSound.bus('music.duck')?.gain.value<.5`,2000);await wait(300);
+  const paused=await duckState();
+  await b.evaluate(`pause()`);
+  if(!await until(`mode==='play'`,3000))throw Error('no resume');
+  await until(`ArcadeSound.bus('music.duck')?.gain.value>.95`,2000);await wait(300);
+  const resumed=await duckState();
+  // Feedback pause: mode only (no overlay), through ArcadeAudio.music.duck.
+  const fb=await b.evaluate(`(()=>{const before=feedbackPause();return before;})()`);
+  await wait(300);const feedback=await duckState();
+  await b.evaluate(`feedbackResume(${JSON.stringify('play')})`);
+  await until(`ArcadeSound.bus('music.duck')?.gain.value>.95`,2000);await wait(300);
+  const back=await duckState();
+  const r={paused,resumed,feedback,back,fb};
+  if(!paused.ducked||!paused.director||!(paused.music<.5)||!(paused.amb<.5))throw Error('pause did not duck: '+JSON.stringify(r));
+  if(resumed.ducked||resumed.director||!(resumed.music>.95)||!(resumed.amb>.95))throw Error('resume did not release: '+JSON.stringify(r));
+  if(!feedback.ducked||!(feedback.music<.5)||back.ducked||!(back.music>.95))throw Error('feedback pause: '+JSON.stringify(r));
+  return r;
  });
  await check('game.js adopted the engine context',async()=>{
   const same=await b.evaluate(`typeof audio!=='undefined'&&audio===ArcadeSound.context()`);
@@ -138,6 +164,14 @@ try{
   return {hash:on.hash,ticks:on.time};
  });
  await b.evaluate(`returnToTitle()`);
+ await check('leaving for the title: menu music, only the selected encounter pack stays wanted',async()=>{
+  await wait(300);
+  const r=await b.evaluate(`({mode,state:ArcadeSound.director.state,playing:ArcadeAudio.music.playing,selected:ArcadeAudioHooks.slugForIndex(Number(levelSelect.value)),
+   wanted:[...(ArcadeSound.__test?.wanted?.keys?.()||[])].filter(k=>/^encounter:/.test(k))})`);
+  if(r.mode!=='title'||r.playing!==null)throw Error(JSON.stringify(r));
+  if(r.wanted.some(k=>k!=='encounter:'+r.selected))throw Error('still wanted: '+JSON.stringify(r));
+  return r;
+ });
  await check('no console errors',async()=>{
   await wait(300);
   const errors=b.events.filter(m=>(m.method==='Runtime.exceptionThrown')||(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error')||(m.method==='Log.entryAdded'&&m.params.entry.level==='error'&&!/favicon|404/.test(m.params.entry.text+m.params.entry.url)))

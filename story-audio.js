@@ -14,25 +14,66 @@
   const STORAGE_KEY='sproto-arcade-audio-v1';
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const settings={volume:.8,muted:false};
-  try{
-    const saved=JSON.parse(root.localStorage?.getItem(STORAGE_KEY)??'null');
-    if(saved&&typeof saved==='object'){
-      if(Number.isFinite(saved.volume))settings.volume=clamp(saved.volume,0,1);
-      settings.muted=saved.muted===true;
-    }
-  }catch{/* storage refused: defaults for this visit */}
+  // A missing, unreadable or hand-edited value (not JSON, null, an array, a string volume) keeps the
+  // defaults for the fields it lacks; nothing is written back until the player changes a setting.
+  function load(text){
+    let saved=null;
+    try{saved=JSON.parse(text??'null');}catch{/* corrupt: defaults */}
+    const ok=saved&&typeof saved==='object'&&!Array.isArray(saved);
+    settings.volume=ok&&Number.isFinite(saved.volume)?clamp(saved.volume,0,1):.8;
+    settings.muted=Boolean(ok&&saved.muted===true);
+  }
+  try{load(root.localStorage?.getItem(STORAGE_KEY));}catch{/* storage refused: defaults for this visit */}
   const listeners=new Set();
-  let ctx=null,master=null,sfxBus=null,musicBus=null,noiseBuffer=null,engineMode=false,pitch=1;
+  let ctx=null,master=null,sfxBus=null,musicBus=null,uiBus=null,noiseBuffer=null,engineMode=false,pitch=1;
   const level=()=>settings.muted?0:settings.volume;
   // The shared engine, when sound-engine.js loaded first; its director when music-director.js did.
   const engine=()=>{const e=root.ArcadeSound;return e&&e.__engine?e:null;};
   const director=()=>engine()?.director||null;
-  function save(){
-    try{root.localStorage?.setItem(STORAGE_KEY,JSON.stringify(settings));}catch{/* storage refused */}
-    if(master)master.gain.setTargetAtTime(level(),ctx.currentTime,.02);
-    try{engine()?.masterLevel?.(level());}catch{/* engine refused */}
-    for(const fn of listeners)fn({...settings});
+  // The engine keeps mute apart from the master slider (it reads both from storage at load), so tell it
+  // both: an unmute here must clear the engine's own mute too. An engine without setMuted gets 0 instead.
+  function pushMaster(E){
+    if(!E)return;
+    try{
+      if(typeof E.setMuted==='function'){E.setMuted(settings.muted);E.masterLevel?.(settings.volume);}
+      else E.masterLevel?.(level());
+    }catch{/* engine refused */}
   }
+  // Applies the current settings to the graph and tells the listeners (the Pixel Bar, game.js).
+  function apply(){
+    if(master)master.gain.setTargetAtTime(level(),ctx.currentTime,.02);
+    pushMaster(engine());
+    for(const fn of [...listeners]){try{fn({...settings});}catch{/* a listener's failure stays its own */}}
+  }
+  function save(){
+    // Exactly {volume,muted}: qa/story-results-browser.mjs and the engine read this shape.
+    try{root.localStorage?.setItem(STORAGE_KEY,JSON.stringify({volume:settings.volume,muted:settings.muted}));}catch{/* storage refused */}
+    apply();
+  }
+  // Story (legacy.html) and Trials (index.html) share these settings. A change saved by the other
+  // page in another tab applies here live: the master key through apply(), the Music and Effects
+  // sliders (sproto-arcade-audio-mix-v1, owned by the engine) through ArcadeSound.mix.
+  const MIX_KEY='sproto-arcade-audio-mix-v1';
+  try{root.addEventListener?.('storage',event=>{
+    try{
+      if(event.key===STORAGE_KEY||event.key===null){
+        const before=settings.volume+':'+settings.muted;
+        load(event.key===null?null:event.newValue);
+        if(before!==settings.volume+':'+settings.muted)apply();
+      }
+      const mix=engine()?.mix;
+      // A clear() in another tab (key null) resets the master settings here, but never writes the mix key
+      // back: mix.setMusic/setSfx store, and the other tab just emptied storage on purpose.
+      if(mix&&event.key===MIX_KEY){
+        let saved=null;
+        try{saved=JSON.parse(event.newValue??'null');}catch{/* corrupt: defaults */}
+        const ok=saved&&typeof saved==='object'&&!Array.isArray(saved);
+        const music=ok&&Number.isFinite(saved.music)?clamp(saved.music,0,1):1,sfx=ok&&Number.isFinite(saved.sfx)?clamp(saved.sfx,0,1):1;
+        if(mix.music!==music)mix.setMusic(music);
+        if(mix.sfx!==sfx)mix.setSfx(sfx);
+      }
+    }catch{/* audio is never authoritative */}
+  });}catch{/* no window */}
   function makeNoise(){
     noiseBuffer=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
     const data=noiseBuffer.getChannelData(0);
@@ -52,9 +93,9 @@
       if(engineMode&&ctx===shared)return true;
       const sfx=E.bus('sfx.legacy'),mus=E.bus('music.synth');
       if(!sfx||!mus)return false;
-      ctx=shared;sfxBus=sfx;musicBus=mus;master=null;engineMode=true;
+      ctx=shared;sfxBus=sfx;musicBus=mus;uiBus=E.bus('ui')||sfx;master=null;engineMode=true;
       makeNoise();
-      E.masterLevel?.(level());
+      pushMaster(E);
       return true;
     }catch{return false;}
   }
@@ -70,6 +111,7 @@
     master.connect(limiter).connect(ctx.destination);
     sfxBus=ctx.createGain();sfxBus.gain.value=1.5;sfxBus.connect(master);
     musicBus=ctx.createGain();musicBus.gain.value=MUSIC_LEVEL;musicBus.connect(master);
+    uiBus=master;
     makeNoise();
     return true;
   }
@@ -136,7 +178,11 @@
   const jitter=()=>{jitterSeed^=jitterSeed<<13;jitterSeed^=jitterSeed>>>17;jitterSeed^=jitterSeed<<5;return 1+(((jitterSeed>>>0)/4294967296)*2-1)*.03;};
   /** The body of game.js's sound(). Returns false when the caller should use its own oscillator. */
   function sfx(audio,freq,end,length,volume){
-    if(!attach(audio)||ctx.state!=='running')return false;
+    if(!attach(audio))return false;
+    // false hands the call back to game.js's own oscillator, which plays straight to its context's
+    // destination. With the engine that is only safe when game.js holds the engine's own (stopped)
+    // context; a different context would bypass the buses, the sliders and the limiter: drop it.
+    if(ctx.state!=='running')return engineMode&&Boolean(audio)&&audio!==ctx;
     // A sample from the engine when one is decoded for this call site; otherwise the synth voice.
     if(engineMode){try{if(engine().legacy(freq+':'+end,length,volume))return true;}catch{/* synth below */}}
     const voice=VOICES[freq+':'+end];
@@ -254,11 +300,19 @@
     if(d){try{d.event('stop');}catch{/* ignored */}}
     stopSequencer();
   }
+  /** A short UI beep (Machine Trials' rework.js tone()) on the engine's one context and its ui bus.
+   *  false when there is no engine context yet, so the caller keeps its own fallback. */
+  function beep(hz=420,length=.12,volume=.05){
+    if(!engine()||!attach(null))return false;
+    if(ctx.state!=='running'||!uiBus)return true;
+    tone(uiBus,{type:'sine',from:hz,length,volume,attack:.003});
+    return true;
+  }
   try{director()?.setSynth?.(synth);}catch{/* no director */}
-  try{engine()?.masterLevel?.(level());}catch{/* no engine */}
+  pushMaster(engine());
 
   root.ArcadeAudio={
-    sfx,voices:Object.keys(VOICES),tracks:TRACKS.map(track=>track.name),levelTracks:{...LEVEL_TRACKS},
+    sfx,beep,voices:Object.keys(VOICES),tracks:TRACKS.map(track=>track.name),levelTracks:{...LEVEL_TRACKS},
     music:{start:startMusic,phase:musicPhase,duck,stop:stopMusic,
       get playing(){const d=routed();return d?d.legacy.playing:music.track?.name??null;},
       get form(){const d=routed();return d?d.legacy.form:music.phase;},

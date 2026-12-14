@@ -33,7 +33,7 @@ async function start(id,entry='0'){await b.evaluate(`(()=>{globalThis.__qaPrevWo
 const key=(code,k,type)=>b.send('Input.dispatchKeyEvent',{type,code,key:k});
 const tap=async(code,k)=>{await key(code,k,'keyDown');await wait(40);await key(code,k,'keyUp');};
 // A recording stand-in with the frozen §4.8 surface. emit returns null, so every alias is tried.
-const STUB=`(()=>{const rec={emits:[],director:[],wants:[],releases:[]};window.__qaAudio=rec;window.ArcadeSound={__stub:true,state:'none',
+const STUB=`(()=>{const rec={emits:[],director:[],wants:[],releases:[]};window.__qaAudio=rec;window.ArcadeSound={__stub:true,state:'running',
  context(){return null},unlock(){},adopt(){return null},onContext(){return()=>{}},now(){return 0},bus(){return null},
  play(){return null},emit(name,opts){rec.emits.push({name,tick:ArcadeApp.world?.tick??null});return null},has(){return false},stop(){},
  legacy(){return false},setLegacyResolver(){},duck(){},onFrame(){return()=>{}},panFor(){return 0},
@@ -94,7 +94,7 @@ try{
    return r;
   });
  }
- await check('retry after a loss is a run.start with retry:true; pause reaches the director',async()=>{
+ await check('retry after a loss is a run.start with retry:true; pause ducks through the engine and resume releases it',async()=>{
   await start('14-sprotel-bitcoin');
   await until('ArcadeApp.world.tick>30',5000);
   await b.evaluate(`ArcadeTrialsAudio.trace.length=0;${engine==='stub'?'__qaAudio.director.length=0;':''}ArcadeApp.world.lose('qa')`);
@@ -105,9 +105,16 @@ try{
   const retryFlag=await b.evaluate(`ArcadeTrialsAudio.trace.filter(e=>e.name==='run.start').map(e=>e.payload?.retry)`);
   await tap('Escape','Escape');
   const paused=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='pause')&&ArcadeTrialsAudio.trace.some(e=>e.name==='screen:paused')`,3000);
+  // With the real engine: the director applies the engine's pause duck, and resume releases it.
+  const duck=()=>b.evaluate(`({paused:!!ArcadeApp.paused,music:ArcadeSound.bus?.('music.duck')?.gain.value??null,ducked:ArcadeSound.director?.legacy?.ducked??null})`);
+  let duckOn=null,duckOff=null;
+  if(engine!=='stub'){await until(`ArcadeSound.bus('music.duck')?.gain.value<.5`,2000);await wait(300);duckOn=await duck();}
   await tap('Escape','Escape');
-  const r={lost,retried,retryFlag,paused};
-  if(!lost||!retried||!paused||!retryFlag.includes(true))throw Error(JSON.stringify(r));return r;
+  if(engine!=='stub'){await until(`ArcadeSound.bus('music.duck')?.gain.value>.95`,2000);await wait(300);duckOff=await duck();}
+  const r={lost,retried,retryFlag,paused,duckOn,duckOff};
+  if(!lost||!retried||!paused||!retryFlag.includes(true))throw Error(JSON.stringify(r));
+  if(engine!=='stub'&&(!duckOn.paused||!duckOn.ducked||!(duckOn.music<.5)||duckOff.paused||duckOff.ducked||!(duckOff.music>.95)))throw Error('pause duck: '+JSON.stringify(r));
+  return r;
  });
  await check('main menu reaches the director as menu',async()=>{
   await b.evaluate('ArcadeTrialsAudio.trace.length=0;ArcadeApp.mainMenu()');

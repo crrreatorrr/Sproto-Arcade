@@ -10,7 +10,8 @@
 // (loudness, true peak, clipping, near-silence, loop seam level jump, leading silence), with the
 // kind and loop flag from the file's .report.json (written by process-audio) or else the manifest.
 // It adds:
-//   - leading silence under 5 ms for one-shot sfx/ui/stinger files (hits must land on the frame);
+//   - leading silence under 5 ms for one-shot sfx/ui/stinger files (hits must land on the frame), except
+//     sounds with a manifest hitAt, which the director schedules by that point (a note, not a failure);
 //   - each loop's duration within 20 ms of a whole number of bars (bpm and bars from the report);
 //   - the .ogg and .m4a durations of one source within 60 ms (AAC priming, §6.1 `lead`).
 // A music loop whose only problem is the seam level jump, and whose report has a `processing`
@@ -104,6 +105,10 @@ for(const r of results){
   else if(!r.check)problems.push('process-audio --check gave no result (exit '+r.exit+'): '+r.stderr);
   const lead=r.check?.leadingSilence;
   if(!r.loop&&['sfx','ui','stinger'].includes(r.kind)&&lead!=null&&lead>0.005&&!problems.some(p=>/leading silence/.test(p)))problems.push(`leading silence ${lead}s (over 5 ms)`);
+  // A sound the director schedules by its manifest hitAt (risers, stingers) lands by hitAt, not by its onset.
+  if(Number.isFinite(r.entry?.hitAt)&&problems.some(p=>/leading silence/.test(p))){
+    for(let i=problems.length-1;i>=0;i--)if(/leading silence/.test(problems[i]))notes.push(problems.splice(i,1)[0]+'; scheduled by hitAt '+r.entry.hitAt+' s, so the onset does not need to be on the frame');
+  }
   const tempo=r.report?.tempo;
   if(r.loop&&tempo?.bpm&&r.check?.duration){
     const bar=(tempo.beats_per_bar||4)*60/tempo.bpm,bars=Math.round(tempo.bars),expect=bars*bar,off=r.check.duration-expect;
