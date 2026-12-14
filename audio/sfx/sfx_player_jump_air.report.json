@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_jump_air",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -16.6,
+    "truePeak": -1.4,
+    "samplePeak": -1.3,
+    "leadingSilence": 0.008
+  },
+  "after": {
+    "duration": 0.23475,
+    "lufs": -70,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_jump_air.ogg",
+      "bytes": 2728
+    },
+    {
+      "file": "audio/sfx/sfx_player_jump_air.m4a",
+      "bytes": 4009
+    }
+  ]
+}

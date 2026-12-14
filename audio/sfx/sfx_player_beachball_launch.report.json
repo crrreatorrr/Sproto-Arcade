@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_beachball_launch",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -34,
+    "truePeak": -18,
+    "samplePeak": -18,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.208125,
+    "lufs": -70,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_beachball_launch.ogg",
+      "bytes": 1946
+    },
+    {
+      "file": "audio/sfx/sfx_player_beachball_launch.m4a",
+      "bytes": 3777
+    }
+  ]
+}
