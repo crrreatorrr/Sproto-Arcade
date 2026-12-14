@@ -1,0 +1,42 @@
+{
+  "id": "sfx_boss_marina_p1_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -34.2,
+    "truePeak": -20.9,
+    "samplePeak": -20.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.6065,
+    "lufs": -17.6,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "seamJumpDb": 2.77,
+    "seamClick": false,
+    "seamStep": 0.0047,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_marina_p1_idle.ogg",
+      "bytes": 55514
+    },
+    {
+      "file": "audio/sfx/sfx_boss_marina_p1_idle.m4a",
+      "bytes": 98835
+    }
+  ],
+  "note": "Reprocessed with alimiter latency=1 (shared process-audio delays peak-normalised loops by 47 samples, which clicks the seam).",
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 364800,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

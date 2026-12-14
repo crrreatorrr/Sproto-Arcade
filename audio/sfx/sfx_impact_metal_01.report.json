@@ -1,0 +1,31 @@
+{
+  "id": "sfx_impact_metal_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -28.4,
+    "truePeak": -11.2,
+    "samplePeak": -11.4,
+    "leadingSilence": 0.09
+  },
+  "after": {
+    "duration": 0.371979,
+    "lufs": -70,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_impact_metal_01.ogg",
+      "bytes": 3050
+    },
+    {
+      "file": "audio/sfx/sfx_impact_metal_01.m4a",
+      "bytes": 5722
+    }
+  ]
+}

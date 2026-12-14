@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_shield_pulse",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.36,
+    "lufs": -25.1,
+    "truePeak": -14,
+    "samplePeak": -14,
+    "leadingSilence": 0.075
+  },
+  "after": {
+    "duration": 0.997167,
+    "lufs": -15.5,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_shield_pulse.ogg",
+      "bytes": 7492
+    },
+    {
+      "file": "audio/sfx/sfx_boss_shield_pulse.m4a",
+      "bytes": 13468
+    }
+  ]
+}

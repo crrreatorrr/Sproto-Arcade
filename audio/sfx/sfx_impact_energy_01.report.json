@@ -1,0 +1,31 @@
+{
+  "id": "sfx_impact_energy_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -14.4,
+    "truePeak": -1.3,
+    "samplePeak": -1.3,
+    "leadingSilence": 0.089
+  },
+  "after": {
+    "duration": 0.426688,
+    "lufs": -17.1,
+    "truePeak": -1.6,
+    "samplePeak": -1.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_impact_energy_01.ogg",
+      "bytes": 3983
+    },
+    {
+      "file": "audio/sfx/sfx_impact_energy_01.m4a",
+      "bytes": 6369
+    }
+  ]
+}

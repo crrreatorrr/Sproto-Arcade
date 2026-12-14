@@ -54,13 +54,13 @@ const sounds=Array.isArray(manifest)?manifest:(manifest.sounds||[]);
 const byId=new Map();
 const STATUSES=new Set(['new','existing','pending','synth']);
 const READY=new Set(['new','existing']);
-const validScope=s=>typeof s==='string'&&(/^(boot|trials)$/.test(s)||/^encounter:(\d+|[a-z]+)$/.test(s));
+const validScope=s=>typeof s==='string'&&(/^(boot|trials|combat)$/.test(s)||/^encounter:(\d+|[a-z]+)$/.test(s));
 for(const e of sounds){
   if(!e||typeof e.id!=='string'||!/^[a-z0-9_]+$/.test(e.id)){fail('manifest entry without a snake_case id: '+JSON.stringify(e).slice(0,120));continue;}
   if(byId.has(e.id))fail('duplicate manifest id '+e.id);
   byId.set(e.id,e);
   if(!STATUSES.has(e.status))fail(`${e.id}: unknown status ${JSON.stringify(e.status)}`);
-  if(!validScope(e.scope))fail(`${e.id}: needs exactly one scope (boot, trials or encounter:<level>), has ${JSON.stringify(e.scope)}`);
+  if(!validScope(e.scope))fail(`${e.id}: needs exactly one scope (boot, trials, combat or encounter:<level>), has ${JSON.stringify(e.scope)}`);
   if(!['music','ambience','sfx','ui'].includes(e.bus))fail(`${e.id}: unknown bus ${JSON.stringify(e.bus)}`);
   if(!READY.has(e.status))continue;
   const files=(e.files||[]).map(f=>String(f).replace(/^\.?\//,''));

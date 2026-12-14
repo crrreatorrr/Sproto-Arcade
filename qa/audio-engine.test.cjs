@@ -240,6 +240,25 @@ async function check(name,fn){await fn();cases.push(name);}
     m.gesture();m.S.__test.openLoader();assert.match(m.appended[0].src,/boot\.m4a\.js/,'only the chosen format is injected');
   });
 
+  await check('packs: the shared combat scope rides along with any encounter and is never released',async()=>{
+    const index=testIndex();
+    index.sounds.sfx_boss_hit_open={bus:'sfx',group:'boss',variants:1,loop:false,priority:90,maxInstances:3,gainDb:0,scope:'combat',files:['sfx_boss_hit_open']};
+    index.scopes.combat={parts:[{name:'combat',ids:['sfx_boss_hit_open'],ogg:{file:'audio/packs/combat.ogg.js',hash:'cccccccccccc',bytes:10},m4a:{file:'audio/packs/combat.m4a.js',hash:'dddddddddddd',bytes:10}}]};
+    const p=page({index});
+    p.gesture();p.S.__test.openLoader();
+    assert.equal(p.S.__test.wanted.has('combat'),false,'boot alone does not want combat');
+    p.S.packs.want('encounter:1',4);
+    assert.equal(p.S.__test.wanted.get('combat'),4,'a prefetched encounter prefetches combat at its priority');
+    p.S.packs.want('encounter:ranch',1);
+    assert.equal(p.S.__test.wanted.get('combat'),1,'the current encounter raises combat to priority 1');
+    p.w.ArcadeSoundPacks.register('combat','ogg',packData(index,['sfx_boss_hit_open']));
+    await p.flush();
+    assert.equal(p.S.has('sfx_boss_hit_open'),true,'combat part decoded at once (current scope)');
+    p.S.packs.release('encounter:ranch');p.S.packs.release('encounter:marina');p.S.packs.release('combat');
+    assert.equal(p.S.__test.wanted.has('combat'),true,'releasing encounters (or combat itself) keeps combat');
+    assert.equal(p.S.has('sfx_boss_hit_open'),true,'combat buffers stay');
+  });
+
   await check('a failing first ogg decode switches to m4a and re-requests',async()=>{
     const index=testIndex(),p=page({index});
     p.gesture();p.S.__test.openLoader();

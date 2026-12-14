@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_marina_p1_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -30.4,
+    "truePeak": -14.5,
+    "samplePeak": -14.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.206563,
+    "lufs": -20,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_marina_p1_windup.ogg",
+      "bytes": 8230
+    },
+    {
+      "file": "audio/sfx/sfx_boss_marina_p1_windup.m4a",
+      "bytes": 16072
+    }
+  ]
+}

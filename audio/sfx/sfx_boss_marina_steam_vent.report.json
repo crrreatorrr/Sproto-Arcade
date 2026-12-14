@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_marina_steam_vent",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -20.5,
+    "truePeak": -1.6,
+    "samplePeak": -1.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.006563,
+    "lufs": -24.3,
+    "truePeak": -2.3,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_marina_steam_vent.ogg",
+      "bytes": 6348
+    },
+    {
+      "file": "audio/sfx/sfx_boss_marina_steam_vent.m4a",
+      "bytes": 13500
+    }
+  ]
+}

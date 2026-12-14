@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_death_explosion",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 3,
+    "lufs": -22.8,
+    "truePeak": -7.6,
+    "samplePeak": -7.6,
+    "leadingSilence": 0.116
+  },
+  "after": {
+    "duration": 2.251333,
+    "lufs": -20.5,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_death_explosion.ogg",
+      "bytes": 15874
+    },
+    {
+      "file": "audio/sfx/sfx_boss_death_explosion.m4a",
+      "bytes": 28550
+    }
+  ]
+}

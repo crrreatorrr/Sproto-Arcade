@@ -635,12 +635,14 @@
     if(p<=1)lastCurrentWant=wallMs();
     enqueue(scope,wanted.get(scope));
     if(wanted.get(scope)<=3)autoDecode(scope);
+    // Shared boss and impact SFX ride along with whichever encounter is wanted (AUDIO_SPEC §4 boss preload).
+    if(scope.startsWith('encounter:')&&knownScope('combat'))want('combat',p);
     pump();
     return true;
   }
   function release(scope){
     scope=canonicalScope(scope);
-    if(scope==='boot'||scope==='trials'||!knownScope(scope))return;
+    if(scope==='boot'||scope==='trials'||scope==='combat'||!knownScope(scope))return;
     wanted.delete(scope);
     queue=queue.filter(q=>q.part.scope!==scope);
     for(const part of scopeParts(scope)){

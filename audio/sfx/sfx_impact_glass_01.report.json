@@ -1,0 +1,31 @@
+{
+  "id": "sfx_impact_glass_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -23.4,
+    "truePeak": -0.6,
+    "samplePeak": -1.1,
+    "leadingSilence": 0.132
+  },
+  "after": {
+    "duration": 0.472688,
+    "lufs": -28,
+    "truePeak": -2.9,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_impact_glass_01.ogg",
+      "bytes": 3378
+    },
+    {
+      "file": "audio/sfx/sfx_impact_glass_01.m4a",
+      "bytes": 6957
+    }
+  ]
+}

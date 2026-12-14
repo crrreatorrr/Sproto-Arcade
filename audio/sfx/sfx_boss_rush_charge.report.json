@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_rush_charge",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -23.7,
+    "truePeak": -8.1,
+    "samplePeak": -8.1,
+    "leadingSilence": 0.307
+  },
+  "after": {
+    "duration": 0.781938,
+    "lufs": -22.5,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_rush_charge.ogg",
+      "bytes": 5555
+    },
+    {
+      "file": "audio/sfx/sfx_boss_rush_charge.m4a",
+      "bytes": 10630
+    }
+  ]
+}

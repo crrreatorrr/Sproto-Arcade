@@ -40,24 +40,24 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `sfx_player_fire` | pending | sfx / player | 3 |  | 80 / 6 | boot | `player.fire` | `500:250` | 0.5 | Small blaster spark shot, quick bright zap with a tiny crackle, very short |
-| `sfx_player_fire_laser` | pending | sfx / player | 3 |  | 80 / 6 | boot | `player.fire.flight`, `player.fire.codebreak` |  | 0.5 | Small green laser pew, clean sci-fi zap, very short and light |
-| `sfx_player_missile_fire` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.missile.fire` | `590:860` | 0.8 | Small homing missile launch, quick ignition pop and hissing whoosh |
+| `sfx_player_fire` | new (partial takes) | sfx / player | 3 |  | 80 / 6 | boot | `player.fire` | `500:250` | 0.5 | Small blaster spark shot, quick bright zap with a tiny crackle, very short |
+| `sfx_player_fire_laser` | new (partial takes) | sfx / player | 3 |  | 80 / 6 | boot | `player.fire.flight`, `player.fire.codebreak` |  | 0.5 | Small green laser pew, clean sci-fi zap, very short and light |
+| `sfx_player_missile_fire` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.missile.fire` | `590:860` | 0.8 | Small homing missile launch, quick ignition pop and hissing whoosh |
 | `sfx_player_redlaser_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.redlaser.fire`, `player.beam.fire` | `215:560` | 1 | Red arm laser cannon deploying and firing, servo click then thick buzzing laser blast |
 | `sfx_player_torpedo_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.torpedo.fire` | `215:560 (isNaval)` | 1 | Speedboat torpedo tubes firing three torpedoes, pneumatic thunks and bubbly water whoosh |
 | `sfx_player_bomb_throw` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.bomb.throw` | `260:430` | 0.6 | Small bomb lobbed, quick throwing whoosh with a light metallic rattle |
 | `sfx_player_beachball_launch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.heavy.fire`, `player.ball.fire` | `260:630` | 0.8 | Bouncy ball launcher, rubbery pop and springy boing whoosh |
-| `sfx_player_watermine_launch` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.watermine.fire` | `260:630 (isNaval)` | 0.8 | Water mine dropped off a boat, heavy plop with bubbly splash |
-| `sfx_player_bomb_explode` | pending | sfx / player | 3 |  | 80 / 4 | boot | `player.bomb.explode`, `mine.blast` | `170:72` | 1 | Small bomb explosion, punchy crunchy boom with debris crackle |
-| `sfx_player_projectile_bounce` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.projectile.bounce` |  | 0.5 | Rubber ball bouncing on a hard floor, single springy boing thud |
-| `sfx_player_jump` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.jump` | `195:400` | 0.5 | Small character jump, springy rising boing whoosh, quick and light, close-mic |
+| `sfx_player_watermine_launch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.watermine.fire` | `260:630 (isNaval)` | 0.8 | Water mine dropped off a boat, heavy plop with bubbly splash |
+| `sfx_player_bomb_explode` | new (partial takes) | sfx / player | 3 |  | 80 / 4 | boot | `player.bomb.explode`, `mine.blast` | `170:72` | 1 | Small bomb explosion, punchy crunchy boom with debris crackle |
+| `sfx_player_projectile_bounce` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.projectile.bounce` |  | 0.5 | Rubber ball bouncing on a hard floor, single springy boing thud |
+| `sfx_player_jump` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.jump` | `195:400` | 0.5 | Small character jump, springy rising boing whoosh, quick and light, close-mic |
 | `sfx_player_jump_air` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.jump.air` |  | 0.5 | Mid-air double jump, airy puff with a bright rising chirp |
-| `sfx_player_land` | pending | sfx / player | 3 |  | 80 / 4 | boot | `player.land` |  | 0.5 | Small character landing on a hard floor, soft thud with a light scuff |
-| `sfx_player_footstep` | pending | sfx / player | 3 |  | 80 / 2 | boot | `player.footstep` |  | 0.5 | Single light footstep on a hard floor, soft rubber sole tap, very short |
+| `sfx_player_land` | new (partial takes) | sfx / player | 3 |  | 80 / 4 | boot | `player.land` |  | 0.5 | Small character landing on a hard floor, soft thud with a light scuff |
+| `sfx_player_footstep` | new (partial takes) | sfx / player | 3 |  | 80 / 2 | boot | `player.footstep` |  | 0.5 | Single light footstep on a hard floor, soft rubber sole tap, very short |
 | `sfx_player_crouch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.crouch` |  | 0.5 | Quick crouch, soft cloth rustle and small thump |
-| `sfx_player_dash` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.dash` | `470:155` | 0.6 | Fast dash burst, sharp airy whoosh with a quick energy zip |
-| `sfx_player_dash_vehicle` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.vehicle` | `470:155 (moveSaucer)` | 0.7 | Vehicle boost dash, short jet thruster blast with rushing air |
-| `sfx_player_dash_ready` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.ready` |  | 0.5 | Ability recharged ping, small bright two-tone chime |
+| `sfx_player_dash` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.dash` | `470:155` | 0.6 | Fast dash burst, sharp airy whoosh with a quick energy zip |
+| `sfx_player_dash_vehicle` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.vehicle` | `470:155 (moveSaucer)` | 0.7 | Vehicle boost dash, short jet thruster blast with rushing air |
+| `sfx_player_dash_ready` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.ready` |  | 0.5 | Ability recharged ping, small bright two-tone chime |
 | `sfx_player_dash_evade` | pending | sfx / player | 1 |  | 85 / 4 | boot | `player.dash.evade`, `player.counter.dash` |  | 0.6 | Perfect dodge, quick phasing whoosh with a shimmering reverse swell |
 | `sfx_player_shield_up` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.up` | `480:850` | 0.8 | Energy shield activating, bright shimmering hum swell with a crisp crackle |
 | `sfx_player_shield_block` | pending | sfx / player | 2 |  | 85 / 4 | boot | `player.shield.block`, `player.counter.shield` |  | 0.6 | Energy shield blocking a hit, sharp electric deflect zing with a bassy thump |
@@ -118,58 +118,58 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `sfx_boss_hit_open` | pending | sfx / boss | 3 |  | 90 / 4 | boot | `boss.hit`, `target.hit` |  | 0.5 | Shot hitting an exposed robot core, punchy meaty electric impact with crunch |
-| `sfx_boss_hit_armor` | pending | sfx / boss | 3 |  | 90 / 4 | boot | `boss.hit.blocked`, `boss.hit.armor`, `shot.deflect`, `target.deflect` |  | 0.5 | Bullet deflecting off heavy armor plating, sharp metallic ping ricochet |
-| `sfx_boss_hit_weak` | pending | sfx / boss | 2 |  | 90 / 3 | boot | `boss.hit.weak` | `750:970` | 0.7 | Critical weak point hit, bright crunchy impact with a high chime ding |
-| `sfx_boss_hit_heavy` | pending | sfx / boss | 2 |  | 90 / 3 | boot | `boss.hit.missile`, `boss.hit.laser`, `boss.hit.heavy` |  | 0.9 | Heavy missile impact on a metal machine, chunky explosive thud with clang |
-| `sfx_boss_exposed` | pending | sfx / boss | 1 |  | 90 / 3 | boot | `hud.exposed`, `boss.exposed` |  | 1 | Armor plates sliding open with a hiss and a rising alert chime |
-| `sfx_boss_quake` | pending | sfx / boss | 2 |  | 90 / 3 | boot | `boss.quake`, `boss.sweep.boulder` | `102:42` | 1 | Heavy boulders crashing onto a stone floor, deep rumbling impact |
-| `sfx_boss_drop_slam` | pending | sfx / boss | 1 |  | 90 / 3 | boot | `boss.drop.slam` | `97:38` | 1.2 | Huge machine slamming onto the ground, massive deep thud with debris |
-| `sfx_boss_rift_column` | pending | sfx / boss | 2 |  | 90 / 3 | boot | `boss.rift.column` | `380:65` | 0.9 | Dimensional rift column bursting from the floor, warping zap with whoosh |
-| `sfx_boss_eruption_column` | pending | sfx / boss | 2 |  | 90 / 3 | boot | `boss.eruption.column` | `138:65` | 0.9 | Ground column erupting, rocky burst with rumble |
-| `sfx_boss_mecha_rocket` | pending | sfx / boss | 2 |  | 90 / 3 | boot | `boss.mecha.rocket` | `190:68` | 0.7 | Small side rocket launching from a mecha, quick ignition hiss and whoosh |
-| `sfx_boss_shield_pulse` | pending | sfx / boss | 1 |  | 90 / 3 | boot | `boss.shieldPulse` | `230:44` | 1.4 | Massive energy shockwave pulse, deep bassy whoom with electric crackle |
-| `sfx_boss_ceiling_sweep` | pending | sfx / boss | 1 |  | 90 / 3 | boot | `boss.ceilingSweep` | `300:62 (fallback; per-boss specials below)` | 1.6 | Wide energy wave sweeping across a room, rushing roar with a sizzling edge |
-| `sfx_boss_rush_charge` | pending | sfx / boss | 1 |  | 90 / 3 | boot | `boss.rush` |  | 1.2 | Heavy machine charging forward, revving engine with stomping metal thuds |
-| `sfx_boss_slow_missile` | pending | sfx / boss | 1 |  | 90 / 3 | boot | `boss.slowMissile.launch` |  | 1.2 | Slow heavy missile launch, deep thump and low rumbling rocket burn |
-| `sfx_boss_pressure_shot` | pending | sfx / boss | 2 |  | 90 / 3 | boot | `boss.pressure.fire` |  | 0.8 | Pressurized blast from a vent, hissing whump |
-| `sfx_boss_arena_hazard_generic` | pending | sfx / boss | 1 |  | 90 / 3 | boot | `boss.arenaHazard.fire` | `(380+35L):140` | 0.8 | Arena trap firing a projectile, mechanical clack and energy zap |
-| `sfx_boss_final_blow` | pending | sfx / boss | 1 |  | 100 / 1 | boot | `boss.finalBlow` |  | 1 | Single massive impact hit, crunchy bass slam with short reverb |
-| `sfx_boss_death_pop` | pending | sfx / boss | 3 |  | 90 / 3 | boot | `boss.death.pop` |  | 0.6 | Small chained explosion on a damaged machine, crackly pop with sparks |
-| `sfx_boss_death_explosion` | pending | sfx / boss | 1 |  | 100 / 1 | boot | `boss.defeat`, `boss.death.explode` | `235:900` | 3 | Giant robot exploding, huge deep explosion with metal debris and a long rumble |
-| `sfx_boss_death_debris` | pending | sfx / boss | 1 |  | 90 / 1 | boot | `boss.death.debris` |  | 2 | Metal debris raining down and clattering on the floor, sparks fizzing |
-| `sfx_boss_death_powerdown` | pending | sfx / boss | 1 |  | 90 / 1 | boot | `boss.death.powerdown` |  | 1.5 | Large machine powering down, descending electric whine and sputter |
-| `sfx_impact_water` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.water` |  | 0.6 | Water projectile splashing on a hard floor, wet slap and spray |
-| `sfx_impact_energy` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.energy` |  | 0.6 | Energy bolt hitting a wall, crackling zap burst |
-| `sfx_impact_glass` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.glass` |  | 0.6 | Crystal shard shattering on impact, bright glass crack |
-| `sfx_impact_sludge` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.sludge` |  | 0.6 | Sludge glob splatting on the ground, thick wet splat |
-| `sfx_impact_metal` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.metal` |  | 0.6 | Metal scrap projectile clanging on the floor, sharp clank and rattle |
-| `sfx_impact_fire` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.fire` |  | 0.6 | Fireball impact, whooshing flame burst and crackle |
-| `sfx_impact_ink` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.ink` |  | 0.6 | Paint ball splattering against a wall, wet gloppy splat |
-| `sfx_impact_drink` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.drink` |  | 0.6 | Glass bottle smashing, glass shatter and beer splash |
-| `sfx_impact_organic` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.organic` |  | 0.6 | Egg pod bursting on impact, wet squelch and shell crunch |
-| `sfx_impact_explosive` | pending | sfx / enemy | 2 |  | 70 / 4 | boot | `projectile.impact.explosive` |  | 0.6 | Small missile hitting the ground, punchy explosion |
+| `sfx_boss_hit_open` | new (partial takes) | sfx / boss | 3 |  | 90 / 4 | combat | `boss.hit`, `target.hit` |  | 0.5 | Shot hitting an exposed robot core, punchy meaty electric impact with crunch |
+| `sfx_boss_hit_armor` | new (partial takes) | sfx / boss | 3 |  | 90 / 4 | combat | `boss.hit.blocked`, `boss.hit.armor`, `shot.deflect`, `target.deflect` |  | 0.5 | Bullet deflecting off heavy armor plating, sharp metallic ping ricochet |
+| `sfx_boss_hit_weak` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.hit.weak` | `750:970` | 0.7 | Critical weak point hit, bright crunchy impact with a high chime ding |
+| `sfx_boss_hit_heavy` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.hit.missile`, `boss.hit.laser`, `boss.hit.heavy` |  | 0.9 | Heavy missile impact on a metal machine, chunky explosive thud with clang |
+| `sfx_boss_exposed` | new | sfx / boss | 1 |  | 90 / 3 | combat | `hud.exposed`, `boss.exposed` |  | 1 | Armor plates sliding open with a hiss and a rising alert chime |
+| `sfx_boss_quake` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.quake`, `boss.sweep.boulder` | `102:42` | 1 | Heavy boulders crashing onto a stone floor, deep rumbling impact |
+| `sfx_boss_drop_slam` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.drop.slam` | `97:38` | 1.2 | Huge machine slamming onto the ground, massive deep thud with debris |
+| `sfx_boss_rift_column` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.rift.column` | `380:65` | 0.9 | Dimensional rift column bursting from the floor, warping zap with whoosh |
+| `sfx_boss_eruption_column` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.eruption.column` | `138:65` | 0.9 | Ground column erupting, rocky burst with rumble |
+| `sfx_boss_mecha_rocket` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.mecha.rocket` | `190:68` | 0.7 | Small side rocket launching from a mecha, quick ignition hiss and whoosh |
+| `sfx_boss_shield_pulse` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.shieldPulse` | `230:44` | 1.4 | Massive energy shockwave pulse, deep bassy whoom with electric crackle |
+| `sfx_boss_ceiling_sweep` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.ceilingSweep` | `300:62 (fallback; per-boss specials below)` | 1.6 | Wide energy wave sweeping across a room, rushing roar with a sizzling edge |
+| `sfx_boss_rush_charge` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.rush` |  | 1.2 | Heavy machine charging forward, revving engine with stomping metal thuds |
+| `sfx_boss_slow_missile` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.slowMissile.launch` |  | 1.2 | Slow heavy missile launch, deep thump and low rumbling rocket burn |
+| `sfx_boss_pressure_shot` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.pressure.fire` |  | 0.8 | Pressurized blast from a vent, hissing whump |
+| `sfx_boss_arena_hazard_generic` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.arenaHazard.fire` | `(380+35L):140` | 0.8 | Arena trap firing a projectile, mechanical clack and energy zap |
+| `sfx_boss_final_blow` | new | sfx / boss | 1 |  | 100 / 1 | combat | `boss.finalBlow` |  | 1 | Single massive impact hit, crunchy bass slam with short reverb |
+| `sfx_boss_death_pop` | new (partial takes) | sfx / boss | 3 |  | 90 / 3 | combat | `boss.death.pop` |  | 0.6 | Small chained explosion on a damaged machine, crackly pop with sparks |
+| `sfx_boss_death_explosion` | new | sfx / boss | 1 |  | 100 / 1 | combat | `boss.defeat`, `boss.death.explode` | `235:900` | 3 | Giant robot exploding, huge deep explosion with metal debris and a long rumble |
+| `sfx_boss_death_debris` | new | sfx / boss | 1 |  | 90 / 1 | combat | `boss.death.debris` |  | 2 | Metal debris raining down and clattering on the floor, sparks fizzing |
+| `sfx_boss_death_powerdown` | new | sfx / boss | 1 |  | 90 / 1 | combat | `boss.death.powerdown` |  | 1.5 | Large machine powering down, descending electric whine and sputter |
+| `sfx_impact_water` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.water` |  | 0.6 | Water projectile splashing on a hard floor, wet slap and spray |
+| `sfx_impact_energy` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.energy` |  | 0.6 | Energy bolt hitting a wall, crackling zap burst |
+| `sfx_impact_glass` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.glass` |  | 0.6 | Crystal shard shattering on impact, bright glass crack |
+| `sfx_impact_sludge` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.sludge` |  | 0.6 | Sludge glob splatting on the ground, thick wet splat |
+| `sfx_impact_metal` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.metal` |  | 0.6 | Metal scrap projectile clanging on the floor, sharp clank and rattle |
+| `sfx_impact_fire` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.fire` |  | 0.6 | Fireball impact, whooshing flame burst and crackle |
+| `sfx_impact_ink` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.ink` |  | 0.6 | Paint ball splattering against a wall, wet gloppy splat |
+| `sfx_impact_drink` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.drink` |  | 0.6 | Glass bottle smashing, glass shatter and beer splash |
+| `sfx_impact_organic` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.organic` |  | 0.6 | Egg pod bursting on impact, wet squelch and shell crunch |
+| `sfx_impact_explosive` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.explosive` |  | 0.6 | Small missile hitting the ground, punchy explosion |
 
 ## Boss: Tidebreak Marina · Fat Head Dave
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `sfx_boss_marina_p1_a_fire` | pending | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.A.fire` |  | 0.8 | Breakwater Tug, row A: cyan seawater teardrop (bow water cannon) — Pressurized water cannon blast, thick wet whoosh with splashy spit and a short hiss |
-| `sfx_boss_marina_p1_b_fire` | pending | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.B.fire` |  | 0.8 | Breakwater Tug, row B: spiralling water spear (winch lance) — Winch cable whirr into a spiralling water jet launch, twisting hiss with a metallic ratchet click |
-| `sfx_boss_marina_p1_c_fire` | pending | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.C.fire` |  | 1 | Breakwater Tug, row C: foamy wake crescent (surge pump) — Surge pump heave, low wet thump launching a foamy wave, frothy splash tail |
-| `sfx_boss_marina_p1_windup` | pending | sfx / boss | 1 |  | 90 / 2 | encounter:1 | `boss.marina.p1.A.windup`, `boss.marina.p1.B.windup`, `boss.marina.p1.C.windup` |  | 1.2 | Breakwater Tug tell (shared by rows A/B/C) — Tugboat diesel revving up, piston clunk and building steam pressure hiss |
-| `sfx_boss_marina_p1_idle` | pending | sfx / boss | 1 | yes | 90 / 1 | encounter:1 | `boss.marina.p1.idle` |  | 8 | Breakwater Tug idle/engine loop — Tugboat diesel engine idling on water, steady chugging rhythm with hull water lapping |
-| `sfx_boss_marina_p2_a_fire` | pending | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.A.fire` |  | 0.8 | Dry Dock Press, row A: twin high-pressure water lances — Twin high-pressure water jets firing together, sharp hydraulic burst with hissing spray |
-| `sfx_boss_marina_p2_b_fire` | pending | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.B.fire` |  | 0.8 | Dry Dock Press, row B: steam mortar shell — Steam mortar launch, hollow metal tube thoomp with a steam whistle burst |
-| `sfx_boss_marina_p2_c_fire` | pending | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.C.fire` |  | 1 | Dry Dock Press, row C: foamy water fan — Wide fan of water spray bursting from nozzles, broad splashy hiss |
-| `sfx_boss_marina_p2_windup` | pending | sfx / boss | 1 |  | 90 / 2 | encounter:1 | `boss.marina.p2.A.windup`, `boss.marina.p2.B.windup`, `boss.marina.p2.C.windup` |  | 1.2 | Dry Dock Press tell (shared by rows A/B/C) — Hydraulic press building pressure, groaning metal, valves clanking, rising steam hiss |
-| `sfx_boss_marina_p2_idle` | pending | sfx / boss | 1 | yes | 90 / 1 | encounter:1 | `boss.marina.p2.idle` |  | 8 | Dry Dock Press idle/engine loop — Heavy hydraulic dock press idling, slow pumping thrum with steam leaks and metal creaks |
-| `sfx_boss_marina_intro` | pending | sfx / boss | 1 |  | 95 / 1 | encounter:1 | `boss.marina.intro` |  | 2.5 | boss arrival, layered under sting_boss_intro — Big tugboat horn blast followed by a diesel engine revving and a heavy wave crash |
-| `sfx_boss_marina_transform` | pending | sfx / boss | 1 |  | 95 / 1 | encounter:1 | `boss.marina.transform` |  | 4.5 | phase-change clip (5 s) — Tugboat transforming into a giant hydraulic press, grinding gears, metal plates clanking and locking, steam blasts, final deep pneumatic slam |
-| `sfx_boss_marina_barrage` | pending | sfx / boss | 2 |  | 90 / 4 | encounter:1 | `boss.marina.barrage.fire`, `boss.marina.heavy.fire` |  | 1 | density barrage / heavy row: waterjet torpedo — Waterjet torpedo launching from a tube, compressed air pop and bubbling whoosh |
-| `sfx_boss_marina_sweep` | pending | sfx / boss | 1 |  | 90 / 1 | encounter:1 | `boss.marina.ceilingSweep` |  | 2 | ceiling-sweep special "Breakwater Broadside" — Broadside of water cannons firing in a rolling sequence of booms, ending in a huge wave crash |
-| `sfx_boss_marina_steam_vent` | pending | sfx / boss | 1 |  | 90 / 3 | encounter:1 | `boss.marina.vent.open` |  | 1 | Steam vent valve bursting open, loud pressurized hiss with a metal clank |
-| `sfx_boss_marina_vault_beam` | pending | sfx / boss | 1 |  | 90 / 3 | encounter:1 | `boss.marina.p2.arenaHazard`, `arena.vaultBeam` | `570:130` | 1.5 | Deck cannon laser, charged electric zap into a sustained buzzing beam |
+| `sfx_boss_marina_p1_a_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.A.fire` |  | 0.8 | Breakwater Tug, row A: cyan seawater teardrop (bow water cannon) — Pressurized water cannon blast, thick wet whoosh with splashy spit and a short hiss |
+| `sfx_boss_marina_p1_b_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.B.fire` |  | 0.8 | Breakwater Tug, row B: spiralling water spear (winch lance) — Winch cable whirr into a spiralling water jet launch, twisting hiss with a metallic ratchet click |
+| `sfx_boss_marina_p1_c_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.C.fire` |  | 1 | Breakwater Tug, row C: foamy wake crescent (surge pump) — Surge pump heave, low wet thump launching a foamy wave, frothy splash tail |
+| `sfx_boss_marina_p1_windup` | new | sfx / boss | 1 |  | 90 / 2 | encounter:1 | `boss.marina.p1.A.windup`, `boss.marina.p1.B.windup`, `boss.marina.p1.C.windup` |  | 1.2 | Breakwater Tug tell (shared by rows A/B/C) — Tugboat diesel revving up, piston clunk and building steam pressure hiss |
+| `sfx_boss_marina_p1_idle` | new | sfx / boss | 1 | yes | 90 / 1 | encounter:1 | `boss.marina.p1.idle` |  | 8 | Breakwater Tug idle/engine loop — Tugboat diesel engine idling on water, steady chugging rhythm with hull water lapping |
+| `sfx_boss_marina_p2_a_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.A.fire` |  | 0.8 | Dry Dock Press, row A: twin high-pressure water lances — Twin high-pressure water jets firing together, sharp hydraulic burst with hissing spray |
+| `sfx_boss_marina_p2_b_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.B.fire` |  | 0.8 | Dry Dock Press, row B: steam mortar shell — Steam mortar launch, hollow metal tube thoomp with a steam whistle burst |
+| `sfx_boss_marina_p2_c_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.C.fire` |  | 1 | Dry Dock Press, row C: foamy water fan — Wide fan of water spray bursting from nozzles, broad splashy hiss |
+| `sfx_boss_marina_p2_windup` | new | sfx / boss | 1 |  | 90 / 2 | encounter:1 | `boss.marina.p2.A.windup`, `boss.marina.p2.B.windup`, `boss.marina.p2.C.windup` |  | 1.2 | Dry Dock Press tell (shared by rows A/B/C) — Hydraulic press building pressure, groaning metal, valves clanking, rising steam hiss |
+| `sfx_boss_marina_p2_idle` | new | sfx / boss | 1 | yes | 90 / 1 | encounter:1 | `boss.marina.p2.idle` |  | 8 | Dry Dock Press idle/engine loop — Heavy hydraulic dock press idling, slow pumping thrum with steam leaks and metal creaks |
+| `sfx_boss_marina_intro` | new | sfx / boss | 1 |  | 95 / 1 | encounter:1 | `boss.marina.intro` |  | 2.5 | boss arrival, layered under sting_boss_intro — Big tugboat horn blast followed by a diesel engine revving and a heavy wave crash |
+| `sfx_boss_marina_transform` | new | sfx / boss | 1 |  | 95 / 1 | encounter:1 | `boss.marina.transform` |  | 4.5 | phase-change clip (5 s) — Tugboat transforming into a giant hydraulic press, grinding gears, metal plates clanking and locking, steam blasts, final deep pneumatic slam |
+| `sfx_boss_marina_barrage` | new (partial takes) | sfx / boss | 2 |  | 90 / 4 | encounter:1 | `boss.marina.barrage.fire`, `boss.marina.heavy.fire` |  | 1 | density barrage / heavy row: waterjet torpedo — Waterjet torpedo launching from a tube, compressed air pop and bubbling whoosh |
+| `sfx_boss_marina_sweep` | new | sfx / boss | 1 |  | 90 / 1 | encounter:1 | `boss.marina.ceilingSweep` |  | 2 | ceiling-sweep special "Breakwater Broadside" — Broadside of water cannons firing in a rolling sequence of booms, ending in a huge wave crash |
+| `sfx_boss_marina_steam_vent` | new | sfx / boss | 1 |  | 90 / 3 | encounter:1 | `boss.marina.vent.open` |  | 1 | Steam vent valve bursting open, loud pressurized hiss with a metal clank |
+| `sfx_boss_marina_vault_beam` | new | sfx / boss | 1 |  | 90 / 3 | encounter:1 | `boss.marina.p2.arenaHazard`, `arena.vaultBeam` | `570:130` | 1.5 | Deck cannon laser, charged electric zap into a sustained buzzing beam |
 
 ## Boss: Red Kev's Gallery · Redkev
 

@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_marina_intro",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -27.2,
+    "truePeak": -16.8,
+    "samplePeak": -16.8,
+    "leadingSilence": 0.191
+  },
+  "after": {
+    "duration": 1.903229,
+    "lufs": -14.1,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_marina_intro.ogg",
+      "bytes": 14989
+    },
+    {
+      "file": "audio/sfx/sfx_boss_marina_intro.m4a",
+      "bytes": 24358
+    }
+  ]
+}

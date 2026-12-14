@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_marina_p1_c_fire_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -32.8,
+    "truePeak": -18.7,
+    "samplePeak": -18.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.006563,
+    "lufs": -19.4,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_marina_p1_c_fire_01.ogg",
+      "bytes": 6592
+    },
+    {
+      "file": "audio/sfx/sfx_boss_marina_p1_c_fire_01.m4a",
+      "bytes": 13405
+    }
+  ]
+}

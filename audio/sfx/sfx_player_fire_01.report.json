@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_fire_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -18,
+    "truePeak": -3.2,
+    "samplePeak": -3.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.30725,
+    "lufs": -70,
+    "truePeak": -2.3,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_fire_01.ogg",
+      "bytes": 2838
+    },
+    {
+      "file": "audio/sfx/sfx_player_fire_01.m4a",
+      "bytes": 4819
+    }
+  ]
+}

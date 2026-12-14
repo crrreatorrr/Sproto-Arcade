@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_arena_hazard_generic",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -19.9,
+    "truePeak": -3.8,
+    "samplePeak": -3.9,
+    "leadingSilence": 0.051
+  },
+  "after": {
+    "duration": 0.685313,
+    "lufs": -23.7,
+    "truePeak": -2.3,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_arena_hazard_generic.ogg",
+      "bytes": 4956
+    },
+    {
+      "file": "audio/sfx/sfx_boss_arena_hazard_generic.m4a",
+      "bytes": 9481
+    }
+  ]
+}
