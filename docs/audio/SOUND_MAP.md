@@ -32,9 +32,9 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 | `ui_cue_urgent` | new | ui / ui | 1 |  | 70 / 2 | boot | `hud.cue.urgent` |  | 0.6 | Urgent HUD warning, fast double high beep, alert |
 | `ui_coop_join` | new | ui / ui | 1 |  | 40 / 2 | boot | `coop.lobby.partner_joined`, `coop.lobby.ready` |  | 0.7 | Player two joined chime, two bright ascending chip notes |
 | `ui_coop_go` | new | ui / ui | 1 |  | 40 / 2 | boot | `coop.lobby.go` |  | 1 | Co-op launch chime, energetic rising four-note chip flourish |
-| `ui_coop_disconnect` | pending | ui / ui | 1 |  | 40 / 2 | boot | `coop.partner.disconnect`, `coop.partner.lost`, `coop.partner.stall` |  | 0.8 | Connection lost sound, descending detuned chip notes with a static crackle |
-| `ui_select_sproto` | pending | ui / ui | 1 |  | 40 / 2 | boot | `ui.sproto.select` |  | 0.6 | Character select, punchy chip blip with a little springy pop |
-| `ui_attract_tick` | pending | ui / ui | 1 |  | 40 / 2 | boot | `ui.title.attract` |  | 0.5 | Very soft arcade marquee tick, faint electronic click |
+| `ui_coop_disconnect` | new | ui / ui | 1 |  | 40 / 2 | boot | `coop.partner.disconnect`, `coop.partner.lost`, `coop.partner.stall` |  | 0.8 | Connection lost sound, descending detuned chip notes with a static crackle |
+| `ui_select_sproto` | new | ui / ui | 1 |  | 40 / 2 | boot | `ui.sproto.select` |  | 0.6 | Character select, punchy chip blip with a little springy pop |
+| `ui_attract_tick` | new | ui / ui | 1 |  | 40 / 2 | boot | `ui.title.attract` |  | 0.5 | Very soft arcade marquee tick, faint electronic click |
 
 ## Player
 
@@ -43,18 +43,18 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 | `sfx_player_fire` | pending | sfx / player | 3 |  | 80 / 6 | boot | `player.fire` | `500:250` | 0.5 | Small blaster spark shot, quick bright zap with a tiny crackle, very short |
 | `sfx_player_fire_laser` | pending | sfx / player | 3 |  | 80 / 6 | boot | `player.fire.flight`, `player.fire.codebreak` |  | 0.5 | Small green laser pew, clean sci-fi zap, very short and light |
 | `sfx_player_missile_fire` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.missile.fire` | `590:860` | 0.8 | Small homing missile launch, quick ignition pop and hissing whoosh |
-| `sfx_player_redlaser_fire` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.redlaser.fire`, `player.beam.fire` | `215:560` | 1 | Red arm laser cannon deploying and firing, servo click then thick buzzing laser blast |
-| `sfx_player_torpedo_fire` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.torpedo.fire` | `215:560 (isNaval)` | 1 | Speedboat torpedo tubes firing three torpedoes, pneumatic thunks and bubbly water whoosh |
-| `sfx_player_bomb_throw` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.bomb.throw` | `260:430` | 0.6 | Small bomb lobbed, quick throwing whoosh with a light metallic rattle |
-| `sfx_player_beachball_launch` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.heavy.fire`, `player.ball.fire` | `260:630` | 0.8 | Bouncy ball launcher, rubbery pop and springy boing whoosh |
+| `sfx_player_redlaser_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.redlaser.fire`, `player.beam.fire` | `215:560` | 1 | Red arm laser cannon deploying and firing, servo click then thick buzzing laser blast |
+| `sfx_player_torpedo_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.torpedo.fire` | `215:560 (isNaval)` | 1 | Speedboat torpedo tubes firing three torpedoes, pneumatic thunks and bubbly water whoosh |
+| `sfx_player_bomb_throw` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.bomb.throw` | `260:430` | 0.6 | Small bomb lobbed, quick throwing whoosh with a light metallic rattle |
+| `sfx_player_beachball_launch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.heavy.fire`, `player.ball.fire` | `260:630` | 0.8 | Bouncy ball launcher, rubbery pop and springy boing whoosh |
 | `sfx_player_watermine_launch` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.watermine.fire` | `260:630 (isNaval)` | 0.8 | Water mine dropped off a boat, heavy plop with bubbly splash |
 | `sfx_player_bomb_explode` | pending | sfx / player | 3 |  | 80 / 4 | boot | `player.bomb.explode`, `mine.blast` | `170:72` | 1 | Small bomb explosion, punchy crunchy boom with debris crackle |
 | `sfx_player_projectile_bounce` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.projectile.bounce` |  | 0.5 | Rubber ball bouncing on a hard floor, single springy boing thud |
 | `sfx_player_jump` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.jump` | `195:400` | 0.5 | Small character jump, springy rising boing whoosh, quick and light, close-mic |
-| `sfx_player_jump_air` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.jump.air` |  | 0.5 | Mid-air double jump, airy puff with a bright rising chirp |
+| `sfx_player_jump_air` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.jump.air` |  | 0.5 | Mid-air double jump, airy puff with a bright rising chirp |
 | `sfx_player_land` | pending | sfx / player | 3 |  | 80 / 4 | boot | `player.land` |  | 0.5 | Small character landing on a hard floor, soft thud with a light scuff |
 | `sfx_player_footstep` | pending | sfx / player | 3 |  | 80 / 2 | boot | `player.footstep` |  | 0.5 | Single light footstep on a hard floor, soft rubber sole tap, very short |
-| `sfx_player_crouch` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.crouch` |  | 0.5 | Quick crouch, soft cloth rustle and small thump |
+| `sfx_player_crouch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.crouch` |  | 0.5 | Quick crouch, soft cloth rustle and small thump |
 | `sfx_player_dash` | pending | sfx / player | 2 |  | 80 / 4 | boot | `player.dash` | `470:155` | 0.6 | Fast dash burst, sharp airy whoosh with a quick energy zip |
 | `sfx_player_dash_vehicle` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.vehicle` | `470:155 (moveSaucer)` | 0.7 | Vehicle boost dash, short jet thruster blast with rushing air |
 | `sfx_player_dash_ready` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.ready` |  | 0.5 | Ability recharged ping, small bright two-tone chime |

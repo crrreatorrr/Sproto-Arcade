@@ -731,18 +731,19 @@
         "coop.partner.lost",
         "coop.partner.stall"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "xXhaGLUCRJu4X7fFhvKw",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Connection lost sound, descending detuned chip notes with a static crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.6,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "BOpQZ2aEmnB79en5Ge2J",
+        "credits": 1
       }
     },
     {
@@ -763,18 +764,19 @@
       "triggers": [
         "ui.sproto.select"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "0LN9ULHuopDXW91omGQq",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Character select, punchy chip blip with a little springy pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
           "prompt_influence": 0.6,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "JFP3ybzJHKViBsQfBnk9",
+        "credits": 1
       }
     },
     {
@@ -795,18 +797,19 @@
       "triggers": [
         "ui.title.attract"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "MZCHOc614cG56UWm3Wol",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Very soft arcade marquee tick, faint electronic click, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.6,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "0eEL2McdyvHZ6nWNG9p8",
+        "credits": 1
       }
     },
     {
@@ -953,19 +956,20 @@
         "player.redlaser.fire",
         "player.beam.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "legacyKey": "215:560",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "qhTNCY4xygSAji370QU6",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Red arm laser cannon deploying and firing, servo click then thick buzzing laser blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "1v7y8chW2Gu0b9WGYdYo",
+        "credits": 2
       }
     },
     {
@@ -986,19 +990,20 @@
       "triggers": [
         "player.torpedo.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "legacyKey": "215:560 (isNaval)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "HFargTlhyaBJpf49ZmvG",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Speedboat torpedo tubes firing three torpedoes, pneumatic thunks and bubbly water whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "sU6br846tqywZBpzKszG",
+        "credits": 2
       }
     },
     {
@@ -1019,19 +1024,20 @@
       "triggers": [
         "player.bomb.throw"
       ],
-      "status": "pending",
+      "status": "new",
       "legacyKey": "260:430",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "TApzNKxdAtbvNYMHfNUs",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Small bomb lobbed, quick throwing whoosh with a light metallic rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "TaUAfmKFlE6hKoeKOrFf",
+        "credits": 1
       }
     },
     {
@@ -1053,19 +1059,20 @@
         "player.heavy.fire",
         "player.ball.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "legacyKey": "260:630",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "2CgANRnqfAzN398btnfG",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Bouncy ball launcher, rubbery pop and springy boing whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "LMMiZEiYBSlamchOtw9c",
+        "credits": 1
       }
     },
     {
@@ -1226,18 +1233,19 @@
       "triggers": [
         "player.jump.air"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "wjugIUoK7slOWy3JYFDf",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mid-air double jump, airy puff with a bright rising chirp, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "z41JBYSBmbmOv4HpBBFv",
+        "credits": 1
       }
     },
     {
@@ -1330,18 +1338,19 @@
       "triggers": [
         "player.crouch"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "YcIwmShdueogH5LjAT1p",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Quick crouch, soft cloth rustle and small thump, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "7sXeQEa9S0cFgWmvBxU8",
+        "credits": 1
       }
     },
     {

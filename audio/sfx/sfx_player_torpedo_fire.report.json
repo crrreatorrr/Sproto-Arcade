@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_torpedo_fire",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -25.1,
+    "truePeak": -5.8,
+    "samplePeak": -5.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.989104,
+    "lufs": -24.4,
+    "truePeak": -2.2,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_torpedo_fire.ogg",
+      "bytes": 6174
+    },
+    {
+      "file": "audio/sfx/sfx_player_torpedo_fire.m4a",
+      "bytes": 13262
+    }
+  ]
+}
