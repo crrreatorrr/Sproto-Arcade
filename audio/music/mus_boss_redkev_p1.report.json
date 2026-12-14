@@ -1,0 +1,45 @@
+{
+  "id": "mus_boss_redkev_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 112,
+    "beats_per_bar": 4,
+    "bars": 28.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 68.571438,
+    "lufs": -12,
+    "truePeak": -0.5,
+    "samplePeak": -0.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 60.0065,
+    "lufs": -15.9,
+    "truePeak": -4.1,
+    "samplePeak": -4.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.45,
+    "ok": false,
+    "problems": [
+      "loop seam level jump 7.45 dB"
+    ]
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_redkev_p1.ogg",
+      "bytes": 810641
+    },
+    {
+      "file": "audio/music/mus_boss_redkev_p1.m4a",
+      "bytes": 985495
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 4,
+    "source_take": "mus_boss_redkev_p1"
+  }
+}

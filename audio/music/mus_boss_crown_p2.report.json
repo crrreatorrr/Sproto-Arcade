@@ -1,0 +1,43 @@
+{
+  "id": "mus_boss_crown_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 112,
+    "beats_per_bar": 4,
+    "bars": 31.987,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 70.68,
+    "lufs": -12.5,
+    "truePeak": -0.7,
+    "samplePeak": -0.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 68.543646,
+    "lufs": -15.9,
+    "truePeak": -3.6,
+    "samplePeak": -3.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.94,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_crown_p2.ogg",
+      "bytes": 773423
+    },
+    {
+      "file": "audio/music/mus_boss_crown_p2.m4a",
+      "bytes": 1117867
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": null,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_crown_p2"
+  }
+}

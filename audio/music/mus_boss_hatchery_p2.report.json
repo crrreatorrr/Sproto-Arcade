@@ -1,0 +1,43 @@
+{
+  "id": "mus_boss_hatchery_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 116,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 66.206896,
+    "lufs": -11.6,
+    "truePeak": -0.3,
+    "samplePeak": -0.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 64.144438,
+    "lufs": -16,
+    "truePeak": -3.3,
+    "samplePeak": -3.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.27,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_hatchery_p2.ogg",
+      "bytes": 742853
+    },
+    {
+      "file": "audio/music/mus_boss_hatchery_p2.m4a",
+      "bytes": 1059437
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_hatchery_p2"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "ui_tickets",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -30.4,
+    "truePeak": -9.8,
+    "samplePeak": -10.1,
+    "leadingSilence": 0.107
+  },
+  "after": {
+    "duration": 0.754688,
+    "lufs": -27.6,
+    "truePeak": -4.2,
+    "samplePeak": -4.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_tickets.ogg",
+      "bytes": 5118
+    },
+    {
+      "file": "audio/ui/ui_tickets.m4a",
+      "bytes": 10343
+    }
+  ]
+}

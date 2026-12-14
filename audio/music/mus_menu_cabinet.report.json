@@ -1,0 +1,43 @@
+{
+  "id": "mus_menu_cabinet",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 110,
+    "beats_per_bar": 4,
+    "bars": 30.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 69.818188,
+    "lufs": -11.7,
+    "truePeak": -0.2,
+    "samplePeak": -0.2,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 65.461104,
+    "lufs": -16,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.65,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_menu_cabinet.ogg",
+      "bytes": 890596
+    },
+    {
+      "file": "audio/music/mus_menu_cabinet.m4a",
+      "bytes": 1095097
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 2,
+    "source_take": "mus_menu_cabinet_a"
+  }
+}

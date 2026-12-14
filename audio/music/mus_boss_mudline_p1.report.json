@@ -1,0 +1,43 @@
+{
+  "id": "mus_boss_mudline_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 120,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 64,
+    "lufs": -10.8,
+    "truePeak": -0.2,
+    "samplePeak": -0.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 62.0065,
+    "lufs": -16,
+    "truePeak": -5.3,
+    "samplePeak": -5.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.61,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_mudline_p1.ogg",
+      "bytes": 772080
+    },
+    {
+      "file": "audio/music/mus_boss_mudline_p1.m4a",
+      "bytes": 1033265
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_mudline_p1"
+  }
+}

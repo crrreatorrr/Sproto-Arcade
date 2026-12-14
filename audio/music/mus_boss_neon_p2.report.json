@@ -1,0 +1,43 @@
+{
+  "id": "mus_boss_neon_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 118,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 65.08475,
+    "lufs": -12.2,
+    "truePeak": 0,
+    "samplePeak": -0.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 63.057396,
+    "lufs": -16,
+    "truePeak": -3.7,
+    "samplePeak": -3.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.96,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_neon_p2.ogg",
+      "bytes": 786343
+    },
+    {
+      "file": "audio/music/mus_boss_neon_p2.m4a",
+      "bytes": 1048033
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_neon_p2"
+  }
+}

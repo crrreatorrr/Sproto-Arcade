@@ -1,0 +1,45 @@
+{
+  "id": "mus_boss_ranch_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 112,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 68.571438,
+    "lufs": -12.7,
+    "truePeak": -0.2,
+    "samplePeak": -0.2,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 66.435104,
+    "lufs": -16,
+    "truePeak": -3.1,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 8.28,
+    "ok": false,
+    "problems": [
+      "loop seam level jump 8.28 dB"
+    ]
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_ranch_p1.ogg",
+      "bytes": 856214
+    },
+    {
+      "file": "audio/music/mus_boss_ranch_p1.m4a",
+      "bytes": 1090211
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_ranch_p1"
+  }
+}

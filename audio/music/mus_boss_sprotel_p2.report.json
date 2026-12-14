@@ -1,0 +1,45 @@
+{
+  "id": "mus_boss_sprotel_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 120,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 64,
+    "lufs": -11.2,
+    "truePeak": -0.1,
+    "samplePeak": -0.2,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 62.0065,
+    "lufs": -16,
+    "truePeak": -4.5,
+    "samplePeak": -4.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 6.9,
+    "ok": false,
+    "problems": [
+      "loop seam level jump 6.9 dB"
+    ]
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_sprotel_p2.ogg",
+      "bytes": 737372
+    },
+    {
+      "file": "audio/music/mus_boss_sprotel_p2.m4a",
+      "bytes": 1016858
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_sprotel_p2"
+  }
+}

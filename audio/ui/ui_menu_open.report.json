@@ -1,0 +1,31 @@
+{
+  "id": "ui_menu_open",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -16.9,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0.008
+  },
+  "after": {
+    "duration": 0.18025,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_menu_open.ogg",
+      "bytes": 2614
+    },
+    {
+      "file": "audio/ui/ui_menu_open.m4a",
+      "bytes": 3319
+    }
+  ]
+}

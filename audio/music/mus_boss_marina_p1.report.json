@@ -1,0 +1,43 @@
+{
+  "id": "mus_boss_marina_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 110,
+    "beats_per_bar": 4,
+    "bars": 28.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 69.818188,
+    "lufs": -10.1,
+    "truePeak": 0.1,
+    "samplePeak": -0.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 61.097417,
+    "lufs": -16,
+    "truePeak": -5.5,
+    "samplePeak": -5.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.78,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_marina_p1.ogg",
+      "bytes": 734523
+    },
+    {
+      "file": "audio/music/mus_boss_marina_p1.m4a",
+      "bytes": 997463
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 4,
+    "source_take": "mus_boss_marina_p1"
+  }
+}

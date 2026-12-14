@@ -1,0 +1,43 @@
+{
+  "id": "mus_boss_verse_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 128,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 60,
+    "lufs": -11.4,
+    "truePeak": -0.7,
+    "samplePeak": -0.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 58.1315,
+    "lufs": -16,
+    "truePeak": -4.9,
+    "samplePeak": -5,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.07,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_verse_p2.ogg",
+      "bytes": 689304
+    },
+    {
+      "file": "audio/music/mus_boss_verse_p2.m4a",
+      "bytes": 954851
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_verse_p2"
+  }
+}

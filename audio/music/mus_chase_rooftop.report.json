@@ -1,0 +1,45 @@
+{
+  "id": "mus_chase_rooftop",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 170,
+    "beats_per_bar": 4,
+    "bars": 47.005,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 67.764708,
+    "lufs": -11.5,
+    "truePeak": -0.1,
+    "samplePeak": -0.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 66.359438,
+    "lufs": -16,
+    "truePeak": -4.1,
+    "samplePeak": -4.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 8.41,
+    "ok": false,
+    "problems": [
+      "loop seam level jump 8.41 dB"
+    ]
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_chase_rooftop.ogg",
+      "bytes": 814798
+    },
+    {
+      "file": "audio/music/mus_chase_rooftop.m4a",
+      "bytes": 1098990
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 48,
+    "xfade_bars": 1,
+    "source_take": "mus_chase_rooftop"
+  }
+}

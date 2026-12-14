@@ -1,0 +1,43 @@
+{
+  "id": "mus_boss_circuit_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 124,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 61.935479,
+    "lufs": -11,
+    "truePeak": 0.3,
+    "samplePeak": 0,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 60.0065,
+    "lufs": -16,
+    "truePeak": -4.2,
+    "samplePeak": -4.3,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.17,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_circuit_p1.ogg",
+      "bytes": 762313
+    },
+    {
+      "file": "audio/music/mus_boss_circuit_p1.m4a",
+      "bytes": 999154
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_circuit_p1"
+  }
+}
