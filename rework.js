@@ -13,10 +13,10 @@ const PAD_LABEL={dash:'B',C:'Y',V:'RB',F:'LB'};const padPrompts=()=>document.doc
 const PROMPT_ACTION={dash:'dash',C:'beam',V:'bomb',F:'power',X:'shield'};const keyLabel=k=>{const c=controls(),a=PROMPT_ACTION[k];if(padPrompts())return (c&&a?c.padPrompt(a,PAD_LABEL[k]||k):PAD_LABEL[k])||k;return c&&a?c.prompt(a,k):k;};
 const dashKeyCode=()=>controls()?.keysFor('dash')[0]||'ShiftLeft';
 const nativeFillText=ctx.fillText.bind(ctx);ctx.fillText=(value,...args)=>nativeFillText(String(value).replace(/\bSHIFT\b/gi,padPrompts()?keyLabel('dash'):(controls()?.prompt('dash','Shift')??'Shift')),...args);
-let audio;const trialPhaseNoted=new Set();let seedNoted=false;let seedLine='';const trialCurtain=$('message')?.textContent||'';
+const trialPhaseNoted=new Set();let seedNoted=false;let seedLine='';const trialCurtain=$('message')?.textContent||'';
 function trialFlavor(id){if(id==='13-redkev')return 'REDKEV. SAME WATER. DIFFERENT OPENING.';if(id==='12-codebreak')return "LEARN THE WARRANT'S PATTERN. PAPER COMES LATER.";return '';}
 function paintTrialNote(){const extra=trialFlavor($('stage')?.value||'');if($('message'))$('message').textContent=trialCurtain+(extra?' '+extra:'');const note=$('trial-note');if(!note)return;const text=[extra,seedLine].filter(Boolean).join('  ');note.hidden=!text;note.textContent=text;}
-function tone(hz=420){const prefs=window.ArcadeAudio;if(prefs?.muted || prefs?.volume===0)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),v=audio.createGain();o.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.025*(prefs?.volume??1),audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.frequency.value=hz;o.start();o.stop(audio.currentTime+.12);}catch{}}
+function tone(hz=420){try{if(window.ArcadeSound?.emit(hz===580?'hud.cue.change':'ui.trials.start'))return;}catch{}const prefs=window.ArcadeAudio;if(prefs?.muted || prefs?.volume===0)return;try{prefs?.beep?.(hz);}catch{}}
 function image(path){if(!images.has(path)){const i=new Image();i.src=path;images.set(path,i);}return images.get(path);}
 function img(path){if(!path)return null;const i=image(path);return i.complete&&i.naturalWidth?i:null;}
 const pilots=[['rivet','Golden Sproto'],['sproto3106','Sproto Sheriff'],['sproto3152','Pissing Sproto'],['morelight','Morelight'],['sproto763','rog'],['sproto831','The Villain'],['sproto943','Artchick'],['sproto1477','Stalker'],['sproto1668','Goldie'],['sproto1815','Jessica'],['sproto2101','The Jay'],['sproto2177','Spronic'],['sproto2569','Clownie'],['sproto2884','Sprite']];
@@ -244,7 +244,7 @@ requestAnimationFrame(loop);globalThis.ArcadeCrash?.markStarted();
 const menuCurtain={result:$('result').textContent,message:$('message').textContent,button:$('resume').textContent};
 function mainMenu(){startRequest++;world=null;paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('start').disabled=false;$('start').textContent=startLabel;$('next').hidden=true;const fb=$('feedback-open');if(fb)fb.hidden=true;
  $('result').textContent=menuCurtain.result;$('message').textContent=menuCurtain.message;$('resume').textContent=menuCurtain.button;$('curtain').dataset.mode='menu';$('curtain').hidden=false;$('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;seedLine='';paintTrialNote();records();render();}
-globalThis.ArcadeApp={get world(){return world;},start,render,mainMenu,togglePause,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
+globalThis.ArcadeApp={get world(){return world;},get transition(){return world?.state==='transition'?trialTransition?.position(world)??null:null;},start,render,mainMenu,togglePause,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
  // In-game feedback window (feedback-link.js): stop the simulation without the Paused curtain. feedbackPause returns whether the run was already paused; feedbackResume(before) restarts it only if this pause stopped it.
  feedbackPause(){const before=paused;paused=true;held.clear();press.clear();return before;},
  feedbackResume(before){held.clear();press.clear();if(before===false)paused=false;}};

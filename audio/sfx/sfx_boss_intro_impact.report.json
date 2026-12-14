@@ -1,0 +1,40 @@
+{
+  "id": "sfx_boss_intro_impact",
+  "kind": "stinger",
+  "loop": false,
+  "source": {
+    "tool": "elevenlabs",
+    "model": "eleven_text_to_sound_v3",
+    "flow": "3jOmPvrjWMphsQEldbTm",
+    "pack": "audio-overhaul/shared-pack",
+    "shared_id": "sfx_boss_intro_impact",
+    "generation_id": "pW7G5XSF3aLEvTwjUI5k",
+    "credits": 0,
+    "note": "shared generic pack (AUDIO_SPEC §9), cost logged under phase0"
+  },
+  "after": {
+    "file": "audio/sfx/sfx_boss_intro_impact.ogg",
+    "duration": 2.637125,
+    "lufs": -13.7,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "peakAt": 0.181,
+  "lastAudibleAt": 1.895,
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_intro_impact.ogg",
+      "bytes": 29397
+    },
+    {
+      "file": "audio/sfx/sfx_boss_intro_impact.m4a",
+      "bytes": 43489
+    }
+  ],
+  "processing": {
+    "copied_from": "audio-overhaul/shared-pack/sfx_boss_intro_impact"
+  }
+}

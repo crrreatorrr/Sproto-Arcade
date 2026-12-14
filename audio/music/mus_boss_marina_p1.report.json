@@ -1,0 +1,50 @@
+{
+  "id": "mus_boss_marina_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 110,
+    "beats_per_bar": 4,
+    "bars": 28.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 69.818188,
+    "lufs": -10.1,
+    "truePeak": 0.1,
+    "samplePeak": -0.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 61.097417,
+    "lufs": -16,
+    "truePeak": -5.5,
+    "samplePeak": -5.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.78,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_marina_p1.ogg",
+      "bytes": 734523
+    },
+    {
+      "file": "audio/music/mus_boss_marina_p1.m4a",
+      "bytes": 999665
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 4,
+    "source_take": "mus_boss_marina_p1"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 2932364,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

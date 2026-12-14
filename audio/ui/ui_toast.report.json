@@ -1,0 +1,31 @@
+{
+  "id": "ui_toast",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -23,
+    "truePeak": -6.4,
+    "samplePeak": -6.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.114104,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_toast.ogg",
+      "bytes": 1604
+    },
+    {
+      "file": "audio/ui/ui_toast.m4a",
+      "bytes": 2491
+    }
+  ]
+}

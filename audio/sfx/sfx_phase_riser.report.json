@@ -1,0 +1,40 @@
+{
+  "id": "sfx_phase_riser",
+  "kind": "stinger",
+  "loop": false,
+  "source": {
+    "tool": "elevenlabs",
+    "model": "eleven_text_to_sound_v3",
+    "flow": "3jOmPvrjWMphsQEldbTm",
+    "pack": "audio-overhaul/shared-pack",
+    "shared_id": "sfx_boss_riser",
+    "generation_id": "4betUHILLC8DgiRMWpXf",
+    "credits": 0,
+    "note": "shared generic pack (AUDIO_SPEC §9), cost logged under phase0"
+  },
+  "after": {
+    "file": "audio/sfx/sfx_phase_riser.ogg",
+    "duration": 4.006542,
+    "lufs": -18.2,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0.262,
+    "ok": true,
+    "problems": []
+  },
+  "peakAt": 3.583,
+  "lastAudibleAt": 3.984,
+  "files": [
+    {
+      "file": "audio/sfx/sfx_phase_riser.ogg",
+      "bytes": 45596
+    },
+    {
+      "file": "audio/sfx/sfx_phase_riser.m4a",
+      "bytes": 65686
+    }
+  ],
+  "processing": {
+    "copied_from": "audio-overhaul/shared-pack/sfx_boss_riser"
+  }
+}

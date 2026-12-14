@@ -1,0 +1,50 @@
+{
+  "id": "mus_menu_cabinet",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 110,
+    "beats_per_bar": 4,
+    "bars": 30.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 69.818188,
+    "lufs": -11.7,
+    "truePeak": -0.2,
+    "samplePeak": -0.2,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 65.461104,
+    "lufs": -16,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.65,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_menu_cabinet.ogg",
+      "bytes": 890596
+    },
+    {
+      "file": "audio/music/mus_menu_cabinet.m4a",
+      "bytes": 1107004
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 2,
+    "source_take": "mus_menu_cabinet_a"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 3141821,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_fire_laser_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -28.4,
+    "truePeak": -15.9,
+    "samplePeak": -15.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.346021,
+    "lufs": -70,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_fire_laser_01.ogg",
+      "bytes": 3048
+    },
+    {
+      "file": "audio/sfx/sfx_player_fire_laser_01.m4a",
+      "bytes": 5545
+    }
+  ]
+}

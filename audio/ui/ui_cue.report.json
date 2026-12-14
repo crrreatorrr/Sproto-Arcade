@@ -1,0 +1,31 @@
+{
+  "id": "ui_cue",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -23.7,
+    "truePeak": -11,
+    "samplePeak": -11.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.1905,
+    "lufs": -70,
+    "truePeak": -4.4,
+    "samplePeak": -4.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_cue.ogg",
+      "bytes": 2492
+    },
+    {
+      "file": "audio/ui/ui_cue.m4a",
+      "bytes": 3563
+    }
+  ]
+}

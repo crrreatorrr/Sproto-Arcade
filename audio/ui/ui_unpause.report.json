@@ -1,0 +1,31 @@
+{
+  "id": "ui_unpause",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -13.2,
+    "truePeak": -0.4,
+    "samplePeak": -0.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.452625,
+    "lufs": -17.8,
+    "truePeak": -4.5,
+    "samplePeak": -4.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_unpause.ogg",
+      "bytes": 5337
+    },
+    {
+      "file": "audio/ui/ui_unpause.m4a",
+      "bytes": 6636
+    }
+  ]
+}

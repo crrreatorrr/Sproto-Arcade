@@ -1,0 +1,31 @@
+{
+  "id": "ui_dialogue_line",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -24.2,
+    "truePeak": -10.7,
+    "samplePeak": -10.7,
+    "leadingSilence": 0.136
+  },
+  "after": {
+    "duration": 0.125438,
+    "lufs": -70,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_dialogue_line.ogg",
+      "bytes": 1564
+    },
+    {
+      "file": "audio/ui/ui_dialogue_line.m4a",
+      "bytes": 2665
+    }
+  ]
+}

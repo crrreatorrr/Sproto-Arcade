@@ -1,0 +1,52 @@
+{
+  "id": "mus_boss_neon_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 118,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 65.08475,
+    "lufs": -13.5,
+    "truePeak": -0.6,
+    "samplePeak": -0.6,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 63.057396,
+    "lufs": -16,
+    "truePeak": -2.8,
+    "samplePeak": -3,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.86,
+    "ok": false,
+    "problems": [
+      "loop seam level jump 7.86 dB"
+    ]
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_neon_p1.ogg",
+      "bytes": 842286
+    },
+    {
+      "file": "audio/music/mus_boss_neon_p1.m4a",
+      "bytes": 1061431
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_neon_p1"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 3026443,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

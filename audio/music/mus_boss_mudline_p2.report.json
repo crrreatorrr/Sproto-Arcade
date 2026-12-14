@@ -1,0 +1,50 @@
+{
+  "id": "mus_boss_mudline_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 120,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 64,
+    "lufs": -10.6,
+    "truePeak": -0.4,
+    "samplePeak": -0.6,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 62.0065,
+    "lufs": -16,
+    "truePeak": -5.1,
+    "samplePeak": -5.3,
+    "leadingSilence": 0,
+    "seamJumpDb": 2.38,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_mudline_p2.ogg",
+      "bytes": 746885
+    },
+    {
+      "file": "audio/music/mus_boss_mudline_p2.m4a",
+      "bytes": 1028085
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_mudline_p2"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 2976000,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

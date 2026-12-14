@@ -1,0 +1,31 @@
+{
+  "id": "ui_coop_go",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -23.3,
+    "truePeak": -13.4,
+    "samplePeak": -13.6,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.793292,
+    "lufs": -17.2,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_coop_go.ogg",
+      "bytes": 6670
+    },
+    {
+      "file": "audio/ui/ui_coop_go.m4a",
+      "bytes": 10884
+    }
+  ]
+}

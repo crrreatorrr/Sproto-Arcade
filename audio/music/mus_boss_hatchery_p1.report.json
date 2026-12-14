@@ -1,0 +1,50 @@
+{
+  "id": "mus_boss_hatchery_p1",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 116,
+    "beats_per_bar": 4,
+    "bars": 31.003,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 66.206896,
+    "lufs": -12.4,
+    "truePeak": -0.1,
+    "samplePeak": -0.2,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 64.144438,
+    "lufs": -16,
+    "truePeak": -3.6,
+    "samplePeak": -3.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.37,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_hatchery_p1.ogg",
+      "bytes": 862381
+    },
+    {
+      "file": "audio/music/mus_boss_hatchery_p1.m4a",
+      "bytes": 1079143
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": 32,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_hatchery_p1"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 3078621,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

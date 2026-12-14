@@ -1,0 +1,50 @@
+{
+  "id": "mus_boss_crown_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 112,
+    "beats_per_bar": 4,
+    "bars": 31.987,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 70.68,
+    "lufs": -12.5,
+    "truePeak": -0.7,
+    "samplePeak": -0.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 68.543646,
+    "lufs": -15.9,
+    "truePeak": -3.6,
+    "samplePeak": -3.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.94,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_crown_p2.ogg",
+      "bytes": 773423
+    },
+    {
+      "file": "audio/music/mus_boss_crown_p2.m4a",
+      "bytes": 1120632
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": null,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_crown_p2"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 3289783,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

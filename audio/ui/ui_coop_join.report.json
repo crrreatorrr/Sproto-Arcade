@@ -1,0 +1,31 @@
+{
+  "id": "ui_coop_join",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 0.680249,
+    "lufs": -29,
+    "truePeak": -15.4,
+    "samplePeak": -15.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.686813,
+    "lufs": -21.3,
+    "truePeak": -4.6,
+    "samplePeak": -4.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_coop_join.ogg",
+      "bytes": 6160
+    },
+    {
+      "file": "audio/ui/ui_coop_join.m4a",
+      "bytes": 9496
+    }
+  ]
+}

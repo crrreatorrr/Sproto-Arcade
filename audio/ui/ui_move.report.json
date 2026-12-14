@@ -1,0 +1,31 @@
+{
+  "id": "ui_move",
+  "kind": "ui",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -22.7,
+    "truePeak": -4,
+    "samplePeak": -4.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.135417,
+    "lufs": -70,
+    "truePeak": -4.6,
+    "samplePeak": -4.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ui/ui_move.ogg",
+      "bytes": 1739
+    },
+    {
+      "file": "audio/ui/ui_move.m4a",
+      "bytes": 2809
+    }
+  ]
+}

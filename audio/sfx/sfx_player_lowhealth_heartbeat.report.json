@@ -1,0 +1,50 @@
+{
+  "id": "sfx_player_lowhealth_heartbeat",
+  "kind": "sfx",
+  "loop": true,
+  "source": {
+    "tool": "elevenlabs",
+    "model": "eleven_text_to_sound_v3",
+    "flow": "3jOmPvrjWMphsQEldbTm",
+    "pack": "audio-overhaul/shared-pack",
+    "shared_id": "sfx_heartbeat_loop",
+    "generation_id": "VfVqy8tEsrfw2vbMkFPX",
+    "credits": 0,
+    "note": "shared generic pack (AUDIO_SPEC §9), cost logged under phase0"
+  },
+  "after": {
+    "file": "audio/sfx/sfx_player_lowhealth_heartbeat.ogg",
+    "duration": 6.0465,
+    "lufs": -24.9,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0.009,
+    "seamJumpDb": 2.72,
+    "seamClick": false,
+    "seamStep": 0.0008,
+    "ok": true,
+    "problems": []
+  },
+  "peakAt": 3.464,
+  "lastAudibleAt": 5.917,
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_lowhealth_heartbeat.ogg",
+      "bytes": 46975
+    },
+    {
+      "file": "audio/sfx/sfx_player_lowhealth_heartbeat.m4a",
+      "bytes": 79884
+    }
+  ],
+  "processing": {
+    "copied_from": "audio-overhaul/shared-pack/sfx_heartbeat_loop"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 289920,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

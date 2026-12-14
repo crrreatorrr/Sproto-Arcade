@@ -8,6 +8,9 @@
 //      which covers Machine Trials' lazily drawn manifests and fighter frames;
 //   3. every request story mode makes when its asset audit loads every level and Sproto, and every
 //      request Machine Trials makes while each encounter runs both phases in Chromium.
+//   4. every audio pack part of both formats listed in audio/packs/index.js. Packs are injected
+//      lazily and only one format plays per browser, so the crawl alone never reaches them all.
+//      Raw .ogg/.m4a sources never ship (qa/build-budget.mjs fails if one reaches dist/).
 // Then it serves dist/ and replays (3) against it, failing on any missing file.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +18,7 @@ import http from 'node:http';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
-import {budgetViolations} from '../qa/build-budget.mjs';
+import {budgetViolations,audioPackParts,RAW_AUDIO} from '../qa/build-budget.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -113,6 +116,14 @@ function staticFiles(){
       if(fs.existsSync(path.join(root,clean))&&fs.statSync(path.join(root,clean)).isFile())files.add(clean);
     }
   }
+  // Audio packs (docs/audio/SOUND_ARCHITECTURE.md §3.5), added after the literal scan: they are
+  // megabytes of base64 with no asset paths in them.
+  const missingPacks=[];
+  for(const part of audioPackParts(root)){
+    if(!part.file||!fs.existsSync(path.join(root,part.file)))missingPacks.push(part.file||part.name+'.'+part.format);
+    else files.add(part.file);
+  }
+  if(missingPacks.length)throw Error('audio/packs/index.js names packs the checkout lacks (run node tools/build-audio-packs.mjs):\n'+missingPacks.join('\n'));
   return files;
 }
 
@@ -124,6 +135,9 @@ if(seen.missing.size)throw Error('Source checkout is missing files the game requ
 const archivedRequests=[...seen.used].filter(p=>ARCHIVED.test(p));
 if(archivedRequests.length)throw Error('The game requests archived reference art, which dist/ never ships:\n'+archivedRequests.join('\n'));
 for(const p of seen.used)if(fs.existsSync(path.join(root,p))&&fs.statSync(path.join(root,p)).isFile())files.add(p);
+// Only the packs ship; a raw audio source the crawl happened to request is a bug in the engine.
+const rawAudio=[...files].filter(f=>RAW_AUDIO.test(f));
+if(rawAudio.length)throw Error('The game requests raw audio sources, which dist/ never ships (load audio/packs/*.js instead):\n'+rawAudio.join('\n'));
 
 // dist/arcade-sim.server.js is committed (the hub's server-side replay verifier, built by
 // tools/build-server-sim.mjs), so a build into the default dist/ keeps it.
@@ -149,7 +163,7 @@ let verify;
 try{verify=await exercise(built.origin);}finally{built.server.close();}
 if(verify.missing.size)throw Error('dist/ is missing files the game requests:\n'+[...verify.missing].join('\n'));
 if(verify.errors.length)throw Error('Page errors against dist/:\n'+verify.errors.join('\n'));
-const budget=budgetViolations(out);
+const budget=budgetViolations(out,root);
 if(budget.length)throw Error('dist/ breaks the build budget (qa/build-budget.mjs):\n'+budget.join('\n'));
 const summary={status:'passed',kind:'web-build',out:path.relative(root,out)||'.',files:files.size,megabytes:+(bytes/1e6).toFixed(1),requestedInVerify:verify.used.size};
 fs.writeFileSync(path.join(out,'build-manifest.json'),JSON.stringify({...summary,list:[...files].sort()},null,1));

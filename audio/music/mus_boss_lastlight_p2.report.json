@@ -1,0 +1,52 @@
+{
+  "id": "mus_boss_lastlight_p2",
+  "kind": "music",
+  "loop": true,
+  "tempo": {
+    "bpm": 116,
+    "beats_per_bar": 4,
+    "bars": 32.005,
+    "whole_bars": true
+  },
+  "before": {
+    "duration": 68.28,
+    "lufs": -12.5,
+    "truePeak": -0.3,
+    "samplePeak": -0.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 66.217542,
+    "lufs": -16,
+    "truePeak": -3.4,
+    "samplePeak": -3.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 7.69,
+    "ok": false,
+    "problems": [
+      "loop seam level jump 7.69 dB"
+    ]
+  },
+  "files": [
+    {
+      "file": "audio/music/mus_boss_lastlight_p2.ogg",
+      "bytes": 833711
+    },
+    {
+      "file": "audio/music/mus_boss_lastlight_p2.m4a",
+      "bytes": 1104064
+    }
+  ],
+  "processing": {
+    "source_trimmed_to_bars": null,
+    "xfade_bars": 1,
+    "source_take": "mus_boss_lastlight_p2"
+  },
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 3178130,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}
