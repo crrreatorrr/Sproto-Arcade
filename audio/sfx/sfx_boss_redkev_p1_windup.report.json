@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_redkev_p1_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -26.5,
+    "truePeak": -17.3,
+    "samplePeak": -17.3,
+    "leadingSilence": 0.117
+  },
+  "after": {
+    "duration": 1.082604,
+    "lufs": -13,
+    "truePeak": -2.3,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p1_windup.ogg",
+      "bytes": 10626
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p1_windup.m4a",
+      "bytes": 14418
+    }
+  ]
+}

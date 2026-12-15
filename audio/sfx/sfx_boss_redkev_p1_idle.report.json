@@ -1,0 +1,42 @@
+{
+  "id": "sfx_boss_redkev_p1_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -24.7,
+    "truePeak": -13.8,
+    "samplePeak": -13.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 6.513167,
+    "lufs": -16.7,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.12,
+    "seamClick": false,
+    "seamStep": 0.0025,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p1_idle.ogg",
+      "bytes": 48774
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p1_idle.m4a",
+      "bytes": 85532
+    }
+  ],
+  "note": "Loop crossfade 1.5 s instead of 0.4 s: with 0.4 s the PCM seam is clean but the Opus encoder leaves a 0.048 step at the file edge.",
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 312320,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}
