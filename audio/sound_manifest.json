@@ -8360,11 +8360,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_neon_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_neon_p2_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_neon_p2_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_neon_p2_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_neon_p2_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -8374,19 +8372,27 @@
       "triggers": [
         "boss.neon.p2.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Billboard Rig walker, row A: cyan data-packet lance (billboard projector)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "e7NMHrtql2MNrmzT6H2P",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Neon billboard projector firing, buzzing neon tube zap with a sharp electric crack, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "iHUQAcjbWNiCXjpWsrUx",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_neon_p2_a_fire_02"
+        ],
+        "node_id": "e7NMHrtql2MNrmzT6H2P"
       }
     },
     {
@@ -8395,11 +8401,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_neon_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_neon_p2_b_fire_01.m4a",
-        "audio/sfx/sfx_boss_neon_p2_b_fire_02.ogg",
-        "audio/sfx/sfx_boss_neon_p2_b_fire_02.m4a"
+        "audio/sfx/sfx_boss_neon_p2_b_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -8409,19 +8413,27 @@
       "triggers": [
         "boss.neon.p2.B.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Billboard Rig walker, row B: teal capacitor cell (heavy)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "DYW0izxFxzku7JFpivo5",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Heavy battery cell launched from a walker, thick electric thunk with sparks, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "3435E1d9rHvdFsRObgvN",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_neon_p2_b_fire_02"
+        ],
+        "node_id": "DYW0izxFxzku7JFpivo5"
       }
     },
     {
@@ -8430,11 +8442,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_neon_p2_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_neon_p2_c_fire_01.m4a",
-        "audio/sfx/sfx_boss_neon_p2_c_fire_02.ogg",
-        "audio/sfx/sfx_boss_neon_p2_c_fire_02.m4a"
+        "audio/sfx/sfx_boss_neon_p2_c_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -8444,19 +8454,27 @@
       "triggers": [
         "boss.neon.p2.C.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Billboard Rig walker, row C: cyan glitch wave (wide)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "ioDnO4lgdKgXnCzXC4WN",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Wide glitch shockwave, distorted digital rumble sweeping out, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "3uuFjxDC6ip1AKwY5HLL",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_neon_p2_c_fire_02"
+        ],
+        "node_id": "ioDnO4lgdKgXnCzXC4WN"
       }
     },
     {
@@ -8479,19 +8497,20 @@
         "boss.neon.p2.B.windup",
         "boss.neon.p2.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Billboard Rig walker tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "mKjyX4pXrYtIB8NwvnPk",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Giant walker legs shifting, hydraulic stomps and flickering billboard panels buzzing, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "hbA3Msh3ygdWDpTseu2v",
+        "credits": 2
       }
     },
     {
@@ -8512,19 +8531,20 @@
       "triggers": [
         "boss.neon.p2.idle"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Billboard Rig walker idle/engine loop",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "3LSSiblH1H0j6ItvDKto",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Billboard walker idling, neon tubes buzzing and hydraulic legs hissing",
         "settings": {
           "duration_seconds": 8,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "cc9LiQf6r6zlXj2YrOXY",
+        "credits": 13
       }
     },
     {
@@ -8545,19 +8565,20 @@
       "triggers": [
         "boss.neon.intro"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "boss arrival, layered under sting_boss_intro",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "sWmVpFiulVHjcSM8YKvS",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Hover rig descending, antigravity whine rising and a heavy magnetic clamp clang, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "uY9GzIS86dUPKRRhPJPs",
+        "credits": 4
       }
     },
     {
@@ -8578,19 +8599,20 @@
       "triggers": [
         "boss.neon.transform"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "phase-change clip (5 s)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "zsYk9gwDSXrGPRMujOw5",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Hover rig docking into a giant billboard walker, magnetic clamps locking, hydraulic legs extending, neon signs buzzing to life, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 4.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "6mTeG308IOLvyhSu7S28",
+        "credits": 7
       }
     },
     {
@@ -8599,11 +8621,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_neon_barrage_01.ogg",
-        "audio/sfx/sfx_boss_neon_barrage_01.m4a",
-        "audio/sfx/sfx_boss_neon_barrage_02.ogg",
-        "audio/sfx/sfx_boss_neon_barrage_02.m4a"
+        "audio/sfx/sfx_boss_neon_barrage_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -8614,19 +8634,27 @@
         "boss.neon.barrage.fire",
         "boss.neon.heavy.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "density barrage / heavy row: neon city capsule",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "ZiOiZlKitkAkzQnS90mm",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Neon capsule missile launch, synthetic whoosh with electric fizz, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "6Pw4fOat60fZatYiOUuK",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_neon_barrage_02"
+        ],
+        "node_id": "ZiOiZlKitkAkzQnS90mm"
       }
     },
     {
@@ -8647,19 +8675,20 @@
       "triggers": [
         "boss.neon.ceilingSweep"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "ceiling-sweep special \"Magnetic Salvage Storm\"",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "IKOzQ1xhP28pAtVHzzcT",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Magnetic storm sweeping across, scrap metal whirling and clanging over a heavy magnet hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "EfCxQm0gM0mQrdNZ0zoT",
+        "credits": 3
       }
     },
     {
@@ -8680,18 +8709,19 @@
       "triggers": [
         "boss.neon.magnetSnatch"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "UqLBzk8zXowKysRbVnu7",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Powerful electromagnet snatch, sudden magnetic clang and pulling whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "Mio11aFFO1Tt2QWT6NGd",
+        "credits": 2
       }
     },
     {
@@ -8712,18 +8742,19 @@
       "triggers": [
         "boss.neon.p2.arenaHazard"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "oQJJrBypkp78JLLuTtyy",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Railway signal light firing, electric relay clack and zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "qcXxOyj6dEz0r2gWpeB6",
+        "credits": 1
       }
     },
     {
@@ -8732,11 +8763,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_circuit_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_circuit_p1_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_circuit_p1_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_circuit_p1_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_circuit_p1_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -8746,19 +8775,27 @@
       "triggers": [
         "boss.circuit.p1.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Relay Walker, row A: lime circuit lightning lance",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Lightning bolt discharge, sharp electric crack with buzz, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "n1o9e93LIbaNyopYsDj2",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_circuit_p1_a_fire_02"
+        ],
+        "node_id": "3VoUKSF1onReAiBF3V26"
       }
     },
     {
@@ -8767,11 +8804,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_circuit_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_circuit_p1_b_fire_01.m4a",
-        "audio/sfx/sfx_boss_circuit_p1_b_fire_02.ogg",
-        "audio/sfx/sfx_boss_circuit_p1_b_fire_02.m4a"
+        "audio/sfx/sfx_boss_circuit_p1_b_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -8781,19 +8816,27 @@
       "triggers": [
         "boss.circuit.p1.B.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Relay Walker, row B: blue-white fork spark",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Forked spark arc, crackling tesla zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "5n2wgcrt0DDZFW6RKkVk",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_circuit_p1_b_fire_02"
+        ],
+        "node_id": "75o86NekMEck8p4oQ801"
       }
     },
     {
@@ -8802,11 +8845,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_circuit_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_circuit_p1_c_fire_01.m4a",
-        "audio/sfx/sfx_boss_circuit_p1_c_fire_02.ogg",
-        "audio/sfx/sfx_boss_circuit_p1_c_fire_02.m4a"
+        "audio/sfx/sfx_boss_circuit_p1_c_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -8816,19 +8857,27 @@
       "triggers": [
         "boss.circuit.p1.C.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Relay Walker, row C: amber circuit crescent",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Crescent energy wave, humming electrical swoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "M41li6XOQKN34kABM3Bu",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_circuit_p1_c_fire_02"
+        ],
+        "node_id": "5gTCeOneOMwH4daL7dhv"
       }
     },
     {
@@ -8855,7 +8904,7 @@
       "note": "Relay Walker tell (shared by rows A/B/C)",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "i9zTGeybPnQLGkpCZBvP",
         "prompt": "Electrical relays clicking rapidly, capacitors charging with a rising whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
@@ -8884,19 +8933,20 @@
       "triggers": [
         "boss.circuit.p1.idle"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Relay Walker idle/engine loop",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Walking robot idling, power cables humming and relays ticking",
         "settings": {
           "duration_seconds": 8,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "8rsRBahG2VRslQmRCmv9",
+        "credits": 13
       }
     },
     {
@@ -8923,7 +8973,7 @@
       "note": "Gate Spider, row A: lime pulse dart",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "BIJzQELbhcB9U05fOt3A",
         "prompt": "Rapid pulse dart, quick electronic blip zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
@@ -8958,7 +9008,7 @@
       "note": "Gate Spider, row B: lime capacitor orb",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "Jb1UGoOma9M94umonllY",
         "prompt": "Capacitor orb discharged, crackling electric ball whoomp, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
@@ -8993,7 +9043,7 @@
       "note": "Gate Spider, row C: lime tesla crescent",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "Nw4PJbYK2fsuRP0YvLex",
         "prompt": "Tesla coil arc, loud buzzing electrical sweep, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
@@ -9028,7 +9078,7 @@
       "note": "Gate Spider tell (shared by rows A/B/C)",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "hwUZf1CdQBDgIZquMAD7",
         "prompt": "Spider robot legs clicking, power surging with an alarm-like electrical whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
@@ -9061,7 +9111,7 @@
       "note": "Gate Spider idle/engine loop",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "uIKpwzdwazAQDbZEo6aU",
         "prompt": "Four-legged spider robot idling, servo ticks, electric hum and cooling fans",
         "settings": {
           "duration_seconds": 8,
@@ -9094,7 +9144,7 @@
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "MopFJI5MwyEhgpSkhlgB",
         "prompt": "Security gate slamming shut, relays clicking and a walking robot powering on with an electric surge, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2.5,
@@ -9127,7 +9177,7 @@
       "note": "phase-change clip (5 s)",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "E0YbKclmsFzgKpjOVOrR",
         "prompt": "Walking robot reconfiguring into a spider robot, legs unfolding with servo whirs and clicks, ending in a power surge crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 4.5,
@@ -9163,7 +9213,7 @@
       "note": "density barrage / heavy row: circuit capacitor",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "79sPtcBxD7j77tz2bBEq",
         "prompt": "Capacitor missile launch, electric pop with buzzing whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
@@ -9196,7 +9246,7 @@
       "note": "ceiling-sweep special \"Relay Overload\"",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "x4S9lmhX8FuIUTKTYPCT",
         "prompt": "Overloading electrical relays sweeping across, massive arcing crackle and power surge, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2,
@@ -9228,7 +9278,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "hX1JfAKF8hRnu9QZ9e4p",
         "prompt": "Electrical relay shattering, sparking crack and fizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
@@ -9260,7 +9310,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "TSaOZQ4j2sD4Osblj8wo",
         "prompt": "Energy firewall surging forward, roaring electric hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
@@ -9292,7 +9342,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "GoPhgJsw7HoHN6zLO1cI",
         "prompt": "Ceiling turret firing, mechanical servo whir and quick laser shot, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
