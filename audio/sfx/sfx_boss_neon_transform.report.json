@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_neon_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -35.8,
+    "truePeak": -10.5,
+    "samplePeak": -10.6,
+    "leadingSilence": 0.057
+  },
+  "after": {
+    "duration": 4.366417,
+    "lufs": -29.8,
+    "truePeak": -2.1,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_neon_transform.ogg",
+      "bytes": 31832
+    },
+    {
+      "file": "audio/sfx/sfx_boss_neon_transform.m4a",
+      "bytes": 54489
+    }
+  ]
+}

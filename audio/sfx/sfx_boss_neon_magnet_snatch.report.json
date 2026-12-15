@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_neon_magnet_snatch",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -22.8,
+    "truePeak": -5.2,
+    "samplePeak": -5.5,
+    "leadingSilence": 0.309
+  },
+  "after": {
+    "duration": 0.453458,
+    "lufs": -22,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_neon_magnet_snatch.ogg",
+      "bytes": 3638
+    },
+    {
+      "file": "audio/sfx/sfx_boss_neon_magnet_snatch.m4a",
+      "bytes": 6773
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_neon_p2_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -19.4,
+    "truePeak": -1.4,
+    "samplePeak": -1.4,
+    "leadingSilence": 0.177
+  },
+  "after": {
+    "duration": 0.954958,
+    "lufs": -24.4,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_neon_p2_windup.ogg",
+      "bytes": 6131
+    },
+    {
+      "file": "audio/sfx/sfx_boss_neon_p2_windup.m4a",
+      "bytes": 12841
+    }
+  ]
+}
