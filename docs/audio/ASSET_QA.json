@@ -1,8 +1,8 @@
 {
  "status": "passed",
  "kind": "audio-asset-qa",
- "checked": 242,
- "passed": 240,
+ "checked": 254,
+ "passed": 252,
  "warnings": 2,
  "failed": 0,
  "tool": "process-audio.mjs --check",
@@ -3002,6 +3002,202 @@
     "lufs": -17.9,
     "truePeak": -2.5,
     "samplePeak": -2.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_a_fire_01.ogg",
+   "id": "sfx_boss_redkev_p1_a_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.480521,
+    "lufs": -16.9,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_a_fire_01.m4a",
+   "id": "sfx_boss_redkev_p1_a_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.474,
+    "lufs": -17.1,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_b_fire_01.ogg",
+   "id": "sfx_boss_redkev_p1_b_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.481979,
+    "lufs": -16.8,
+    "truePeak": -2,
+    "samplePeak": -2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_b_fire_01.m4a",
+   "id": "sfx_boss_redkev_p1_b_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.475,
+    "lufs": -17,
+    "truePeak": -2.8,
+    "samplePeak": -2.9,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_c_fire_01.ogg",
+   "id": "sfx_boss_redkev_p1_c_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.686833,
+    "lufs": -19.3,
+    "truePeak": -3,
+    "samplePeak": -3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_c_fire_01.m4a",
+   "id": "sfx_boss_redkev_p1_c_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.68,
+    "lufs": -19.5,
+    "truePeak": -2.1,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_windup.ogg",
+   "id": "sfx_boss_redkev_p1_windup",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.082604,
+    "lufs": -13,
+    "truePeak": -2.3,
+    "samplePeak": -2.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_windup.m4a",
+   "id": "sfx_boss_redkev_p1_windup",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.076,
+    "lufs": -13.1,
+    "truePeak": -2.5,
+    "samplePeak": -2.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_idle.ogg",
+   "id": "sfx_boss_redkev_p1_idle",
+   "kind": "sfx",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 6.513167,
+    "lufs": -16.7,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 4.12
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p1_idle.m4a",
+   "id": "sfx_boss_redkev_p1_idle",
+   "kind": "sfx",
+   "loop": true,
+   "status": "passed",
+   "problems": [],
+   "notes": [
+    "checked the loop region 9600+312320 samples (tools/encode-loop-m4a.mjs)"
+   ],
+   "measured": {
+    "duration": 6.506667,
+    "lufs": -16.7,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.17
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p2_a_fire_01.ogg",
+   "id": "sfx_boss_redkev_p2_a_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.754083,
+    "lufs": -16.8,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_redkev_p2_a_fire_01.m4a",
+   "id": "sfx_boss_redkev_p2_a_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.747,
+    "lufs": -17.2,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
     "leadingSilence": 0
    }
   },

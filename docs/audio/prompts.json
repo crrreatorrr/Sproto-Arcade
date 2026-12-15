@@ -2497,7 +2497,7 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
+      "status": "generated",
       "node_id": "GJrG4dRpZ0cDEmJ9FCrX"
     },
     {
@@ -2513,7 +2513,7 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
+      "status": "generated",
       "node_id": "BjOt3qmIYCrqjsuLQvcR"
     },
     {

@@ -4935,11 +4935,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_redkev_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_redkev_p1_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_redkev_p1_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_redkev_p1_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_redkev_p1_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4949,19 +4947,27 @@
       "triggers": [
         "boss.redkev.p1.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Red Interceptor, row A: red cannon-plasma capsule (twin forward cannons)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "3xfz7SagUVTM5g3d0lrH",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Twin plasma cannons firing, hot crackling energy pops with a short electric sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "QxNZ7852iDXAkWvxJqjn",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_redkev_p1_a_fire_02"
+        ],
+        "node_id": "3xfz7SagUVTM5g3d0lrH"
       }
     },
     {
@@ -4970,11 +4976,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_redkev_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_redkev_p1_b_fire_01.m4a",
-        "audio/sfx/sfx_boss_redkev_p1_b_fire_02.ogg",
-        "audio/sfx/sfx_boss_redkev_p1_b_fire_02.m4a"
+        "audio/sfx/sfx_boss_redkev_p1_b_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4984,19 +4988,27 @@
       "triggers": [
         "boss.redkev.p1.B.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Red Interceptor, row B: long red ember-beam lance (reactor beam)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "SbnOAQFCKyr8yUQpJe6G",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Reactor ember beam lance, searing laser zap with crackling embers, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "uPau9N4phr8BuBJdsY0b",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_redkev_p1_b_fire_02"
+        ],
+        "node_id": "SbnOAQFCKyr8yUQpJe6G"
       }
     },
     {
@@ -5005,11 +5017,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_redkev_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_redkev_p1_c_fire_01.m4a",
-        "audio/sfx/sfx_boss_redkev_p1_c_fire_02.ogg",
-        "audio/sfx/sfx_boss_redkev_p1_c_fire_02.m4a"
+        "audio/sfx/sfx_boss_redkev_p1_c_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -5019,19 +5029,27 @@
       "triggers": [
         "boss.redkev.p1.C.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Red Interceptor, row C: broad red spiky explosive orb (lower launcher)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "TCc3bMDgxWNki102w2cq",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Heavy energy orb launcher, deep throbbing whump with spiky electrical crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "7QdnyheHvDa3X2YUje0U",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_redkev_p1_c_fire_02"
+        ],
+        "node_id": "TCc3bMDgxWNki102w2cq"
       }
     },
     {
@@ -5054,19 +5072,20 @@
         "boss.redkev.p1.B.windup",
         "boss.redkev.p1.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Red Interceptor tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "GJrG4dRpZ0cDEmJ9FCrX",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Small spaceship reactor spooling up, rising sci-fi whine with a pulsing alarm throb, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "ffW5kAArMUJMzXPQCNzC",
+        "credits": 2
       }
     },
     {
@@ -5087,19 +5106,20 @@
       "triggers": [
         "boss.redkev.p1.idle"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Red Interceptor idle/engine loop",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "BjOt3qmIYCrqjsuLQvcR",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Small sci-fi interceptor spaceship hovering, smooth jet hum with a pulsing reactor throb",
         "settings": {
           "duration_seconds": 8,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "8rKxkQ6Zzuy3iZl13JHJ",
+        "credits": 13
       }
     },
     {
@@ -5108,11 +5128,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_redkev_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_redkev_p2_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_redkev_p2_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_redkev_p2_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_redkev_p2_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -5122,19 +5140,27 @@
       "triggers": [
         "boss.redkev.p2.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Red Siege Cruiser (paint shots), row A: twin red plasma cannons / paint shot",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "u9vKZgb7X0YqUDr8L7ue",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Heavy twin plasma cannon volley with a wet paint splat, thick energy boom, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "hr7fG4bLhkMMvFrLod45",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_redkev_p2_a_fire_02"
+        ],
+        "node_id": "u9vKZgb7X0YqUDr8L7ue"
       }
     },
     {
