@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_lastlight_p2_c_fire_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -23.4,
+    "truePeak": -8.9,
+    "samplePeak": -8.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.657938,
+    "lufs": -18.3,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_p2_c_fire_01.ogg",
+      "bytes": 5720
+    },
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_p2_c_fire_01.m4a",
+      "bytes": 9316
+    }
+  ]
+}

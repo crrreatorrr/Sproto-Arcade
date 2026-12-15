@@ -99,7 +99,9 @@ try{
  // Phase 1 weapon cycle (Marina's first windup+fire lands within a few seconds).
  await until(`ArcadeAudioHooks.log.some(e=>/^boss\\.marina\\.p1\\.[ABC]\\.fire$/.test(e.name))`,20000);
  await check('boss windup precedes fire, fire on column 2',async()=>{
-  const poses=await log(`e.kind==='sfx'&&/^boss\\.marina\\.p1\\.[ABC]\\.(windup|fire)$/.test(e.name)`);
+  // A mounted projectile launch may resolve to the fire alias (audio-hooks NAME_MODES 'light'); those
+  // entries carry cands starting with proj.*.launch and follow the projectile, not the drawn pose.
+  const poses=await log(`e.kind==='sfx'&&/^boss\\.marina\\.p1\\.[ABC]\\.(windup|fire)$/.test(e.name)&&!(e.cands&&/^proj\\./.test(e.cands[0]))`);
   const windups=poses.filter(e=>e.name.endsWith('.windup')),fires=poses.filter(e=>e.name.endsWith('.fire'));
   if(!windups.length||!fires.length)throw Error(JSON.stringify(poses.slice(0,6)));
   const bad=fires.filter(e=>e.pose?.column!==2);

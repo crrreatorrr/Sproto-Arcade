@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_lastlight_p1_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -35.9,
+    "truePeak": -14,
+    "samplePeak": -14.3,
+    "leadingSilence": 0.088
+  },
+  "after": {
+    "duration": 1.063063,
+    "lufs": -27.1,
+    "truePeak": -2.2,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_p1_windup.ogg",
+      "bytes": 8602
+    },
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_p1_windup.m4a",
+      "bytes": 14241
+    }
+  ]
+}

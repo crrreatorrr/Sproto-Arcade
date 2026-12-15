@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_lastlight_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -35,
+    "truePeak": -13,
+    "samplePeak": -13.3,
+    "leadingSilence": 0.055
+  },
+  "after": {
+    "duration": 4.304396,
+    "lufs": -26.1,
+    "truePeak": -1.7,
+    "samplePeak": -1.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_transform.ogg",
+      "bytes": 31631
+    },
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_transform.m4a",
+      "bytes": 53855
+    }
+  ]
+}

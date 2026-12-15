@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -36.9,
+    "truePeak": -24.1,
+    "samplePeak": -24.1,
+    "leadingSilence": 0.083
+  },
+  "after": {
+    "duration": 3.672292,
+    "lufs": -16.7,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_transform.ogg",
+      "bytes": 27328
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_transform.m4a",
+      "bytes": 46024
+    }
+  ]
+}

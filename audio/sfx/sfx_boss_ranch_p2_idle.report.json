@@ -1,0 +1,34 @@
+{
+  "id": "sfx_boss_ranch_p2_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -33.3,
+    "truePeak": -16.5,
+    "samplePeak": -16.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -21.7,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.28,
+    "seamClick": false,
+    "seamStep": 0.0764,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_ranch_p2_idle.ogg",
+      "bytes": 54111
+    },
+    {
+      "file": "audio/sfx/sfx_boss_ranch_p2_idle.m4a",
+      "bytes": 93920
+    }
+  ]
+}

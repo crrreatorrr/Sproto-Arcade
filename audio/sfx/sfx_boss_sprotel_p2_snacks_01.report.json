@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_p2_snacks_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.88,
+    "lufs": -57.7,
+    "truePeak": -30.5,
+    "samplePeak": -30.8,
+    "leadingSilence": 0.106
+  },
+  "after": {
+    "duration": 0.624583,
+    "lufs": -32.4,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p2_snacks_01.ogg",
+      "bytes": 4969
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p2_snacks_01.m4a",
+      "bytes": 8748
+    }
+  ]
+}

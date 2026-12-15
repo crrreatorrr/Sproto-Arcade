@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_p1_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -37.6,
+    "truePeak": -17.1,
+    "samplePeak": -17.3,
+    "leadingSilence": 0.371
+  },
+  "after": {
+    "duration": 0.802958,
+    "lufs": -24.4,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_windup.ogg",
+      "bytes": 6927
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_windup.m4a",
+      "bytes": 11096
+    }
+  ]
+}

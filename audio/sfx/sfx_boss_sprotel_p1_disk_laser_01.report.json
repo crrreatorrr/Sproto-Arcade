@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_p1_disk_laser_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.88,
+    "lufs": -19.8,
+    "truePeak": -6.8,
+    "samplePeak": -6.8,
+    "leadingSilence": 0.156
+  },
+  "after": {
+    "duration": 0.409688,
+    "lufs": -17,
+    "truePeak": -2.2,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_disk_laser_01.ogg",
+      "bytes": 4234
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_disk_laser_01.m4a",
+      "bytes": 6066
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_ranch_train_whistle",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.48,
+    "lufs": -19.5,
+    "truePeak": -9.7,
+    "samplePeak": -9.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.486563,
+    "lufs": -13.9,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_ranch_train_whistle.ogg",
+      "bytes": 12506
+    },
+    {
+      "file": "audio/sfx/sfx_boss_ranch_train_whistle.m4a",
+      "bytes": 19316
+    }
+  ]
+}

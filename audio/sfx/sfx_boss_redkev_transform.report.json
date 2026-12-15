@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_redkev_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -17.9,
+    "truePeak": -0.3,
+    "samplePeak": -0.3,
+    "leadingSilence": 0.134
+  },
+  "after": {
+    "duration": 3.753979,
+    "lufs": -20.5,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_transform.ogg",
+      "bytes": 26638
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_transform.m4a",
+      "bytes": 46943
+    }
+  ]
+}

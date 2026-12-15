@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_redkev_brushstroke",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -36.5,
+    "truePeak": -24.3,
+    "samplePeak": -24.4,
+    "leadingSilence": 0.219
+  },
+  "after": {
+    "duration": 0.746833,
+    "lufs": -17,
+    "truePeak": -3,
+    "samplePeak": -3.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_brushstroke.ogg",
+      "bytes": 5624
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_brushstroke.m4a",
+      "bytes": 10386
+    }
+  ]
+}

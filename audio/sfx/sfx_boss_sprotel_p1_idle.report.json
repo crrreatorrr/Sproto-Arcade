@@ -1,0 +1,34 @@
+{
+  "id": "sfx_boss_sprotel_p1_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -41.1,
+    "truePeak": -28.8,
+    "samplePeak": -28.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -16.7,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 1.54,
+    "seamClick": false,
+    "seamStep": 0.105,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_idle.ogg",
+      "bytes": 57766
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_idle.m4a",
+      "bytes": 93902
+    }
+  ]
+}

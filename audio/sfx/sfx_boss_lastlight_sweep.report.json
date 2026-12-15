@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_lastlight_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -19.9,
+    "truePeak": -6.4,
+    "samplePeak": -7.1,
+    "leadingSilence": 0.161
+  },
+  "after": {
+    "duration": 1.172458,
+    "lufs": -19.8,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_sweep.ogg",
+      "bytes": 8692
+    },
+    {
+      "file": "audio/sfx/sfx_boss_lastlight_sweep.m4a",
+      "bytes": 15577
+    }
+  ]
+}

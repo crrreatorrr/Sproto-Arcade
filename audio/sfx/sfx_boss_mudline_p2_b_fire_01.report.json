@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_mudline_p2_b_fire_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -22,
+    "truePeak": -3.9,
+    "samplePeak": -4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.411625,
+    "lufs": -21,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_mudline_p2_b_fire_01.ogg",
+      "bytes": 3270
+    },
+    {
+      "file": "audio/sfx/sfx_boss_mudline_p2_b_fire_01.m4a",
+      "bytes": 6150
+    }
+  ]
+}

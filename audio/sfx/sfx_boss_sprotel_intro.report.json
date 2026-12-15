@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_intro",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -10.6,
+    "truePeak": -1.6,
+    "samplePeak": -1.6,
+    "leadingSilence": 0.093
+  },
+  "after": {
+    "duration": 2.284667,
+    "lufs": -15,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_intro.ogg",
+      "bytes": 18836
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_intro.m4a",
+      "bytes": 29142
+    }
+  ]
+}
