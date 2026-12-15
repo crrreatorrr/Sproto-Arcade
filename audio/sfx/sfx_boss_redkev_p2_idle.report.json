@@ -1,0 +1,35 @@
+{
+  "id": "sfx_boss_redkev_p2_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -24.6,
+    "truePeak": -10.9,
+    "samplePeak": -10.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.217167,
+    "lufs": -19.7,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 1.18,
+    "seamClick": false,
+    "seamStep": 0.0073,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p2_idle.ogg",
+      "bytes": 53451
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p2_idle.m4a",
+      "bytes": 89160
+    }
+  ],
+  "note": "Loop crossfade 0.8 s instead of 0.4 s: at 0.4 s the Opus .ogg had a 0.029 edge step at the seam (codec edge; the PCM and .m4a seams were clean)."
+}

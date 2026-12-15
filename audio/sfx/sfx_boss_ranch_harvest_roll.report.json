@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_ranch_harvest_roll",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -51.8,
+    "truePeak": -36.5,
+    "samplePeak": -36.7,
+    "leadingSilence": 0.186
+  },
+  "after": {
+    "duration": 0.428604,
+    "lufs": -21.1,
+    "truePeak": -2.8,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_ranch_harvest_roll.ogg",
+      "bytes": 4113
+    },
+    {
+      "file": "audio/sfx/sfx_boss_ranch_harvest_roll.m4a",
+      "bytes": 6375
+    }
+  ]
+}

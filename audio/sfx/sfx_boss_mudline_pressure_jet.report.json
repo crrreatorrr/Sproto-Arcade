@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_mudline_pressure_jet",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -24.5,
+    "truePeak": -4.7,
+    "samplePeak": -4.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.584229,
+    "lufs": -23.7,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_mudline_pressure_jet.ogg",
+      "bytes": 4541
+    },
+    {
+      "file": "audio/sfx/sfx_boss_mudline_pressure_jet.m4a",
+      "bytes": 8263
+    }
+  ]
+}

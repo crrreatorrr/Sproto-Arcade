@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_ranch_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -20.1,
+    "truePeak": -0.8,
+    "samplePeak": -0.8,
+    "leadingSilence": 0.105
+  },
+  "after": {
+    "duration": 1.673729,
+    "lufs": -24.9,
+    "truePeak": -1.9,
+    "samplePeak": -1.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_ranch_sweep.ogg",
+      "bytes": 12173
+    },
+    {
+      "file": "audio/sfx/sfx_boss_ranch_sweep.m4a",
+      "bytes": 21553
+    }
+  ]
+}

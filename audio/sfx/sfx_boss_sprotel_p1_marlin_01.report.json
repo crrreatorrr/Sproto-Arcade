@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_p1_marlin_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.88,
+    "lufs": -25.8,
+    "truePeak": -9.8,
+    "samplePeak": -9.8,
+    "leadingSilence": 0.051
+  },
+  "after": {
+    "duration": 0.828063,
+    "lufs": -20.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_marlin_01.ogg",
+      "bytes": 6157
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_marlin_01.m4a",
+      "bytes": 11403
+    }
+  ]
+}

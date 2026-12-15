@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_mudline_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -31.6,
+    "truePeak": -15.7,
+    "samplePeak": -15.7,
+    "leadingSilence": 0.116
+  },
+  "after": {
+    "duration": 4.303313,
+    "lufs": -20.9,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_mudline_transform.ogg",
+      "bytes": 31854
+    },
+    {
+      "file": "audio/sfx/sfx_boss_mudline_transform.m4a",
+      "bytes": 53831
+    }
+  ]
+}

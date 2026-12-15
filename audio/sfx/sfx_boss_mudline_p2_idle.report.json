@@ -1,0 +1,34 @@
+{
+  "id": "sfx_boss_mudline_p2_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -30.4,
+    "truePeak": -18.8,
+    "samplePeak": -18.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -15,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 1.54,
+    "seamClick": false,
+    "seamStep": 0.0343,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_mudline_p2_idle.ogg",
+      "bytes": 56581
+    },
+    {
+      "file": "audio/sfx/sfx_boss_mudline_p2_idle.m4a",
+      "bytes": 93798
+    }
+  ]
+}

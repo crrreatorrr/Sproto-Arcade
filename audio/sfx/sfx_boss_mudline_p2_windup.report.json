@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_mudline_p2_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -33.5,
+    "truePeak": -18.6,
+    "samplePeak": -18.6,
+    "leadingSilence": 0.016
+  },
+  "after": {
+    "duration": 0.818646,
+    "lufs": -18.4,
+    "truePeak": -2.4,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_mudline_p2_windup.ogg",
+      "bytes": 6974
+    },
+    {
+      "file": "audio/sfx/sfx_boss_mudline_p2_windup.m4a",
+      "bytes": 11088
+    }
+  ]
+}

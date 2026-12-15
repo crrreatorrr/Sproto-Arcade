@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_redkev_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -34.8,
+    "truePeak": -16.4,
+    "samplePeak": -16.4,
+    "leadingSilence": 0.157
+  },
+  "after": {
+    "duration": 1.769479,
+    "lufs": -22.3,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_sweep.ogg",
+      "bytes": 12537
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_sweep.m4a",
+      "bytes": 22864
+    }
+  ]
+}

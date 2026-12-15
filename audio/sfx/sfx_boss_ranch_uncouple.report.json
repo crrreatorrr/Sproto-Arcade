@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_ranch_uncouple",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -20.5,
+    "truePeak": -1.2,
+    "samplePeak": -1.2,
+    "leadingSilence": 0.019
+  },
+  "after": {
+    "duration": 0.739708,
+    "lufs": -23,
+    "truePeak": -2.9,
+    "samplePeak": -2.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_ranch_uncouple.ogg",
+      "bytes": 5518
+    },
+    {
+      "file": "audio/sfx/sfx_boss_ranch_uncouple.m4a",
+      "bytes": 10247
+    }
+  ]
+}

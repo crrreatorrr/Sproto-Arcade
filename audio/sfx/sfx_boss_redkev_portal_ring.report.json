@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_redkev_portal_ring",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.48,
+    "lufs": -23.3,
+    "truePeak": -12.1,
+    "samplePeak": -12.1,
+    "leadingSilence": 0.201
+  },
+  "after": {
+    "duration": 0.886979,
+    "lufs": -16.8,
+    "truePeak": -2.5,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_portal_ring.ogg",
+      "bytes": 7125
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_portal_ring.m4a",
+      "bytes": 12035
+    }
+  ]
+}
