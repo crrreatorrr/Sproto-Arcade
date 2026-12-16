@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -21.9,
+    "truePeak": -6.6,
+    "samplePeak": -6.6,
+    "leadingSilence": 0.44
+  },
+  "after": {
+    "duration": 3.113542,
+    "lufs": -20.6,
+    "truePeak": -3.1,
+    "samplePeak": -3.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_transform.ogg",
+      "bytes": 25102
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_transform.m4a",
+      "bytes": 39342
+    }
+  ]
+}

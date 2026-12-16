@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_crown_p1_a_fire_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -26.3,
+    "truePeak": -12,
+    "samplePeak": -12,
+    "leadingSilence": 0.077
+  },
+  "after": {
+    "duration": 0.436708,
+    "lufs": -18.2,
+    "truePeak": -1.8,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_crown_p1_a_fire_01.ogg",
+      "bytes": 3713
+    },
+    {
+      "file": "audio/sfx/sfx_boss_crown_p1_a_fire_01.m4a",
+      "bytes": 6417
+    }
+  ]
+}

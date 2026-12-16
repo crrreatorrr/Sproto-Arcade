@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_barrage_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -15.6,
+    "truePeak": -1.8,
+    "samplePeak": -1.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.908708,
+    "lufs": -21.5,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_barrage_01.ogg",
+      "bytes": 6140
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_barrage_01.m4a",
+      "bytes": 12270
+    }
+  ]
+}

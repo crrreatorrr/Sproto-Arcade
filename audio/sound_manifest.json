@@ -8900,19 +8900,20 @@
         "boss.circuit.p1.B.windup",
         "boss.circuit.p1.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Relay Walker tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "i9zTGeybPnQLGkpCZBvP",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Electrical relays clicking rapidly, capacitors charging with a rising whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "shrXVJhUbcTSNmeE3B19",
+        "credits": 2
       }
     },
     {
@@ -8955,11 +8956,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_circuit_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_circuit_p2_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_circuit_p2_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_circuit_p2_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_circuit_p2_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -8969,19 +8968,27 @@
       "triggers": [
         "boss.circuit.p2.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Gate Spider, row A: lime pulse dart",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "BIJzQELbhcB9U05fOt3A",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Rapid pulse dart, quick electronic blip zap, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "UBGO7PRg59Yui26Q3vxg",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_circuit_p2_a_fire_02"
+        ],
+        "node_id": "BIJzQELbhcB9U05fOt3A"
       }
     },
     {
@@ -8990,11 +8997,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_circuit_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_circuit_p2_b_fire_01.m4a",
-        "audio/sfx/sfx_boss_circuit_p2_b_fire_02.ogg",
-        "audio/sfx/sfx_boss_circuit_p2_b_fire_02.m4a"
+        "audio/sfx/sfx_boss_circuit_p2_b_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9004,19 +9009,27 @@
       "triggers": [
         "boss.circuit.p2.B.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Gate Spider, row B: lime capacitor orb",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "Jb1UGoOma9M94umonllY",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Capacitor orb discharged, crackling electric ball whoomp, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "szTu67pkSrf6DFlgWxUt",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_circuit_p2_b_fire_02"
+        ],
+        "node_id": "Jb1UGoOma9M94umonllY"
       }
     },
     {
@@ -9025,11 +9038,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_circuit_p2_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_circuit_p2_c_fire_01.m4a",
-        "audio/sfx/sfx_boss_circuit_p2_c_fire_02.ogg",
-        "audio/sfx/sfx_boss_circuit_p2_c_fire_02.m4a"
+        "audio/sfx/sfx_boss_circuit_p2_c_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9039,19 +9050,27 @@
       "triggers": [
         "boss.circuit.p2.C.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Gate Spider, row C: lime tesla crescent",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "Nw4PJbYK2fsuRP0YvLex",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Tesla coil arc, loud buzzing electrical sweep, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "iye1qeXxSzLYAhd1NiYA",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_circuit_p2_c_fire_02"
+        ],
+        "node_id": "Nw4PJbYK2fsuRP0YvLex"
       }
     },
     {
@@ -9074,19 +9093,20 @@
         "boss.circuit.p2.B.windup",
         "boss.circuit.p2.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Gate Spider tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "hwUZf1CdQBDgIZquMAD7",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Spider robot legs clicking, power surging with an alarm-like electrical whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "RDgxigBfx4uSI94vts9k",
+        "credits": 2
       }
     },
     {
@@ -9107,19 +9127,20 @@
       "triggers": [
         "boss.circuit.p2.idle"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Gate Spider idle/engine loop",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "uIKpwzdwazAQDbZEo6aU",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Four-legged spider robot idling, servo ticks, electric hum and cooling fans",
         "settings": {
           "duration_seconds": 8,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "dzAzm1xXXAx70122k0CV",
+        "credits": 13
       }
     },
     {
@@ -9140,19 +9161,20 @@
       "triggers": [
         "boss.circuit.intro"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "boss arrival, layered under sting_boss_intro",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "MopFJI5MwyEhgpSkhlgB",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Security gate slamming shut, relays clicking and a walking robot powering on with an electric surge, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "lLwBKhsKGMuviN7wA5R7",
+        "credits": 4
       }
     },
     {
@@ -9173,19 +9195,20 @@
       "triggers": [
         "boss.circuit.transform"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "phase-change clip (5 s)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "E0YbKclmsFzgKpjOVOrR",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Walking robot reconfiguring into a spider robot, legs unfolding with servo whirs and clicks, ending in a power surge crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 4.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "aDmHkrlLzpLIYoZn3umR",
+        "credits": 7
       }
     },
     {
@@ -9194,11 +9217,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_circuit_barrage_01.ogg",
-        "audio/sfx/sfx_boss_circuit_barrage_01.m4a",
-        "audio/sfx/sfx_boss_circuit_barrage_02.ogg",
-        "audio/sfx/sfx_boss_circuit_barrage_02.m4a"
+        "audio/sfx/sfx_boss_circuit_barrage_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -9209,19 +9230,27 @@
         "boss.circuit.barrage.fire",
         "boss.circuit.heavy.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "density barrage / heavy row: circuit capacitor",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "79sPtcBxD7j77tz2bBEq",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Capacitor missile launch, electric pop with buzzing whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "RNzF411oHlkp14XwZPNJ",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_circuit_barrage_02"
+        ],
+        "node_id": "79sPtcBxD7j77tz2bBEq"
       }
     },
     {
@@ -9242,19 +9271,20 @@
       "triggers": [
         "boss.circuit.ceilingSweep"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "ceiling-sweep special \"Relay Overload\"",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "x4S9lmhX8FuIUTKTYPCT",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Overloading electrical relays sweeping across, massive arcing crackle and power surge, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "05yYiIWRzhbP4Su36X7U",
+        "credits": 3
       }
     },
     {
@@ -9275,18 +9305,19 @@
       "triggers": [
         "boss.circuit.relay.break"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "hX1JfAKF8hRnu9QZ9e4p",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Electrical relay shattering, sparking crack and fizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "Jwyt6gckkJoAhpB9u1ej",
+        "credits": 1
       }
     },
     {
@@ -9307,18 +9338,19 @@
       "triggers": [
         "boss.circuit.firewall.front"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "TSaOZQ4j2sD4Osblj8wo",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Energy firewall surging forward, roaring electric hum, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "hq6XzHvsi3oHA86DMHNN",
+        "credits": 2
       }
     },
     {
@@ -9339,18 +9371,19 @@
       "triggers": [
         "boss.circuit.p2.arenaHazard"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "GoPhgJsw7HoHN6zLO1cI",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Ceiling turret firing, mechanical servo whir and quick laser shot, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "knPXjgtKWoET13Fkl86e",
+        "credits": 1
       }
     },
     {
@@ -9359,11 +9392,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p1_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_p1_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p1_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_p1_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9373,19 +9404,27 @@
       "triggers": [
         "boss.moonkeep.p1.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Siege Dragon, row A: orange dragonfire spit (dragonBreath)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Dragon fire breath spit, roaring flame burst with sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "rRLOuJVuqLDItoDcGkiB",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_p1_a_fire_02"
+        ],
+        "node_id": "6PMsyCf2kqGc1EXBjTOs"
       }
     },
     {
@@ -9394,11 +9433,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p1_b_fire_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_p1_b_fire_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p1_b_fire_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_p1_b_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9408,19 +9445,27 @@
       "triggers": [
         "boss.moonkeep.p1.B.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Siege Dragon, row B: white-hot ember dart (dragonCannons)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mechanical dragon cannon firing hot embers, metallic bang with fiery crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "XRLs6z4zKI81dg3KBfdY",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_p1_b_fire_02"
+        ],
+        "node_id": "FsJYAZLcj3h8X2oawIt4"
       }
     },
     {
@@ -9429,11 +9474,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p1_c_fire_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_p1_c_fire_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p1_c_fire_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_p1_c_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9443,19 +9486,27 @@
       "triggers": [
         "boss.moonkeep.p1.C.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Siege Dragon, row C: dark-blue siege orb (dragonWingShot)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Wing-mounted cannon launching a heavy orb, deep boom with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "o3XS9lgP3clbN7e92Swa",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_p1_c_fire_02"
+        ],
+        "node_id": "WhBCKW0ugJ5ecT0H65li"
       }
     },
     {
@@ -9478,19 +9529,20 @@
         "boss.moonkeep.p1.B.windup",
         "boss.moonkeep.p1.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Siege Dragon tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mechanical dragon inhaling, deep growl with a furnace roar building, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "CYqGsAUhHGS1sqGrj4f4",
+        "credits": 2
       }
     },
     {
@@ -9511,19 +9563,20 @@
       "triggers": [
         "boss.moonkeep.p1.idle"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Siege Dragon idle/engine loop",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mechanical dragon flying, heavy wing beats, metal joints creaking and furnace rumble",
         "settings": {
           "duration_seconds": 8,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "cyWweKupu2Dt0BOU1Zh1",
+        "credits": 13
       }
     },
     {
@@ -9532,11 +9585,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p2_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_p2_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p2_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_p2_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9546,19 +9597,27 @@
       "triggers": [
         "boss.moonkeep.p2.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Rampart Dragon (ice), row A: ice-blue dragonfire lance",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Frost dragon breath, icy crackling blast with a cold hiss, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "X4zXctEwzzI6sDxzoKJr",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_p2_a_fire_02"
+        ],
+        "node_id": "R6PLcvuhpwaBOpAIDQqJ"
       }
     },
     {
@@ -9567,11 +9626,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p2_b_fire_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_p2_b_fire_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p2_b_fire_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_p2_b_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9581,19 +9638,27 @@
       "triggers": [
         "boss.moonkeep.p2.B.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Rampart Dragon (ice), row B: icy light bolt",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Ice bolt shot, crystalline crack and frosty whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "j4uMRISLhjlsJNjSBTr0",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_p2_b_fire_02"
+        ],
+        "node_id": "3HBXyDns2YL1h7ql6khy"
       }
     },
     {
@@ -9602,11 +9667,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_p2_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p2_c_fire_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_p2_c_fire_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_p2_c_fire_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_p2_c_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9616,19 +9679,27 @@
       "triggers": [
         "boss.moonkeep.p2.C.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Rampart Dragon (ice), row C: ice armored energy shell",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Armored ice shell fired, heavy frozen thunk with cracking ice, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "Ir1Tps3BZGk3ATKWquQ2",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_p2_c_fire_02"
+        ],
+        "node_id": "hjSy2TfsGRKltCSqbh9T"
       }
     },
     {
@@ -9651,19 +9722,20 @@
         "boss.moonkeep.p2.B.windup",
         "boss.moonkeep.p2.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Rampart Dragon (ice) tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Frost dragon growling, cold wind swirling and ice crackling as it builds, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "lR8plynDTi2WhbijOBAi",
+        "credits": 2
       }
     },
     {
@@ -9684,19 +9756,20 @@
       "triggers": [
         "boss.moonkeep.p2.idle"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Rampart Dragon (ice) idle/engine loop",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Armored frost dragon flying, heavy wing beats, chains clanking in icy wind",
         "settings": {
           "duration_seconds": 8,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "lP1CKquKrF3LwvWUXH5x",
+        "credits": 13
       }
     },
     {
@@ -9717,19 +9790,20 @@
       "triggers": [
         "boss.moonkeep.intro"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "boss arrival, layered under sting_boss_intro",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Two mechanical dragons roaring with heavy wing beats and clanking metal, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "eSaNyeove4YWn9uY375E",
+        "credits": 4
       }
     },
     {
@@ -9750,19 +9824,20 @@
       "triggers": [
         "boss.moonkeep.transform"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "phase-change clip (5 s)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mechanical dragons armoring up, heavy plates clanking, chains rattling, a roar that turns into an icy blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 4.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "xBjSprp5UrDoiNLICtEu",
+        "credits": 7
       }
     },
     {
@@ -9771,11 +9846,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_barrage_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_barrage_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_barrage_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_barrage_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_barrage_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -9786,19 +9859,27 @@
         "boss.moonkeep.barrage.fire",
         "boss.moonkeep.heavy.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "density barrage / heavy row: firefang dragonhead",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Dragon-head missile launch, fiery roar whoosh with a metal clank, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "tn7hvhfw5ouq8PXXDntk",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_barrage_02"
+        ],
+        "node_id": "8xij8HxWCeV05deLh2LR"
       }
     },
     {
@@ -9819,19 +9900,20 @@
       "triggers": [
         "boss.moonkeep.ceilingSweep"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "ceiling-sweep special \"Eclipse Breath\"",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Enormous dragon breath sweep, long roaring flame torrent, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "A4Xm77g2m8lsc5FjVg2w",
+        "credits": 3
       }
     },
     {
@@ -9840,11 +9922,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_moonkeep_wingbeat_01.ogg",
-        "audio/sfx/sfx_boss_moonkeep_wingbeat_01.m4a",
-        "audio/sfx/sfx_boss_moonkeep_wingbeat_02.ogg",
-        "audio/sfx/sfx_boss_moonkeep_wingbeat_02.m4a"
+        "audio/sfx/sfx_boss_moonkeep_wingbeat_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9854,18 +9934,26 @@
       "triggers": [
         "boss.moonkeep.wingbeat"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Huge mechanical dragon wing flap, heavy whoosh with metal creak, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "Uxl7RWIGBoccNsdWcpMr",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_moonkeep_wingbeat_02"
+        ],
+        "node_id": "0vnEtO1xxz8kMxT0Gner"
       }
     },
     {
@@ -9886,18 +9974,19 @@
       "triggers": [
         "boss.moonkeep.ironFang.bite"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mechanical dragon jaws snapping shut, heavy metal chomp, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "Dz3S3EEOPpn42X3fnfFO",
+        "credits": 1
       }
     },
     {
@@ -9918,18 +10007,19 @@
       "triggers": [
         "boss.moonkeep.p2.arenaHazard"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Molten slag spilling and splashing, heavy lava gloop with sizzle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "DQaAgRnaHpcQDAA1YjdD",
+        "credits": 2
       }
     },
     {
@@ -9938,11 +10028,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_crown_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_crown_p1_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_crown_p1_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_crown_p1_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_crown_p1_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9952,19 +10040,27 @@
       "triggers": [
         "boss.crown.p1.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Jackpot Knight, row A: gold casino coin",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Gold coin shot, metallic clink ping with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "dw15b75ygH4FQGeVEX7B",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_crown_p1_a_fire_02"
+        ],
+        "node_id": "ZCzGjcuWFbM5Lg94iAvV"
       }
     },
     {
@@ -9973,11 +10069,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_crown_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_crown_p1_b_fire_01.m4a",
-        "audio/sfx/sfx_boss_crown_p1_b_fire_02.ogg",
-        "audio/sfx/sfx_boss_crown_p1_b_fire_02.m4a"
+        "audio/sfx/sfx_boss_crown_p1_b_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -9987,19 +10081,27 @@
       "triggers": [
         "boss.crown.p1.B.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Jackpot Knight, row B: playing-card dart",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Playing card flicked, quick papery thwip, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "2qKZMyxCbgeaowRlXbx5",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_crown_p1_b_fire_02"
+        ],
+        "node_id": "gNKM1C0d8H7geRMLsdW5"
       }
     },
     {
@@ -10008,11 +10110,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_crown_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_crown_p1_c_fire_01.m4a",
-        "audio/sfx/sfx_boss_crown_p1_c_fire_02.ogg",
-        "audio/sfx/sfx_boss_crown_p1_c_fire_02.m4a"
+        "audio/sfx/sfx_boss_crown_p1_c_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -10022,19 +10122,27 @@
       "triggers": [
         "boss.crown.p1.C.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Jackpot Knight, row C: red casino-chip capsule",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Casino chip launcher, clacky plastic chip rattle and pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "3nygPgdgfFWMEXGRC9E7",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_crown_p1_c_fire_02"
+        ],
+        "node_id": "PMGMbyCY9DaHCN1l7QKI"
       }
     },
     {
@@ -10057,19 +10165,20 @@
         "boss.crown.p1.B.windup",
         "boss.crown.p1.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Jackpot Knight tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Slot machine lever pulled, reels spinning up with fast ticking, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "0F6LeQZbd3XDLPjFLx2E",
+        "credits": 2
       }
     },
     {
@@ -10090,19 +10199,20 @@
       "triggers": [
         "boss.crown.p1.idle"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Jackpot Knight idle/engine loop",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Armored slot machine knight idling, reel ticking, electric hum and armor creaks",
         "settings": {
           "duration_seconds": 8,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "kNmsLjjqZTOJEi16ztUE",
+        "credits": 13
       }
     },
     {
@@ -10111,11 +10221,9 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_crown_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_crown_p2_a_fire_01.m4a",
-        "audio/sfx/sfx_boss_crown_p2_a_fire_02.ogg",
-        "audio/sfx/sfx_boss_crown_p2_a_fire_02.m4a"
+        "audio/sfx/sfx_boss_crown_p2_a_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -10125,19 +10233,27 @@
       "triggers": [
         "boss.crown.p2.A.fire"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Crown Joust Rig, row A: golden lance",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Golden lance thrust, sharp metallic shing with whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "wwvafpaHqyDksNhOHqdl",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_boss_crown_p2_a_fire_02"
+        ],
+        "node_id": "CPJjs69O7WygQIeD24jg"
       }
     },
     {
@@ -10164,7 +10280,7 @@
       "note": "Crown Joust Rig, row B: three-coin mortar",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "8bes9hPXslSfuUVFA0Hx",
         "prompt": "Mortar lobbing coins, hollow thoomp with jingling coins, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
@@ -10199,7 +10315,7 @@
       "note": "Crown Joust Rig, row C: spinning casino-chip disc",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "3YUrKlvLvjSoYN4WkIZg",
         "prompt": "Spinning disc launched, whirring buzz-saw spin, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
@@ -10230,19 +10346,20 @@
         "boss.crown.p2.B.windup",
         "boss.crown.p2.C.windup"
       ],
-      "status": "pending",
+      "status": "new",
       "note": "Crown Joust Rig tell (shared by rows A/B/C)",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Jousting rig charging on rails, metal wheels grinding and a horn blast, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.5,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "N8jTTyMv9sZ8OpfYNw5q",
+        "credits": 2
       }
     },
     {
@@ -10267,7 +10384,7 @@
       "note": "Crown Joust Rig idle/engine loop",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "znr2MQGHU5iXN4mErwYF",
         "prompt": "Rail sled machine idling, metal rail hum and armor plates rattling",
         "settings": {
           "duration_seconds": 8,
@@ -10300,7 +10417,7 @@
       "note": "boss arrival, layered under sting_boss_intro",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "1fQn8mpUMLeALQMooOet",
         "prompt": "Slot machine lever pulled, reels spinning and stopping on a jackpot bell with heavy armor clank, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2.5,
@@ -10333,7 +10450,7 @@
       "note": "phase-change clip (5 s)",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "mjUrRuy2KgNhEcma5y1m",
         "prompt": "Slot machine knight transforming into a jousting rig, reels spinning, armor clanking, ending on a jackpot bell, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 4.5,
@@ -10369,7 +10486,7 @@
       "note": "density barrage / heavy row: coin roulette rocket",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "BL2Hpom7DrGDptYE8NRo",
         "prompt": "Roulette rocket launch, spinning ball rattle with rocket whoosh, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
@@ -10402,7 +10519,7 @@
       "note": "ceiling-sweep special \"Crownfall Jackpot\"",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "xPUN5k5GxnUe8HlYDxo6",
         "prompt": "Jackpot payout cascade, avalanche of coins pouring with bells ringing, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2,
@@ -10434,7 +10551,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "HGZa7lfgDULM3BTXn4UX",
         "prompt": "Slot machine reel stopping, heavy clunk with a ding, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
@@ -10466,7 +10583,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "xVME1vNNzvTdG6DFNszE",
         "prompt": "Astrolabe gears clicking and star bolts firing, chiming zaps, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,

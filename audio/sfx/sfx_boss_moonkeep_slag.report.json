@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_slag",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -31,
+    "truePeak": -16.4,
+    "samplePeak": -16.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.206563,
+    "lufs": -20.1,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_slag.ogg",
+      "bytes": 10046
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_slag.m4a",
+      "bytes": 15971
+    }
+  ]
+}

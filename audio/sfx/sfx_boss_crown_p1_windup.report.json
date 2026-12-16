@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_crown_p1_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -31.3,
+    "truePeak": -15.1,
+    "samplePeak": -15.2,
+    "leadingSilence": 0.5
+  },
+  "after": {
+    "duration": 0.697875,
+    "lufs": -21.5,
+    "truePeak": -1.9,
+    "samplePeak": -1.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_crown_p1_windup.ogg",
+      "bytes": 4788
+    },
+    {
+      "file": "audio/sfx/sfx_boss_crown_p1_windup.m4a",
+      "bytes": 9820
+    }
+  ]
+}

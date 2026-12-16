@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -24.9,
+    "truePeak": -13.5,
+    "samplePeak": -13.5,
+    "leadingSilence": 0.268
+  },
+  "after": {
+    "duration": 1.389479,
+    "lufs": -16.3,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_sweep.ogg",
+      "bytes": 10822
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_sweep.m4a",
+      "bytes": 18156
+    }
+  ]
+}

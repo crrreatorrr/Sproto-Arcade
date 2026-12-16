@@ -1,0 +1,34 @@
+{
+  "id": "sfx_boss_moonkeep_p2_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -24.2,
+    "truePeak": -8.8,
+    "samplePeak": -8.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -20.6,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "seamJumpDb": 1.46,
+    "seamClick": false,
+    "seamStep": 0.0029,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_p2_idle.ogg",
+      "bytes": 55350
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_p2_idle.m4a",
+      "bytes": 93805
+    }
+  ]
+}
