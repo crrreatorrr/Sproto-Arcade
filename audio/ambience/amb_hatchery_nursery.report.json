@@ -15,20 +15,20 @@
     "truePeak": -3.6,
     "samplePeak": -3.6,
     "leadingSilence": 0,
-    "seamJumpDb": 20.51,
+    "seamJumpDb": 0.03,
     "seamClick": false,
-    "seamStep": 0.0007,
+    "seamStep": 0.0072,
     "ok": true,
     "problems": []
   },
   "files": [
     {
       "file": "audio/ambience/amb_hatchery_nursery.ogg",
-      "bytes": 272554
+      "bytes": 264893
     },
     {
       "file": "audio/ambience/amb_hatchery_nursery.m4a",
-      "bytes": 339972
+      "bytes": 338192
     }
   ],
   "m4aLoop": {
@@ -37,5 +37,10 @@
     "prerollSamples": 9600,
     "padSamples": 9600,
     "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  },
+  "loopRotation": {
+    "samples": 850272,
+    "seconds": 17.714,
+    "note": "2026-12-16: the loop was rotated (every sample kept, same length) so its seam falls at 17.714 s of the previous file, a steady point (30 ms either side within 0.03 dB). The previous seam ended on a chirp, a 19.9 dB drop in 30 ms (tail -12.8 dB, head -32.7 dB); it is now ordinary interior audio. .ogg re-encoded libopus 80k vbr from the decoded loop: -23.9 LUFS, -3.6 dBTP, unchanged; .m4a re-encoded by tools/encode-loop-m4a.mjs."
   }
 }
