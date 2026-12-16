@@ -1,0 +1,31 @@
+{
+  "id": "sfx_pickup_heart_collect_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -19.7,
+    "truePeak": -10.1,
+    "samplePeak": -10.1,
+    "leadingSilence": 0.009
+  },
+  "after": {
+    "duration": 0.580021,
+    "lufs": -13.6,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_pickup_heart_collect_01.ogg",
+      "bytes": 6092
+    },
+    {
+      "file": "audio/sfx/sfx_pickup_heart_collect_01.m4a",
+      "bytes": 8200
+    }
+  ]
+}

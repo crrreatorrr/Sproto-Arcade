@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_hit_god",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -25.3,
+    "truePeak": -4.9,
+    "samplePeak": -4.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.187396,
+    "lufs": -70,
+    "truePeak": -2.9,
+    "samplePeak": -2.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_hit_god.ogg",
+      "bytes": 1923
+    },
+    {
+      "file": "audio/sfx/sfx_player_hit_god.m4a",
+      "bytes": 3570
+    }
+  ]
+}

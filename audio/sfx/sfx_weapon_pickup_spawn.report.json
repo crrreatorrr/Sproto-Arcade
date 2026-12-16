@@ -1,0 +1,31 @@
+{
+  "id": "sfx_weapon_pickup_spawn",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -22,
+    "truePeak": -4.1,
+    "samplePeak": -4.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.507146,
+    "lufs": -23.4,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_weapon_pickup_spawn.ogg",
+      "bytes": 3880
+    },
+    {
+      "file": "audio/sfx/sfx_weapon_pickup_spawn.m4a",
+      "bytes": 7449
+    }
+  ]
+}

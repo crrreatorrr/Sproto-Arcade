@@ -1,0 +1,31 @@
+{
+  "id": "sfx_pickup_expire",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -16.7,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0.05
+  },
+  "after": {
+    "duration": 0.529125,
+    "lufs": -20.2,
+    "truePeak": -3,
+    "samplePeak": -3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_pickup_expire.ogg",
+      "bytes": 4173
+    },
+    {
+      "file": "audio/sfx/sfx_pickup_expire.m4a",
+      "bytes": 7615
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "sfx_player_speedboat_engine",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 6,
+    "lufs": -36,
+    "truePeak": -25.5,
+    "samplePeak": -25.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 5.617167,
+    "lufs": -16.5,
+    "truePeak": -3.1,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "seamJumpDb": 1.63,
+    "seamClick": false,
+    "seamStep": 0.0289,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_speedboat_engine.ogg",
+      "bytes": 41540
+    },
+    {
+      "file": "audio/sfx/sfx_player_speedboat_engine.m4a",
+      "bytes": 69648
+    }
+  ]
+}

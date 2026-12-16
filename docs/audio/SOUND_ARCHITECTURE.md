@@ -76,7 +76,7 @@ Rules the audio code follows:
 
 Packs are committed, so a plain checkout plays from `index.html` or `legacy.html` on file://.
 
-**Current sizes:** 121 sounds are packed (28 music, the UI set, the shared pack, the generated player, boss-common and Tidebreak Marina SFX). One format's packs total 29.60 MB (ogg) or 39.84 MB (m4a); the boot packs are 1.60 MB (ogg) and 2.15 MB (m4a), and `combat` 0.23 MB (ogg) and 0.42 MB (m4a). Run `node qa/build-budget.mjs .` for exact current numbers.
+**Current sizes:** 373 sounds are packed (28 music, the UI set, the shared pack, and the generated player, boss-common and per-boss SFX). One format's packs total 34.05 MB (ogg) or 47.33 MB (m4a); the boot packs are 1.79 MB (ogg) and 2.46 MB (m4a), and `combat` 0.29 MB (ogg) and 0.51 MB (m4a). Boot is close to its 2.5 MB limit: put new large or encounter-only sounds in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
 
 ### 3.2 `tools/build-audio-packs.mjs` (Node, no ffmpeg)
 It wraps already-encoded files; it never re-encodes.
@@ -112,7 +112,7 @@ Only the chosen format's packs are injected.
 | Scope | Contents today | Requested by | Priority |
 |---|---|---|---|
 | `boot` | UI sounds, `mus_menu_cabinet`, the shared pack (§6.1) and the generated player SFX (`sfx_player_*`) | The engine itself, after `load` plus `requestIdleCallback({timeout:3000})` (`setTimeout(1500)` without it) | 2 |
-| `combat` | The shared boss and impact SFX (the "Boss common" section of `SOUND_MAP.md`: boss hits, death, columns, `sfx_impact_*`) | The engine, whenever any `encounter:<slug>` is wanted, at that encounter's priority (so 1 for the current one, 4 for a prefetch). Kept out of `boot` to hold the boot budget (§3.5) | same as the encounter |
+| `combat` | The shared boss and impact SFX (the "Boss common" section of `SOUND_MAP.md`: boss hits, death, columns, `sfx_impact_*`), plus the UFO flight engine loop `sfx_player_ufo_engine` (flight in any non-naval stage but 7) | The engine, whenever any `encounter:<slug>` is wanted, at that encounter's priority (so 1 for the current one, 4 for a prefetch). Kept out of `boot` to hold the boot budget (§3.5) | same as the encounter |
 | `trials` | Nothing generated, so no pack exists | `trials-audio.js` after load + idle, and at each Trials run start (a no-op today) | 3 |
 | `encounter:<slug>` | Part 0: the P1 theme (or chase, or climb); part `.p2`: the P2 or siege theme. Beds and boss SFX join when generated | Story: `begin()`, the director's `run.start`, `prefetchLevel(levelIndex)`, `refreshTitleReadiness()` in title or won mode. Trials: each run start | 1 (part `.p2`: +0.5) |
 | next encounter | As above | Story: `prefetchLevel(next)`. Trials: the next stage in the `#stage` list | 4 |

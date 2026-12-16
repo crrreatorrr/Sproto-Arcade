@@ -1,0 +1,31 @@
+{
+  "id": "sfx_weapon_empty",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -26.9,
+    "truePeak": -5.3,
+    "samplePeak": -5.4,
+    "leadingSilence": 0.077
+  },
+  "after": {
+    "duration": 0.186813,
+    "lufs": -70,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_weapon_empty.ogg",
+      "bytes": 2046
+    },
+    {
+      "file": "audio/sfx/sfx_weapon_empty.m4a",
+      "bytes": 3577
+    }
+  ]
+}

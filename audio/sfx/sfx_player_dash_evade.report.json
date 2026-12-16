@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_dash_evade",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -25.5,
+    "truePeak": -1.6,
+    "samplePeak": -1.7,
+    "leadingSilence": 0.262
+  },
+  "after": {
+    "duration": 0.222,
+    "lufs": -70,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_dash_evade.ogg",
+      "bytes": 2328
+    },
+    {
+      "file": "audio/sfx/sfx_player_dash_evade.m4a",
+      "bytes": 3810
+    }
+  ]
+}

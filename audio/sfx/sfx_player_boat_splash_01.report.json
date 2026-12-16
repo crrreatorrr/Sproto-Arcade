@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_boat_splash_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -30.8,
+    "truePeak": -6.2,
+    "samplePeak": -6.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.806563,
+    "lufs": -29.6,
+    "truePeak": -2.3,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_boat_splash_01.ogg",
+      "bytes": 5665
+    },
+    {
+      "file": "audio/sfx/sfx_player_boat_splash_01.m4a",
+      "bytes": 11124
+    }
+  ]
+}

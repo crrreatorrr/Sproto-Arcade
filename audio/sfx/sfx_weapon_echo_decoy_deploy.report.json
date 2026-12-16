@@ -1,0 +1,31 @@
+{
+  "id": "sfx_weapon_echo_decoy_deploy",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -15.6,
+    "truePeak": -0.8,
+    "samplePeak": -0.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.722708,
+    "lufs": -17.8,
+    "truePeak": -2.6,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_weapon_echo_decoy_deploy.ogg",
+      "bytes": 6052
+    },
+    {
+      "file": "audio/sfx/sfx_weapon_echo_decoy_deploy.m4a",
+      "bytes": 10077
+    }
+  ]
+}
