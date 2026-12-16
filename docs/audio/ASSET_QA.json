@@ -1,8 +1,8 @@
 {
  "status": "passed",
  "kind": "audio-asset-qa",
- "checked": 746,
- "passed": 744,
+ "checked": 770,
+ "passed": 768,
  "warnings": 2,
  "failed": 0,
  "tool": "process-audio.mjs --check",
@@ -2488,6 +2488,326 @@
    }
   },
   {
+   "file": "audio/sfx/sting_boss_intro.ogg",
+   "id": "sting_boss_intro",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 3.202792,
+    "lufs": -18,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_boss_intro.m4a",
+   "id": "sting_boss_intro",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 3.196,
+    "lufs": -18,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_level_start.ogg",
+   "id": "sting_level_start",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.840438,
+    "lufs": -15.3,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_level_start.m4a",
+   "id": "sting_level_start",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.834,
+    "lufs": -15.4,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_victory.ogg",
+   "id": "sting_victory",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 3.303708,
+    "lufs": -15.6,
+    "truePeak": -2.7,
+    "samplePeak": -2.8,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_victory.m4a",
+   "id": "sting_victory",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 3.297,
+    "lufs": -15.7,
+    "truePeak": -2.9,
+    "samplePeak": -2.9,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_defeat.ogg",
+   "id": "sting_defeat",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.920833,
+    "lufs": -13.9,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_defeat.m4a",
+   "id": "sting_defeat",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.914,
+    "lufs": -14,
+    "truePeak": -2.9,
+    "samplePeak": -2.9,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_retry.ogg",
+   "id": "sting_retry",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.595083,
+    "lufs": -15.1,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_retry.m4a",
+   "id": "sting_retry",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.588,
+    "lufs": -15.1,
+    "truePeak": -2.5,
+    "samplePeak": -2.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_new_record.ogg",
+   "id": "sting_new_record",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.403458,
+    "lufs": -12.1,
+    "truePeak": -2.1,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_new_record.m4a",
+   "id": "sting_new_record",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.397,
+    "lufs": -12.1,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_unlock.ogg",
+   "id": "sting_unlock",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.119438,
+    "lufs": -12,
+    "truePeak": -2.1,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_unlock.m4a",
+   "id": "sting_unlock",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 2.113,
+    "lufs": -12.1,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_relic.ogg",
+   "id": "sting_relic",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.395917,
+    "lufs": -14.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_relic.m4a",
+   "id": "sting_relic",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 1.389,
+    "lufs": -14.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_campaign_end.ogg",
+   "id": "sting_campaign_end",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 4.753208,
+    "lufs": -14.3,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_campaign_end.m4a",
+   "id": "sting_campaign_end",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 4.747,
+    "lufs": -14.4,
+    "truePeak": -2.8,
+    "samplePeak": -2.9,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_opening.ogg",
+   "id": "sting_opening",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 3.27,
+    "lufs": -21.3,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sting_opening.m4a",
+   "id": "sting_opening",
+   "kind": "stinger",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 3.263,
+    "lufs": -21.4,
+    "truePeak": -0.5,
+    "samplePeak": -0.8,
+    "leadingSilence": 0
+   }
+  },
+  {
    "file": "audio/sfx/sfx_phase_riser.ogg",
    "id": "sfx_phase_riser",
    "kind": "stinger",
@@ -2584,6 +2904,70 @@
     "lufs": -13.7,
     "truePeak": -2.7,
     "samplePeak": -2.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_barrage_warning.ogg",
+   "id": "sfx_barrage_warning",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.849625,
+    "lufs": -13.3,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_barrage_warning.m4a",
+   "id": "sfx_barrage_warning",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.843,
+    "lufs": -13.4,
+    "truePeak": -2.5,
+    "samplePeak": -2.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/sfx_barrage_clear.ogg",
+   "id": "sfx_barrage_clear",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.537771,
+    "lufs": -19.6,
+    "truePeak": -4.5,
+    "samplePeak": -4.6,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/ui/sfx_barrage_clear.m4a",
+   "id": "sfx_barrage_clear",
+   "kind": "ui",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.531,
+    "lufs": -19.7,
+    "truePeak": -4.7,
+    "samplePeak": -4.7,
     "leadingSilence": 0
    }
   },

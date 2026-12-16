@@ -98,21 +98,21 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `sting_boss_intro` | pending | music / world | 1 |  | 95 / 1 | boot | `boss.intro` |  | 3.5 | Short dramatic boss intro sting, low brass-like synth stab with timpani hit and a rising chiptune arpeggio, clear ending |
-| `sting_level_start` | pending | music / world | 1 |  | 95 / 1 | boot | `level.start` |  | 2.5 | Arcade round start jingle, punchy chiptune ready-go flourish, clear ending |
-| `sting_victory` | pending | music / world | 1 |  | 95 / 1 | boot | `level.clear`, `boss.victory` |  | 4 | Triumphant retro fanfare, ascending chiptune brass-like synth melody with a drum fill, clear ending |
-| `sting_defeat` | pending | music / world | 1 |  | 95 / 1 | boot | `player.knockout`, `level.lost` |  | 3.5 | Sad descending chiptune melody slowing down, game over feel, clear ending |
-| `sting_retry` | pending | music / world | 1 |  | 95 / 1 | boot | `retry.phase` |  | 2 | Quick determined chiptune jingle, three rising notes, ready to go again, clear ending |
-| `sting_new_record` | pending | music / world | 1 |  | 95 / 1 | boot | `record.new` |  | 3 | Celebratory chiptune jingle, sparkly fast arpeggio with a bell, new high score, clear ending |
-| `sting_unlock` | pending | music / world | 1 |  | 95 / 1 | boot | `unlock.sproto` |  | 3 | Magical unlock jingle, shimmering chiptune arpeggio with chimes, clear ending |
-| `sting_relic` | pending | music / world | 1 |  | 95 / 1 | boot | `unlock.relic` |  | 2.5 | Item get jingle, short bright chiptune flourish, clear ending |
-| `sting_campaign_end` | pending | music / world | 1 |  | 95 / 1 | boot | `campaign.won` |  | 6 | Grand final victory fanfare, full chiptune band with brass-like synth leads, drum roll and cymbal swell, big clear ending |
-| `sting_opening` | pending | music / world | 1 |  | 95 / 1 | boot | `story.opening` |  | 4 | Ominous arcade cabinet power-on, deep electrical hum, coin drop clink and an eerie detuned synth chord swell, clear ending |
-| `sfx_phase_riser` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | boot | `phase.shift.start` | `STAGE_BLAST (155+23L:37+12L, muted)` | 5 | Long rising tension riser, building noise sweep with accelerating pulses and a climbing pitch, ends abruptly at its peak |
-| `sfx_phase_hit` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | boot | `phase.two.start` |  | 2 | Huge impact hit, deep boom with metallic crash and a short reverb tail |
-| `sfx_boss_intro_impact` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | boot | `boss.intro.impact` |  | 2 | Deep cinematic impact boom with a long metallic resonance |
-| `sfx_barrage_warning` | pending | sfx / world | 1 |  | 95 / 1 | boot | `hud.barrage.warning`, `barrage.start` |  | 1.5 | Missile alarm klaxon, two-tone warning blare repeated twice |
-| `sfx_barrage_clear` | pending | ui / ui | 1 |  | 60 / 1 | boot | `hud.barrage.end`, `barrage.end` |  | 1 | All clear chime, two descending relief tones, soft |
+| `sting_boss_intro` | new | music / world | 1 |  | 95 / 1 | combat | `boss.intro` |  | 3.5 | Short dramatic boss intro sting, low brass-like synth stab with timpani hit and a rising chiptune arpeggio, clear ending |
+| `sting_level_start` | new | music / world | 1 |  | 95 / 1 | combat | `level.start` |  | 2.5 | Arcade round start jingle, punchy chiptune ready-go flourish, clear ending |
+| `sting_victory` | new | music / world | 1 |  | 95 / 1 | combat | `level.clear`, `boss.victory` |  | 4 | Triumphant retro fanfare, ascending chiptune brass-like synth melody with a drum fill, clear ending |
+| `sting_defeat` | new | music / world | 1 |  | 95 / 1 | combat | `player.knockout`, `level.lost` |  | 3.5 | Sad descending chiptune melody slowing down, game over feel, clear ending |
+| `sting_retry` | new | music / world | 1 |  | 95 / 1 | combat | `retry.phase` |  | 2 | Quick determined chiptune jingle, three rising notes, ready to go again, clear ending |
+| `sting_new_record` | new | music / world | 1 |  | 95 / 1 | combat | `record.new` |  | 3 | Celebratory chiptune jingle, sparkly fast arpeggio with a bell, new high score, clear ending |
+| `sting_unlock` | new | music / world | 1 |  | 95 / 1 | combat | `unlock.sproto` |  | 3 | Magical unlock jingle, shimmering chiptune arpeggio with chimes, clear ending |
+| `sting_relic` | new | music / world | 1 |  | 95 / 1 | combat | `unlock.relic` |  | 2.5 | Item get jingle, short bright chiptune flourish, clear ending |
+| `sting_campaign_end` | new | music / world | 1 |  | 95 / 1 | combat | `campaign.won` |  | 6 | Grand final victory fanfare, full chiptune band with brass-like synth leads, drum roll and cymbal swell, big clear ending |
+| `sting_opening` | new | music / world | 1 |  | 95 / 1 | boot | `story.opening` |  | 4 | Ominous arcade cabinet power-on, deep electrical hum, coin drop clink and an eerie detuned synth chord swell, clear ending |
+| `sfx_phase_riser` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | combat | `phase.shift.start` | `STAGE_BLAST (155+23L:37+12L, muted)` | 5 | Long rising tension riser, building noise sweep with accelerating pulses and a climbing pitch, ends abruptly at its peak |
+| `sfx_phase_hit` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | combat | `phase.two.start` |  | 2 | Huge impact hit, deep boom with metallic crash and a short reverb tail |
+| `sfx_boss_intro_impact` | existing (shared pack) | sfx / boss | 1 |  | 95 / 1 | combat | `boss.intro.impact` |  | 2 | Deep cinematic impact boom with a long metallic resonance |
+| `sfx_barrage_warning` | new | sfx / world | 1 |  | 95 / 1 | combat | `hud.barrage.warning`, `barrage.start` |  | 1.5 | Missile alarm klaxon, two-tone warning blare repeated twice |
+| `sfx_barrage_clear` | new | ui / ui | 1 |  | 60 / 1 | combat | `hud.barrage.end`, `barrage.end` |  | 1 | All clear chime, two descending relief tones, soft |
 
 ## Boss common
 

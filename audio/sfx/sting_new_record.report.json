@@ -1,0 +1,31 @@
+{
+  "id": "sting_new_record",
+  "kind": "stinger",
+  "loop": false,
+  "before": {
+    "duration": 3,
+    "lufs": -15.4,
+    "truePeak": -5.7,
+    "samplePeak": -5.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 2.403458,
+    "lufs": -12.1,
+    "truePeak": -2.1,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sting_new_record.ogg",
+      "bytes": 35754
+    },
+    {
+      "file": "audio/sfx/sting_new_record.m4a",
+      "bytes": 39674
+    }
+  ]
+}

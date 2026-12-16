@@ -1,0 +1,31 @@
+{
+  "id": "sfx_barrage_warning",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.48,
+    "lufs": -19.4,
+    "truePeak": -10.5,
+    "samplePeak": -10.5,
+    "leadingSilence": 0.176
+  },
+  "after": {
+    "duration": 0.849625,
+    "lufs": -13.3,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_barrage_warning.ogg",
+      "bytes": 7293
+    },
+    {
+      "file": "audio/sfx/sfx_barrage_warning.m4a",
+      "bytes": 11564
+    }
+  ]
+}

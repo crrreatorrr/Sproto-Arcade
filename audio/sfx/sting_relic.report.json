@@ -1,0 +1,32 @@
+{
+  "id": "sting_relic",
+  "kind": "stinger",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -22.1,
+    "truePeak": -9.4,
+    "samplePeak": -9.7,
+    "leadingSilence": 0.008
+  },
+  "after": {
+    "duration": 1.395917,
+    "lufs": -14.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sting_relic.ogg",
+      "bytes": 21183
+    },
+    {
+      "file": "audio/sfx/sting_relic.m4a",
+      "bytes": 23772
+    }
+  ],
+  "note": "ogg and m4a re-encoded from the processed ogg with the leading silence trimmed (0.006 s, over the 5 ms one-shot limit) and a 2 ms fade-in; the stinger kind keeps leading silence in process-audio."
+}
