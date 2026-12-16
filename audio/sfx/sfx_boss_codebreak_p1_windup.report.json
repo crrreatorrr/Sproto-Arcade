@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_codebreak_p1_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -20.3,
+    "truePeak": -6.4,
+    "samplePeak": -6.3,
+    "leadingSilence": 0.041
+  },
+  "after": {
+    "duration": 1.128146,
+    "lufs": -20,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_p1_windup.ogg",
+      "bytes": 7873
+    },
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_p1_windup.m4a",
+      "bytes": 15004
+    }
+  ]
+}

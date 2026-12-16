@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_codebreak_heat_laser",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -27.3,
+    "truePeak": -9.6,
+    "samplePeak": -9.6,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.670458,
+    "lufs": -18.7,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_heat_laser.ogg",
+      "bytes": 5891
+    },
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_heat_laser.m4a",
+      "bytes": 9313
+    }
+  ]
+}

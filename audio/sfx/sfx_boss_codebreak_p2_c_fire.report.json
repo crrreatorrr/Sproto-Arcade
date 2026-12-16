@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_codebreak_p2_c_fire",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -14.9,
+    "truePeak": -1.7,
+    "samplePeak": -1.7,
+    "leadingSilence": 0.111
+  },
+  "after": {
+    "duration": 0.71375,
+    "lufs": -20,
+    "truePeak": -2.1,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_p2_c_fire.ogg",
+      "bytes": 5478
+    },
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_p2_c_fire.m4a",
+      "bytes": 9870
+    }
+  ]
+}
