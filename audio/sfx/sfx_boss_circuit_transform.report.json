@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_circuit_transform",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4.48,
+    "lufs": -21.5,
+    "truePeak": -3,
+    "samplePeak": -3.2,
+    "leadingSilence": 0.07
+  },
+  "after": {
+    "duration": 3.7125,
+    "lufs": -23.8,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_circuit_transform.ogg",
+      "bytes": 31308
+    },
+    {
+      "file": "audio/sfx/sfx_boss_circuit_transform.m4a",
+      "bytes": 46517
+    }
+  ]
+}

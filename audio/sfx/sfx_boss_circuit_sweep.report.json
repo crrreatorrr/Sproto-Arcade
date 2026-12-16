@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_circuit_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -17.3,
+    "truePeak": -6.6,
+    "samplePeak": -6.7,
+    "leadingSilence": 0.155
+  },
+  "after": {
+    "duration": 1.257938,
+    "lufs": -14.6,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_circuit_sweep.ogg",
+      "bytes": 10753
+    },
+    {
+      "file": "audio/sfx/sfx_boss_circuit_sweep.m4a",
+      "bytes": 16546
+    }
+  ]
+}

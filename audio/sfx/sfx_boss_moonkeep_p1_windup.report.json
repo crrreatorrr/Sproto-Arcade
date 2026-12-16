@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_p1_windup",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -12.5,
+    "truePeak": -1.2,
+    "samplePeak": -1.3,
+    "leadingSilence": 0.044
+  },
+  "after": {
+    "duration": 1.114438,
+    "lufs": -16.3,
+    "truePeak": -2.3,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_p1_windup.ogg",
+      "bytes": 9323
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_p1_windup.m4a",
+      "bytes": 14674
+    }
+  ]
+}

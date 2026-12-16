@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_p1_b_fire_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -23.9,
+    "truePeak": -7.7,
+    "samplePeak": -7.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.806563,
+    "lufs": -18.7,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_p1_b_fire_01.ogg",
+      "bytes": 5514
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_p1_b_fire_01.m4a",
+      "bytes": 11102
+    }
+  ]
+}

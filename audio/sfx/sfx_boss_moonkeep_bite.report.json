@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_bite",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -16,
+    "truePeak": -1.8,
+    "samplePeak": -1.9,
+    "leadingSilence": 0.11
+  },
+  "after": {
+    "duration": 0.566042,
+    "lufs": -20,
+    "truePeak": -3.1,
+    "samplePeak": -3.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_bite.ogg",
+      "bytes": 4405
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_bite.m4a",
+      "bytes": 8151
+    }
+  ]
+}
