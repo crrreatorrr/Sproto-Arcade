@@ -76,7 +76,7 @@ Rules the audio code follows:
 
 Packs are committed, so a plain checkout plays from `index.html` or `legacy.html` on file://.
 
-**Current sizes:** 373 sounds are packed (28 music, the UI set, the shared pack, and the generated player, boss-common and per-boss SFX). One format's packs total 34.05 MB (ogg) or 47.33 MB (m4a); the boot packs are 1.79 MB (ogg) and 2.46 MB (m4a), and `combat` 0.29 MB (ogg) and 0.51 MB (m4a). Boot is close to its 2.5 MB limit: put new large or encounter-only sounds in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
+**Current sizes:** 385 sounds are packed (28 music, the UI set, the shared pack, the stingers, and the generated player, boss-common and per-boss SFX). One format's packs total 34.52 MB (ogg) or 47.95 MB (m4a); the boot packs are 1.71 MB (ogg) and 2.34 MB (m4a), and `combat` 0.84 MB (ogg) and 1.25 MB (m4a). Boot is close to its 2.5 MB limit: put new large or encounter-only sounds in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
 
 ### 3.2 `tools/build-audio-packs.mjs` (Node, no ffmpeg)
 It wraps already-encoded files; it never re-encodes.
@@ -88,7 +88,7 @@ node tools/build-audio-packs.mjs --extract <dir>  # write the committed packs' a
 ```
 
 1. Reads the manifest and scans `audio/{music,ambience,sfx,ui}`. Entries with status `synth`, or with no processed file on disk, are skipped (the engine falls back). A file that exists in only one format is an error. Processed files the manifest does not name are still packed (extra variants join their id; new ids get metadata guessed from folder and name).
-2. Normalises each scope: `encounter:<id>`, `encounter:<slug>`, `level:`/`boss:` prefixes all become `encounter:<slug>`; `boot` and `trials` stay; anything else is guessed from the id.
+2. Normalises each scope: `encounter:<id>`, `encounter:<slug>`, `level:`/`boss:` prefixes all become `encounter:<slug>`; `boot`, `trials` and `combat` stay; anything else is guessed from the id.
 3. Splits each encounter scope into part 0 (everything else) and `.p2` (music loops ending `_p2` or `_siege`, and ambience loops whose triggers all end in `.p2`). A part over 6 MB splits again (`.2`, `.3`).
 4. Writes one pack per part and format, deterministic (sorted keys, LF, no timestamps):
    ```js
@@ -111,8 +111,8 @@ Only the chosen format's packs are injected.
 
 | Scope | Contents today | Requested by | Priority |
 |---|---|---|---|
-| `boot` | UI sounds, `mus_menu_cabinet`, the shared pack (§6.1) and the generated player SFX (`sfx_player_*`) | The engine itself, after `load` plus `requestIdleCallback({timeout:3000})` (`setTimeout(1500)` without it) | 2 |
-| `combat` | The shared boss and impact SFX (the "Boss common" section of `SOUND_MAP.md`: boss hits, death, columns, `sfx_impact_*`), plus the UFO flight engine loop `sfx_player_ufo_engine` (flight in any non-naval stage but 7) | The engine, whenever any `encounter:<slug>` is wanted, at that encounter's priority (so 1 for the current one, 4 for a prefetch). Kept out of `boot` to hold the boot budget (§3.5) | same as the encounter |
+| `boot` | UI sounds, `mus_menu_cabinet`, the power-on sting `sting_opening`, the shared low-health heartbeat (§6.1) and the generated player SFX (`sfx_player_*`) | The engine itself, after `load` plus `requestIdleCallback({timeout:3000})` (`setTimeout(1500)` without it) | 2 |
+| `combat` | The shared boss and impact SFX (the "Boss common" section of `SOUND_MAP.md`: boss hits, death, columns, `sfx_impact_*`), plus the UFO flight engine loop `sfx_player_ufo_engine` (flight in any non-naval stage but 7), every sting but `sting_opening` (boss intro, level start, victory, defeat, retry, new record, unlock, relic, campaign end), the barrage warning and all-clear cues, and the shared pack's riser, phase hit and boss-intro impact. Story wants the selected level's encounter from the title screen and Trials at stage load, so these are loaded before any fight | The engine, whenever any `encounter:<slug>` is wanted, at that encounter's priority (so 1 for the current one, 4 for a prefetch). Kept out of `boot` to hold the boot budget (§3.5) | same as the encounter |
 | `trials` | Nothing generated, so no pack exists | `trials-audio.js` after load + idle, and at each Trials run start (a no-op today) | 3 |
 | `encounter:<slug>` | Part 0: the P1 theme (or chase, or climb); part `.p2`: the P2 or siege theme. Beds and boss SFX join when generated | Story: `begin()`, the director's `run.start`, `prefetchLevel(levelIndex)`, `refreshTitleReadiness()` in title or won mode. Trials: each run start | 1 (part `.p2`: +0.5) |
 | next encounter | As above | Story: `prefetchLevel(next)`. Trials: the next stage in the `#stage` list | 4 |
@@ -528,7 +528,7 @@ Tempo comes from each file's process-audio report and is written into the index 
 
 Director roles (`ROLES`; ids from the manifest): `sting_boss_intro`, `sting_retry`, `sting_victory`, `sting_defeat`, `sting_new_record`, `sting_unlock`, `sting_campaign_end` (all `pending`), `amb_menu_bar` (pending), and the shared pack below.
 
-**Shared generic pack** (AUDIO_SPEC §9), copied from `~/games/audio-overhaul/shared-pack` as this game's ids, `status: existing`, scope `boot`, credits 0 (logged under phase 0):
+**Shared generic pack** (AUDIO_SPEC §9), copied from `~/games/audio-overhaul/shared-pack` as this game's ids, `status: existing`, credits 0 (logged under phase 0). The heartbeat is in scope `boot`; the riser, phase hit and boss-intro impact are in `combat` (boss-only, moved out of boot for the boot budget):
 
 | Arcade id | Shared id | Group | Manifest | Used by |
 |---|---|---|---|---|

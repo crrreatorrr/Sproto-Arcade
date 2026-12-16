@@ -1,0 +1,32 @@
+{
+  "id": "sting_campaign_end",
+  "kind": "stinger",
+  "loop": false,
+  "before": {
+    "duration": 6,
+    "lufs": -13.1,
+    "truePeak": -1.2,
+    "samplePeak": -1.2,
+    "leadingSilence": 0.005
+  },
+  "after": {
+    "duration": 4.753208,
+    "lufs": -14.3,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sting_campaign_end.ogg",
+      "bytes": 52839
+    },
+    {
+      "file": "audio/sfx/sting_campaign_end.m4a",
+      "bytes": 77865
+    }
+  ],
+  "note": "ogg and m4a re-encoded from the processed ogg with the leading silence trimmed (0.006 s, over the 5 ms one-shot limit) and a 2 ms fade-in; the stinger kind keeps leading silence in process-audio."
+}

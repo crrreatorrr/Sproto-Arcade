@@ -1,0 +1,32 @@
+{
+  "id": "sting_opening",
+  "kind": "stinger",
+  "loop": false,
+  "before": {
+    "duration": 4,
+    "lufs": -27.3,
+    "truePeak": -8.6,
+    "samplePeak": -8.6,
+    "leadingSilence": 0.111
+  },
+  "after": {
+    "duration": 3.27,
+    "lufs": -21.3,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sting_opening.ogg",
+      "bytes": 40587
+    },
+    {
+      "file": "audio/sfx/sting_opening.m4a",
+      "bytes": 53556
+    }
+  ],
+  "note": "ogg and m4a re-encoded from the processed ogg with the leading silence trimmed (0.11 s, over the 5 ms one-shot limit) and a 2 ms fade-in; the stinger kind keeps leading silence in process-audio."
+}

@@ -2738,25 +2738,26 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "directorTriggers": [
+        "boss.intro"
+      ],
+      "owner": "music-director.js (boss_intro)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Short dramatic boss intro sting, low brass-like synth stab with timpani hit and a rising chiptune arpeggio, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 3.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "boss.intro"
-      ],
-      "owner": "music-director.js (boss_intro)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "hdnMYDZPrU4sMiCZ6UHf",
+        "credits": 6
+      }
     },
     {
       "id": "sting_level_start",
@@ -2772,22 +2773,23 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "level.start"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Arcade round start jingle, punchy chiptune ready-go flourish, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "0SM6H4NlRwEq2jLzUl3C",
+        "credits": 4
       }
     },
     {
@@ -2804,26 +2806,27 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "directorTriggers": [
+        "level.clear",
+        "boss.victory"
+      ],
+      "owner": "music-director.js (victory)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Triumphant retro fanfare, ascending chiptune brass-like synth melody with a drum fill, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 4,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "level.clear",
-        "boss.victory"
-      ],
-      "owner": "music-director.js (victory)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "TPYwGpeMWWj3uTdk8TRu",
+        "credits": 7
+      }
     },
     {
       "id": "sting_defeat",
@@ -2839,26 +2842,27 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "directorTriggers": [
+        "player.knockout",
+        "level.lost"
+      ],
+      "owner": "music-director.js (defeat)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Sad descending chiptune melody slowing down, game over feel, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 3.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "player.knockout",
-        "level.lost"
-      ],
-      "owner": "music-director.js (defeat)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "4UI0wO6afrDtBvfticqL",
+        "credits": 6
+      }
     },
     {
       "id": "sting_retry",
@@ -2874,25 +2878,26 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "directorTriggers": [
+        "retry.phase"
+      ],
+      "owner": "music-director.js (retry hint)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Quick determined chiptune jingle, three rising notes, ready to go again, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "retry.phase"
-      ],
-      "owner": "music-director.js (retry hint)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "xjQJOiFR7llUL5ibsKBK",
+        "credits": 3
+      }
     },
     {
       "id": "sting_new_record",
@@ -2908,25 +2913,26 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "directorTriggers": [
+        "record.new"
+      ],
+      "owner": "music-director.js (record)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Celebratory chiptune jingle, sparkly fast arpeggio with a bell, new high score, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "record.new"
-      ],
-      "owner": "music-director.js (record)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "x96WsZ7C8qfJDctq781S",
+        "credits": 5
+      }
     },
     {
       "id": "sting_unlock",
@@ -2942,25 +2948,26 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "directorTriggers": [
+        "unlock.sproto"
+      ],
+      "owner": "music-director.js (unlock)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Magical unlock jingle, shimmering chiptune arpeggio with chimes, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "unlock.sproto"
-      ],
-      "owner": "music-director.js (unlock)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "d97Ce5KFzzGjAZUIdk36",
+        "credits": 5
+      }
     },
     {
       "id": "sting_relic",
@@ -2976,22 +2983,23 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "unlock.relic"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Item get jingle, short bright chiptune flourish, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "WTrP2ykigVsu65KjpnRL",
+        "credits": 4
       }
     },
     {
@@ -3008,25 +3016,26 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "directorTriggers": [
+        "campaign.won"
+      ],
+      "owner": "music-director.js (campaign_end)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Grand final victory fanfare, full chiptune band with brass-like synth leads, drum roll and cymbal swell, big clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 6,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "campaign.won"
-      ],
-      "owner": "music-director.js (campaign_end)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "8fqgeqm1IpMPDM5SPPsz",
+        "credits": 10
+      }
     },
     {
       "id": "sting_opening",
@@ -3046,18 +3055,19 @@
       "triggers": [
         "story.opening"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "ElevenLabs daily generation limit (2026-12-14); generate later from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Ominous arcade cabinet power-on, deep electrical hum, coin drop clink and an eerie detuned synth chord swell, clear ending, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 4,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "N2mFMtcEl8zNzzx5fCH8",
+        "credits": 7
       }
     },
     {
@@ -3074,7 +3084,7 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
       "status": "existing",
       "legacyKey": "STAGE_BLAST (155+23L:37+12L, muted)",
@@ -3109,7 +3119,7 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
       "status": "existing",
       "source": {
@@ -3143,7 +3153,7 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
       "status": "existing",
       "source": {
@@ -3177,23 +3187,24 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "hud.barrage.warning",
         "barrage.start"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Missile alarm klaxon, two-tone warning blare repeated twice, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "skLtPef8bSXKvwqzhYZ8",
+        "credits": 2
       }
     },
     {
@@ -3210,23 +3221,24 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "hud.barrage.end",
         "barrage.end"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "All clear chime, two descending relief tones, soft, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "zNSrRPuAWcyf6VIX0ADP",
+        "credits": 2
       }
     },
     {
@@ -13135,7 +13147,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "FalaxleXA53NTEHmqmfR",
         "prompt": "Quiet wooden bar after hours, muffled distant arcade cabinet hum, soft fridge buzz, occasional glass clink, warm room tone",
         "settings": {
           "duration_seconds": 28,
@@ -13171,7 +13183,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "HkaTcEEUjHviezt9hm0b",
         "prompt": "Open sea at dawn, gentle waves and hull slap, spray, seagulls calling, distant foghorn and a bell buoy",
         "settings": {
           "duration_seconds": 28,
@@ -13203,7 +13215,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "H24ApboJoG62sKooz6Qr",
         "prompt": "Night squall at sea, gusting wind, heavy rain on water, rolling swell, creaking hull and distant thunder",
         "settings": {
           "duration_seconds": 28,
@@ -13235,7 +13247,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "0QpEyQA4IlGVByIJEvNq",
         "prompt": "Hushed art museum hall, large room reverb, distant footsteps on marble, ventilation hum, faint murmur, a clock ticking",
         "settings": {
           "duration_seconds": 28,
@@ -13267,7 +13279,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "BtoJCr9w9YZoPHvTBEaZ",
         "prompt": "Vast domed rotunda, deep reverb, low organ-like drone, dripping and sloshing ink, slow throbbing pulse",
         "settings": {
           "duration_seconds": 28,
@@ -13299,7 +13311,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "Iv7V4ulxXyuq8ouixicK",
         "prompt": "Beach bar at night, surf beyond the palms, crickets, clinking glasses and ice, muffled jukebox through a wall, ceiling fan",
         "settings": {
           "duration_seconds": 28,
@@ -13331,7 +13343,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "X01WWqesQ1U592KaM4RH",
         "prompt": "Crystal vault, delicate crystalline chimes, chandelier tinkle, electric projector hum, distant casino murmur",
         "settings": {
           "duration_seconds": 28,
@@ -13363,7 +13375,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "iY8z6xbvfNuGRT0wtsdv",
         "prompt": "Bar at closing time, chairs scraping, bottles clinking, glass washer running, low chatter fading, a jukebox crackle",
         "settings": {
           "duration_seconds": 28,
@@ -13395,7 +13407,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "ngmWFY1uCnROveU9skiv",
         "prompt": "Crystal vault turned into a party room, crystalline chimes over a low speaker feedback hum and thumping muffled bass",
         "settings": {
           "duration_seconds": 28,
@@ -13427,7 +13439,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "F1mgZBG3BWkBhfy87Tqe",
         "prompt": "Sewer trench in rain, steady rain, drips in pipes, sludge gurgling and bubbling, distant machinery in an echoing culvert",
         "settings": {
           "duration_seconds": 28,
@@ -13459,7 +13471,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "71D7PZHwDEvXdTAq9IfJ",
         "prompt": "Giant floodgate hangar, roaring waterfalls as a wide wash, pump thrum, chains clanking, hydraulic hiss",
         "settings": {
           "duration_seconds": 28,
@@ -13491,7 +13503,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "NONrvZZ4CPllKNNbuJcl",
         "prompt": "Farmland at dusk, wind through wheat, crickets, a creaking windmill, distant cow, idling crane engine",
         "settings": {
           "duration_seconds": 28,
@@ -13523,7 +13535,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "TcLCl9dOFv8pA0DpTOI4",
         "prompt": "Haunted barn at night, water wheel splashing and creaking, crackling lantern flames, owl, wind through wooden boards",
         "settings": {
           "duration_seconds": 28,
@@ -13555,7 +13567,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "77TVcH5jPRjYGpbHx4il",
         "prompt": "Rainy neon city street at night, rain on asphalt, buzzing neon tubes, hover traffic whooshing by, market chatter, distant sirens",
         "settings": {
           "duration_seconds": 28,
@@ -13587,7 +13599,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "wpVPgCpUdyr9NMhGxed8",
         "prompt": "Underground transit tunnel, rail hum, electrical crackle, distant station chimes, low rumble of trains far away",
         "settings": {
           "duration_seconds": 28,
@@ -13619,7 +13631,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "EYrUlQIZrANHShI43M3J",
         "prompt": "High-tech maglev concourse, wordless chime announcements, maglev hum passing, security scanner beeps, hushed crowd",
         "settings": {
           "duration_seconds": 28,
@@ -13651,7 +13663,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "jrqvy0hfQBBBy77NlboS",
         "prompt": "Underground control bunker, server fans, relay clicks, fluorescent light buzz, distant alarm, electric crackle",
         "settings": {
           "duration_seconds": 28,
@@ -13683,7 +13695,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "ASFf075yVFPgUcAk2o2F",
         "prompt": "Castle battlements at night, howling wind, snow hiss, flapping banners, distant bell",
         "settings": {
           "duration_seconds": 28,
@@ -13715,7 +13727,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "1NqWKSSmSdMiOUcqLfPW",
         "prompt": "Smoky forge, bubbling lava, bellows breathing, distant anvil strikes, fire roar and chimney draft",
         "settings": {
           "duration_seconds": 28,
@@ -13747,7 +13759,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "G0g5HjY5DaIzRf0TD62M",
         "prompt": "Royal power hall, electrical conduit hum, chain clinks, distant furnace, slot machine reels ticking in the walls",
         "settings": {
           "duration_seconds": 28,
@@ -13779,7 +13791,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "P3dcuEAAGka3Nm1oH8lo",
         "prompt": "Cathedral sanctuary, big reverb, astrolabe gears ticking, candle flicker, faint choir-like pad, glass resonance",
         "settings": {
           "duration_seconds": 28,
@@ -13811,7 +13823,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "3GAmBNaLPg17Ph1zygAv",
         "prompt": "Organic nursery, wet squelches, egg shells creaking, low heartbeat-like pulse, insect clicks, spore puffs",
         "settings": {
           "duration_seconds": 28,
@@ -13843,7 +13855,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "ppii0pnQCdHxnnmeMI9h",
         "prompt": "Laboratory, specimen tanks bubbling, fluid pumps, conveyor rattle, sterile hum, monitor beeps",
         "settings": {
           "duration_seconds": 28,
@@ -13875,7 +13887,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "O6biIiSXZeX3ePt9InHp",
         "prompt": "Deep space route, low cosmic drone, debris pinging, shimmering aurora tones, distant radio static",
         "settings": {
           "duration_seconds": 28,
@@ -13907,7 +13919,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "OaJi7yNJ7wq4SIrJAPco",
         "prompt": "Dimensional showroom in space, crystalline resonance, portal hum on both sides, faint cheerful music from nowhere in vast reverb",
         "settings": {
           "duration_seconds": 28,
@@ -13939,7 +13951,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "tl0Y4CdGRhfhM4xWDjxF",
         "prompt": "City rooftop at night, strong wind, traffic far below, distant sirens, occasional helicopter far away",
         "settings": {
           "duration_seconds": 28,
@@ -13971,7 +13983,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "yshiPtaP6woZqUwUxex2",
         "prompt": "Vertical data shaft, deep airy wind with reverb, data stream hiss, relay clicks, distant hard drive chatter",
         "settings": {
           "duration_seconds": 28,
@@ -14003,7 +14015,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "6Ib9eVS8MiMydyeAATZO",
         "prompt": "Digital cathedral, low choir-like synth drone, electrical arcs crackling, deep hum",
         "settings": {
           "duration_seconds": 28,
@@ -14035,7 +14047,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "mKpVlPSqOh2clWA2gva0",
         "prompt": "A few seagulls calling overhead, outdoors",
         "settings": {
           "duration_seconds": 3,
@@ -14067,7 +14079,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "MGDJpwnFlqbDFndhBHBa",
         "prompt": "Distant ship foghorn, long low blast over water",
         "settings": {
           "duration_seconds": 4,
@@ -14099,7 +14111,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "gnpKfVd2jxQHRkXTBlJM",
         "prompt": "Distant rolling thunder over the sea",
         "settings": {
           "duration_seconds": 4,
@@ -14131,7 +14143,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "Opcq0NSHSpzMW2G6BHlB",
         "prompt": "Grandfather clock chiming once in a large hall",
         "settings": {
           "duration_seconds": 3,
@@ -14164,7 +14176,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "IG5PfCr3NYG26gbEVWdu",
         "prompt": "Crystal chandelier swaying, delicate tinkling glass",
         "settings": {
           "duration_seconds": 2.5,
@@ -14196,7 +14208,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "2z34hrlmiXmoZTBrm1Zt",
         "prompt": "Bar last call bell, brass bell rung three times",
         "settings": {
           "duration_seconds": 2,
@@ -14228,7 +14240,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "Ml7GDQNKM16Vcf3bQNxg",
         "prompt": "Distant pipe groaning and a burst of gushing water in a tunnel",
         "settings": {
           "duration_seconds": 2.5,
@@ -14260,7 +14272,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "QcyrBwWkUnrUjhui9rFV",
         "prompt": "Distant farm cow moo and a rooster crow, outdoors",
         "settings": {
           "duration_seconds": 2,
@@ -14292,7 +14304,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "2FQ9Juz7i5vEgNasbTsG",
         "prompt": "Owl hooting in a barn at night",
         "settings": {
           "duration_seconds": 2,
@@ -14325,7 +14337,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "jpWK7clFT6dOaDDJXTly",
         "prompt": "Subway train rushing past in a tunnel, roaring rails and whoosh, Doppler pass",
         "settings": {
           "duration_seconds": 5,
@@ -14357,7 +14369,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "vB0UfoN5w5Pux9oCyAVf",
         "prompt": "Distant futuristic police siren passing in a city",
         "settings": {
           "duration_seconds": 4,
@@ -14389,7 +14401,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "gzrXEQ8uAsYVspqVjxxc",
         "prompt": "Maglev train gliding past, smooth rising and falling electric hum whoosh",
         "settings": {
           "duration_seconds": 4,
@@ -14421,7 +14433,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "MqReQWa45rN2ddo31CyP",
         "prompt": "Distant alarm klaxon echoing through a bunker",
         "settings": {
           "duration_seconds": 3,
@@ -14453,7 +14465,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "fJJXpUjr9drRq4u5MTd9",
         "prompt": "Distant mechanical dragon roar echoing over castle walls",
         "settings": {
           "duration_seconds": 3,
@@ -14485,7 +14497,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "8XJH6GyOUUaXd9BJclva",
         "prompt": "Distant blacksmith anvil strikes, three clangs in a forge",
         "settings": {
           "duration_seconds": 2,
@@ -14517,7 +14529,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "SAwcBauki6WfHJD1G56L",
         "prompt": "Distant slot machine bells and reel ticks, small payout jingle",
         "settings": {
           "duration_seconds": 2.5,
@@ -14549,7 +14561,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "eeZjDsbqG8pa8iDaVHGF",
         "prompt": "Organic pod squelching and pulsing wetly",
         "settings": {
           "duration_seconds": 2,
@@ -14581,7 +14593,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "eovLzBvH9gXOm2LZFjj0",
         "prompt": "Lab monitor beeping and a fluid pump hiss",
         "settings": {
           "duration_seconds": 2,
@@ -14613,7 +14625,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "RFvz5JrVdkDDAStLjbsB",
         "prompt": "Distant space radio static with faint garbled transmission tones",
         "settings": {
           "duration_seconds": 3,
@@ -14645,7 +14657,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "nEtrBFp4C4pOiUHH2fRd",
         "prompt": "Portal humming swell, warping resonant whoosh",
         "settings": {
           "duration_seconds": 3,
@@ -14677,7 +14689,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "1kIltBO5lpB0IRQvWrrI",
         "prompt": "Helicopter flying past overhead in the city, Doppler",
         "settings": {
           "duration_seconds": 5,
@@ -14709,7 +14721,7 @@
       "status": "pending",
       "pending": {
         "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+        "node_id": "qMBw2xBtzHld8VFhE39D",
         "prompt": "Hard drives chattering and relays clicking in a server room",
         "settings": {
           "duration_seconds": 2.5,

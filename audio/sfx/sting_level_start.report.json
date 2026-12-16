@@ -1,0 +1,31 @@
+{
+  "id": "sting_level_start",
+  "kind": "stinger",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -25.3,
+    "truePeak": -12.5,
+    "samplePeak": -12.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.840438,
+    "lufs": -15.3,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sting_level_start.ogg",
+      "bytes": 27089
+    },
+    {
+      "file": "audio/sfx/sting_level_start.m4a",
+      "bytes": 30657
+    }
+  ]
+}

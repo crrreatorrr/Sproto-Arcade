@@ -1,0 +1,31 @@
+{
+  "id": "sting_retry",
+  "kind": "stinger",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -18.3,
+    "truePeak": -5.7,
+    "samplePeak": -5.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.595083,
+    "lufs": -15.1,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sting_retry.ogg",
+      "bytes": 22202
+    },
+    {
+      "file": "audio/sfx/sting_retry.m4a",
+      "bytes": 27230
+    }
+  ]
+}

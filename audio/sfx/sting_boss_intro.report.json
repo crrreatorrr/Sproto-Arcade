@@ -1,0 +1,31 @@
+{
+  "id": "sting_boss_intro",
+  "kind": "stinger",
+  "loop": false,
+  "before": {
+    "duration": 3.48,
+    "lufs": -16.5,
+    "truePeak": -0.8,
+    "samplePeak": -0.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 3.202792,
+    "lufs": -18,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sting_boss_intro.ogg",
+      "bytes": 34558
+    },
+    {
+      "file": "audio/sfx/sting_boss_intro.m4a",
+      "bytes": 52915
+    }
+  ]
+}
