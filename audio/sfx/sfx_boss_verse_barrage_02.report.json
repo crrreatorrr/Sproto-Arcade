@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_verse_barrage_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -22.2,
+    "truePeak": -8.7,
+    "samplePeak": -8.7,
+    "leadingSilence": 0.16
+  },
+  "after": {
+    "duration": 0.691833,
+    "lufs": -19.7,
+    "truePeak": -2.5,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_verse_barrage_02.ogg",
+      "bytes": 5428
+    },
+    {
+      "file": "audio/sfx/sfx_boss_verse_barrage_02.m4a",
+      "bytes": 9598
+    }
+  ]
+}

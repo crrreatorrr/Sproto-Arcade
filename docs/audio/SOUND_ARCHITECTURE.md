@@ -76,7 +76,7 @@ Rules the audio code follows:
 
 Packs are committed, so a plain checkout plays from `index.html` or `legacy.html` on file://.
 
-**Current sizes:** 435 sounds are packed (28 music, the UI set, the shared pack, the stingers, the generated player, boss-common and per-boss SFX, and the ambience beds and one-shots). One format's packs total 44.95 MB (ogg) or 62.65 MB (m4a); the boot packs are 1.67 MB (ogg) and 2.19 MB (m4a), `combat` 1.42 MB (ogg) and 2.27 MB (m4a), and the largest pack is `encounter-marina` at 2.75 MB (m4a). Boot holds only what the menu needs: put any sound that plays in a fight in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
+**Current sizes:** 435 sounds are packed (28 music, the UI set, the shared pack, the stingers, the generated player, boss-common and per-boss SFX, and the ambience beds and one-shots). One format's packs total 45.09 MB (ogg) or 62.91 MB (m4a); the boot packs are 1.67 MB (ogg) and 2.19 MB (m4a), `combat` 1.43 MB (ogg) and 2.28 MB (m4a), and the largest pack is `encounter-marina` at 2.75 MB (m4a). Boot holds only what the menu needs: put any sound that plays in a fight in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
 
 ### 3.2 `tools/build-audio-packs.mjs` (Node, no ffmpeg)
 It wraps already-encoded files; it never re-encodes.

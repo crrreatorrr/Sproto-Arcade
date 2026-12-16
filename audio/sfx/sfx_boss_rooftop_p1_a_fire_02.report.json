@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_rooftop_p1_a_fire_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -19.5,
+    "truePeak": -0.8,
+    "samplePeak": -0.8,
+    "leadingSilence": 0.105
+  },
+  "after": {
+    "duration": 0.410167,
+    "lufs": -21.4,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_rooftop_p1_a_fire_02.ogg",
+      "bytes": 3464
+    },
+    {
+      "file": "audio/sfx/sfx_boss_rooftop_p1_a_fire_02.m4a",
+      "bytes": 6193
+    }
+  ]
+}
