@@ -76,7 +76,7 @@ Rules the audio code follows:
 
 Packs are committed, so a plain checkout plays from `index.html` or `legacy.html` on file://.
 
-**Current sizes:** 435 sounds are packed (28 music, the UI set, the shared pack, the stingers, the generated player, boss-common and per-boss SFX, and the ambience beds and one-shots). One format's packs total 45.10 MB (ogg) or 62.92 MB (m4a); the boot packs are 1.67 MB (ogg) and 2.19 MB (m4a), `combat` 1.43 MB (ogg) and 2.28 MB (m4a), and the largest pack is `encounter-marina` at 2.75 MB (m4a). Boot holds only what the menu needs: put any sound that plays in a fight in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
+**Current sizes:** 435 sounds are packed (28 music, the UI set, the shared pack, the stingers, the generated player, boss-common and per-boss SFX, and the ambience beds and one-shots). One format's packs total 45.09 MB (ogg) or 63.10 MB (m4a); the boot packs are 1.67 MB (ogg) and 2.19 MB (m4a), `combat` 1.43 MB (ogg) and 2.29 MB (m4a), and the largest pack is `encounter-marina` at 2.76 MB (m4a). Boot holds only what the menu needs: put any sound that plays in a fight in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
 
 ### 3.2 `tools/build-audio-packs.mjs` (Node, no ffmpeg)
 It wraps already-encoded files; it never re-encodes.
@@ -541,7 +541,7 @@ All four are director-owned: `triggers: []`, with `directorTriggers` (`hud.lowhe
 
 **Bar grid:** `bar = beatsPerBar × 60 / bpm`, replaced by the loop's real length / bars when that is within 2% of it. The real length is the playing voice's loop region (which follows the decoded format), else the index loop points, else the duration. The grid is anchored where the voice really started, less its start offset (`t0` is always bar 0).
 
-**Loop points and AAC:** every loop has explicit points from `tools/encode-loop-m4a.mjs`.
+**Loop points and AAC:** every loop (all 88: music, ambience beds, boss idles, vehicle engines, the heartbeat) has explicit points from `tools/encode-loop-m4a.mjs`; `--check` passes for all of them.
 - AAC smears the first and last frame of a file (the encoder sees silence past each edge), so a whole-file `.m4a` loop clicks even when its `.ogg` is clean.
 - The tool re-encodes each loop's `.m4a` from its `.ogg`, wrapped in its own audio: the last 9,600 samples (0.2 s at 48 kHz) before, the first 9,600 after. It records `m4aLoop {sampleRate, loopSamples, prerollSamples, padSamples}` in the report.
 - The index then gets `loopStart 0`, `loopEnd = loopSamples/sampleRate` (the decoded `.ogg` length) and `loopByFormat.m4a = {loopStart: 0.2, loopEnd: 0.2 + loopEnd}`. The engine tags each buffer with its pack format and picks the matching points.

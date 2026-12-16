@@ -28,7 +28,14 @@
     },
     {
       "file": "audio/sfx/sfx_boss_neon_p1_idle.m4a",
-      "bytes": 93864
+      "bytes": 98811
     }
-  ]
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 364544,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
 }

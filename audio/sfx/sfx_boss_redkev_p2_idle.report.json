@@ -28,8 +28,15 @@
     },
     {
       "file": "audio/sfx/sfx_boss_redkev_p2_idle.m4a",
-      "bytes": 89160
+      "bytes": 94130
     }
   ],
-  "note": "Loop crossfade 0.8 s instead of 0.4 s: at 0.4 s the Opus .ogg had a 0.029 edge step at the seam (codec edge; the PCM and .m4a seams were clean)."
+  "note": "Loop crossfade 0.8 s instead of 0.4 s: at 0.4 s the Opus .ogg had a 0.029 edge step at the seam (codec edge; the PCM and .m4a seams were clean).",
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 346112,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
 }

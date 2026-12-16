@@ -2277,14 +2277,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+269312 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 5.61,
+    "duration": 5.610667,
     "lufs": -16.5,
-    "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "truePeak": -3,
+    "samplePeak": -3,
     "leadingSilence": 0,
-    "seamJumpDb": 3.42
+    "seamJumpDb": 2.11
    }
   },
   {
@@ -2375,14 +2377,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+269312 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 5.61,
+    "duration": 5.610667,
     "lufs": -12.8,
-    "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
     "leadingSilence": 0,
-    "seamJumpDb": 2.04
+    "seamJumpDb": 3.35
    }
   },
   {
@@ -2409,14 +2413,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+269312 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 5.61,
+    "duration": 5.610667,
     "lufs": -15.3,
-    "truePeak": -2.7,
-    "samplePeak": -2.8,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
     "leadingSilence": 0,
-    "seamJumpDb": 1.78
+    "seamJumpDb": 0.45
    }
   },
   {
@@ -6751,14 +6757,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+346112 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.21,
+    "duration": 7.210667,
     "lufs": -19.7,
-    "truePeak": -2.6,
-    "samplePeak": -2.6,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
     "leadingSilence": 0,
-    "seamJumpDb": 0.88
+    "seamJumpDb": 0.65
    }
   },
   {
@@ -7265,14 +7273,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -17.7,
-    "truePeak": -2.5,
-    "samplePeak": -2.9,
+    "truePeak": -3.3,
+    "samplePeak": -3.7,
     "leadingSilence": 0,
-    "seamJumpDb": 0.04
+    "seamJumpDb": 2.11
    }
   },
   {
@@ -7523,14 +7533,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -16.6,
     "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "samplePeak": -2.6,
     "leadingSilence": 0,
-    "seamJumpDb": 0.53
+    "seamJumpDb": 1.15
    }
   },
   {
@@ -8069,14 +8081,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -16.8,
     "truePeak": -2.6,
-    "samplePeak": -2.7,
+    "samplePeak": -2.6,
     "leadingSilence": 0,
-    "seamJumpDb": 3.28
+    "seamJumpDb": 0.89
    }
   },
   {
@@ -8455,14 +8469,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -16.5,
-    "truePeak": -2.7,
-    "samplePeak": -2.7,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
     "leadingSilence": 0,
-    "seamJumpDb": 0.9
+    "seamJumpDb": 0.58
    }
   },
   {
@@ -8969,14 +8985,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -17.5,
-    "truePeak": -2.6,
-    "samplePeak": -2.6,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
     "leadingSilence": 0,
-    "seamJumpDb": 4.9
+    "seamJumpDb": 0.96
    }
   },
   {
@@ -9227,14 +9245,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -15.1,
-    "truePeak": -2.4,
-    "samplePeak": -2.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
     "leadingSilence": 0,
-    "seamJumpDb": 3.56
+    "seamJumpDb": 1.57
    }
   },
   {
@@ -9677,14 +9697,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -17.1,
-    "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
     "leadingSilence": 0,
-    "seamJumpDb": 2.55
+    "seamJumpDb": 1.21
    }
   },
   {
@@ -9935,14 +9957,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -21.8,
-    "truePeak": -2.4,
-    "samplePeak": -2.4,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
     "leadingSilence": 0,
-    "seamJumpDb": 2.39
+    "seamJumpDb": 0.27
    }
   },
   {
@@ -10481,14 +10505,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
-    "lufs": -15.3,
-    "truePeak": -2.7,
-    "samplePeak": -2.7,
+    "duration": 7.594667,
+    "lufs": -15.4,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
     "leadingSilence": 0,
-    "seamJumpDb": 0.96
+    "seamJumpDb": 0.46
    }
   },
   {
@@ -10739,14 +10765,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -24.3,
-    "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
     "leadingSilence": 0,
-    "seamJumpDb": 1.24
+    "seamJumpDb": 0.04
    }
   },
   {
@@ -11221,14 +11249,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -16.2,
-    "truePeak": -2.6,
-    "samplePeak": -2.6,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
     "leadingSilence": 0,
-    "seamJumpDb": 1.56
+    "seamJumpDb": 1.28
    }
   },
   {
@@ -11479,14 +11509,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -14.8,
-    "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "truePeak": -3,
+    "samplePeak": -3.1,
     "leadingSilence": 0,
-    "seamJumpDb": 1.19
+    "seamJumpDb": 0.31
    }
   },
   {
@@ -11993,14 +12025,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -19.9,
-    "truePeak": -2.7,
-    "samplePeak": -2.7,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
     "leadingSilence": 0,
-    "seamJumpDb": 0.37
+    "seamJumpDb": 2.02
    }
   },
   {
@@ -12251,14 +12285,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -20.7,
-    "truePeak": -2.6,
-    "samplePeak": -2.6,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
     "leadingSilence": 0,
-    "seamJumpDb": 2.7
+    "seamJumpDb": 1.78
    }
   },
   {
@@ -12797,14 +12833,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -16.6,
-    "truePeak": -2.7,
-    "samplePeak": -2.7,
+    "truePeak": -2.9,
+    "samplePeak": -2.9,
     "leadingSilence": 0,
-    "seamJumpDb": 4.2
+    "seamJumpDb": 1.73
    }
   },
   {
@@ -13055,14 +13093,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -19.4,
-    "truePeak": -2.6,
-    "samplePeak": -2.6,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
     "leadingSilence": 0,
-    "seamJumpDb": 0.1
+    "seamJumpDb": 0.25
    }
   },
   {
@@ -13537,14 +13577,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -20.9,
     "truePeak": -2.5,
     "samplePeak": -2.5,
     "leadingSilence": 0,
-    "seamJumpDb": 0.65
+    "seamJumpDb": 0.55
    }
   },
   {
@@ -13795,14 +13837,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -18.8,
     "truePeak": -2.6,
     "samplePeak": -2.6,
     "leadingSilence": 0,
-    "seamJumpDb": 3.72
+    "seamJumpDb": 3.83
    }
   },
   {
@@ -14309,14 +14353,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
-    "lufs": -16.2,
-    "truePeak": -2.4,
+    "duration": 7.594667,
+    "lufs": -16.3,
+    "truePeak": -2.5,
     "samplePeak": -2.5,
     "leadingSilence": 0,
-    "seamJumpDb": 4.96
+    "seamJumpDb": 4.37
    }
   },
   {
@@ -15083,14 +15129,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
-    "lufs": -15.6,
-    "truePeak": -2.5,
-    "samplePeak": -2.6,
+    "duration": 7.594667,
+    "lufs": -15.7,
+    "truePeak": -2.9,
+    "samplePeak": -2.9,
     "leadingSilence": 0,
-    "seamJumpDb": 4.35
+    "seamJumpDb": 2.05
    }
   },
   {
@@ -15341,14 +15389,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
-    "lufs": -14.7,
-    "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "duration": 7.594667,
+    "lufs": -14.8,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
     "leadingSilence": 0,
-    "seamJumpDb": 0.99
+    "seamJumpDb": 0.12
    }
   },
   {
@@ -15727,14 +15777,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -17.4,
-    "truePeak": -2.4,
-    "samplePeak": -2.4,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
     "leadingSilence": 0,
-    "seamJumpDb": 4.73
+    "seamJumpDb": 3.46
    }
   },
   {
@@ -15953,14 +16005,16 @@
    "loop": true,
    "status": "passed",
    "problems": [],
-   "notes": [],
+   "notes": [
+    "checked the loop region 9600+364544 samples (tools/encode-loop-m4a.mjs)"
+   ],
    "measured": {
-    "duration": 7.594,
+    "duration": 7.594667,
     "lufs": -23,
-    "truePeak": -2.5,
-    "samplePeak": -2.5,
+    "truePeak": -3.1,
+    "samplePeak": -3.1,
     "leadingSilence": 0,
-    "seamJumpDb": 6.31
+    "seamJumpDb": 0.56
    }
   },
   {
@@ -17021,7 +17075,7 @@
     "truePeak": -3.6,
     "samplePeak": -3.6,
     "leadingSilence": 0,
-    "seamJumpDb": 20.51
+    "seamJumpDb": 0.92
    }
   },
   {
@@ -17037,10 +17091,10 @@
    "measured": {
     "duration": 26.496,
     "lufs": -23.9,
-    "truePeak": -3.7,
-    "samplePeak": -3.7,
+    "truePeak": -3.6,
+    "samplePeak": -3.6,
     "leadingSilence": 0,
-    "seamJumpDb": 19.64
+    "seamJumpDb": 0.03
    }
   },
   {
