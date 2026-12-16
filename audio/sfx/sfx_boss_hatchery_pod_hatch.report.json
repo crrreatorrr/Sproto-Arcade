@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_hatchery_pod_hatch",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -34.5,
+    "truePeak": -12.7,
+    "samplePeak": -12.9,
+    "leadingSilence": 0.189
+  },
+  "after": {
+    "duration": 0.774292,
+    "lufs": -29.8,
+    "truePeak": -2.1,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_pod_hatch.ogg",
+      "bytes": 7459
+    },
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_pod_hatch.m4a",
+      "bytes": 10784
+    }
+  ]
+}

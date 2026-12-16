@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_verse_gem_charge",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -24.2,
+    "truePeak": -12,
+    "samplePeak": -12,
+    "leadingSilence": 0.03
+  },
+  "after": {
+    "duration": 0.949375,
+    "lufs": -17,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_verse_gem_charge.ogg",
+      "bytes": 7516
+    },
+    {
+      "file": "audio/sfx/sfx_boss_verse_gem_charge.m4a",
+      "bytes": 12961
+    }
+  ]
+}

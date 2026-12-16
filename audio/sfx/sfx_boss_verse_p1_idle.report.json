@@ -1,0 +1,34 @@
+{
+  "id": "sfx_boss_verse_p1_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -30.7,
+    "truePeak": -19.2,
+    "samplePeak": -19.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -16.2,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 3.43,
+    "seamClick": false,
+    "seamStep": 0.0016,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_verse_p1_idle.ogg",
+      "bytes": 55826
+    },
+    {
+      "file": "audio/sfx/sfx_boss_verse_p1_idle.m4a",
+      "bytes": 93838
+    }
+  ]
+}

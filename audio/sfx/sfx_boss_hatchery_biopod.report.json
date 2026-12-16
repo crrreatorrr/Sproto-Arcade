@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_hatchery_biopod",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -26.1,
+    "truePeak": -7.3,
+    "samplePeak": -7.3,
+    "leadingSilence": 0.186
+  },
+  "after": {
+    "duration": 0.185833,
+    "lufs": -70,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_biopod.ogg",
+      "bytes": 1859
+    },
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_biopod.m4a",
+      "bytes": 3553
+    }
+  ]
+}

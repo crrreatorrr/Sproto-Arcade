@@ -1,0 +1,34 @@
+{
+  "id": "sfx_boss_hatchery_p1_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -37.6,
+    "truePeak": -23.5,
+    "samplePeak": -23.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -20.9,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.45,
+    "seamClick": false,
+    "seamStep": 0.0046,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_p1_idle.ogg",
+      "bytes": 55505
+    },
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_p1_idle.m4a",
+      "bytes": 93866
+    }
+  ]
+}

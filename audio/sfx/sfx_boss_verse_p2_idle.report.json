@@ -1,0 +1,41 @@
+{
+  "id": "sfx_boss_verse_p2_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -19.8,
+    "truePeak": -7.1,
+    "samplePeak": -7.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -15.8,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 2.62,
+    "seamClick": false,
+    "seamStep": 0.0072,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_verse_p2_idle.ogg",
+      "bytes": 57760
+    },
+    {
+      "file": "audio/sfx/sfx_boss_verse_p2_idle.m4a",
+      "bytes": 102010
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 364544,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

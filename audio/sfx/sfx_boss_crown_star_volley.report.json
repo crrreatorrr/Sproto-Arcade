@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_crown_star_volley",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -20.2,
+    "truePeak": -5.6,
+    "samplePeak": -5.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.586813,
+    "lufs": -18.5,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_crown_star_volley.ogg",
+      "bytes": 4430
+    },
+    {
+      "file": "audio/sfx/sfx_boss_crown_star_volley.m4a",
+      "bytes": 8318
+    }
+  ]
+}

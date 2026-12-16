@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_crown_intro",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -30.2,
+    "truePeak": -9.7,
+    "samplePeak": -9.9,
+    "leadingSilence": 0.806
+  },
+  "after": {
+    "duration": 1.50125,
+    "lufs": -22.9,
+    "truePeak": -2.5,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_crown_intro.ogg",
+      "bytes": 13395
+    },
+    {
+      "file": "audio/sfx/sfx_boss_crown_intro.m4a",
+      "bytes": 19479
+    }
+  ]
+}

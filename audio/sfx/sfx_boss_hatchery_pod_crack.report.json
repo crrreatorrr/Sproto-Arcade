@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_hatchery_pod_crack",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -34.2,
+    "truePeak": -15,
+    "samplePeak": -15.4,
+    "leadingSilence": 0.244
+  },
+  "after": {
+    "duration": 0.344188,
+    "lufs": -70,
+    "truePeak": -2.5,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_pod_crack.ogg",
+      "bytes": 3439
+    },
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_pod_crack.m4a",
+      "bytes": 5380
+    }
+  ]
+}

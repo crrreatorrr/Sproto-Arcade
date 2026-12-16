@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_verse_intro",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -15,
+    "truePeak": -0.7,
+    "samplePeak": -0.7,
+    "leadingSilence": 0.251
+  },
+  "after": {
+    "duration": 1.769042,
+    "lufs": -18.5,
+    "truePeak": -1.9,
+    "samplePeak": -2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_verse_intro.ogg",
+      "bytes": 12384
+    },
+    {
+      "file": "audio/sfx/sfx_boss_verse_intro.m4a",
+      "bytes": 22782
+    }
+  ]
+}
