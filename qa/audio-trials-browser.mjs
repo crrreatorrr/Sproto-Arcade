@@ -2,7 +2,8 @@
 // Machine Trials audio hooks (trials-audio.js) in real Chromium over a local HTTP server, with
 // ?audioDebug=1. One stage per mode family (01 naval, 07 jet, 14 Sprotel, 12 Codebreak):
 // run.start, autofire, jump (ground stages), the vehicle engine loop (speedboat on 01, jet on 07,
-// none on foot, gone after the clear), boss windup/fire on the drawn pose (attackPose),
+// none on foot, gone after the clear), the boss idle loop (p1, then p2, none after the clear),
+// boss windup/fire on the drawn pose (attackPose),
 // phase.shift.start + transform, phase.two.start after the transition, boss.defeat and the clear
 // screen. Then determinism: the same seed and scripted inputs give the same world state with the
 // hooks enabled and with ArcadeTrialsAudio.enabled=false. No console errors.
@@ -89,15 +90,17 @@ try{
    if(wantLoop)await until(`ArcadeTrialsAudio.engineLoop().kind===${JSON.stringify(wantLoop)}&&ArcadeTrialsAudio.trace.some(e=>e.name===${JSON.stringify(loopEvent)})`,5000);
    const loop=await b.evaluate(`({...ArcadeTrialsAudio.engineLoop(),traced:ArcadeTrialsAudio.trace.filter(e=>/^player\\.vehicle\\./.test(e.name)).map(e=>e.name).filter((n,i,a)=>a.indexOf(n)===i),running:ArcadeSound.state==='running'&&!ArcadeSound.__stub})`);
    const loopOk=loop.kind===wantLoop&&(wantLoop?loop.traced.length===1&&loop.traced[0]===loopEvent:!loop.traced.length);
+   const idle1=await until(`ArcadeTrialsAudio.bossIdle().key==='boss.${slug}.p1.idle'&&ArcadeTrialsAudio.trace.some(e=>e.name==='boss.${slug}.p1.idle')`,5000);
    await b.evaluate('ArcadeApp.world.advancePhase()');
    const shifted=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='phase.shift.start')&&ArcadeTrialsAudio.trace.some(e=>e.name==='boss.${slug}.transform.start')`,3000);
    const progress=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='phase.shift.progress')`,3000);
    const p2=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='phase.two.start')&&ArcadeApp.world.phaseIndex===1&&ArcadeApp.world.state==='playing'`,15000);
+   const idle2=await until(`ArcadeTrialsAudio.bossIdle().key==='boss.${slug}.p2.idle'&&ArcadeTrialsAudio.trace.some(e=>e.name==='boss.${slug}.p2.idle')`,5000);
    await b.evaluate('ArcadeApp.world.player.hp=60;ArcadeApp.world.clear()');
    const cleared=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='boss.defeat')&&ArcadeTrialsAudio.trace.some(e=>e.name==='screen:clear')&&ArcadeTrialsAudio.trace.some(e=>e.name==='boss.${slug}.death')`,3000);
-   const loopAfterClear=await b.evaluate('ArcadeTrialsAudio.engineLoop().kind');
-   const r={...p1,fired,shifted,progress,p2,cleared,loop,loopOk,loopAfterClear,errors:await b.evaluate('ArcadeTrialsAudio.errors')};
-   if(!r.run||!r.play||!r.fire||(stage.jump&&!r.jump)||!fired||r.bad.length||!shifted||!progress||!p2||!cleared||!loopOk||loopAfterClear!==null||r.errors)throw Error(JSON.stringify(r));
+   const loopAfterClear=await b.evaluate('ArcadeTrialsAudio.engineLoop().kind'),idleAfterClear=await b.evaluate('ArcadeTrialsAudio.bossIdle().key');
+   const r={...p1,fired,shifted,progress,p2,cleared,loop,loopOk,loopAfterClear,idle1,idle2,idleAfterClear,errors:await b.evaluate('ArcadeTrialsAudio.errors')};
+   if(!r.run||!r.play||!r.fire||(stage.jump&&!r.jump)||!fired||r.bad.length||!shifted||!progress||!p2||!cleared||!loopOk||loopAfterClear!==null||!idle1||!idle2||idleAfterClear!==null||r.errors)throw Error(JSON.stringify(r));
    return r;
   });
  }

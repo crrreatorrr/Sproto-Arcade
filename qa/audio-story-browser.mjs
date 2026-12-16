@@ -6,6 +6,7 @@
 //  - boss windup/fire follow the drawn pose (fire only on column 2), player autofire resolves
 //    through the legacy table when the context is running,
 //  - the vehicle engine loop (speedboat/UFO/jet) plays while the pilot flies, stops on pause, resumes,
+//  - the boss idle loop plays boss.marina.p1.idle, then p2 after the phase change, and none after the clear,
 //  - with god mode: phase.shift.start, phase.shift.progress and phase.two.start, then boss.defeat;
 //    the director's state history passes through boss_p1 → phase_shift → boss_p2 → victory,
 //  - pause (the Story pause menu and the feedback pause) applies the engine's pause duck to music
@@ -138,6 +139,9 @@ try{
   if(!await until(`mode==='play'&&ArcadeAudioHooks.engineLoop().live`,5000))throw Error('resume did not restart it');
   return {kind:playing.kind,voice:voices[0]};
  });
+ // Boss idle sampler (test side, read only): every live idle key the hooks report, frame by frame.
+ await b.evaluate(`(()=>{const seen=window.__qaIdle=[];const tick=()=>{try{const r=ArcadeAudioHooks.bossIdle();if(r.live&&seen.at(-1)!==r.key)seen.push(r.key);}catch{}requestAnimationFrame(tick);};tick();})()`);
+ if(context==='running')await until(`ArcadeAudioHooks.bossIdle().live`,15000);
  // Phase shift: god mode with the damage boost ends phase 1 quickly.
  await b.evaluate(`godMode=true;godDamageBoost=true;`);
  await until(`ArcadeAudioHooks.log.some(e=>e.name==='phase.two.start')`,45000);
@@ -159,6 +163,17 @@ try{
   if(!d.some(e=>e.name==='boss.defeat'))throw Error('no boss.defeat');
   if(!d.some(e=>e.name==='screen'&&(e.mode==='clear'||e.mode==='won')))throw Error('no clear screen: '+JSON.stringify(d.slice(-3)));
   return d.map(e=>e.name==='screen'?'screen:'+e.mode:e.name).join(',');
+ });
+ await check('boss idle: phase 1 then phase 2 loop of the encounter, none after the clear',async()=>{
+  if(context!=='running')return 'skipped: audio context '+context;
+  const seen=await b.evaluate(`window.__qaIdle`);
+  const after=await b.evaluate(`ArcadeAudioHooks.bossIdle()`);
+  const want=['boss.marina.p1.idle','boss.marina.p2.idle'];
+  if(JSON.stringify(seen)!==JSON.stringify(want))throw Error('idle keys: '+JSON.stringify(seen));
+  if(after.live)throw Error('still live after the clear: '+JSON.stringify(after));
+  const voices=await b.evaluate(`ArcadeSound.__test.voices.filter(v=>/^sfx_boss_[a-z]+_p[12]_idle$/.test(v.id)&&v.live()).length`);
+  if(voices)throw Error(voices+' idle voices live after the clear');
+  return seen.join(' → ');
  });
  await check('director states boss_p1 → phase_shift → boss_p2 → victory',async()=>{
   await until(`ArcadeSound.director.state!=='boss_p2'`,4000);
