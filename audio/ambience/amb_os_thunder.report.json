@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_thunder",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4,
+    "lufs": -28.1,
+    "truePeak": -13.5,
+    "samplePeak": -13.5,
+    "leadingSilence": 0.032
+  },
+  "after": {
+    "duration": 3.972,
+    "lufs": -20,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_thunder.ogg",
+      "bytes": 27552
+    },
+    {
+      "file": "audio/ambience/amb_os_thunder.m4a",
+      "bytes": 49607
+    }
+  ]
+}

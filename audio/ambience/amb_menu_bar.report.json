@@ -1,0 +1,41 @@
+{
+  "id": "amb_menu_bar",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -39.3,
+    "truePeak": -10.4,
+    "samplePeak": -10.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -24,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 2.4,
+    "seamClick": false,
+    "seamStep": 0.0184,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_menu_bar.ogg",
+      "bytes": 227163
+    },
+    {
+      "file": "audio/ambience/amb_menu_bar.m4a",
+      "bytes": 329299
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

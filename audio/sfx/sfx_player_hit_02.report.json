@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_hit_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -22.6,
+    "truePeak": -6,
+    "samplePeak": -6.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.308229,
+    "lufs": -70,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_hit_02.ogg",
+      "bytes": 2772
+    },
+    {
+      "file": "audio/sfx/sfx_player_hit_02.m4a",
+      "bytes": 4907
+    }
+  ]
+}

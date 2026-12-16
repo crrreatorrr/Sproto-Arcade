@@ -1,0 +1,32 @@
+{
+  "id": "amb_os_train_pass",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 5,
+    "lufs": -13.8,
+    "truePeak": -1.8,
+    "samplePeak": -1.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 4.835063,
+    "lufs": -16.1,
+    "truePeak": -2.9,
+    "samplePeak": -2.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_train_pass.ogg",
+      "bytes": 33149
+    },
+    {
+      "file": "audio/ambience/amb_os_train_pass.m4a",
+      "bytes": 60259
+    }
+  ],
+  "note": "leading silence 0.006 s was over the 5 ms one-shot limit (a soft fade-in under process-audio's -50 dB trim): re-processed from the processed ogg with the lead trimmed at -62 dB and a 2 ms fade-in."
+}

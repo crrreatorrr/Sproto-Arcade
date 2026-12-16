@@ -1,0 +1,41 @@
+{
+  "id": "amb_bar_closing",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -26.8,
+    "truePeak": -4.5,
+    "samplePeak": -4.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -24.7,
+    "truePeak": -2.9,
+    "samplePeak": -3,
+    "leadingSilence": 0,
+    "seamJumpDb": 5.83,
+    "seamClick": false,
+    "seamStep": 0.0058,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_bar_closing.ogg",
+      "bytes": 241436
+    },
+    {
+      "file": "audio/ambience/amb_bar_closing.m4a",
+      "bytes": 329459
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

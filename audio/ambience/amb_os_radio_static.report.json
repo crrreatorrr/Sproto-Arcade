@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_radio_static",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 3,
+    "lufs": -33.1,
+    "truePeak": -23.5,
+    "samplePeak": -23.5,
+    "leadingSilence": 0.314
+  },
+  "after": {
+    "duration": 2.688521,
+    "lufs": -14.7,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_radio_static.ogg",
+      "bytes": 21725
+    },
+    {
+      "file": "audio/ambience/amb_os_radio_static.m4a",
+      "bytes": 34078
+    }
+  ]
+}

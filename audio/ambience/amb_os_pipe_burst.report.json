@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_pipe_burst",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -26,
+    "truePeak": -10.6,
+    "samplePeak": -10.6,
+    "leadingSilence": 0.113
+  },
+  "after": {
+    "duration": 1.811,
+    "lufs": -23.2,
+    "truePeak": -2.3,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_pipe_burst.ogg",
+      "bytes": 11812
+    },
+    {
+      "file": "audio/ambience/amb_os_pipe_burst.m4a",
+      "bytes": 23375
+    }
+  ]
+}

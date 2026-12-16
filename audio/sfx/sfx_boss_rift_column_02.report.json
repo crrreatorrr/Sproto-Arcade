@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_rift_column_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.88,
+    "lufs": -18.8,
+    "truePeak": -2.8,
+    "samplePeak": -2.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.592375,
+    "lufs": -18.7,
+    "truePeak": -2.9,
+    "samplePeak": -3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_rift_column_02.ogg",
+      "bytes": 4789
+    },
+    {
+      "file": "audio/sfx/sfx_boss_rift_column_02.m4a",
+      "bytes": 8490
+    }
+  ]
+}

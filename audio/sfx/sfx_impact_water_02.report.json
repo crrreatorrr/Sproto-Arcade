@@ -1,0 +1,31 @@
+{
+  "id": "sfx_impact_water_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -38.4,
+    "truePeak": -20.5,
+    "samplePeak": -20.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.299792,
+    "lufs": -70,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_impact_water_02.ogg",
+      "bytes": 2610
+    },
+    {
+      "file": "audio/sfx/sfx_impact_water_02.m4a",
+      "bytes": 4744
+    }
+  ]
+}

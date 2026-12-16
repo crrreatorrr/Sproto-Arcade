@@ -1,0 +1,31 @@
+{
+  "id": "sfx_impact_ink_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -25.1,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0.046
+  },
+  "after": {
+    "duration": 0.557625,
+    "lufs": -27.1,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_impact_ink_02.ogg",
+      "bytes": 3966
+    },
+    {
+      "file": "audio/sfx/sfx_impact_ink_02.m4a",
+      "bytes": 8037
+    }
+  ]
+}

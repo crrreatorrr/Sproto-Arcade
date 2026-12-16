@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_pod_squelch",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -34,
+    "truePeak": -14.6,
+    "samplePeak": -14.6,
+    "leadingSilence": 0.082
+  },
+  "after": {
+    "duration": 1.6405,
+    "lufs": -24.8,
+    "truePeak": -2.3,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_pod_squelch.ogg",
+      "bytes": 13011
+    },
+    {
+      "file": "audio/ambience/amb_os_pod_squelch.m4a",
+      "bytes": 21302
+    }
+  ]
+}

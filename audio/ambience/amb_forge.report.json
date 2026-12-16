@@ -1,0 +1,41 @@
+{
+  "id": "amb_forge",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -30.3,
+    "truePeak": -12.6,
+    "samplePeak": -12.6,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -23.9,
+    "truePeak": -6.2,
+    "samplePeak": -6.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 3.27,
+    "seamClick": false,
+    "seamStep": 0.0003,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_forge.ogg",
+      "bytes": 208611
+    },
+    {
+      "file": "audio/ambience/amb_forge.m4a",
+      "bytes": 330172
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

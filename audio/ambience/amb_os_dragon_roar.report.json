@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_dragon_roar",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 3,
+    "lufs": -13.4,
+    "truePeak": -1,
+    "samplePeak": -1,
+    "leadingSilence": 0.032
+  },
+  "after": {
+    "duration": 2.417125,
+    "lufs": -17.9,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_dragon_roar.ogg",
+      "bytes": 16646
+    },
+    {
+      "file": "audio/ambience/amb_os_dragon_roar.m4a",
+      "bytes": 30651
+    }
+  ]
+}

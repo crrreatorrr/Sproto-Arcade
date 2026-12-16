@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_bomb_explode_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -32.5,
+    "truePeak": -14.3,
+    "samplePeak": -14.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.666708,
+    "lufs": -20.9,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_bomb_explode_02.ogg",
+      "bytes": 5308
+    },
+    {
+      "file": "audio/sfx/sfx_player_bomb_explode_02.m4a",
+      "bytes": 9335
+    }
+  ]
+}

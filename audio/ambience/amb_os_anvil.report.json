@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_anvil",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -20.6,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0.26
+  },
+  "after": {
+    "duration": 0.630542,
+    "lufs": -23.1,
+    "truePeak": -2.1,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_anvil.ogg",
+      "bytes": 5314
+    },
+    {
+      "file": "audio/ambience/amb_os_anvil.m4a",
+      "bytes": 8791
+    }
+  ]
+}

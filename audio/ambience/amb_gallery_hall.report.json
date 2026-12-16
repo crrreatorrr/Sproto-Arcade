@@ -1,0 +1,41 @@
+{
+  "id": "amb_gallery_hall",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -35.6,
+    "truePeak": -20.2,
+    "samplePeak": -20.2,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -23.9,
+    "truePeak": -7.9,
+    "samplePeak": -7.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 1.39,
+    "seamClick": false,
+    "seamStep": 0.0034,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_gallery_hall.ogg",
+      "bytes": 233887
+    },
+    {
+      "file": "audio/ambience/amb_gallery_hall.m4a",
+      "bytes": 329229
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

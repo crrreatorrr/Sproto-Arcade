@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_siren",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4,
+    "lufs": -12.4,
+    "truePeak": -1.5,
+    "samplePeak": -1.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 3.94325,
+    "lufs": -16.4,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_siren.ogg",
+      "bytes": 32118
+    },
+    {
+      "file": "audio/ambience/amb_os_siren.m4a",
+      "bytes": 49235
+    }
+  ]
+}

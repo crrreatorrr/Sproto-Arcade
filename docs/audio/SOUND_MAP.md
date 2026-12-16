@@ -40,59 +40,59 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `sfx_player_fire` | new (partial takes) | sfx / player | 3 |  | 80 / 6 | boot | `player.fire` | `500:250` | 0.5 | Small blaster spark shot, quick bright zap with a tiny crackle, very short |
-| `sfx_player_fire_laser` | new (partial takes) | sfx / player | 3 |  | 80 / 6 | boot | `player.fire.flight`, `player.fire.codebreak` |  | 0.5 | Small green laser pew, clean sci-fi zap, very short and light |
-| `sfx_player_missile_fire` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.missile.fire` | `590:860` | 0.8 | Small homing missile launch, quick ignition pop and hissing whoosh |
-| `sfx_player_redlaser_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.redlaser.fire`, `player.beam.fire` | `215:560` | 1 | Red arm laser cannon deploying and firing, servo click then thick buzzing laser blast |
-| `sfx_player_torpedo_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.torpedo.fire` | `215:560 (isNaval)` | 1 | Speedboat torpedo tubes firing three torpedoes, pneumatic thunks and bubbly water whoosh |
-| `sfx_player_bomb_throw` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.bomb.throw` | `260:430` | 0.6 | Small bomb lobbed, quick throwing whoosh with a light metallic rattle |
-| `sfx_player_beachball_launch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.heavy.fire`, `player.ball.fire` | `260:630` | 0.8 | Bouncy ball launcher, rubbery pop and springy boing whoosh |
-| `sfx_player_watermine_launch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.watermine.fire` | `260:630 (isNaval)` | 0.8 | Water mine dropped off a boat, heavy plop with bubbly splash |
-| `sfx_player_bomb_explode` | new (partial takes) | sfx / player | 3 |  | 80 / 4 | boot | `player.bomb.explode`, `mine.blast` | `170:72` | 1 | Small bomb explosion, punchy crunchy boom with debris crackle |
-| `sfx_player_projectile_bounce` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.projectile.bounce` |  | 0.5 | Rubber ball bouncing on a hard floor, single springy boing thud |
-| `sfx_player_jump` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.jump` | `195:400` | 0.5 | Small character jump, springy rising boing whoosh, quick and light, close-mic |
-| `sfx_player_jump_air` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.jump.air` |  | 0.5 | Mid-air double jump, airy puff with a bright rising chirp |
-| `sfx_player_land` | new (partial takes) | sfx / player | 3 |  | 80 / 4 | boot | `player.land` |  | 0.5 | Small character landing on a hard floor, soft thud with a light scuff |
-| `sfx_player_footstep` | new (partial takes) | sfx / player | 3 |  | 80 / 2 | boot | `player.footstep` |  | 0.5 | Single light footstep on a hard floor, soft rubber sole tap, very short |
-| `sfx_player_crouch` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.crouch` |  | 0.5 | Quick crouch, soft cloth rustle and small thump |
-| `sfx_player_dash` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.dash` | `470:155` | 0.6 | Fast dash burst, sharp airy whoosh with a quick energy zip |
-| `sfx_player_dash_vehicle` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.vehicle` | `470:155 (moveSaucer)` | 0.7 | Vehicle boost dash, short jet thruster blast with rushing air |
-| `sfx_player_dash_ready` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.ready` |  | 0.5 | Ability recharged ping, small bright two-tone chime |
-| `sfx_player_dash_evade` | new | sfx / player | 1 |  | 85 / 4 | boot | `player.dash.evade`, `player.counter.dash` |  | 0.6 | Perfect dodge, quick phasing whoosh with a shimmering reverse swell |
-| `sfx_player_shield_up` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.up` | `480:850` | 0.8 | Energy shield activating, bright shimmering hum swell with a crisp crackle |
-| `sfx_player_shield_block` | new (partial takes) | sfx / player | 2 |  | 85 / 4 | boot | `player.shield.block`, `player.counter.shield` |  | 0.6 | Energy shield blocking a hit, sharp electric deflect zing with a bassy thump |
-| `sfx_player_shield_end` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.end` |  | 0.5 | Energy shield fading out, short descending shimmer |
-| `sfx_player_shield_ready` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.ready` |  | 0.5 | Shield recharged, soft glassy ping |
-| `sfx_player_hit` | new (partial takes) | sfx / player | 3 |  | 88 / 4 | boot | `player.hit` | `135:47` | 0.6 | Small character taking damage, crunchy electric hit with a short pained digital squelch |
-| `sfx_player_hit_god` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.hit.god` |  | 0.5 | Muted dull thud with a soft invulnerable ping |
-| `sfx_player_death` | new | sfx / player | 1 |  | 95 / 1 | boot | `player.death`, `coop.seat.down` |  | 1.5 | Player knocked out, crunchy impact followed by a descending glitchy power-down whine |
-| `sfx_player_fall` | new | sfx / player | 1 |  | 95 / 1 | boot | `player.fall` |  | 1.2 | Falling into a pit, long descending whistle fading away |
-| `sfx_player_revive` | new | sfx / player | 1 |  | 80 / 4 | boot | `coop.revive` | `520:880` | 1.2 | Teammate revived, rising sparkling energy swell with a bright chime |
-| `sfx_coop_revive_progress` | new | sfx / player | 1 |  | 80 / 4 | boot | `coop.revive.progress` |  | 0.5 | Soft charging tick, gentle rising electronic blip |
+| `sfx_player_fire` | new (partial takes) | sfx / player | 3 |  | 80 / 6 | combat | `player.fire` | `500:250` | 0.5 | Small blaster spark shot, quick bright zap with a tiny crackle, very short |
+| `sfx_player_fire_laser` | new (partial takes) | sfx / player | 3 |  | 80 / 6 | combat | `player.fire.flight`, `player.fire.codebreak` |  | 0.5 | Small green laser pew, clean sci-fi zap, very short and light |
+| `sfx_player_missile_fire` | new | sfx / player | 2 |  | 80 / 4 | combat | `player.missile.fire` | `590:860` | 0.8 | Small homing missile launch, quick ignition pop and hissing whoosh |
+| `sfx_player_redlaser_fire` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.redlaser.fire`, `player.beam.fire` | `215:560` | 1 | Red arm laser cannon deploying and firing, servo click then thick buzzing laser blast |
+| `sfx_player_torpedo_fire` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.torpedo.fire` | `215:560 (isNaval)` | 1 | Speedboat torpedo tubes firing three torpedoes, pneumatic thunks and bubbly water whoosh |
+| `sfx_player_bomb_throw` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.bomb.throw` | `260:430` | 0.6 | Small bomb lobbed, quick throwing whoosh with a light metallic rattle |
+| `sfx_player_beachball_launch` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.heavy.fire`, `player.ball.fire` | `260:630` | 0.8 | Bouncy ball launcher, rubbery pop and springy boing whoosh |
+| `sfx_player_watermine_launch` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.watermine.fire` | `260:630 (isNaval)` | 0.8 | Water mine dropped off a boat, heavy plop with bubbly splash |
+| `sfx_player_bomb_explode` | new (partial takes) | sfx / player | 3 |  | 80 / 4 | combat | `player.bomb.explode`, `mine.blast` | `170:72` | 1 | Small bomb explosion, punchy crunchy boom with debris crackle |
+| `sfx_player_projectile_bounce` | new | sfx / player | 2 |  | 80 / 4 | combat | `player.projectile.bounce` |  | 0.5 | Rubber ball bouncing on a hard floor, single springy boing thud |
+| `sfx_player_jump` | new | sfx / player | 2 |  | 80 / 4 | combat | `player.jump` | `195:400` | 0.5 | Small character jump, springy rising boing whoosh, quick and light, close-mic |
+| `sfx_player_jump_air` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.jump.air` |  | 0.5 | Mid-air double jump, airy puff with a bright rising chirp |
+| `sfx_player_land` | new (partial takes) | sfx / player | 3 |  | 80 / 4 | combat | `player.land` |  | 0.5 | Small character landing on a hard floor, soft thud with a light scuff |
+| `sfx_player_footstep` | new (partial takes) | sfx / player | 3 |  | 80 / 2 | combat | `player.footstep` |  | 0.5 | Single light footstep on a hard floor, soft rubber sole tap, very short |
+| `sfx_player_crouch` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.crouch` |  | 0.5 | Quick crouch, soft cloth rustle and small thump |
+| `sfx_player_dash` | new | sfx / player | 2 |  | 80 / 4 | combat | `player.dash` | `470:155` | 0.6 | Fast dash burst, sharp airy whoosh with a quick energy zip |
+| `sfx_player_dash_vehicle` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.dash.vehicle` | `470:155 (moveSaucer)` | 0.7 | Vehicle boost dash, short jet thruster blast with rushing air |
+| `sfx_player_dash_ready` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.dash.ready` |  | 0.5 | Ability recharged ping, small bright two-tone chime |
+| `sfx_player_dash_evade` | new | sfx / player | 1 |  | 85 / 4 | combat | `player.dash.evade`, `player.counter.dash` |  | 0.6 | Perfect dodge, quick phasing whoosh with a shimmering reverse swell |
+| `sfx_player_shield_up` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.shield.up` | `480:850` | 0.8 | Energy shield activating, bright shimmering hum swell with a crisp crackle |
+| `sfx_player_shield_block` | new | sfx / player | 2 |  | 85 / 4 | combat | `player.shield.block`, `player.counter.shield` |  | 0.6 | Energy shield blocking a hit, sharp electric deflect zing with a bassy thump |
+| `sfx_player_shield_end` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.shield.end` |  | 0.5 | Energy shield fading out, short descending shimmer |
+| `sfx_player_shield_ready` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.shield.ready` |  | 0.5 | Shield recharged, soft glassy ping |
+| `sfx_player_hit` | new (partial takes) | sfx / player | 3 |  | 88 / 4 | combat | `player.hit` | `135:47` | 0.6 | Small character taking damage, crunchy electric hit with a short pained digital squelch |
+| `sfx_player_hit_god` | new | sfx / player | 1 |  | 80 / 4 | combat | `player.hit.god` |  | 0.5 | Muted dull thud with a soft invulnerable ping |
+| `sfx_player_death` | new | sfx / player | 1 |  | 95 / 1 | combat | `player.death`, `coop.seat.down` |  | 1.5 | Player knocked out, crunchy impact followed by a descending glitchy power-down whine |
+| `sfx_player_fall` | new | sfx / player | 1 |  | 95 / 1 | combat | `player.fall` |  | 1.2 | Falling into a pit, long descending whistle fading away |
+| `sfx_player_revive` | new | sfx / player | 1 |  | 80 / 4 | combat | `coop.revive` | `520:880` | 1.2 | Teammate revived, rising sparkling energy swell with a bright chime |
+| `sfx_coop_revive_progress` | new | sfx / player | 1 |  | 80 / 4 | combat | `coop.revive.progress` |  | 0.5 | Soft charging tick, gentle rising electronic blip |
 | `sfx_player_speedboat_engine` | new | sfx / player | 1 | yes | 80 / 1 | encounter:1 | `player.vehicle.speedboat` |  | 6 | Small outboard speedboat engine running steadily, buzzing motor drone with water spray and hull slap, constant |
-| `sfx_player_boat_splash` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | encounter:1 | `player.land.naval`, `player.boat.wake` |  | 0.8 | Speedboat hull slapping down on water, big splash with spray |
+| `sfx_player_boat_splash` | new | sfx / player | 2 |  | 80 / 4 | encounter:1 | `player.land.naval`, `player.boat.wake` |  | 0.8 | Speedboat hull slapping down on water, big splash with spray |
 | `sfx_player_ufo_engine` | new | sfx / player | 1 | yes | 80 / 1 | combat | `player.vehicle.ufo` |  | 6 | Small flying saucer hovering, warbling sci-fi hum with a soft pulsing oscillation, constant |
 | `sfx_player_jet_engine` | new | sfx / player | 1 | yes | 80 / 1 | encounter:7 | `player.vehicle.jet` |  | 6 | Small jet fighter cruising, steady turbine whine and air rush, constant |
-| `sfx_player_lowhealth_heartbeat` | existing (shared pack) | sfx / player | 1 | yes | 90 / 1 | boot | `hud.lowhealth` |  | 4 | Heavy slow heartbeat, two deep thumping beats repeating, tense, dry |
-| `sfx_weapon_pickup_spawn` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.pickup.spawn` |  | 0.8 | Weapon crate materializing, rising digital shimmer with a soft thump |
-| `sfx_weapon_pickup_collect` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.pickup.collect`, `weapon.switch` |  | 0.8 | Picking up a weapon, chunky mechanical reload clack with a bright chip chime |
-| `sfx_weapon_empty` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.empty` |  | 0.5 | Weapon out of ammo, dry hollow click click |
-| `sfx_weapon_prism_rail_fire` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.prism-rail.fire` |  | 1 | Railgun firing a prism beam, charged electric snap into a piercing glassy beam crack |
-| `sfx_weapon_prism_rail_hit` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.prism-rail.hit` |  | 0.6 | Piercing beam passing through a target, sharp crystalline zing |
-| `sfx_weapon_ricochet_mine_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.ricochet-mine.fire` |  | 0.7 | Mine launcher, hollow metallic thunk with spinning whirr |
-| `sfx_weapon_ricochet_mine_bounce` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.ricochet-mine.bounce` |  | 0.5 | Metal mine ricocheting off a wall, sharp clank ping |
-| `sfx_weapon_ricochet_mine_blast` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.ricochet-mine.blast` |  | 1 | Mine detonating, punchy metallic explosion with shrapnel rattle |
-| `sfx_weapon_echo_decoy_deploy` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.echo-decoy.deploy` |  | 1 | Hologram decoy deploying, wobbling echo whoosh with a digital stutter |
-| `sfx_weapon_echo_decoy_lure` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.echo-decoy.lure` |  | 1 | Decoy drawing fire, glitchy echoing chirp with a reverse swell then pop |
-| `sfx_pickup_heart_spawn` | new | sfx / player | 1 |  | 75 / 4 | boot | `pickup.heart.spawn` |  | 0.8 | Health heart appearing, soft magical sparkle pop with a warm chime |
-| `sfx_pickup_shield_spawn` | new | sfx / player | 1 |  | 75 / 4 | boot | `pickup.shield.spawn` |  | 0.8 | Shield power-up appearing, glassy shimmer pop with a metallic chime |
-| `sfx_pickup_heart_collect` | new (partial takes) | sfx / player | 2 |  | 85 / 4 | boot | `pickup.heart.collect` |  | 0.8 | Collecting a health heart, warm rising three-note chip arpeggio with sparkle |
-| `sfx_pickup_shield_collect` | new (partial takes) | sfx / player | 2 |  | 85 / 4 | boot | `pickup.shield.collect` |  | 0.9 | Collecting a shield power-up, bright electric shimmer swell and crisp lock-on chime |
-| `sfx_pickup_expire_warning` | new | sfx / player | 1 |  | 80 / 2 | boot | `pickup.heart.expire_warning`, `pickup.shield.expire_warning` |  | 0.5 | Soft blinking warning tick, quiet high blip |
-| `sfx_pickup_expire` | new | sfx / player | 1 |  | 80 / 4 | boot | `pickup.heart.expire`, `pickup.shield.expire` |  | 0.6 | Power-up vanishing, quick descending fizzle poof |
-| `sfx_pickup_shield_absorb` | new | sfx / player | 1 |  | 88 / 4 | boot | `pickup.shield.absorb` |  | 0.8 | Bubble shield shattering after absorbing a hit, glassy energy burst and crackle |
-| `sfx_pickup_shield_timeout` | new | sfx / player | 1 |  | 80 / 4 | boot | `pickup.shield.timeout` |  | 0.7 | Bubble shield running out, wobbling descending hum that pops softly |
-| `sfx_phase_refill` | new | sfx / player | 1 |  | 80 / 4 | boot | `phase.refill` |  | 1.2 | Health fully restored, rapid ascending chip arpeggio of five notes with sparkle |
+| `sfx_player_lowhealth_heartbeat` | existing (shared pack) | sfx / player | 1 | yes | 90 / 1 | combat | `hud.lowhealth` |  | 4 | Heavy slow heartbeat, two deep thumping beats repeating, tense, dry |
+| `sfx_weapon_pickup_spawn` | new | sfx / player | 1 |  | 80 / 4 | combat | `weapon.pickup.spawn` |  | 0.8 | Weapon crate materializing, rising digital shimmer with a soft thump |
+| `sfx_weapon_pickup_collect` | new | sfx / player | 2 |  | 80 / 4 | combat | `weapon.pickup.collect`, `weapon.switch` |  | 0.8 | Picking up a weapon, chunky mechanical reload clack with a bright chip chime |
+| `sfx_weapon_empty` | new | sfx / player | 1 |  | 80 / 4 | combat | `weapon.empty` |  | 0.5 | Weapon out of ammo, dry hollow click click |
+| `sfx_weapon_prism_rail_fire` | new | sfx / player | 2 |  | 80 / 4 | combat | `weapon.prism-rail.fire` |  | 1 | Railgun firing a prism beam, charged electric snap into a piercing glassy beam crack |
+| `sfx_weapon_prism_rail_hit` | new | sfx / player | 2 |  | 80 / 4 | combat | `weapon.prism-rail.hit` |  | 0.6 | Piercing beam passing through a target, sharp crystalline zing |
+| `sfx_weapon_ricochet_mine_fire` | new | sfx / player | 1 |  | 80 / 4 | combat | `weapon.ricochet-mine.fire` |  | 0.7 | Mine launcher, hollow metallic thunk with spinning whirr |
+| `sfx_weapon_ricochet_mine_bounce` | new | sfx / player | 2 |  | 80 / 4 | combat | `weapon.ricochet-mine.bounce` |  | 0.5 | Metal mine ricocheting off a wall, sharp clank ping |
+| `sfx_weapon_ricochet_mine_blast` | new | sfx / player | 2 |  | 80 / 4 | combat | `weapon.ricochet-mine.blast` |  | 1 | Mine detonating, punchy metallic explosion with shrapnel rattle |
+| `sfx_weapon_echo_decoy_deploy` | new | sfx / player | 1 |  | 80 / 4 | combat | `weapon.echo-decoy.deploy` |  | 1 | Hologram decoy deploying, wobbling echo whoosh with a digital stutter |
+| `sfx_weapon_echo_decoy_lure` | new | sfx / player | 1 |  | 80 / 4 | combat | `weapon.echo-decoy.lure` |  | 1 | Decoy drawing fire, glitchy echoing chirp with a reverse swell then pop |
+| `sfx_pickup_heart_spawn` | new | sfx / player | 1 |  | 75 / 4 | combat | `pickup.heart.spawn` |  | 0.8 | Health heart appearing, soft magical sparkle pop with a warm chime |
+| `sfx_pickup_shield_spawn` | new | sfx / player | 1 |  | 75 / 4 | combat | `pickup.shield.spawn` |  | 0.8 | Shield power-up appearing, glassy shimmer pop with a metallic chime |
+| `sfx_pickup_heart_collect` | new | sfx / player | 2 |  | 85 / 4 | combat | `pickup.heart.collect` |  | 0.8 | Collecting a health heart, warm rising three-note chip arpeggio with sparkle |
+| `sfx_pickup_shield_collect` | new | sfx / player | 2 |  | 85 / 4 | combat | `pickup.shield.collect` |  | 0.9 | Collecting a shield power-up, bright electric shimmer swell and crisp lock-on chime |
+| `sfx_pickup_expire_warning` | new | sfx / player | 1 |  | 80 / 2 | combat | `pickup.heart.expire_warning`, `pickup.shield.expire_warning` |  | 0.5 | Soft blinking warning tick, quiet high blip |
+| `sfx_pickup_expire` | new | sfx / player | 1 |  | 80 / 4 | combat | `pickup.heart.expire`, `pickup.shield.expire` |  | 0.6 | Power-up vanishing, quick descending fizzle poof |
+| `sfx_pickup_shield_absorb` | new | sfx / player | 1 |  | 88 / 4 | combat | `pickup.shield.absorb` |  | 0.8 | Bubble shield shattering after absorbing a hit, glassy energy burst and crackle |
+| `sfx_pickup_shield_timeout` | new | sfx / player | 1 |  | 80 / 4 | combat | `pickup.shield.timeout` |  | 0.7 | Bubble shield running out, wobbling descending hum that pops softly |
+| `sfx_phase_refill` | new | sfx / player | 1 |  | 80 / 4 | combat | `phase.refill` |  | 1.2 | Health fully restored, rapid ascending chip arpeggio of five notes with sparkle |
 
 ## Stingers
 
@@ -120,53 +120,53 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 |---|---|---|---|---|---|---|---|---|---|---|
 | `sfx_boss_hit_open` | new (partial takes) | sfx / boss | 3 |  | 90 / 4 | combat | `boss.hit`, `target.hit` |  | 0.5 | Shot hitting an exposed robot core, punchy meaty electric impact with crunch |
 | `sfx_boss_hit_armor` | new (partial takes) | sfx / boss | 3 |  | 90 / 4 | combat | `boss.hit.blocked`, `boss.hit.armor`, `shot.deflect`, `target.deflect` |  | 0.5 | Bullet deflecting off heavy armor plating, sharp metallic ping ricochet |
-| `sfx_boss_hit_weak` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.hit.weak` | `750:970` | 0.7 | Critical weak point hit, bright crunchy impact with a high chime ding |
-| `sfx_boss_hit_heavy` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.hit.missile`, `boss.hit.laser`, `boss.hit.heavy` |  | 0.9 | Heavy missile impact on a metal machine, chunky explosive thud with clang |
+| `sfx_boss_hit_weak` | new | sfx / boss | 2 |  | 90 / 3 | combat | `boss.hit.weak` | `750:970` | 0.7 | Critical weak point hit, bright crunchy impact with a high chime ding |
+| `sfx_boss_hit_heavy` | new | sfx / boss | 2 |  | 90 / 3 | combat | `boss.hit.missile`, `boss.hit.laser`, `boss.hit.heavy` |  | 0.9 | Heavy missile impact on a metal machine, chunky explosive thud with clang |
 | `sfx_boss_exposed` | new | sfx / boss | 1 |  | 90 / 3 | combat | `hud.exposed`, `boss.exposed` |  | 1 | Armor plates sliding open with a hiss and a rising alert chime |
-| `sfx_boss_quake` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.quake`, `boss.sweep.boulder` | `102:42` | 1 | Heavy boulders crashing onto a stone floor, deep rumbling impact |
+| `sfx_boss_quake` | new | sfx / boss | 2 |  | 90 / 3 | combat | `boss.quake`, `boss.sweep.boulder` | `102:42` | 1 | Heavy boulders crashing onto a stone floor, deep rumbling impact |
 | `sfx_boss_drop_slam` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.drop.slam` | `97:38` | 1.2 | Huge machine slamming onto the ground, massive deep thud with debris |
-| `sfx_boss_rift_column` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.rift.column` | `380:65` | 0.9 | Dimensional rift column bursting from the floor, warping zap with whoosh |
-| `sfx_boss_eruption_column` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.eruption.column` | `138:65` | 0.9 | Ground column erupting, rocky burst with rumble |
-| `sfx_boss_mecha_rocket` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.mecha.rocket` | `190:68` | 0.7 | Small side rocket launching from a mecha, quick ignition hiss and whoosh |
+| `sfx_boss_rift_column` | new | sfx / boss | 2 |  | 90 / 3 | combat | `boss.rift.column` | `380:65` | 0.9 | Dimensional rift column bursting from the floor, warping zap with whoosh |
+| `sfx_boss_eruption_column` | new | sfx / boss | 2 |  | 90 / 3 | combat | `boss.eruption.column` | `138:65` | 0.9 | Ground column erupting, rocky burst with rumble |
+| `sfx_boss_mecha_rocket` | new | sfx / boss | 2 |  | 90 / 3 | combat | `boss.mecha.rocket` | `190:68` | 0.7 | Small side rocket launching from a mecha, quick ignition hiss and whoosh |
 | `sfx_boss_shield_pulse` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.shieldPulse` | `230:44` | 1.4 | Massive energy shockwave pulse, deep bassy whoom with electric crackle |
 | `sfx_boss_ceiling_sweep` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.ceilingSweep` | `300:62 (fallback; per-boss specials below)` | 1.6 | Wide energy wave sweeping across a room, rushing roar with a sizzling edge |
 | `sfx_boss_rush_charge` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.rush` |  | 1.2 | Heavy machine charging forward, revving engine with stomping metal thuds |
 | `sfx_boss_slow_missile` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.slowMissile.launch` |  | 1.2 | Slow heavy missile launch, deep thump and low rumbling rocket burn |
-| `sfx_boss_pressure_shot` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | combat | `boss.pressure.fire` |  | 0.8 | Pressurized blast from a vent, hissing whump |
+| `sfx_boss_pressure_shot` | new | sfx / boss | 2 |  | 90 / 3 | combat | `boss.pressure.fire` |  | 0.8 | Pressurized blast from a vent, hissing whump |
 | `sfx_boss_arena_hazard_generic` | new | sfx / boss | 1 |  | 90 / 3 | combat | `boss.arenaHazard.fire` | `(380+35L):140` | 0.8 | Arena trap firing a projectile, mechanical clack and energy zap |
 | `sfx_boss_final_blow` | new | sfx / boss | 1 |  | 100 / 1 | combat | `boss.finalBlow` |  | 1 | Single massive impact hit, crunchy bass slam with short reverb |
 | `sfx_boss_death_pop` | new (partial takes) | sfx / boss | 3 |  | 90 / 3 | combat | `boss.death.pop` |  | 0.6 | Small chained explosion on a damaged machine, crackly pop with sparks |
 | `sfx_boss_death_explosion` | new | sfx / boss | 1 |  | 100 / 1 | combat | `boss.defeat`, `boss.death.explode` | `235:900` | 3 | Giant robot exploding, huge deep explosion with metal debris and a long rumble |
 | `sfx_boss_death_debris` | new | sfx / boss | 1 |  | 90 / 1 | combat | `boss.death.debris` |  | 2 | Metal debris raining down and clattering on the floor, sparks fizzing |
 | `sfx_boss_death_powerdown` | new | sfx / boss | 1 |  | 90 / 1 | combat | `boss.death.powerdown` |  | 1.5 | Large machine powering down, descending electric whine and sputter |
-| `sfx_impact_water` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.water` |  | 0.6 | Water projectile splashing on a hard floor, wet slap and spray |
-| `sfx_impact_energy` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.energy` |  | 0.6 | Energy bolt hitting a wall, crackling zap burst |
-| `sfx_impact_glass` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.glass` |  | 0.6 | Crystal shard shattering on impact, bright glass crack |
-| `sfx_impact_sludge` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.sludge` |  | 0.6 | Sludge glob splatting on the ground, thick wet splat |
-| `sfx_impact_metal` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.metal` |  | 0.6 | Metal scrap projectile clanging on the floor, sharp clank and rattle |
-| `sfx_impact_fire` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.fire` |  | 0.6 | Fireball impact, whooshing flame burst and crackle |
-| `sfx_impact_ink` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.ink` |  | 0.6 | Paint ball splattering against a wall, wet gloppy splat |
-| `sfx_impact_drink` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.drink` |  | 0.6 | Glass bottle smashing, glass shatter and beer splash |
-| `sfx_impact_organic` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.organic` |  | 0.6 | Egg pod bursting on impact, wet squelch and shell crunch |
-| `sfx_impact_explosive` | new (partial takes) | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.explosive` |  | 0.6 | Small missile hitting the ground, punchy explosion |
+| `sfx_impact_water` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.water` |  | 0.6 | Water projectile splashing on a hard floor, wet slap and spray |
+| `sfx_impact_energy` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.energy` |  | 0.6 | Energy bolt hitting a wall, crackling zap burst |
+| `sfx_impact_glass` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.glass` |  | 0.6 | Crystal shard shattering on impact, bright glass crack |
+| `sfx_impact_sludge` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.sludge` |  | 0.6 | Sludge glob splatting on the ground, thick wet splat |
+| `sfx_impact_metal` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.metal` |  | 0.6 | Metal scrap projectile clanging on the floor, sharp clank and rattle |
+| `sfx_impact_fire` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.fire` |  | 0.6 | Fireball impact, whooshing flame burst and crackle |
+| `sfx_impact_ink` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.ink` |  | 0.6 | Paint ball splattering against a wall, wet gloppy splat |
+| `sfx_impact_drink` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.drink` |  | 0.6 | Glass bottle smashing, glass shatter and beer splash |
+| `sfx_impact_organic` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.organic` |  | 0.6 | Egg pod bursting on impact, wet squelch and shell crunch |
+| `sfx_impact_explosive` | new | sfx / enemy | 2 |  | 70 / 4 | combat | `projectile.impact.explosive` |  | 0.6 | Small missile hitting the ground, punchy explosion |
 
 ## Boss: Tidebreak Marina · Fat Head Dave
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `sfx_boss_marina_p1_a_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.A.fire` |  | 0.8 | Breakwater Tug, row A: cyan seawater teardrop (bow water cannon) — Pressurized water cannon blast, thick wet whoosh with splashy spit and a short hiss |
-| `sfx_boss_marina_p1_b_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.B.fire` |  | 0.8 | Breakwater Tug, row B: spiralling water spear (winch lance) — Winch cable whirr into a spiralling water jet launch, twisting hiss with a metallic ratchet click |
-| `sfx_boss_marina_p1_c_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.C.fire` |  | 1 | Breakwater Tug, row C: foamy wake crescent (surge pump) — Surge pump heave, low wet thump launching a foamy wave, frothy splash tail |
+| `sfx_boss_marina_p1_a_fire` | new | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.A.fire` |  | 0.8 | Breakwater Tug, row A: cyan seawater teardrop (bow water cannon) — Pressurized water cannon blast, thick wet whoosh with splashy spit and a short hiss |
+| `sfx_boss_marina_p1_b_fire` | new | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.B.fire` |  | 0.8 | Breakwater Tug, row B: spiralling water spear (winch lance) — Winch cable whirr into a spiralling water jet launch, twisting hiss with a metallic ratchet click |
+| `sfx_boss_marina_p1_c_fire` | new | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p1.C.fire` |  | 1 | Breakwater Tug, row C: foamy wake crescent (surge pump) — Surge pump heave, low wet thump launching a foamy wave, frothy splash tail |
 | `sfx_boss_marina_p1_windup` | new | sfx / boss | 1 |  | 90 / 2 | encounter:1 | `boss.marina.p1.A.windup`, `boss.marina.p1.B.windup`, `boss.marina.p1.C.windup` |  | 1.2 | Breakwater Tug tell (shared by rows A/B/C) — Tugboat diesel revving up, piston clunk and building steam pressure hiss |
 | `sfx_boss_marina_p1_idle` | new | sfx / boss | 1 | yes | 90 / 1 | encounter:1 | `boss.marina.p1.idle` |  | 8 | Breakwater Tug idle/engine loop — Tugboat diesel engine idling on water, steady chugging rhythm with hull water lapping |
-| `sfx_boss_marina_p2_a_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.A.fire` |  | 0.8 | Dry Dock Press, row A: twin high-pressure water lances — Twin high-pressure water jets firing together, sharp hydraulic burst with hissing spray |
-| `sfx_boss_marina_p2_b_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.B.fire` |  | 0.8 | Dry Dock Press, row B: steam mortar shell — Steam mortar launch, hollow metal tube thoomp with a steam whistle burst |
-| `sfx_boss_marina_p2_c_fire` | new (partial takes) | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.C.fire` |  | 1 | Dry Dock Press, row C: foamy water fan — Wide fan of water spray bursting from nozzles, broad splashy hiss |
+| `sfx_boss_marina_p2_a_fire` | new | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.A.fire` |  | 0.8 | Dry Dock Press, row A: twin high-pressure water lances — Twin high-pressure water jets firing together, sharp hydraulic burst with hissing spray |
+| `sfx_boss_marina_p2_b_fire` | new | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.B.fire` |  | 0.8 | Dry Dock Press, row B: steam mortar shell — Steam mortar launch, hollow metal tube thoomp with a steam whistle burst |
+| `sfx_boss_marina_p2_c_fire` | new | sfx / boss | 2 |  | 90 / 3 | encounter:1 | `boss.marina.p2.C.fire` |  | 1 | Dry Dock Press, row C: foamy water fan — Wide fan of water spray bursting from nozzles, broad splashy hiss |
 | `sfx_boss_marina_p2_windup` | new | sfx / boss | 1 |  | 90 / 2 | encounter:1 | `boss.marina.p2.A.windup`, `boss.marina.p2.B.windup`, `boss.marina.p2.C.windup` |  | 1.2 | Dry Dock Press tell (shared by rows A/B/C) — Hydraulic press building pressure, groaning metal, valves clanking, rising steam hiss |
 | `sfx_boss_marina_p2_idle` | new | sfx / boss | 1 | yes | 90 / 1 | encounter:1 | `boss.marina.p2.idle` |  | 8 | Dry Dock Press idle/engine loop — Heavy hydraulic dock press idling, slow pumping thrum with steam leaks and metal creaks |
 | `sfx_boss_marina_intro` | new | sfx / boss | 1 |  | 95 / 1 | encounter:1 | `boss.marina.intro` |  | 2.5 | boss arrival, layered under sting_boss_intro — Big tugboat horn blast followed by a diesel engine revving and a heavy wave crash |
 | `sfx_boss_marina_transform` | new | sfx / boss | 1 |  | 95 / 1 | encounter:1 | `boss.marina.transform` |  | 4.5 | phase-change clip (5 s) — Tugboat transforming into a giant hydraulic press, grinding gears, metal plates clanking and locking, steam blasts, final deep pneumatic slam |
-| `sfx_boss_marina_barrage` | new (partial takes) | sfx / boss | 2 |  | 90 / 4 | encounter:1 | `boss.marina.barrage.fire`, `boss.marina.heavy.fire` |  | 1 | density barrage / heavy row: waterjet torpedo — Waterjet torpedo launching from a tube, compressed air pop and bubbling whoosh |
+| `sfx_boss_marina_barrage` | new | sfx / boss | 2 |  | 90 / 4 | encounter:1 | `boss.marina.barrage.fire`, `boss.marina.heavy.fire` |  | 1 | density barrage / heavy row: waterjet torpedo — Waterjet torpedo launching from a tube, compressed air pop and bubbling whoosh |
 | `sfx_boss_marina_sweep` | new | sfx / boss | 1 |  | 90 / 1 | encounter:1 | `boss.marina.ceilingSweep` |  | 2 | ceiling-sweep special "Breakwater Broadside" — Broadside of water cannons firing in a rolling sequence of booms, ending in a huge wave crash |
 | `sfx_boss_marina_steam_vent` | new | sfx / boss | 1 |  | 90 / 3 | encounter:1 | `boss.marina.vent.open` |  | 1 | Steam vent valve bursting open, loud pressurized hiss with a metal clank |
 | `sfx_boss_marina_vault_beam` | new | sfx / boss | 1 |  | 90 / 3 | encounter:1 | `boss.marina.p2.arenaHazard`, `arena.vaultBeam` | `570:130` | 1.5 | Deck cannon laser, charged electric zap into a sustained buzzing beam |
@@ -458,61 +458,61 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `amb_menu_bar` | pending | ambience / world | 1 | yes | 20 / 1 | boot | `ambience.menu` |  | 28 | Quiet wooden bar after hours, muffled distant arcade cabinet hum, soft fridge buzz, occasional glass clink, warm room tone |
-| `amb_ocean_dawn` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:1 | `ambience.marina.p1` |  | 28 | Open sea at dawn, gentle waves and hull slap, spray, seagulls calling, distant foghorn and a bell buoy |
-| `amb_ocean_storm` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:1 | `ambience.marina.p2` |  | 28 | Night squall at sea, gusting wind, heavy rain on water, rolling swell, creaking hull and distant thunder |
-| `amb_gallery_hall` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:13 | `ambience.redkev.p1` |  | 28 | Hushed art museum hall, large room reverb, distant footsteps on marble, ventilation hum, faint murmur, a clock ticking |
-| `amb_gallery_rotunda` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:13 | `ambience.redkev.p2` |  | 28 | Vast domed rotunda, deep reverb, low organ-like drone, dripping and sloshing ink, slow throbbing pulse |
-| `amb_beachbar_night` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:2 | `ambience.lastlight.p1` |  | 28 | Beach bar at night, surf beyond the palms, crickets, clinking glasses and ice, muffled jukebox through a wall, ceiling fan |
-| `amb_prism_vault` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:2 | `ambience.lastlight.p2` |  | 28 | Crystal vault, delicate crystalline chimes, chandelier tinkle, electric projector hum, distant casino murmur |
-| `amb_bar_closing` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:14 | `ambience.sprotel.p1` |  | 28 | Bar at closing time, chairs scraping, bottles clinking, glass washer running, low chatter fading, a jukebox crackle |
-| `amb_prism_vault_party` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:14 | `ambience.sprotel.p2` |  | 28 | Crystal vault turned into a party room, crystalline chimes over a low speaker feedback hum and thumping muffled bass |
-| `amb_trench_rain` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:3 | `ambience.mudline.p1` |  | 28 | Sewer trench in rain, steady rain, drips in pipes, sludge gurgling and bubbling, distant machinery in an echoing culvert |
-| `amb_floodgate` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:3 | `ambience.mudline.p2` |  | 28 | Giant floodgate hangar, roaring waterfalls as a wide wash, pump thrum, chains clanking, hydraulic hiss |
-| `amb_ranch_dusk` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:4 | `ambience.ranch.p1` |  | 28 | Farmland at dusk, wind through wheat, crickets, a creaking windmill, distant cow, idling crane engine |
-| `amb_barn_night` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:4 | `ambience.ranch.p2` |  | 28 | Haunted barn at night, water wheel splashing and creaking, crackling lantern flames, owl, wind through wooden boards |
-| `amb_neon_street` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:5 | `ambience.neon.p1` |  | 28 | Rainy neon city street at night, rain on asphalt, buzzing neon tubes, hover traffic whooshing by, market chatter, distant sirens |
-| `amb_transit_tunnel` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:5 | `ambience.neon.p2` |  | 28 | Underground transit tunnel, rail hum, electrical crackle, distant station chimes, low rumble of trains far away |
-| `amb_maglev_concourse` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:6 | `ambience.circuit.p1` |  | 28 | High-tech maglev concourse, wordless chime announcements, maglev hum passing, security scanner beeps, hushed crowd |
-| `amb_control_bunker` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:6 | `ambience.circuit.p2` |  | 28 | Underground control bunker, server fans, relay clicks, fluorescent light buzz, distant alarm, electric crackle |
-| `amb_castle_wind` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:7 | `ambience.moonkeep.p1` |  | 28 | Castle battlements at night, howling wind, snow hiss, flapping banners, distant bell |
-| `amb_forge` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:7 | `ambience.moonkeep.p2` |  | 28 | Smoky forge, bubbling lava, bellows breathing, distant anvil strikes, fire roar and chimney draft |
-| `amb_throne_relay` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:8 | `ambience.crown.p1` |  | 28 | Royal power hall, electrical conduit hum, chain clinks, distant furnace, slot machine reels ticking in the walls |
-| `amb_crown_sanctuary` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:8 | `ambience.crown.p2` |  | 28 | Cathedral sanctuary, big reverb, astrolabe gears ticking, candle flicker, faint choir-like pad, glass resonance |
-| `amb_hatchery_nursery` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:9 | `ambience.hatchery.p1` |  | 28 | Organic nursery, wet squelches, egg shells creaking, low heartbeat-like pulse, insect clicks, spore puffs |
-| `amb_catalog_lab` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:9 | `ambience.hatchery.p2` |  | 28 | Laboratory, specimen tanks bubbling, fluid pumps, conveyor rattle, sterile hum, monitor beeps |
-| `amb_space_route` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:10 | `ambience.verse.p1` |  | 28 | Deep space route, low cosmic drone, debris pinging, shimmering aurora tones, distant radio static |
-| `amb_dimensional_sea` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:10 | `ambience.verse.p2` |  | 28 | Dimensional showroom in space, crystalline resonance, portal hum on both sides, faint cheerful music from nowhere in vast reverb |
-| `amb_rooftop_wind` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:11 | `ambience.rooftop.p1` |  | 28 | City rooftop at night, strong wind, traffic far below, distant sirens, occasional helicopter far away |
-| `amb_code_shaft` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:12 | `ambience.codebreak.p1` |  | 28 | Vertical data shaft, deep airy wind with reverb, data stream hiss, relay clicks, distant hard drive chatter |
-| `amb_code_cathedral` | pending | ambience / world | 1 | yes | 20 / 1 | encounter:12 | `ambience.codebreak.p2` |  | 28 | Digital cathedral, low choir-like synth drone, electrical arcs crackling, deep hum |
+| `amb_menu_bar` | new | ambience / world | 1 | yes | 20 / 1 | boot | `ambience.menu` |  | 28 | Quiet wooden bar after hours, muffled distant arcade cabinet hum, soft fridge buzz, occasional glass clink, warm room tone |
+| `amb_ocean_dawn` | new | ambience / world | 1 | yes | 20 / 1 | encounter:1 | `ambience.marina.p1` |  | 28 | Open sea at dawn, gentle waves and hull slap, spray, seagulls calling, distant foghorn and a bell buoy |
+| `amb_ocean_storm` | new | ambience / world | 1 | yes | 20 / 1 | encounter:1 | `ambience.marina.p2` |  | 28 | Night squall at sea, gusting wind, heavy rain on water, rolling swell, creaking hull and distant thunder |
+| `amb_gallery_hall` | new | ambience / world | 1 | yes | 20 / 1 | encounter:13 | `ambience.redkev.p1` |  | 28 | Hushed art museum hall, large room reverb, distant footsteps on marble, ventilation hum, faint murmur, a clock ticking |
+| `amb_gallery_rotunda` | new | ambience / world | 1 | yes | 20 / 1 | encounter:13 | `ambience.redkev.p2` |  | 28 | Vast domed rotunda, deep reverb, low organ-like drone, dripping and sloshing ink, slow throbbing pulse |
+| `amb_beachbar_night` | new | ambience / world | 1 | yes | 20 / 1 | encounter:2 | `ambience.lastlight.p1` |  | 28 | Beach bar at night, surf beyond the palms, crickets, clinking glasses and ice, muffled jukebox through a wall, ceiling fan |
+| `amb_prism_vault` | new | ambience / world | 1 | yes | 20 / 1 | encounter:2 | `ambience.lastlight.p2` |  | 28 | Crystal vault, delicate crystalline chimes, chandelier tinkle, electric projector hum, distant casino murmur |
+| `amb_bar_closing` | new | ambience / world | 1 | yes | 20 / 1 | encounter:14 | `ambience.sprotel.p1` |  | 28 | Bar at closing time, chairs scraping, bottles clinking, glass washer running, low chatter fading, a jukebox crackle |
+| `amb_prism_vault_party` | new | ambience / world | 1 | yes | 20 / 1 | encounter:14 | `ambience.sprotel.p2` |  | 28 | Crystal vault turned into a party room, crystalline chimes over a low speaker feedback hum and thumping muffled bass |
+| `amb_trench_rain` | new | ambience / world | 1 | yes | 20 / 1 | encounter:3 | `ambience.mudline.p1` |  | 28 | Sewer trench in rain, steady rain, drips in pipes, sludge gurgling and bubbling, distant machinery in an echoing culvert |
+| `amb_floodgate` | new | ambience / world | 1 | yes | 20 / 1 | encounter:3 | `ambience.mudline.p2` |  | 28 | Giant floodgate hangar, roaring waterfalls as a wide wash, pump thrum, chains clanking, hydraulic hiss |
+| `amb_ranch_dusk` | new | ambience / world | 1 | yes | 20 / 1 | encounter:4 | `ambience.ranch.p1` |  | 28 | Farmland at dusk, wind through wheat, crickets, a creaking windmill, distant cow, idling crane engine |
+| `amb_barn_night` | new | ambience / world | 1 | yes | 20 / 1 | encounter:4 | `ambience.ranch.p2` |  | 28 | Haunted barn at night, water wheel splashing and creaking, crackling lantern flames, owl, wind through wooden boards |
+| `amb_neon_street` | new | ambience / world | 1 | yes | 20 / 1 | encounter:5 | `ambience.neon.p1` |  | 28 | Rainy neon city street at night, rain on asphalt, buzzing neon tubes, hover traffic whooshing by, market chatter, distant sirens |
+| `amb_transit_tunnel` | new | ambience / world | 1 | yes | 20 / 1 | encounter:5 | `ambience.neon.p2` |  | 28 | Underground transit tunnel, rail hum, electrical crackle, distant station chimes, low rumble of trains far away |
+| `amb_maglev_concourse` | new | ambience / world | 1 | yes | 20 / 1 | encounter:6 | `ambience.circuit.p1` |  | 28 | High-tech maglev concourse, wordless chime announcements, maglev hum passing, security scanner beeps, hushed crowd |
+| `amb_control_bunker` | new | ambience / world | 1 | yes | 20 / 1 | encounter:6 | `ambience.circuit.p2` |  | 28 | Underground control bunker, server fans, relay clicks, fluorescent light buzz, distant alarm, electric crackle |
+| `amb_castle_wind` | new | ambience / world | 1 | yes | 20 / 1 | encounter:7 | `ambience.moonkeep.p1` |  | 28 | Castle battlements at night, howling wind, snow hiss, flapping banners, distant bell |
+| `amb_forge` | new | ambience / world | 1 | yes | 20 / 1 | encounter:7 | `ambience.moonkeep.p2` |  | 28 | Smoky forge, bubbling lava, bellows breathing, distant anvil strikes, fire roar and chimney draft |
+| `amb_throne_relay` | new | ambience / world | 1 | yes | 20 / 1 | encounter:8 | `ambience.crown.p1` |  | 28 | Royal power hall, electrical conduit hum, chain clinks, distant furnace, slot machine reels ticking in the walls |
+| `amb_crown_sanctuary` | new | ambience / world | 1 | yes | 20 / 1 | encounter:8 | `ambience.crown.p2` |  | 28 | Cathedral sanctuary, big reverb, astrolabe gears ticking, candle flicker, faint choir-like pad, glass resonance |
+| `amb_hatchery_nursery` | new | ambience / world | 1 | yes | 20 / 1 | encounter:9 | `ambience.hatchery.p1` |  | 28 | Organic nursery, wet squelches, egg shells creaking, low heartbeat-like pulse, insect clicks, spore puffs |
+| `amb_catalog_lab` | new | ambience / world | 1 | yes | 20 / 1 | encounter:9 | `ambience.hatchery.p2` |  | 28 | Laboratory, specimen tanks bubbling, fluid pumps, conveyor rattle, sterile hum, monitor beeps |
+| `amb_space_route` | new | ambience / world | 1 | yes | 20 / 1 | encounter:10 | `ambience.verse.p1` |  | 28 | Deep space route, low cosmic drone, debris pinging, shimmering aurora tones, distant radio static |
+| `amb_dimensional_sea` | new | ambience / world | 1 | yes | 20 / 1 | encounter:10 | `ambience.verse.p2` |  | 28 | Dimensional showroom in space, crystalline resonance, portal hum on both sides, faint cheerful music from nowhere in vast reverb |
+| `amb_rooftop_wind` | new | ambience / world | 1 | yes | 20 / 1 | encounter:11 | `ambience.rooftop.p1` |  | 28 | City rooftop at night, strong wind, traffic far below, distant sirens, occasional helicopter far away |
+| `amb_code_shaft` | new | ambience / world | 1 | yes | 20 / 1 | encounter:12 | `ambience.codebreak.p1` |  | 28 | Vertical data shaft, deep airy wind with reverb, data stream hiss, relay clicks, distant hard drive chatter |
+| `amb_code_cathedral` | new | ambience / world | 1 | yes | 20 / 1 | encounter:12 | `ambience.codebreak.p2` |  | 28 | Digital cathedral, low choir-like synth drone, electrical arcs crackling, deep hum |
 
 ## Ambience one-shots
 
 | id | status | bus / group | var | loop | pri / max | scope | triggers | legacy key | dur s | description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `amb_os_gulls` | pending | ambience / world | 1 |  | 25 / 2 | encounter:1 | `ambience.marina.p1.gulls` |  | 3 | A few seagulls calling overhead, outdoors |
-| `amb_os_foghorn` | pending | ambience / world | 1 |  | 25 / 2 | encounter:1 | `ambience.marina.p1.foghorn` |  | 4 | Distant ship foghorn, long low blast over water |
-| `amb_os_thunder` | pending | ambience / world | 1 |  | 25 / 2 | encounter:1 | `ambience.marina.p2.thunder` |  | 4 | Distant rolling thunder over the sea |
-| `amb_os_gallery_clock` | pending | ambience / world | 1 |  | 25 / 2 | encounter:13 | `ambience.redkev.p1.clock` |  | 3 | Grandfather clock chiming once in a large hall |
-| `amb_os_chandelier` | pending | ambience / world | 1 |  | 25 / 2 | encounter:2 | `ambience.lastlight.p2.chandelier`, `arena.prismVault.chandelier` |  | 2.5 | Crystal chandelier swaying, delicate tinkling glass |
-| `amb_os_last_call_bell` | pending | ambience / world | 1 |  | 25 / 2 | encounter:14 | `ambience.sprotel.p1.bell` |  | 2 | Bar last call bell, brass bell rung three times |
-| `amb_os_pipe_burst` | pending | ambience / world | 1 |  | 25 / 2 | encounter:3 | `ambience.mudline.p1.pipe` |  | 2.5 | Distant pipe groaning and a burst of gushing water in a tunnel |
-| `amb_os_rooster` | pending | ambience / world | 1 |  | 25 / 2 | encounter:4 | `ambience.ranch.p1.animal` |  | 2 | Distant farm cow moo and a rooster crow, outdoors |
-| `amb_os_owl` | pending | ambience / world | 1 |  | 25 / 2 | encounter:4 | `ambience.ranch.p2.owl` |  | 2 | Owl hooting in a barn at night |
-| `amb_os_train_pass` | pending | ambience / world | 1 |  | 25 / 2 | encounter:5 | `arena.nightTransit.train`, `ambience.neon.p2.train` |  | 5 | Subway train rushing past in a tunnel, roaring rails and whoosh, Doppler pass |
-| `amb_os_siren` | pending | ambience / world | 1 |  | 25 / 2 | encounter:5 | `ambience.neon.p1.siren` |  | 4 | Distant futuristic police siren passing in a city |
-| `amb_os_maglev_pass` | pending | ambience / world | 1 |  | 25 / 2 | encounter:6 | `ambience.circuit.p1.maglev` |  | 4 | Maglev train gliding past, smooth rising and falling electric hum whoosh |
-| `amb_os_klaxon` | pending | ambience / world | 1 |  | 25 / 2 | encounter:6 | `ambience.circuit.p2.klaxon` |  | 3 | Distant alarm klaxon echoing through a bunker |
-| `amb_os_dragon_roar` | pending | ambience / world | 1 |  | 25 / 2 | encounter:7 | `ambience.moonkeep.roar` |  | 3 | Distant mechanical dragon roar echoing over castle walls |
-| `amb_os_anvil` | pending | ambience / world | 1 |  | 25 / 2 | encounter:7 | `ambience.moonkeep.p2.anvil` |  | 2 | Distant blacksmith anvil strikes, three clangs in a forge |
-| `amb_os_reel_bells` | pending | ambience / world | 1 |  | 25 / 2 | encounter:8 | `ambience.crown.p1.reels` |  | 2.5 | Distant slot machine bells and reel ticks, small payout jingle |
-| `amb_os_pod_squelch` | pending | ambience / world | 1 |  | 25 / 2 | encounter:9 | `ambience.hatchery.p1.pod` |  | 2 | Organic pod squelching and pulsing wetly |
-| `amb_os_monitor_beep` | pending | ambience / world | 1 |  | 25 / 2 | encounter:9 | `ambience.hatchery.p2.monitor` |  | 2 | Lab monitor beeping and a fluid pump hiss |
-| `amb_os_radio_static` | pending | ambience / world | 1 |  | 25 / 2 | encounter:10 | `ambience.verse.p1.static` |  | 3 | Distant space radio static with faint garbled transmission tones |
-| `amb_os_portal_swell` | pending | ambience / world | 1 |  | 25 / 2 | encounter:10 | `ambience.verse.p2.portal` |  | 3 | Portal humming swell, warping resonant whoosh |
-| `amb_os_helicopter` | pending | ambience / world | 1 |  | 25 / 2 | encounter:11 | `ambience.rooftop.helicopter` |  | 5 | Helicopter flying past overhead in the city, Doppler |
-| `amb_os_drive_chatter` | pending | ambience / world | 1 |  | 25 / 2 | encounter:12 | `ambience.codebreak.p1.drives` |  | 2.5 | Hard drives chattering and relays clicking in a server room |
+| `amb_os_gulls` | new | ambience / world | 1 |  | 25 / 2 | encounter:1 | `ambience.marina.p1.gulls` |  | 3 | A few seagulls calling overhead, outdoors |
+| `amb_os_foghorn` | new | ambience / world | 1 |  | 25 / 2 | encounter:1 | `ambience.marina.p1.foghorn` |  | 4 | Distant ship foghorn, long low blast over water |
+| `amb_os_thunder` | new | ambience / world | 1 |  | 25 / 2 | encounter:1 | `ambience.marina.p2.thunder` |  | 4 | Distant rolling thunder over the sea |
+| `amb_os_gallery_clock` | new | ambience / world | 1 |  | 25 / 2 | encounter:13 | `ambience.redkev.p1.clock` |  | 3 | Grandfather clock chiming once in a large hall |
+| `amb_os_chandelier` | new | ambience / world | 1 |  | 25 / 2 | encounter:2 | `ambience.lastlight.p2.chandelier`, `arena.prismVault.chandelier` |  | 2.5 | Crystal chandelier swaying, delicate tinkling glass |
+| `amb_os_last_call_bell` | new | ambience / world | 1 |  | 25 / 2 | encounter:14 | `ambience.sprotel.p1.bell` |  | 2 | Bar last call bell, brass bell rung three times |
+| `amb_os_pipe_burst` | new | ambience / world | 1 |  | 25 / 2 | encounter:3 | `ambience.mudline.p1.pipe` |  | 2.5 | Distant pipe groaning and a burst of gushing water in a tunnel |
+| `amb_os_rooster` | new | ambience / world | 1 |  | 25 / 2 | encounter:4 | `ambience.ranch.p1.animal` |  | 2 | Distant farm cow moo and a rooster crow, outdoors |
+| `amb_os_owl` | new | ambience / world | 1 |  | 25 / 2 | encounter:4 | `ambience.ranch.p2.owl` |  | 2 | Owl hooting in a barn at night |
+| `amb_os_train_pass` | new | ambience / world | 1 |  | 25 / 2 | encounter:5 | `arena.nightTransit.train`, `ambience.neon.p2.train` |  | 5 | Subway train rushing past in a tunnel, roaring rails and whoosh, Doppler pass |
+| `amb_os_siren` | new | ambience / world | 1 |  | 25 / 2 | encounter:5 | `ambience.neon.p1.siren` |  | 4 | Distant futuristic police siren passing in a city |
+| `amb_os_maglev_pass` | new | ambience / world | 1 |  | 25 / 2 | encounter:6 | `ambience.circuit.p1.maglev` |  | 4 | Maglev train gliding past, smooth rising and falling electric hum whoosh |
+| `amb_os_klaxon` | new | ambience / world | 1 |  | 25 / 2 | encounter:6 | `ambience.circuit.p2.klaxon` |  | 3 | Distant alarm klaxon echoing through a bunker |
+| `amb_os_dragon_roar` | new | ambience / world | 1 |  | 25 / 2 | encounter:7 | `ambience.moonkeep.roar` |  | 3 | Distant mechanical dragon roar echoing over castle walls |
+| `amb_os_anvil` | new | ambience / world | 1 |  | 25 / 2 | encounter:7 | `ambience.moonkeep.p2.anvil` |  | 2 | Distant blacksmith anvil strikes, three clangs in a forge |
+| `amb_os_reel_bells` | new | ambience / world | 1 |  | 25 / 2 | encounter:8 | `ambience.crown.p1.reels` |  | 2.5 | Distant slot machine bells and reel ticks, small payout jingle |
+| `amb_os_pod_squelch` | new | ambience / world | 1 |  | 25 / 2 | encounter:9 | `ambience.hatchery.p1.pod` |  | 2 | Organic pod squelching and pulsing wetly |
+| `amb_os_monitor_beep` | new | ambience / world | 1 |  | 25 / 2 | encounter:9 | `ambience.hatchery.p2.monitor` |  | 2 | Lab monitor beeping and a fluid pump hiss |
+| `amb_os_radio_static` | new | ambience / world | 1 |  | 25 / 2 | encounter:10 | `ambience.verse.p1.static` |  | 3 | Distant space radio static with faint garbled transmission tones |
+| `amb_os_portal_swell` | new | ambience / world | 1 |  | 25 / 2 | encounter:10 | `ambience.verse.p2.portal` |  | 3 | Portal humming swell, warping resonant whoosh |
+| `amb_os_helicopter` | new | ambience / world | 1 |  | 25 / 2 | encounter:11 | `ambience.rooftop.helicopter` |  | 5 | Helicopter flying past overhead in the city, Doppler |
+| `amb_os_drive_chatter` | new | ambience / world | 1 |  | 25 / 2 | encounter:12 | `ambience.codebreak.p1.drives` |  | 2.5 | Hard drives chattering and relays clicking in a server room |
 
 ## Music (generated by the music worker)
 

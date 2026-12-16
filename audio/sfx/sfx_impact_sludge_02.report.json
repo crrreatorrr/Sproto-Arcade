@@ -1,0 +1,31 @@
+{
+  "id": "sfx_impact_sludge_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -48.7,
+    "truePeak": -34.4,
+    "samplePeak": -34.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.131542,
+    "lufs": -70,
+    "truePeak": -2.3,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_impact_sludge_02.ogg",
+      "bytes": 1695
+    },
+    {
+      "file": "audio/sfx/sfx_impact_sludge_02.m4a",
+      "bytes": 2776
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_chandelier",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -19.1,
+    "truePeak": -3.4,
+    "samplePeak": -4.2,
+    "leadingSilence": 0.153
+  },
+  "after": {
+    "duration": 1.721813,
+    "lufs": -19.2,
+    "truePeak": -1.9,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_chandelier.ogg",
+      "bytes": 14924
+    },
+    {
+      "file": "audio/ambience/amb_os_chandelier.m4a",
+      "bytes": 22130
+    }
+  ]
+}

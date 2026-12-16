@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_reel_bells",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -38.4,
+    "truePeak": -18.4,
+    "samplePeak": -18.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.603313,
+    "lufs": -24.8,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_reel_bells.ogg",
+      "bytes": 11297
+    },
+    {
+      "file": "audio/ambience/amb_os_reel_bells.m4a",
+      "bytes": 20787
+    }
+  ]
+}

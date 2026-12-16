@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_shield_block_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -19.1,
+    "truePeak": -5.2,
+    "samplePeak": -5.3,
+    "leadingSilence": 0.133
+  },
+  "after": {
+    "duration": 0.429979,
+    "lufs": -18.3,
+    "truePeak": -2.2,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_shield_block_02.ogg",
+      "bytes": 3939
+    },
+    {
+      "file": "audio/sfx/sfx_player_shield_block_02.m4a",
+      "bytes": 6265
+    }
+  ]
+}
