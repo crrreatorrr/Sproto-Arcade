@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_land_03",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -24.9,
+    "truePeak": -6.9,
+    "samplePeak": -7.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.275104,
+    "lufs": -70,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_land_03.ogg",
+      "bytes": 2244
+    },
+    {
+      "file": "audio/sfx/sfx_player_land_03.m4a",
+      "bytes": 4547
+    }
+  ]
+}

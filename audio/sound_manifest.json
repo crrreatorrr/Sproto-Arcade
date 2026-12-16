@@ -1274,9 +1274,11 @@
         "audio/sfx/sfx_player_land_01.ogg",
         "audio/sfx/sfx_player_land_01.m4a",
         "audio/sfx/sfx_player_land_02.ogg",
-        "audio/sfx/sfx_player_land_02.m4a"
+        "audio/sfx/sfx_player_land_02.m4a",
+        "audio/sfx/sfx_player_land_03.ogg",
+        "audio/sfx/sfx_player_land_03.m4a"
       ],
-      "variants": 2,
+      "variants": 3,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -1301,16 +1303,9 @@
         "generation_ids": [
           "pWNuC5JCwjb7qAUXC3Tn",
           "oRAwoOI8JBwtdT2IKP3I",
-          "4ctPcq85DfIzvuTbT9xB"
+          "v9EJdU0lp1YC8e3k1H9w"
         ],
         "credits": 3
-      },
-      "pendingTakes": {
-        "planned": 3,
-        "missing": [
-          "sfx_player_land_03"
-        ],
-        "node_id": "wkRCT09FTd5rTrF03sAD"
       }
     },
     {
@@ -10900,9 +10895,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_hatchery_p2_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_hatchery_p2_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_hatchery_p2_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_hatchery_p2_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_hatchery_p2_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -10925,14 +10922,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "c6AQ4cLYTzL8s5zHwZ5p",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_hatchery_p2_c_fire_02"
+        "generation_ids": [
+          "c6AQ4cLYTzL8s5zHwZ5p",
+          "3sZgAbJQsEvY96OotuPG"
         ],
-        "node_id": "Jplo3kA9cRJaH6caRff3"
+        "credits": 4
       }
     },
     {
@@ -11079,9 +11073,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_hatchery_barrage_01.ogg",
-        "audio/sfx/sfx_boss_hatchery_barrage_01.m4a"
+        "audio/sfx/sfx_boss_hatchery_barrage_01.m4a",
+        "audio/sfx/sfx_boss_hatchery_barrage_02.ogg",
+        "audio/sfx/sfx_boss_hatchery_barrage_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -11105,14 +11101,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "Ek9Fzn6FjJPAdU6yZM0T",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_hatchery_barrage_02"
+        "generation_ids": [
+          "Ek9Fzn6FjJPAdU6yZM0T",
+          "BJTNt2GutY7xE8ZhnrmM"
         ],
-        "node_id": "PRt8yUHfkRmNxxLVTin4"
+        "credits": 4
       }
     },
     {
@@ -11254,9 +11247,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_verse_p1_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_verse_p1_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_verse_p1_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_verse_p1_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11279,14 +11274,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "OJWmzzTzReBAKmeGds2X",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_p1_a_fire_02"
+        "generation_ids": [
+          "OJWmzzTzReBAKmeGds2X",
+          "bKNeYFGDPVzsNd3gWWKx"
         ],
-        "node_id": "gY7RMow6Hb8D0hulHLQc"
+        "credits": 2
       }
     },
     {
@@ -11295,9 +11287,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_verse_p1_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_verse_p1_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_verse_p1_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_verse_p1_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11320,14 +11314,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "At0GvDtWlGrBcV3V1N7j",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_p1_b_fire_02"
+        "generation_ids": [
+          "At0GvDtWlGrBcV3V1N7j",
+          "dyi7TZ4Fcx1tikP3WBhd"
         ],
-        "node_id": "bauydWqMbxTIeQWuAW5q"
+        "credits": 2
       }
     },
     {
@@ -11336,9 +11327,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_verse_p1_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_verse_p1_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_verse_p1_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_verse_p1_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11361,14 +11354,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "eyjTdu1dGvwHKOTAAolN",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_p1_c_fire_02"
+        "generation_ids": [
+          "eyjTdu1dGvwHKOTAAolN",
+          "zehZepnUFWcn7zykUVIb"
         ],
-        "node_id": "Nvq45CYVLGHqPKWS3OaC"
+        "credits": 4
       }
     },
     {
@@ -11447,9 +11437,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_verse_p2_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_verse_p2_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_verse_p2_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_verse_p2_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11472,14 +11464,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "0O5ad2tN3RwLBVJczOhz",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_p2_a_fire_02"
+        "generation_ids": [
+          "0O5ad2tN3RwLBVJczOhz",
+          "Lzhic8i9NSp5T8m4VpDc"
         ],
-        "node_id": "f7PQZxNqc4Bv2IwyCTkj"
+        "credits": 2
       }
     },
     {
@@ -11488,9 +11477,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_verse_p2_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_verse_p2_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_verse_p2_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_verse_p2_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11513,14 +11504,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "qVCK05uYr8asicebvwOH",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_p2_b_fire_02"
+        "generation_ids": [
+          "qVCK05uYr8asicebvwOH",
+          "NF8S59EDO7b7gBUBPGx5"
         ],
-        "node_id": "5SzhcAAm6xRwdAI1C5gq"
+        "credits": 2
       }
     },
     {
@@ -11529,9 +11517,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_p2_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_verse_p2_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_verse_p2_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_verse_p2_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_verse_p2_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11554,14 +11544,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "aDgh5DAn8Q1BxdnbUuVP",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_p2_c_fire_02"
+        "generation_ids": [
+          "aDgh5DAn8Q1BxdnbUuVP",
+          "HKBqE9HM992GcKldeGOz"
         ],
-        "node_id": "UYTpgb4fx4houNozdHt3"
+        "credits": 4
       }
     },
     {
@@ -11708,9 +11695,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_barrage_01.ogg",
-        "audio/sfx/sfx_boss_verse_barrage_01.m4a"
+        "audio/sfx/sfx_boss_verse_barrage_01.m4a",
+        "audio/sfx/sfx_boss_verse_barrage_02.ogg",
+        "audio/sfx/sfx_boss_verse_barrage_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -11734,14 +11723,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "Q0QDBFn3ujYSaAIvK1Ir",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_barrage_02"
+        "generation_ids": [
+          "Q0QDBFn3ujYSaAIvK1Ir",
+          "EeMInYrFHISvmyYyxL4C"
         ],
-        "node_id": "xlHVvwZPQLP4izRKcDLB"
+        "credits": 4
       }
     },
     {
@@ -11885,9 +11871,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rooftop_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_rooftop_p1_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_rooftop_p1_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_rooftop_p1_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_rooftop_p1_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11911,14 +11899,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "UuaQk2sCE79hKhCCyVL8",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rooftop_p1_a_fire_02"
+        "generation_ids": [
+          "UuaQk2sCE79hKhCCyVL8",
+          "9tvlFteGfgR8SDE6Kp6e"
         ],
-        "node_id": "4J2lsGCunJgb5f4TdXng"
+        "credits": 2
       }
     },
     {
@@ -11927,9 +11912,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rooftop_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_rooftop_p1_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_rooftop_p1_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_rooftop_p1_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_rooftop_p1_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11952,14 +11939,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "fFPd06sW9CBZxZSQAT2c",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rooftop_p1_b_fire_02"
+        "generation_ids": [
+          "fFPd06sW9CBZxZSQAT2c",
+          "kjKkphQ0T1XguKuLOrqS"
         ],
-        "node_id": "bkwqm4gZ5HpxtyEilg40"
+        "credits": 2
       }
     },
     {
@@ -11968,9 +11952,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rooftop_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_rooftop_p1_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_rooftop_p1_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_rooftop_p1_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_rooftop_p1_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11993,14 +11979,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "5nvv99XpliZbowAHg6So",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rooftop_p1_c_fire_02"
+        "generation_ids": [
+          "5nvv99XpliZbowAHg6So",
+          "vEhkNXpiM0SZW4cO8Hm8"
         ],
-        "node_id": "YXeOb9TyRlZmt9ivrsRQ"
+        "credits": 4
       }
     },
     {
@@ -12079,9 +12062,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rooftop_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_rooftop_p2_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_rooftop_p2_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_rooftop_p2_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_rooftop_p2_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12104,14 +12089,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "G4ISqMZgygnMM9w05lD4",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rooftop_p2_a_fire_02"
+        "generation_ids": [
+          "G4ISqMZgygnMM9w05lD4",
+          "On1ntkRAZQoL7jMTrNDB"
         ],
-        "node_id": "16QkahLJq338wxGRTQVd"
+        "credits": 2
       }
     },
     {
@@ -12120,9 +12102,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rooftop_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_rooftop_p2_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_rooftop_p2_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_rooftop_p2_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_rooftop_p2_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12145,14 +12129,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "yKarKlFALST0qY8W0nr3",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rooftop_p2_b_fire_02"
+        "generation_ids": [
+          "yKarKlFALST0qY8W0nr3",
+          "DkMfeWqV1IECdcumA8hO"
         ],
-        "node_id": "NXvnRsOftH8KIZpYFHjj"
+        "credits": 2
       }
     },
     {
@@ -12161,9 +12142,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rooftop_p2_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_rooftop_p2_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_rooftop_p2_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_rooftop_p2_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_rooftop_p2_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12186,14 +12169,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "6klGCQLVdCBQQgpLzRwK",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rooftop_p2_c_fire_02"
+        "generation_ids": [
+          "6klGCQLVdCBQQgpLzRwK",
+          "Nkm33A8GK2DYchEcAthb"
         ],
-        "node_id": "G5H49QYDocOf6X2sBsl2"
+        "credits": 4
       }
     },
     {
@@ -12340,9 +12320,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rooftop_barrage_01.ogg",
-        "audio/sfx/sfx_boss_rooftop_barrage_01.m4a"
+        "audio/sfx/sfx_boss_rooftop_barrage_01.m4a",
+        "audio/sfx/sfx_boss_rooftop_barrage_02.ogg",
+        "audio/sfx/sfx_boss_rooftop_barrage_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -12366,14 +12348,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "0xzvlFwWSrlPNbtpaAa0",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rooftop_barrage_02"
+        "generation_ids": [
+          "0xzvlFwWSrlPNbtpaAa0",
+          "LgEHbAW0y4m4CJhEPWi7"
         ],
-        "node_id": "kDNxURzORrYJhHlzCu31"
+        "credits": 4
       }
     },
     {
@@ -12382,9 +12361,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_codebreak_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_codebreak_p1_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_codebreak_p1_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_codebreak_p1_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_codebreak_p1_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12408,14 +12389,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "WbGktAC2xv8R2VLcb5y4",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_codebreak_p1_a_fire_02"
+        "generation_ids": [
+          "WbGktAC2xv8R2VLcb5y4",
+          "SRmwjTp58CaRRkvrS96k"
         ],
-        "node_id": "JMiSfRUxrruQx1kDzZpT"
+        "credits": 2
       }
     },
     {
@@ -12424,9 +12402,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_codebreak_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_codebreak_p1_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_codebreak_p1_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_codebreak_p1_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_codebreak_p1_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12449,14 +12429,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "Nh9JhyOJfBPiMR1LkRXq",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_codebreak_p1_b_fire_02"
+        "generation_ids": [
+          "Nh9JhyOJfBPiMR1LkRXq",
+          "YCFebcmuxOTKlK88q1oq"
         ],
-        "node_id": "9BqSOqEmMlY8DjxBGJHQ"
+        "credits": 2
       }
     },
     {
@@ -12465,9 +12442,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_codebreak_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_codebreak_p1_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_codebreak_p1_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_codebreak_p1_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_codebreak_p1_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12490,14 +12469,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "An0AQejA0hHftAZhwgAq",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_codebreak_p1_c_fire_02"
+        "generation_ids": [
+          "An0AQejA0hHftAZhwgAq",
+          "G7JrqEO2qzKMFyHbjNy3"
         ],
-        "node_id": "tWbzjECpVASwID5duQaG"
+        "credits": 4
       }
     },
     {
@@ -12576,9 +12552,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_codebreak_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_codebreak_p2_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_codebreak_p2_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_codebreak_p2_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_codebreak_p2_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12601,14 +12579,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "JJeJdM5jrLAqGhNkqqSr",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_codebreak_p2_a_fire_02"
+        "generation_ids": [
+          "JJeJdM5jrLAqGhNkqqSr",
+          "BwHJB85bdgvzayoIAcXv"
         ],
-        "node_id": "RK1YjeSYxIusg9M9Xmag"
+        "credits": 2
       }
     },
     {
@@ -12617,9 +12592,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_codebreak_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_codebreak_p2_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_codebreak_p2_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_codebreak_p2_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_codebreak_p2_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -12642,14 +12619,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "kry98izCGY1DLAOxZMho",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_codebreak_p2_b_fire_02"
+        "generation_ids": [
+          "kry98izCGY1DLAOxZMho",
+          "G7Xm8JQbPAAMoQhmUqmf"
         ],
-        "node_id": "z7EcQffBRjzgQ08cQhi6"
+        "credits": 2
       }
     },
     {
@@ -12832,9 +12806,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_codebreak_barrage_01.ogg",
-        "audio/sfx/sfx_boss_codebreak_barrage_01.m4a"
+        "audio/sfx/sfx_boss_codebreak_barrage_01.m4a",
+        "audio/sfx/sfx_boss_codebreak_barrage_02.ogg",
+        "audio/sfx/sfx_boss_codebreak_barrage_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -12858,14 +12834,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "5lZFtNtiZnOveNwXRUyz",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_codebreak_barrage_02"
+        "generation_ids": [
+          "5lZFtNtiZnOveNwXRUyz",
+          "0RXtgGp1ivRlMqC8TY0j"
         ],
-        "node_id": "KqIY1Tl3wbxckoGY3IqG"
+        "credits": 4
       }
     },
     {
