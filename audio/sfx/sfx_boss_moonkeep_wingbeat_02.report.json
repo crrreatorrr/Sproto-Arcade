@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_moonkeep_wingbeat_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -25.1,
+    "truePeak": -10.2,
+    "samplePeak": -10.2,
+    "leadingSilence": 0.138
+  },
+  "after": {
+    "duration": 0.752021,
+    "lufs": -21.5,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_wingbeat_02.ogg",
+      "bytes": 5231
+    },
+    {
+      "file": "audio/sfx/sfx_boss_moonkeep_wingbeat_02.m4a",
+      "bytes": 10322
+    }
+  ]
+}

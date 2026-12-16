@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_p1_cocktail_throw_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.88,
+    "lufs": -31.8,
+    "truePeak": -13.3,
+    "samplePeak": -13.5,
+    "leadingSilence": 0.284
+  },
+  "after": {
+    "duration": 0.585792,
+    "lufs": -23.1,
+    "truePeak": -2,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_cocktail_throw_02.ogg",
+      "bytes": 5536
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_cocktail_throw_02.m4a",
+      "bytes": 8297
+    }
+  ]
+}

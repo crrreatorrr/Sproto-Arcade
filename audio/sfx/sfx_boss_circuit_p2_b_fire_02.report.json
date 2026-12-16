@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_circuit_p2_b_fire_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -27.8,
+    "truePeak": -9.8,
+    "samplePeak": -10,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.614583,
+    "lufs": -20.4,
+    "truePeak": -3,
+    "samplePeak": -3.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_circuit_p2_b_fire_02.ogg",
+      "bytes": 4719
+    },
+    {
+      "file": "audio/sfx/sfx_boss_circuit_p2_b_fire_02.m4a",
+      "bytes": 8728
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_redkev_p1_c_fire_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -24.4,
+    "truePeak": -12,
+    "samplePeak": -12,
+    "leadingSilence": 0.03
+  },
+  "after": {
+    "duration": 0.644292,
+    "lufs": -15.1,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p1_c_fire_02.ogg",
+      "bytes": 5150
+    },
+    {
+      "file": "audio/sfx/sfx_boss_redkev_p1_c_fire_02.m4a",
+      "bytes": 9010
+    }
+  ]
+}

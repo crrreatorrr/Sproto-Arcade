@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_mudline_barrage_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -23.1,
+    "truePeak": -7.9,
+    "samplePeak": -7.9,
+    "leadingSilence": 0.213
+  },
+  "after": {
+    "duration": 0.513479,
+    "lufs": -18.6,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_mudline_barrage_02.ogg",
+      "bytes": 4087
+    },
+    {
+      "file": "audio/sfx/sfx_boss_mudline_barrage_02.m4a",
+      "bytes": 7480
+    }
+  ]
+}
