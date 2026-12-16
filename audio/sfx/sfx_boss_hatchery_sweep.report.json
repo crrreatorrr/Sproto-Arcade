@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_hatchery_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -33.9,
+    "truePeak": -13.9,
+    "samplePeak": -15.3,
+    "leadingSilence": 0.199
+  },
+  "after": {
+    "duration": 1.296896,
+    "lufs": -21.3,
+    "truePeak": -2,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_sweep.ogg",
+      "bytes": 10906
+    },
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_sweep.m4a",
+      "bytes": 17122
+    }
+  ]
+}

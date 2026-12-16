@@ -1,0 +1,32 @@
+{
+  "id": "sfx_boss_crown_sweep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -28.8,
+    "truePeak": -13.7,
+    "samplePeak": -14.9,
+    "leadingSilence": 0.209
+  },
+  "after": {
+    "duration": 1.499229,
+    "lufs": -18.9,
+    "truePeak": -1.7,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_crown_sweep.ogg",
+      "bytes": 12143
+    },
+    {
+      "file": "audio/sfx/sfx_boss_crown_sweep.m4a",
+      "bytes": 19503
+    }
+  ],
+  "note": "ogg and m4a re-encoded from the processed ogg at -1.5 dB: the peak-normalised master had a true peak of -0.1 dBTP (intersample overs)."
+}

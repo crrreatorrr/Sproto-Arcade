@@ -5033,7 +5033,7 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
+      "status": "generated",
       "node_id": "znr2MQGHU5iXN4mErwYF"
     },
     {
@@ -5049,7 +5049,7 @@
       },
       "takes": 1,
       "est_credits": 5,
-      "status": "pending",
+      "status": "generated",
       "node_id": "1fQn8mpUMLeALQMooOet"
     },
     {
@@ -5065,7 +5065,7 @@
       },
       "takes": 1,
       "est_credits": 8,
-      "status": "pending",
+      "status": "generated",
       "node_id": "mjUrRuy2KgNhEcma5y1m"
     },
     {
@@ -5101,7 +5101,7 @@
       },
       "takes": 1,
       "est_credits": 4,
-      "status": "pending",
+      "status": "generated",
       "node_id": "xPUN5k5GxnUe8HlYDxo6"
     },
     {
@@ -5117,7 +5117,7 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
+      "status": "generated",
       "node_id": "HGZa7lfgDULM3BTXn4UX"
     },
     {
@@ -5133,7 +5133,7 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
+      "status": "generated",
       "node_id": "xVME1vNNzvTdG6DFNszE"
     },
     {
@@ -5154,7 +5154,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "40m3sqAeCDTjHudtEDn0"
     },
     {
       "id": "sfx_boss_hatchery_p1_b_fire",
@@ -5174,7 +5174,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "Qxheq26VynAyO350RK8n"
     },
     {
       "id": "sfx_boss_hatchery_p1_c_fire",
@@ -5194,7 +5194,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "paRX5CJ2xwexuLdUSMw0"
     },
     {
       "id": "sfx_boss_hatchery_p1_windup",
@@ -5209,8 +5209,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "AxDutGblZsXueTFZUcNN"
     },
     {
       "id": "sfx_boss_hatchery_p1_idle",
@@ -5225,8 +5225,8 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "ReeU6JzaDXuIqr2zE7Ct"
     },
     {
       "id": "sfx_boss_hatchery_p2_a_fire",
@@ -5246,7 +5246,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "vEojnyePO9wy8HuUcEBb"
     },
     {
       "id": "sfx_boss_hatchery_p2_b_fire",
@@ -5266,7 +5266,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "kTla9rmJ4dPjzHPcb9cd"
     },
     {
       "id": "sfx_boss_hatchery_p2_c_fire",
@@ -5286,7 +5286,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "Jplo3kA9cRJaH6caRff3"
     },
     {
       "id": "sfx_boss_hatchery_p2_windup",
@@ -5301,8 +5301,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "eMAnvKPAnpfj75Ljp7bI"
     },
     {
       "id": "sfx_boss_hatchery_p2_idle",
@@ -5317,8 +5317,8 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "WaPG2vSfWSGh2HpJxyAH"
     },
     {
       "id": "sfx_boss_hatchery_intro",
@@ -5333,8 +5333,8 @@
       },
       "takes": 1,
       "est_credits": 5,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "5R3fzQwpaqkeKcg0291c"
     },
     {
       "id": "sfx_boss_hatchery_transform",
@@ -5349,8 +5349,8 @@
       },
       "takes": 1,
       "est_credits": 8,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "Rz8TgWovlSjm7cUdPxlk"
     },
     {
       "id": "sfx_boss_hatchery_barrage",
@@ -5370,7 +5370,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "PRt8yUHfkRmNxxLVTin4"
     },
     {
       "id": "sfx_boss_hatchery_sweep",
@@ -5385,8 +5385,8 @@
       },
       "takes": 1,
       "est_credits": 4,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "8SzFcY7s45epiarQvjlh"
     },
     {
       "id": "sfx_boss_hatchery_pod_crack",
@@ -5401,8 +5401,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "hVGco8G2e8ug8gxtsmdy"
     },
     {
       "id": "sfx_boss_hatchery_pod_hatch",
@@ -5417,8 +5417,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "WXi7oq7JJICEHqnBIQBa"
     },
     {
       "id": "sfx_boss_hatchery_biopod",
@@ -5433,8 +5433,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "3yCfCXRQY3JYs65NmhEt"
     },
     {
       "id": "sfx_boss_verse_p1_a_fire",
@@ -5454,7 +5454,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "gY7RMow6Hb8D0hulHLQc"
     },
     {
       "id": "sfx_boss_verse_p1_b_fire",
@@ -5474,7 +5474,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "bauydWqMbxTIeQWuAW5q"
     },
     {
       "id": "sfx_boss_verse_p1_c_fire",
@@ -5494,7 +5494,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "Nvq45CYVLGHqPKWS3OaC"
     },
     {
       "id": "sfx_boss_verse_p1_windup",
@@ -5509,8 +5509,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "QPNfgbjD8Guy8xPnVCF0"
     },
     {
       "id": "sfx_boss_verse_p1_idle",
@@ -5525,8 +5525,8 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "QePHTPoqcCT0QXCDYtk8"
     },
     {
       "id": "sfx_boss_verse_p2_a_fire",
@@ -5546,7 +5546,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "f7PQZxNqc4Bv2IwyCTkj"
     },
     {
       "id": "sfx_boss_verse_p2_b_fire",
@@ -5566,7 +5566,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "5SzhcAAm6xRwdAI1C5gq"
     },
     {
       "id": "sfx_boss_verse_p2_c_fire",
@@ -5586,7 +5586,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "UYTpgb4fx4houNozdHt3"
     },
     {
       "id": "sfx_boss_verse_p2_windup",
@@ -5601,8 +5601,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "c6WohVFMuAR6ajrTuE39"
     },
     {
       "id": "sfx_boss_verse_p2_idle",
@@ -5617,8 +5617,8 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "fiTHhTD5BdZ9uZXOqMdC"
     },
     {
       "id": "sfx_boss_verse_intro",
@@ -5633,8 +5633,8 @@
       },
       "takes": 1,
       "est_credits": 5,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "zf0EMyvQBeqQoLc0UbsK"
     },
     {
       "id": "sfx_boss_verse_transform",
@@ -5649,8 +5649,8 @@
       },
       "takes": 1,
       "est_credits": 8,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "6FK8Q3rtuOnoE143kQum"
     },
     {
       "id": "sfx_boss_verse_barrage",
@@ -5670,7 +5670,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "xlHVvwZPQLP4izRKcDLB"
     },
     {
       "id": "sfx_boss_verse_sweep",
@@ -5685,8 +5685,8 @@
       },
       "takes": 1,
       "est_credits": 4,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "GJ3AyDZMoi1OcSUBOLaC"
     },
     {
       "id": "sfx_boss_verse_gem_charge",
@@ -5701,8 +5701,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "Z8JWBL1ShL2Fs97QpD3E"
     },
     {
       "id": "sfx_boss_verse_gem_fire",
@@ -5717,8 +5717,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "pEuUN5XUU3B8e5odY7w8"
     },
     {
       "id": "sfx_boss_verse_drone_volley",
@@ -5733,8 +5733,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "uw1aFH6Er0AqOaU8AU6t"
     },
     {
       "id": "sfx_boss_rooftop_p1_a_fire",
@@ -5754,7 +5754,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "4J2lsGCunJgb5f4TdXng"
     },
     {
       "id": "sfx_boss_rooftop_p1_b_fire",
@@ -5774,7 +5774,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "bkwqm4gZ5HpxtyEilg40"
     },
     {
       "id": "sfx_boss_rooftop_p1_c_fire",
@@ -5794,7 +5794,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "YXeOb9TyRlZmt9ivrsRQ"
     },
     {
       "id": "sfx_boss_rooftop_p1_windup",
@@ -5810,7 +5810,7 @@
       "takes": 1,
       "est_credits": 3,
       "status": "pending",
-      "node_id": null
+      "node_id": "aQax3DOGGTcWgR0u8wEK"
     },
     {
       "id": "sfx_boss_rooftop_p1_idle",
@@ -5826,7 +5826,7 @@
       "takes": 1,
       "est_credits": 14,
       "status": "pending",
-      "node_id": null
+      "node_id": "oBmVfSHTy6fNmEaV1jlm"
     },
     {
       "id": "sfx_boss_rooftop_p2_a_fire",
@@ -5846,7 +5846,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "16QkahLJq338wxGRTQVd"
     },
     {
       "id": "sfx_boss_rooftop_p2_b_fire",
@@ -5866,7 +5866,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "NXvnRsOftH8KIZpYFHjj"
     },
     {
       "id": "sfx_boss_rooftop_p2_c_fire",
@@ -5886,7 +5886,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "G5H49QYDocOf6X2sBsl2"
     },
     {
       "id": "sfx_boss_rooftop_p2_windup",
@@ -5902,7 +5902,7 @@
       "takes": 1,
       "est_credits": 3,
       "status": "pending",
-      "node_id": null
+      "node_id": "Bgd6iFcXymqaKKIAmR10"
     },
     {
       "id": "sfx_boss_rooftop_p2_idle",
@@ -5918,7 +5918,7 @@
       "takes": 1,
       "est_credits": 14,
       "status": "pending",
-      "node_id": null
+      "node_id": "OWHd4laLZSqZVoYYUngq"
     },
     {
       "id": "sfx_boss_rooftop_intro",
@@ -5934,7 +5934,7 @@
       "takes": 1,
       "est_credits": 5,
       "status": "pending",
-      "node_id": null
+      "node_id": "uwgeuARyQxTFrd5gxDq2"
     },
     {
       "id": "sfx_boss_rooftop_transform",
@@ -5950,7 +5950,7 @@
       "takes": 1,
       "est_credits": 8,
       "status": "pending",
-      "node_id": null
+      "node_id": "gdwaxCvlb8YhGZDUMcMu"
     },
     {
       "id": "sfx_boss_rooftop_barrage",
@@ -5970,7 +5970,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "kDNxURzORrYJhHlzCu31"
     },
     {
       "id": "sfx_boss_codebreak_p1_a_fire",
