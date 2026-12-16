@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_codebreak_barrage_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -22,
+    "truePeak": -1.3,
+    "samplePeak": -1.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.006563,
+    "lufs": -25.5,
+    "truePeak": -2.8,
+    "samplePeak": -2.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_barrage_01.ogg",
+      "bytes": 6345
+    },
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_barrage_01.m4a",
+      "bytes": 13478
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_codebreak_warrant_lock",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -19.4,
+    "truePeak": -7.7,
+    "samplePeak": -8.2,
+    "leadingSilence": 0.198
+  },
+  "after": {
+    "duration": 0.2575,
+    "lufs": -70,
+    "truePeak": -2.6,
+    "samplePeak": -3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_warrant_lock.ogg",
+      "bytes": 2944
+    },
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_warrant_lock.m4a",
+      "bytes": 4259
+    }
+  ]
+}

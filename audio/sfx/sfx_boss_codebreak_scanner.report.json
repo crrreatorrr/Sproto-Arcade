@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_codebreak_scanner",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -19.7,
+    "truePeak": -3.5,
+    "samplePeak": -3.6,
+    "leadingSilence": 0.305
+  },
+  "after": {
+    "duration": 0.329313,
+    "lufs": -70,
+    "truePeak": -2.1,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_scanner.ogg",
+      "bytes": 3594
+    },
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_scanner.m4a",
+      "bytes": 5187
+    }
+  ]
+}

@@ -5809,7 +5809,7 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
+      "status": "generated",
       "node_id": "aQax3DOGGTcWgR0u8wEK"
     },
     {
@@ -5825,7 +5825,7 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
+      "status": "generated",
       "node_id": "oBmVfSHTy6fNmEaV1jlm"
     },
     {
@@ -5901,7 +5901,7 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
+      "status": "generated",
       "node_id": "Bgd6iFcXymqaKKIAmR10"
     },
     {
@@ -5917,7 +5917,7 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
+      "status": "generated",
       "node_id": "OWHd4laLZSqZVoYYUngq"
     },
     {
@@ -5933,7 +5933,7 @@
       },
       "takes": 1,
       "est_credits": 5,
-      "status": "pending",
+      "status": "generated",
       "node_id": "uwgeuARyQxTFrd5gxDq2"
     },
     {
@@ -5949,7 +5949,7 @@
       },
       "takes": 1,
       "est_credits": 8,
-      "status": "pending",
+      "status": "generated",
       "node_id": "gdwaxCvlb8YhGZDUMcMu"
     },
     {
@@ -5990,7 +5990,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "JMiSfRUxrruQx1kDzZpT"
     },
     {
       "id": "sfx_boss_codebreak_p1_b_fire",
@@ -6010,7 +6010,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "9BqSOqEmMlY8DjxBGJHQ"
     },
     {
       "id": "sfx_boss_codebreak_p1_c_fire",
@@ -6030,7 +6030,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "tWbzjECpVASwID5duQaG"
     },
     {
       "id": "sfx_boss_codebreak_p1_windup",
@@ -6045,8 +6045,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "tOoX50mud4gaGVzhWqfO"
     },
     {
       "id": "sfx_boss_codebreak_p1_idle",
@@ -6061,8 +6061,8 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "2Gk6cUJqxgvZStWoEpWY"
     },
     {
       "id": "sfx_boss_codebreak_p2_a_fire",
@@ -6082,7 +6082,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "RK1YjeSYxIusg9M9Xmag"
     },
     {
       "id": "sfx_boss_codebreak_p2_b_fire",
@@ -6102,7 +6102,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "z7EcQffBRjzgQ08cQhi6"
     },
     {
       "id": "sfx_boss_codebreak_p2_c_fire",
@@ -6117,8 +6117,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "DpSJ9QPORRqGz4eTseVq"
     },
     {
       "id": "sfx_boss_codebreak_p2_windup",
@@ -6133,8 +6133,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "oV57kMkhcT9oY7chXn6i"
     },
     {
       "id": "sfx_boss_codebreak_p2_idle",
@@ -6149,8 +6149,8 @@
       },
       "takes": 1,
       "est_credits": 14,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "0hbDEmSi6IfwXOCQTwGm"
     },
     {
       "id": "sfx_boss_codebreak_intro",
@@ -6165,8 +6165,8 @@
       },
       "takes": 1,
       "est_credits": 5,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "A87YQfR1xGW1dKuiR94J"
     },
     {
       "id": "sfx_boss_codebreak_transform",
@@ -6181,8 +6181,8 @@
       },
       "takes": 1,
       "est_credits": 8,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "xfbiZiXXarpI12khFXYS"
     },
     {
       "id": "sfx_boss_codebreak_barrage",
@@ -6202,7 +6202,7 @@
       ],
       "est_credits": 4,
       "status": "pending",
-      "node_id": null
+      "node_id": "KqIY1Tl3wbxckoGY3IqG"
     },
     {
       "id": "sfx_boss_codebreak_heat_laser",
@@ -6217,8 +6217,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "HQYHHgEdq3EAimoO7rRf"
     },
     {
       "id": "sfx_boss_codebreak_beam_warning",
@@ -6233,8 +6233,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "JlPDJMm5t2fMGtOiFt89"
     },
     {
       "id": "sfx_boss_codebreak_warrant_lock",
@@ -6249,8 +6249,8 @@
       },
       "takes": 1,
       "est_credits": 2,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "PraJ3q235mcXZdXMGVDL"
     },
     {
       "id": "sfx_boss_codebreak_scanner",
@@ -6265,8 +6265,8 @@
       },
       "takes": 1,
       "est_credits": 3,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "YRIVc8vZSXbwXxYj6BNj"
     },
     {
       "id": "sfx_boss_codebreak_wreck",
@@ -6281,8 +6281,8 @@
       },
       "takes": 1,
       "est_credits": 6,
-      "status": "pending",
-      "node_id": null
+      "status": "generated",
+      "node_id": "3p6MQCQef6P17eCFc2bK"
     },
     {
       "id": "amb_menu_bar",

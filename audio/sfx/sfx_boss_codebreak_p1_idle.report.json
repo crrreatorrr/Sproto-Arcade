@@ -1,0 +1,34 @@
+{
+  "id": "sfx_boss_codebreak_p1_idle",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 8,
+    "lufs": -26.5,
+    "truePeak": -13.2,
+    "samplePeak": -13.2,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 7.601167,
+    "lufs": -17.4,
+    "truePeak": -2.3,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "seamJumpDb": 3.83,
+    "seamClick": false,
+    "seamStep": 0.0021,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_p1_idle.ogg",
+      "bytes": 57201
+    },
+    {
+      "file": "audio/sfx/sfx_boss_codebreak_p1_idle.m4a",
+      "bytes": 93882
+    }
+  ]
+}
