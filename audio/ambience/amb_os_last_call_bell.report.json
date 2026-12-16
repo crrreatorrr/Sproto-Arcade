@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_last_call_bell",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -24.5,
+    "truePeak": -7.6,
+    "samplePeak": -7.7,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.484729,
+    "lufs": -20.7,
+    "truePeak": -1.8,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_last_call_bell.ogg",
+      "bytes": 12452
+    },
+    {
+      "file": "audio/ambience/amb_os_last_call_bell.m4a",
+      "bytes": 19451
+    }
+  ]
+}

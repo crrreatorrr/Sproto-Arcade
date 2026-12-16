@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_gallery_clock",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 3,
+    "lufs": -38.6,
+    "truePeak": -19.8,
+    "samplePeak": -19.8,
+    "leadingSilence": 0.195
+  },
+  "after": {
+    "duration": 2.424354,
+    "lufs": -23.8,
+    "truePeak": -2.6,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_gallery_clock.ogg",
+      "bytes": 19930
+    },
+    {
+      "file": "audio/ambience/amb_os_gallery_clock.m4a",
+      "bytes": 30928
+    }
+  ]
+}

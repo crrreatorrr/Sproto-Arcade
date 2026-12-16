@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_dash_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -27.9,
+    "truePeak": -8.7,
+    "samplePeak": -8.8,
+    "leadingSilence": 0.073
+  },
+  "after": {
+    "duration": 0.339563,
+    "lufs": -70,
+    "truePeak": -2.7,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_dash_02.ogg",
+      "bytes": 3208
+    },
+    {
+      "file": "audio/sfx/sfx_player_dash_02.m4a",
+      "bytes": 5293
+    }
+  ]
+}

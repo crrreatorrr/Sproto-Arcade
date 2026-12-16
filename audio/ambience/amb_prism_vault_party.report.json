@@ -1,0 +1,41 @@
+{
+  "id": "amb_prism_vault_party",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -28,
+    "truePeak": -18.5,
+    "samplePeak": -18.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -24,
+    "truePeak": -11.7,
+    "samplePeak": -11.8,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.44,
+    "seamClick": false,
+    "seamStep": 0.0002,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_prism_vault_party.ogg",
+      "bytes": 259836
+    },
+    {
+      "file": "audio/ambience/amb_prism_vault_party.m4a",
+      "bytes": 330020
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

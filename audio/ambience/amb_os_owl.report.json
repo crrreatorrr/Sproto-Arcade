@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_owl",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -24.5,
+    "truePeak": -16.6,
+    "samplePeak": -16.6,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.902792,
+    "lufs": -14,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_owl.ogg",
+      "bytes": 13876
+    },
+    {
+      "file": "audio/ambience/amb_os_owl.m4a",
+      "bytes": 24382
+    }
+  ]
+}

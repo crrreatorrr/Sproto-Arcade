@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_maglev_pass",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4,
+    "lufs": -25.9,
+    "truePeak": -13.1,
+    "samplePeak": -13.1,
+    "leadingSilence": 0.284
+  },
+  "after": {
+    "duration": 2.982875,
+    "lufs": -16.1,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_maglev_pass.ogg",
+      "bytes": 22687
+    },
+    {
+      "file": "audio/ambience/amb_os_maglev_pass.m4a",
+      "bytes": 37574
+    }
+  ]
+}

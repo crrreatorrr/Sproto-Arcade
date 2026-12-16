@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_helicopter",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 5,
+    "lufs": -37.4,
+    "truePeak": -23.8,
+    "samplePeak": -23.8,
+    "leadingSilence": 0.023
+  },
+  "after": {
+    "duration": 4.799188,
+    "lufs": -16.8,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_helicopter.ogg",
+      "bytes": 34476
+    },
+    {
+      "file": "audio/ambience/amb_os_helicopter.m4a",
+      "bytes": 59661
+    }
+  ]
+}

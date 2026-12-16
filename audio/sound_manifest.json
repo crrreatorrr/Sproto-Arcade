@@ -818,15 +818,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_fire_01.ogg",
-        "audio/sfx/sfx_player_fire_01.m4a"
+        "audio/sfx/sfx_player_fire_01.m4a",
+        "audio/sfx/sfx_player_fire_02.ogg",
+        "audio/sfx/sfx_player_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 6,
       "gainDb": -4,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.fire"
       ],
@@ -843,12 +845,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "S6v8aSW80FeX7bYIh1FQ",
-        "credits": 1
+        "generation_ids": [
+          "S6v8aSW80FeX7bYIh1FQ",
+          "VPvJWbrCMkEHM2Pl7wSw"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_player_fire_02",
           "sfx_player_fire_03"
         ],
         "node_id": "87TLKmwE4qhGdyUktpqX"
@@ -860,15 +865,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_fire_laser_01.ogg",
-        "audio/sfx/sfx_player_fire_laser_01.m4a"
+        "audio/sfx/sfx_player_fire_laser_01.m4a",
+        "audio/sfx/sfx_player_fire_laser_02.ogg",
+        "audio/sfx/sfx_player_fire_laser_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 6,
       "gainDb": -4,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.fire.flight",
         "player.fire.codebreak"
@@ -885,12 +892,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "d0mxf9zHeXWii6yahKKq",
-        "credits": 1
+        "generation_ids": [
+          "d0mxf9zHeXWii6yahKKq",
+          "42xDR7jpc8Avy5W44cu1"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_player_fire_laser_02",
           "sfx_player_fire_laser_03"
         ],
         "node_id": "Hlg8a81e2p6FYHKuAgdM"
@@ -902,15 +912,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_missile_fire_01.ogg",
-        "audio/sfx/sfx_player_missile_fire_01.m4a"
+        "audio/sfx/sfx_player_missile_fire_01.m4a",
+        "audio/sfx/sfx_player_missile_fire_02.ogg",
+        "audio/sfx/sfx_player_missile_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.missile.fire"
       ],
@@ -927,14 +939,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "e8MioTBwJlpkGX4mgW3W",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_player_missile_fire_02"
+        "generation_ids": [
+          "e8MioTBwJlpkGX4mgW3W",
+          "ZFBmJTZ2c6vQNnyxWSbV"
         ],
-        "node_id": "veRQlHAvKpeQeR8vbIz0"
+        "credits": 2
       }
     },
     {
@@ -951,7 +960,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.redlaser.fire",
         "player.beam.fire"
@@ -986,7 +995,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.torpedo.fire"
       ],
@@ -1020,7 +1029,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.bomb.throw"
       ],
@@ -1054,7 +1063,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.heavy.fire",
         "player.ball.fire"
@@ -1089,7 +1098,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.watermine.fire"
       ],
@@ -1115,15 +1124,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_bomb_explode_01.ogg",
-        "audio/sfx/sfx_player_bomb_explode_01.m4a"
+        "audio/sfx/sfx_player_bomb_explode_01.m4a",
+        "audio/sfx/sfx_player_bomb_explode_02.ogg",
+        "audio/sfx/sfx_player_bomb_explode_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.bomb.explode",
         "mine.blast"
@@ -1141,12 +1152,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "nmdK1Arv4mJOb8tb7bmy",
-        "credits": 2
+        "generation_ids": [
+          "nmdK1Arv4mJOb8tb7bmy",
+          "tLUpNA3byTb0Wf8bWRFc"
+        ],
+        "credits": 4
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_player_bomb_explode_02",
           "sfx_player_bomb_explode_03"
         ],
         "node_id": "8lKamEA8xIMNKjLtFckH"
@@ -1158,15 +1172,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_projectile_bounce_01.ogg",
-        "audio/sfx/sfx_player_projectile_bounce_01.m4a"
+        "audio/sfx/sfx_player_projectile_bounce_01.m4a",
+        "audio/sfx/sfx_player_projectile_bounce_02.ogg",
+        "audio/sfx/sfx_player_projectile_bounce_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.projectile.bounce"
       ],
@@ -1182,14 +1198,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "Zq575dWsVqB1gGM2QZCG",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_player_projectile_bounce_02"
+        "generation_ids": [
+          "Zq575dWsVqB1gGM2QZCG",
+          "PuLq8jNGlcW9NiQfxPYT"
         ],
-        "node_id": "QsZGRgnhnTPOykCJIDDq"
+        "credits": 2
       }
     },
     {
@@ -1198,15 +1211,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_jump_01.ogg",
-        "audio/sfx/sfx_player_jump_01.m4a"
+        "audio/sfx/sfx_player_jump_01.m4a",
+        "audio/sfx/sfx_player_jump_02.ogg",
+        "audio/sfx/sfx_player_jump_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.jump"
       ],
@@ -1223,14 +1238,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "v4bRkmpCHJpQpMY2emTe",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_player_jump_02"
+        "generation_ids": [
+          "v4bRkmpCHJpQpMY2emTe",
+          "RJGJi7Lba6kfib38HBLR"
         ],
-        "node_id": "kT1LkAWuNt0aGoSklEPA"
+        "credits": 2
       }
     },
     {
@@ -1247,7 +1259,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.jump.air"
       ],
@@ -1272,15 +1284,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_land_01.ogg",
-        "audio/sfx/sfx_player_land_01.m4a"
+        "audio/sfx/sfx_player_land_01.m4a",
+        "audio/sfx/sfx_player_land_02.ogg",
+        "audio/sfx/sfx_player_land_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": -3,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.land"
       ],
@@ -1296,12 +1310,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "pWNuC5JCwjb7qAUXC3Tn",
-        "credits": 1
+        "generation_ids": [
+          "pWNuC5JCwjb7qAUXC3Tn",
+          "oRAwoOI8JBwtdT2IKP3I"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_player_land_02",
           "sfx_player_land_03"
         ],
         "node_id": "wkRCT09FTd5rTrF03sAD"
@@ -1313,15 +1330,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_footstep_01.ogg",
-        "audio/sfx/sfx_player_footstep_01.m4a"
+        "audio/sfx/sfx_player_footstep_01.m4a",
+        "audio/sfx/sfx_player_footstep_02.ogg",
+        "audio/sfx/sfx_player_footstep_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 2,
       "gainDb": -8,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.footstep"
       ],
@@ -1337,12 +1356,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "9IqqEb1PLlo9IwIdSaqS",
-        "credits": 1
+        "generation_ids": [
+          "9IqqEb1PLlo9IwIdSaqS",
+          "1YuUu7UQRfDcJ5BAsUqp"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_player_footstep_02",
           "sfx_player_footstep_03"
         ],
         "node_id": "83oVUgLOB7qlE1JGdw3J"
@@ -1362,7 +1384,7 @@
       "maxInstances": 4,
       "gainDb": -8,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.crouch"
       ],
@@ -1387,15 +1409,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_dash_01.ogg",
-        "audio/sfx/sfx_player_dash_01.m4a"
+        "audio/sfx/sfx_player_dash_01.m4a",
+        "audio/sfx/sfx_player_dash_02.ogg",
+        "audio/sfx/sfx_player_dash_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.dash"
       ],
@@ -1412,14 +1436,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "phbsiaiUNsneqqnXA5Ao",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_player_dash_02"
+        "generation_ids": [
+          "phbsiaiUNsneqqnXA5Ao",
+          "yJ2QqFBda4K38c3olJez"
         ],
-        "node_id": "BWwIS02p919fFawGb00L"
+        "credits": 2
       }
     },
     {
@@ -1436,7 +1457,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.dash.vehicle"
       ],
@@ -1470,7 +1491,7 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.dash.ready"
       ],
@@ -1503,7 +1524,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.dash.evade",
         "player.counter.dash"
@@ -1537,7 +1558,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.shield.up"
       ],
@@ -1563,15 +1584,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_shield_block_01.ogg",
-        "audio/sfx/sfx_player_shield_block_01.m4a"
+        "audio/sfx/sfx_player_shield_block_01.m4a",
+        "audio/sfx/sfx_player_shield_block_02.ogg",
+        "audio/sfx/sfx_player_shield_block_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 85,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.shield.block",
         "player.counter.shield"
@@ -1588,14 +1611,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "oH8p6M9GsdmGYY2efAxj",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_player_shield_block_02"
+        "generation_ids": [
+          "oH8p6M9GsdmGYY2efAxj",
+          "Oz3a4jMAkypym5F8ocdI"
         ],
-        "node_id": "zFQbEWTw10xqnEnERVg3"
+        "credits": 2
       }
     },
     {
@@ -1612,7 +1632,7 @@
       "maxInstances": 4,
       "gainDb": -4,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.shield.end"
       ],
@@ -1645,7 +1665,7 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.shield.ready"
       ],
@@ -1670,15 +1690,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_hit_01.ogg",
-        "audio/sfx/sfx_player_hit_01.m4a"
+        "audio/sfx/sfx_player_hit_01.m4a",
+        "audio/sfx/sfx_player_hit_02.ogg",
+        "audio/sfx/sfx_player_hit_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 88,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.hit"
       ],
@@ -1695,12 +1717,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "s9crWazvWO5csne2L6Gw",
-        "credits": 1
+        "generation_ids": [
+          "s9crWazvWO5csne2L6Gw",
+          "vyGxsorjCQWNfWN5y0hy"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_player_hit_02",
           "sfx_player_hit_03"
         ],
         "node_id": "rECDQV3SMv3mTNA9RRZ7"
@@ -1720,7 +1745,7 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.hit.god"
       ],
@@ -1753,7 +1778,7 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.death",
         "coop.seat.down"
@@ -1787,7 +1812,7 @@
       "maxInstances": 1,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.fall"
       ],
@@ -1820,7 +1845,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "coop.revive"
       ],
@@ -1854,7 +1879,7 @@
       "maxInstances": 4,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "coop.revive.progress"
       ],
@@ -1912,9 +1937,11 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_boat_splash_01.ogg",
-        "audio/sfx/sfx_player_boat_splash_01.m4a"
+        "audio/sfx/sfx_player_boat_splash_01.m4a",
+        "audio/sfx/sfx_player_boat_splash_02.ogg",
+        "audio/sfx/sfx_player_boat_splash_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -1937,14 +1964,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "wgbS5WIlGk1UMlfKCdY0",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_player_boat_splash_02"
+        "generation_ids": [
+          "wgbS5WIlGk1UMlfKCdY0",
+          "puKwFqN8U50GQvKyxQds"
         ],
-        "node_id": "hrK5ixAUpsfjeWk5R6xa"
+        "credits": 2
       }
     },
     {
@@ -2027,7 +2051,7 @@
       "maxInstances": 1,
       "gainDb": -8,
       "pitchJitter": 0,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [],
       "status": "existing",
       "directorTriggers": [
@@ -2059,7 +2083,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.pickup.spawn"
       ],
@@ -2084,15 +2108,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_pickup_collect_01.ogg",
-        "audio/sfx/sfx_weapon_pickup_collect_01.m4a"
+        "audio/sfx/sfx_weapon_pickup_collect_01.m4a",
+        "audio/sfx/sfx_weapon_pickup_collect_02.ogg",
+        "audio/sfx/sfx_weapon_pickup_collect_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.pickup.collect",
         "weapon.switch"
@@ -2109,14 +2135,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "VRxxxOsNiC3QSoYHw4Ra",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_weapon_pickup_collect_02"
+        "generation_ids": [
+          "VRxxxOsNiC3QSoYHw4Ra",
+          "yoTE8tI86F9Z7BMkh1yH"
         ],
-        "node_id": "9qsFjaa8mMozzHm9Tgy2"
+        "credits": 2
       }
     },
     {
@@ -2133,7 +2156,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.empty"
       ],
@@ -2158,15 +2181,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_prism_rail_fire_01.ogg",
-        "audio/sfx/sfx_weapon_prism_rail_fire_01.m4a"
+        "audio/sfx/sfx_weapon_prism_rail_fire_01.m4a",
+        "audio/sfx/sfx_weapon_prism_rail_fire_02.ogg",
+        "audio/sfx/sfx_weapon_prism_rail_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.prism-rail.fire"
       ],
@@ -2182,14 +2207,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "KhOJpb8wNune6EKdmUdl",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_weapon_prism_rail_fire_02"
+        "generation_ids": [
+          "KhOJpb8wNune6EKdmUdl",
+          "8wuby68QDt0HDJRRL9QM"
         ],
-        "node_id": "BPDnKFOnkFjqfwTfZIiO"
+        "credits": 4
       }
     },
     {
@@ -2198,15 +2220,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_prism_rail_hit_01.ogg",
-        "audio/sfx/sfx_weapon_prism_rail_hit_01.m4a"
+        "audio/sfx/sfx_weapon_prism_rail_hit_01.m4a",
+        "audio/sfx/sfx_weapon_prism_rail_hit_02.ogg",
+        "audio/sfx/sfx_weapon_prism_rail_hit_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.prism-rail.hit"
       ],
@@ -2222,14 +2246,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "HGluVWhBKC3KQw5xjnYL",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_weapon_prism_rail_hit_02"
+        "generation_ids": [
+          "HGluVWhBKC3KQw5xjnYL",
+          "8ZlgHLnwi11vRDmQzJjd"
         ],
-        "node_id": "SmE9mAdWnZ5gdTry1Pyr"
+        "credits": 2
       }
     },
     {
@@ -2246,7 +2267,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.ricochet-mine.fire"
       ],
@@ -2271,15 +2292,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_ricochet_mine_bounce_01.ogg",
-        "audio/sfx/sfx_weapon_ricochet_mine_bounce_01.m4a"
+        "audio/sfx/sfx_weapon_ricochet_mine_bounce_01.m4a",
+        "audio/sfx/sfx_weapon_ricochet_mine_bounce_02.ogg",
+        "audio/sfx/sfx_weapon_ricochet_mine_bounce_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.ricochet-mine.bounce"
       ],
@@ -2295,14 +2318,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "ZjqDSJND9Kqb7O1YHVYN",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_weapon_ricochet_mine_bounce_02"
+        "generation_ids": [
+          "ZjqDSJND9Kqb7O1YHVYN",
+          "2xZubseQ5xoJzom6F235"
         ],
-        "node_id": "siuTRkP2vzWhif1QtYMZ"
+        "credits": 2
       }
     },
     {
@@ -2311,15 +2331,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_ricochet_mine_blast_01.ogg",
-        "audio/sfx/sfx_weapon_ricochet_mine_blast_01.m4a"
+        "audio/sfx/sfx_weapon_ricochet_mine_blast_01.m4a",
+        "audio/sfx/sfx_weapon_ricochet_mine_blast_02.ogg",
+        "audio/sfx/sfx_weapon_ricochet_mine_blast_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.06,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.ricochet-mine.blast"
       ],
@@ -2335,14 +2357,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "xAqekNFRJpQVCOWxL7iE",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_weapon_ricochet_mine_blast_02"
+        "generation_ids": [
+          "xAqekNFRJpQVCOWxL7iE",
+          "igFNdtMcQq7Oc1nBrt1Q"
         ],
-        "node_id": "fm8884sGhbP9YeJjeTy5"
+        "credits": 4
       }
     },
     {
@@ -2359,7 +2378,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.echo-decoy.deploy"
       ],
@@ -2392,7 +2411,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "weapon.echo-decoy.lure"
       ],
@@ -2425,7 +2444,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.heart.spawn"
       ],
@@ -2458,7 +2477,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.shield.spawn"
       ],
@@ -2483,15 +2502,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_pickup_heart_collect_01.ogg",
-        "audio/sfx/sfx_pickup_heart_collect_01.m4a"
+        "audio/sfx/sfx_pickup_heart_collect_01.m4a",
+        "audio/sfx/sfx_pickup_heart_collect_02.ogg",
+        "audio/sfx/sfx_pickup_heart_collect_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 85,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.heart.collect"
       ],
@@ -2507,14 +2528,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "JznBBHkE4wxOz2x1WbwD",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_pickup_heart_collect_02"
+        "generation_ids": [
+          "JznBBHkE4wxOz2x1WbwD",
+          "s2OnlRv0uPpWKck9t7pp"
         ],
-        "node_id": "4ELnJ52Rhh7JonMZs4nu"
+        "credits": 2
       }
     },
     {
@@ -2523,15 +2541,17 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_pickup_shield_collect_01.ogg",
-        "audio/sfx/sfx_pickup_shield_collect_01.m4a"
+        "audio/sfx/sfx_pickup_shield_collect_01.m4a",
+        "audio/sfx/sfx_pickup_shield_collect_02.ogg",
+        "audio/sfx/sfx_pickup_shield_collect_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 85,
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.shield.collect"
       ],
@@ -2547,14 +2567,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "qrT3ahzcoXoq2wMDZcjd",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_pickup_shield_collect_02"
+        "generation_ids": [
+          "qrT3ahzcoXoq2wMDZcjd",
+          "bDtMdXxCeb6VnKfSVNdp"
         ],
-        "node_id": "wy64gllKDFOhnXFplw1f"
+        "credits": 2
       }
     },
     {
@@ -2571,7 +2588,7 @@
       "maxInstances": 2,
       "gainDb": -6,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.heart.expire_warning",
         "pickup.shield.expire_warning"
@@ -2605,7 +2622,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.heart.expire",
         "pickup.shield.expire"
@@ -2639,7 +2656,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.shield.absorb"
       ],
@@ -2672,7 +2689,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "pickup.shield.timeout"
       ],
@@ -2705,7 +2722,7 @@
       "maxInstances": 4,
       "gainDb": 0,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "phase.refill"
       ],
@@ -3247,9 +3264,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_hit_open_01.ogg",
-        "audio/sfx/sfx_boss_hit_open_01.m4a"
+        "audio/sfx/sfx_boss_hit_open_01.m4a",
+        "audio/sfx/sfx_boss_hit_open_02.ogg",
+        "audio/sfx/sfx_boss_hit_open_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -3272,12 +3291,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "pybHAMMgzLTQBY9Mqsxg",
-        "credits": 1
+        "generation_ids": [
+          "pybHAMMgzLTQBY9Mqsxg",
+          "G9WuhPlkwuh0gY921MXj"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_boss_hit_open_02",
           "sfx_boss_hit_open_03"
         ],
         "node_id": "Nr9ZuTMz29mbhYIJPrAX"
@@ -3289,9 +3311,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_hit_armor_01.ogg",
-        "audio/sfx/sfx_boss_hit_armor_01.m4a"
+        "audio/sfx/sfx_boss_hit_armor_01.m4a",
+        "audio/sfx/sfx_boss_hit_armor_02.ogg",
+        "audio/sfx/sfx_boss_hit_armor_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -3316,12 +3340,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "RZJDB7gJ8xiXAt7hFAaX",
-        "credits": 1
+        "generation_ids": [
+          "RZJDB7gJ8xiXAt7hFAaX",
+          "8zTB0thpq08AlnuMd8hP"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_boss_hit_armor_02",
           "sfx_boss_hit_armor_03"
         ],
         "node_id": "O22ZajIgMUahIIqHmVKC"
@@ -3333,9 +3360,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_hit_weak_01.ogg",
-        "audio/sfx/sfx_boss_hit_weak_01.m4a"
+        "audio/sfx/sfx_boss_hit_weak_01.m4a",
+        "audio/sfx/sfx_boss_hit_weak_02.ogg",
+        "audio/sfx/sfx_boss_hit_weak_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3358,14 +3387,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "fIuyG6sY3uNK1XDR0Cgh",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_hit_weak_02"
+        "generation_ids": [
+          "fIuyG6sY3uNK1XDR0Cgh",
+          "zl1s9czm3ZJCcj53qPVG"
         ],
-        "node_id": "AdJv2fV0anubLCPrZCgB"
+        "credits": 2
       }
     },
     {
@@ -3374,9 +3400,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_hit_heavy_01.ogg",
-        "audio/sfx/sfx_boss_hit_heavy_01.m4a"
+        "audio/sfx/sfx_boss_hit_heavy_01.m4a",
+        "audio/sfx/sfx_boss_hit_heavy_02.ogg",
+        "audio/sfx/sfx_boss_hit_heavy_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3400,14 +3428,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "R3d38j3wcXonqf2qRHp7",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_hit_heavy_02"
+        "generation_ids": [
+          "R3d38j3wcXonqf2qRHp7",
+          "QBxSiZMPGHDaYRHy7cBh"
         ],
-        "node_id": "7FKVezqLJZ8rgdnBFfPz"
+        "credits": 2
       }
     },
     {
@@ -3450,9 +3475,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_quake_01.ogg",
-        "audio/sfx/sfx_boss_quake_01.m4a"
+        "audio/sfx/sfx_boss_quake_01.m4a",
+        "audio/sfx/sfx_boss_quake_02.ogg",
+        "audio/sfx/sfx_boss_quake_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3476,14 +3503,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "r2eEjyiVhPwqWu9q2h9P",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_quake_02"
+        "generation_ids": [
+          "r2eEjyiVhPwqWu9q2h9P",
+          "cDNdILr9SQPPFqxmHI5v"
         ],
-        "node_id": "9kfDZYMab9k5ANmHNCQp"
+        "credits": 4
       }
     },
     {
@@ -3526,9 +3550,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_rift_column_01.ogg",
-        "audio/sfx/sfx_boss_rift_column_01.m4a"
+        "audio/sfx/sfx_boss_rift_column_01.m4a",
+        "audio/sfx/sfx_boss_rift_column_02.ogg",
+        "audio/sfx/sfx_boss_rift_column_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3551,14 +3577,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "FlJZgFqPbJUDMYuywPgF",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_rift_column_02"
+        "generation_ids": [
+          "FlJZgFqPbJUDMYuywPgF",
+          "zJQNmxk77i9oo9Jn7akS"
         ],
-        "node_id": "NwPRQUnY748TdWuRVcR4"
+        "credits": 2
       }
     },
     {
@@ -3567,9 +3590,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_eruption_column_01.ogg",
-        "audio/sfx/sfx_boss_eruption_column_01.m4a"
+        "audio/sfx/sfx_boss_eruption_column_01.m4a",
+        "audio/sfx/sfx_boss_eruption_column_02.ogg",
+        "audio/sfx/sfx_boss_eruption_column_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3592,14 +3617,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "YA8hJbevLWPgEdoAKZQO",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_eruption_column_02"
+        "generation_ids": [
+          "YA8hJbevLWPgEdoAKZQO",
+          "MpRmebV1R8GXeB0Q315O"
         ],
-        "node_id": "Wd5faDIxYgClJkN967DB"
+        "credits": 2
       }
     },
     {
@@ -3608,9 +3630,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_mecha_rocket_01.ogg",
-        "audio/sfx/sfx_boss_mecha_rocket_01.m4a"
+        "audio/sfx/sfx_boss_mecha_rocket_01.m4a",
+        "audio/sfx/sfx_boss_mecha_rocket_02.ogg",
+        "audio/sfx/sfx_boss_mecha_rocket_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3633,14 +3657,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "7gMVrvsmRqdcxO75N8VV",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_mecha_rocket_02"
+        "generation_ids": [
+          "7gMVrvsmRqdcxO75N8VV",
+          "TUba04guwJOQllaQeP4B"
         ],
-        "node_id": "Wzi34otpFSMAJDyEyhJB"
+        "credits": 2
       }
     },
     {
@@ -3783,9 +3804,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_pressure_shot_01.ogg",
-        "audio/sfx/sfx_boss_pressure_shot_01.m4a"
+        "audio/sfx/sfx_boss_pressure_shot_01.m4a",
+        "audio/sfx/sfx_boss_pressure_shot_02.ogg",
+        "audio/sfx/sfx_boss_pressure_shot_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3807,14 +3830,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "KZNkW7jl6kOf5KMZVHMg",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_pressure_shot_02"
+        "generation_ids": [
+          "KZNkW7jl6kOf5KMZVHMg",
+          "BSgT0TYXj0VU6DBnYAx5"
         ],
-        "node_id": "piZpwOgxbV2lSn0HnWIy"
+        "credits": 2
       }
     },
     {
@@ -3890,9 +3910,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_death_pop_01.ogg",
-        "audio/sfx/sfx_boss_death_pop_01.m4a"
+        "audio/sfx/sfx_boss_death_pop_01.m4a",
+        "audio/sfx/sfx_boss_death_pop_02.ogg",
+        "audio/sfx/sfx_boss_death_pop_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -3914,12 +3936,15 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "hDz8rj05xihcW1PpP1rt",
-        "credits": 1
+        "generation_ids": [
+          "hDz8rj05xihcW1PpP1rt",
+          "sY6c61xbvNJaN84Pdbwi"
+        ],
+        "credits": 2
       },
       "pendingTakes": {
         "planned": 3,
         "missing": [
-          "sfx_boss_death_pop_02",
           "sfx_boss_death_pop_03"
         ],
         "node_id": "syVOb4c2h6pjgj7UPoIi"
@@ -4032,9 +4057,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_water_01.ogg",
-        "audio/sfx/sfx_impact_water_01.m4a"
+        "audio/sfx/sfx_impact_water_01.m4a",
+        "audio/sfx/sfx_impact_water_02.ogg",
+        "audio/sfx/sfx_impact_water_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4056,14 +4083,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "CzJ2hliOylSFwaVnXBYo",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_water_02"
+        "generation_ids": [
+          "CzJ2hliOylSFwaVnXBYo",
+          "AwadoTFeB5KSKjTeGzan"
         ],
-        "node_id": "bAbfmtmn3mcXq6i0WEkl"
+        "credits": 2
       }
     },
     {
@@ -4072,9 +4096,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_energy_01.ogg",
-        "audio/sfx/sfx_impact_energy_01.m4a"
+        "audio/sfx/sfx_impact_energy_01.m4a",
+        "audio/sfx/sfx_impact_energy_02.ogg",
+        "audio/sfx/sfx_impact_energy_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4096,14 +4122,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "ZlvJ2CmoTemjOasywjd9",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_energy_02"
+        "generation_ids": [
+          "ZlvJ2CmoTemjOasywjd9",
+          "y1BoUbLDdUO3ya904ft0"
         ],
-        "node_id": "HNuuDtGp6koSjPjLb3k3"
+        "credits": 2
       }
     },
     {
@@ -4112,9 +4135,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_glass_01.ogg",
-        "audio/sfx/sfx_impact_glass_01.m4a"
+        "audio/sfx/sfx_impact_glass_01.m4a",
+        "audio/sfx/sfx_impact_glass_02.ogg",
+        "audio/sfx/sfx_impact_glass_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4136,14 +4161,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "R9SlSINejn2MOR3DPEkI",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_glass_02"
+        "generation_ids": [
+          "R9SlSINejn2MOR3DPEkI",
+          "QskaAcogChbM4ptQVlsM"
         ],
-        "node_id": "6zXGnk8DXHF8OoWga3qW"
+        "credits": 2
       }
     },
     {
@@ -4152,9 +4174,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_sludge_01.ogg",
-        "audio/sfx/sfx_impact_sludge_01.m4a"
+        "audio/sfx/sfx_impact_sludge_01.m4a",
+        "audio/sfx/sfx_impact_sludge_02.ogg",
+        "audio/sfx/sfx_impact_sludge_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4176,14 +4200,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "D5qmx2mNdOiTDCIMyksH",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_sludge_02"
+        "generation_ids": [
+          "D5qmx2mNdOiTDCIMyksH",
+          "9oieIzzPlgGYguk1SbW4"
         ],
-        "node_id": "SAP8sTxK4KYYpO10aEUl"
+        "credits": 2
       }
     },
     {
@@ -4192,9 +4213,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_metal_01.ogg",
-        "audio/sfx/sfx_impact_metal_01.m4a"
+        "audio/sfx/sfx_impact_metal_01.m4a",
+        "audio/sfx/sfx_impact_metal_02.ogg",
+        "audio/sfx/sfx_impact_metal_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4216,14 +4239,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "sca3VXhPhp4VqCCKQyJV",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_metal_02"
+        "generation_ids": [
+          "sca3VXhPhp4VqCCKQyJV",
+          "3BjMnFjudU4wmg2MWlBj"
         ],
-        "node_id": "IJwv3havz5TS3tmnTEbB"
+        "credits": 2
       }
     },
     {
@@ -4232,9 +4252,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_fire_01.ogg",
-        "audio/sfx/sfx_impact_fire_01.m4a"
+        "audio/sfx/sfx_impact_fire_01.m4a",
+        "audio/sfx/sfx_impact_fire_02.ogg",
+        "audio/sfx/sfx_impact_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4256,14 +4278,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "5ZNlgkxNrPfxMszpDoUG",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_fire_02"
+        "generation_ids": [
+          "5ZNlgkxNrPfxMszpDoUG",
+          "YuhhSofEuVagV0G1sk9S"
         ],
-        "node_id": "yiaI7Vx0uPkH4LkiTRFB"
+        "credits": 2
       }
     },
     {
@@ -4272,9 +4291,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_ink_01.ogg",
-        "audio/sfx/sfx_impact_ink_01.m4a"
+        "audio/sfx/sfx_impact_ink_01.m4a",
+        "audio/sfx/sfx_impact_ink_02.ogg",
+        "audio/sfx/sfx_impact_ink_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4296,14 +4317,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "xwPkyaTYyoL1F89vRzW0",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_ink_02"
+        "generation_ids": [
+          "xwPkyaTYyoL1F89vRzW0",
+          "o67EVTWr418hDlPqCmFJ"
         ],
-        "node_id": "RMHGWEuva2TPTtjLTioS"
+        "credits": 2
       }
     },
     {
@@ -4312,9 +4330,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_drink_01.ogg",
-        "audio/sfx/sfx_impact_drink_01.m4a"
+        "audio/sfx/sfx_impact_drink_01.m4a",
+        "audio/sfx/sfx_impact_drink_02.ogg",
+        "audio/sfx/sfx_impact_drink_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4336,14 +4356,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "Ru5pLhjyWlGEp0MaJ5Mv",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_drink_02"
+        "generation_ids": [
+          "Ru5pLhjyWlGEp0MaJ5Mv",
+          "N5KRmTziOMQPov7avJ7D"
         ],
-        "node_id": "yqs7QN3aLMiNzTC5lhQi"
+        "credits": 2
       }
     },
     {
@@ -4352,9 +4369,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_organic_01.ogg",
-        "audio/sfx/sfx_impact_organic_01.m4a"
+        "audio/sfx/sfx_impact_organic_01.m4a",
+        "audio/sfx/sfx_impact_organic_02.ogg",
+        "audio/sfx/sfx_impact_organic_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4376,14 +4395,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "9Ui7RCZnj82PLJPDR1gE",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_organic_02"
+        "generation_ids": [
+          "9Ui7RCZnj82PLJPDR1gE",
+          "j3LGonPCSUkhEEoWHQmd"
         ],
-        "node_id": "gxTMNIgMC3rmCXGJHgv5"
+        "credits": 2
       }
     },
     {
@@ -4392,9 +4408,11 @@
       "group": "enemy",
       "files": [
         "audio/sfx/sfx_impact_explosive_01.ogg",
-        "audio/sfx/sfx_impact_explosive_01.m4a"
+        "audio/sfx/sfx_impact_explosive_01.m4a",
+        "audio/sfx/sfx_impact_explosive_02.ogg",
+        "audio/sfx/sfx_impact_explosive_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 70,
       "maxInstances": 4,
@@ -4416,14 +4434,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "gfjqahzw9DbrUGbIMzL5",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_impact_explosive_02"
+        "generation_ids": [
+          "gfjqahzw9DbrUGbIMzL5",
+          "kfhXeBAhwuzXSjItrMif"
         ],
-        "node_id": "3HTO4Aa27AG3fIzQaRTn"
+        "credits": 2
       }
     },
     {
@@ -4432,9 +4447,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_marina_p1_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_marina_p1_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_marina_p1_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_marina_p1_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_marina_p1_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4457,14 +4474,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "4XFl1huesf6mPfVDYla6",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_marina_p1_a_fire_02"
+        "generation_ids": [
+          "4XFl1huesf6mPfVDYla6",
+          "PobNzVOxhMQEZzxbVSWM"
         ],
-        "node_id": "RWMAh5bKXZNBugFLZk9M"
+        "credits": 2
       }
     },
     {
@@ -4473,9 +4487,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_marina_p1_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_marina_p1_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_marina_p1_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_marina_p1_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_marina_p1_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4498,14 +4514,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "2GkkALgTTROVSEHFVCPz",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_marina_p1_b_fire_02"
+        "generation_ids": [
+          "2GkkALgTTROVSEHFVCPz",
+          "SvQ7pzQ1eaZtgIw5XtUr"
         ],
-        "node_id": "oArVorVpdmMNbfv9l6ga"
+        "credits": 2
       }
     },
     {
@@ -4514,9 +4527,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_marina_p1_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_marina_p1_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_marina_p1_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_marina_p1_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_marina_p1_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4539,14 +4554,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "jfS3cPFa1SetPn4WiWYv",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_marina_p1_c_fire_02"
+        "generation_ids": [
+          "jfS3cPFa1SetPn4WiWYv",
+          "wBySKyO6s9zfPdf8nW9B"
         ],
-        "node_id": "6VsCkcuIZy8WxfohPA59"
+        "credits": 4
       }
     },
     {
@@ -4625,9 +4637,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_marina_p2_a_fire_01.ogg",
-        "audio/sfx/sfx_boss_marina_p2_a_fire_01.m4a"
+        "audio/sfx/sfx_boss_marina_p2_a_fire_01.m4a",
+        "audio/sfx/sfx_boss_marina_p2_a_fire_02.ogg",
+        "audio/sfx/sfx_boss_marina_p2_a_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4650,14 +4664,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "3vZcuet6iTMvmNR8WLZT",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_marina_p2_a_fire_02"
+        "generation_ids": [
+          "3vZcuet6iTMvmNR8WLZT",
+          "DhXDMVkyE5ymGgs04AeJ"
         ],
-        "node_id": "rUvyQeVWrKmThdJUSfMn"
+        "credits": 2
       }
     },
     {
@@ -4666,9 +4677,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_marina_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_marina_p2_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_marina_p2_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_marina_p2_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_marina_p2_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4691,14 +4704,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "hgpQMggkAeiXXazGrQwL",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_marina_p2_b_fire_02"
+        "generation_ids": [
+          "hgpQMggkAeiXXazGrQwL",
+          "9ewFWsDuPEkHWW5GtlwO"
         ],
-        "node_id": "pfe5gVR2sxzP38YLN8PS"
+        "credits": 2
       }
     },
     {
@@ -4707,9 +4717,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_marina_p2_c_fire_01.ogg",
-        "audio/sfx/sfx_boss_marina_p2_c_fire_01.m4a"
+        "audio/sfx/sfx_boss_marina_p2_c_fire_01.m4a",
+        "audio/sfx/sfx_boss_marina_p2_c_fire_02.ogg",
+        "audio/sfx/sfx_boss_marina_p2_c_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -4732,14 +4744,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "aosQgQXDraCMvMWIyEXD",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_marina_p2_c_fire_02"
+        "generation_ids": [
+          "aosQgQXDraCMvMWIyEXD",
+          "d2QmqFTINyElGcaVnOos"
         ],
-        "node_id": "mo1nnbxGNdEWSRlT9etg"
+        "credits": 4
       }
     },
     {
@@ -4886,9 +4895,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_marina_barrage_01.ogg",
-        "audio/sfx/sfx_boss_marina_barrage_01.m4a"
+        "audio/sfx/sfx_boss_marina_barrage_01.m4a",
+        "audio/sfx/sfx_boss_marina_barrage_02.ogg",
+        "audio/sfx/sfx_boss_marina_barrage_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 4,
@@ -4912,14 +4923,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "ljwQ4YoWblerzdJZFTdn",
-        "credits": 2
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_marina_barrage_02"
+        "generation_ids": [
+          "ljwQ4YoWblerzdJZFTdn",
+          "C9YIYOeL0BSfJOtOJ0yA"
         ],
-        "node_id": "leQQC5RxxZXxUaXIRw4f"
+        "credits": 4
       }
     },
     {
@@ -13144,23 +13152,24 @@
       "pitchJitter": 0,
       "scope": "boot",
       "triggers": [],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "FalaxleXA53NTEHmqmfR",
+      "status": "new",
+      "directorTriggers": [
+        "ambience.menu"
+      ],
+      "owner": "music-director.js (menu bed)",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Quiet wooden bar after hours, muffled distant arcade cabinet hum, soft fridge buzz, occasional glass clink, warm room tone",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
-      },
-      "directorTriggers": [
-        "ambience.menu"
-      ],
-      "owner": "music-director.js (menu bed)"
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "aVNFeaoWiajOg8kFRBkq",
+        "credits": 47
+      }
     },
     {
       "id": "amb_ocean_dawn",
@@ -13180,18 +13189,19 @@
       "triggers": [
         "ambience.marina.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "HkaTcEEUjHviezt9hm0b",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Open sea at dawn, gentle waves and hull slap, spray, seagulls calling, distant foghorn and a bell buoy",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "mzsFC1rCdtYzg6rsMcMS",
+        "credits": 47
       }
     },
     {
@@ -13212,18 +13222,19 @@
       "triggers": [
         "ambience.marina.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "H24ApboJoG62sKooz6Qr",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Night squall at sea, gusting wind, heavy rain on water, rolling swell, creaking hull and distant thunder",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "YzKnL0CJyAEsYlwe4Ff1",
+        "credits": 47
       }
     },
     {
@@ -13244,18 +13255,19 @@
       "triggers": [
         "ambience.redkev.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "0QpEyQA4IlGVByIJEvNq",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Hushed art museum hall, large room reverb, distant footsteps on marble, ventilation hum, faint murmur, a clock ticking",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "6GDcBKIeLaSaJwszBsWa",
+        "credits": 47
       }
     },
     {
@@ -13276,18 +13288,19 @@
       "triggers": [
         "ambience.redkev.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "BtoJCr9w9YZoPHvTBEaZ",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Vast domed rotunda, deep reverb, low organ-like drone, dripping and sloshing ink, slow throbbing pulse",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "Vi0iP5wHYQydcWbQUoeI",
+        "credits": 47
       }
     },
     {
@@ -13308,18 +13321,19 @@
       "triggers": [
         "ambience.lastlight.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "Iv7V4ulxXyuq8ouixicK",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Beach bar at night, surf beyond the palms, crickets, clinking glasses and ice, muffled jukebox through a wall, ceiling fan",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "zUmQ9HWdqW7f8tpKNzuI",
+        "credits": 47
       }
     },
     {
@@ -13340,18 +13354,19 @@
       "triggers": [
         "ambience.lastlight.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "X01WWqesQ1U592KaM4RH",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Crystal vault, delicate crystalline chimes, chandelier tinkle, electric projector hum, distant casino murmur",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "ZtB8LqzfuI9qsJktUE6G",
+        "credits": 47
       }
     },
     {
@@ -13372,18 +13387,19 @@
       "triggers": [
         "ambience.sprotel.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "iY8z6xbvfNuGRT0wtsdv",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Bar at closing time, chairs scraping, bottles clinking, glass washer running, low chatter fading, a jukebox crackle",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "DOVjm5ldVxqBJs518Qhc",
+        "credits": 47
       }
     },
     {
@@ -13404,18 +13420,19 @@
       "triggers": [
         "ambience.sprotel.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "ngmWFY1uCnROveU9skiv",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Crystal vault turned into a party room, crystalline chimes over a low speaker feedback hum and thumping muffled bass",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "1SW00uFzVkcrD038aOsg",
+        "credits": 47
       }
     },
     {
@@ -13436,18 +13453,19 @@
       "triggers": [
         "ambience.mudline.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "F1mgZBG3BWkBhfy87Tqe",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Sewer trench in rain, steady rain, drips in pipes, sludge gurgling and bubbling, distant machinery in an echoing culvert",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "aDCLL40BVAYts8riJ3fJ",
+        "credits": 47
       }
     },
     {
@@ -13468,18 +13486,19 @@
       "triggers": [
         "ambience.mudline.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "71D7PZHwDEvXdTAq9IfJ",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Giant floodgate hangar, roaring waterfalls as a wide wash, pump thrum, chains clanking, hydraulic hiss",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "uIjVUoB4QN4RbqwMCJ4c",
+        "credits": 47
       }
     },
     {
@@ -13500,18 +13519,19 @@
       "triggers": [
         "ambience.ranch.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "NONrvZZ4CPllKNNbuJcl",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Farmland at dusk, wind through wheat, crickets, a creaking windmill, distant cow, idling crane engine",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "0TndWLc8CMQLlFGwoWZk",
+        "credits": 47
       }
     },
     {
@@ -13532,18 +13552,19 @@
       "triggers": [
         "ambience.ranch.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "TcLCl9dOFv8pA0DpTOI4",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Haunted barn at night, water wheel splashing and creaking, crackling lantern flames, owl, wind through wooden boards",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "TRkofHBY2XAAl0oq3Mwd",
+        "credits": 47
       }
     },
     {
@@ -13564,18 +13585,19 @@
       "triggers": [
         "ambience.neon.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "77TVcH5jPRjYGpbHx4il",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Rainy neon city street at night, rain on asphalt, buzzing neon tubes, hover traffic whooshing by, market chatter, distant sirens",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "R7XGIQ9ThH2KEJbCrQ2S",
+        "credits": 47
       }
     },
     {
@@ -13596,18 +13618,19 @@
       "triggers": [
         "ambience.neon.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "wpVPgCpUdyr9NMhGxed8",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Underground transit tunnel, rail hum, electrical crackle, distant station chimes, low rumble of trains far away",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "l7SAt9g4wKyFxy4Z3rzo",
+        "credits": 47
       }
     },
     {
@@ -13628,18 +13651,19 @@
       "triggers": [
         "ambience.circuit.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "EYrUlQIZrANHShI43M3J",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "High-tech maglev concourse, wordless chime announcements, maglev hum passing, security scanner beeps, hushed crowd",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "8Z1N3lecWgttDYAoPuI6",
+        "credits": 47
       }
     },
     {
@@ -13660,18 +13684,19 @@
       "triggers": [
         "ambience.circuit.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "jrqvy0hfQBBBy77NlboS",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Underground control bunker, server fans, relay clicks, fluorescent light buzz, distant alarm, electric crackle",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "gTjRgDptDQjysapIKAIg",
+        "credits": 47
       }
     },
     {
@@ -13692,18 +13717,19 @@
       "triggers": [
         "ambience.moonkeep.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "ASFf075yVFPgUcAk2o2F",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Castle battlements at night, howling wind, snow hiss, flapping banners, distant bell",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "qig6cB4PuzsGcnWRiGY7",
+        "credits": 47
       }
     },
     {
@@ -13724,18 +13750,19 @@
       "triggers": [
         "ambience.moonkeep.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "1NqWKSSmSdMiOUcqLfPW",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Smoky forge, bubbling lava, bellows breathing, distant anvil strikes, fire roar and chimney draft",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "3yF9aiYIjQHphwtIia7g",
+        "credits": 47
       }
     },
     {
@@ -13756,18 +13783,19 @@
       "triggers": [
         "ambience.crown.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "G0g5HjY5DaIzRf0TD62M",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Royal power hall, electrical conduit hum, chain clinks, distant furnace, slot machine reels ticking in the walls",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "vKwRqoBE4PlYvAV8hEsZ",
+        "credits": 47
       }
     },
     {
@@ -13788,18 +13816,19 @@
       "triggers": [
         "ambience.crown.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "P3dcuEAAGka3Nm1oH8lo",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Cathedral sanctuary, big reverb, astrolabe gears ticking, candle flicker, faint choir-like pad, glass resonance",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "lLaiy7SM9Np9spUUSj9L",
+        "credits": 47
       }
     },
     {
@@ -13820,18 +13849,19 @@
       "triggers": [
         "ambience.hatchery.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "3GAmBNaLPg17Ph1zygAv",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Organic nursery, wet squelches, egg shells creaking, low heartbeat-like pulse, insect clicks, spore puffs",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "WKipcI73QOxcwTFaiE2H",
+        "credits": 47
       }
     },
     {
@@ -13852,18 +13882,19 @@
       "triggers": [
         "ambience.hatchery.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "ppii0pnQCdHxnnmeMI9h",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Laboratory, specimen tanks bubbling, fluid pumps, conveyor rattle, sterile hum, monitor beeps",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "AtM8VfdXyhgQNZVIJmFd",
+        "credits": 47
       }
     },
     {
@@ -13884,18 +13915,19 @@
       "triggers": [
         "ambience.verse.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "O6biIiSXZeX3ePt9InHp",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Deep space route, low cosmic drone, debris pinging, shimmering aurora tones, distant radio static",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "LNkiibweqV4zd9UcZHGL",
+        "credits": 47
       }
     },
     {
@@ -13916,18 +13948,19 @@
       "triggers": [
         "ambience.verse.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "OaJi7yNJ7wq4SIrJAPco",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Dimensional showroom in space, crystalline resonance, portal hum on both sides, faint cheerful music from nowhere in vast reverb",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "XdiuMeUa7pMu0LTHuN48",
+        "credits": 47
       }
     },
     {
@@ -13948,18 +13981,19 @@
       "triggers": [
         "ambience.rooftop.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "tl0Y4CdGRhfhM4xWDjxF",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "City rooftop at night, strong wind, traffic far below, distant sirens, occasional helicopter far away",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "VaNqLff3GZXF9jbya5Qz",
+        "credits": 47
       }
     },
     {
@@ -13980,18 +14014,19 @@
       "triggers": [
         "ambience.codebreak.p1"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "yshiPtaP6woZqUwUxex2",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Vertical data shaft, deep airy wind with reverb, data stream hiss, relay clicks, distant hard drive chatter",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "1nQnRRIEVEaDqKS8lTzp",
+        "credits": 47
       }
     },
     {
@@ -14012,18 +14047,19 @@
       "triggers": [
         "ambience.codebreak.p2"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "6Ib9eVS8MiMydyeAATZO",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Digital cathedral, low choir-like synth drone, electrical arcs crackling, deep hum",
         "settings": {
           "duration_seconds": 28,
           "prompt_influence": 0.3,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "LfF1rcvXabRdo9uAfjRz",
+        "credits": 47
       }
     },
     {
@@ -14044,18 +14080,19 @@
       "triggers": [
         "ambience.marina.p1.gulls"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "mKpVlPSqOh2clWA2gva0",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "A few seagulls calling overhead, outdoors",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "U9Xy40QR246XkOqCFu0K",
+        "credits": 5
       }
     },
     {
@@ -14076,18 +14113,19 @@
       "triggers": [
         "ambience.marina.p1.foghorn"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "MGDJpwnFlqbDFndhBHBa",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant ship foghorn, long low blast over water",
         "settings": {
           "duration_seconds": 4,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "bvR85iCGJqO3DZDVhkV1",
+        "credits": 7
       }
     },
     {
@@ -14108,18 +14146,19 @@
       "triggers": [
         "ambience.marina.p2.thunder"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "gnpKfVd2jxQHRkXTBlJM",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant rolling thunder over the sea",
         "settings": {
           "duration_seconds": 4,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "NR2ZSAeMZOgqXZtn7CjV",
+        "credits": 7
       }
     },
     {
@@ -14140,18 +14179,19 @@
       "triggers": [
         "ambience.redkev.p1.clock"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "Opcq0NSHSpzMW2G6BHlB",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Grandfather clock chiming once in a large hall",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "llFAIHHIkUQc99Z0qOYv",
+        "credits": 5
       }
     },
     {
@@ -14173,18 +14213,19 @@
         "ambience.lastlight.p2.chandelier",
         "arena.prismVault.chandelier"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "IG5PfCr3NYG26gbEVWdu",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Crystal chandelier swaying, delicate tinkling glass",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "BSdBbdruqVIKQ5u5sxyy",
+        "credits": 4
       }
     },
     {
@@ -14205,18 +14246,19 @@
       "triggers": [
         "ambience.sprotel.p1.bell"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "2z34hrlmiXmoZTBrm1Zt",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Bar last call bell, brass bell rung three times",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "dnEEWKt8bLuuHnPNhW7p",
+        "credits": 3
       }
     },
     {
@@ -14237,18 +14279,19 @@
       "triggers": [
         "ambience.mudline.p1.pipe"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "Ml7GDQNKM16Vcf3bQNxg",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant pipe groaning and a burst of gushing water in a tunnel",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "OsR73tgS393SPNqjKU75",
+        "credits": 4
       }
     },
     {
@@ -14269,18 +14312,19 @@
       "triggers": [
         "ambience.ranch.p1.animal"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "QcyrBwWkUnrUjhui9rFV",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant farm cow moo and a rooster crow, outdoors",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "CFdF5SFFqet58tCIiiAP",
+        "credits": 3
       }
     },
     {
@@ -14301,18 +14345,19 @@
       "triggers": [
         "ambience.ranch.p2.owl"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "2FQ9Juz7i5vEgNasbTsG",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Owl hooting in a barn at night",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "2ZL2DZ3x4uDHEvgvCefG",
+        "credits": 3
       }
     },
     {
@@ -14334,18 +14379,19 @@
         "arena.nightTransit.train",
         "ambience.neon.p2.train"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "jpWK7clFT6dOaDDJXTly",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Subway train rushing past in a tunnel, roaring rails and whoosh, Doppler pass",
         "settings": {
           "duration_seconds": 5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "LxqWGw4IyOUBFDDkEKA1",
+        "credits": 8
       }
     },
     {
@@ -14366,18 +14412,19 @@
       "triggers": [
         "ambience.neon.p1.siren"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "vB0UfoN5w5Pux9oCyAVf",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant futuristic police siren passing in a city",
         "settings": {
           "duration_seconds": 4,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "ZRgU9EZcTYeFqNsLxFkB",
+        "credits": 7
       }
     },
     {
@@ -14398,18 +14445,19 @@
       "triggers": [
         "ambience.circuit.p1.maglev"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "gzrXEQ8uAsYVspqVjxxc",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Maglev train gliding past, smooth rising and falling electric hum whoosh",
         "settings": {
           "duration_seconds": 4,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "olLrrTx54OBo4127Izde",
+        "credits": 7
       }
     },
     {
@@ -14430,18 +14478,19 @@
       "triggers": [
         "ambience.circuit.p2.klaxon"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "MqReQWa45rN2ddo31CyP",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant alarm klaxon echoing through a bunker",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "5wcC70PbZIPGAQca0oCE",
+        "credits": 5
       }
     },
     {
@@ -14462,18 +14511,19 @@
       "triggers": [
         "ambience.moonkeep.roar"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "fJJXpUjr9drRq4u5MTd9",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant mechanical dragon roar echoing over castle walls",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "jOlKbs0U3XXnHGFUlIA0",
+        "credits": 5
       }
     },
     {
@@ -14494,18 +14544,19 @@
       "triggers": [
         "ambience.moonkeep.p2.anvil"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "8XJH6GyOUUaXd9BJclva",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant blacksmith anvil strikes, three clangs in a forge",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "JcTlN8X6Vir61D1Wm3rV",
+        "credits": 3
       }
     },
     {
@@ -14526,18 +14577,19 @@
       "triggers": [
         "ambience.crown.p1.reels"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "SAwcBauki6WfHJD1G56L",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant slot machine bells and reel ticks, small payout jingle",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "IQ44AnLBQkJRVDbV6j4T",
+        "credits": 4
       }
     },
     {
@@ -14558,18 +14610,19 @@
       "triggers": [
         "ambience.hatchery.p1.pod"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "eeZjDsbqG8pa8iDaVHGF",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Organic pod squelching and pulsing wetly",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "LuhL2srTwH3oZl377Osw",
+        "credits": 3
       }
     },
     {
@@ -14590,18 +14643,19 @@
       "triggers": [
         "ambience.hatchery.p2.monitor"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "eovLzBvH9gXOm2LZFjj0",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Lab monitor beeping and a fluid pump hiss",
         "settings": {
           "duration_seconds": 2,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "txt7df4ImoZQr91nlCJ8",
+        "credits": 3
       }
     },
     {
@@ -14622,18 +14676,19 @@
       "triggers": [
         "ambience.verse.p1.static"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "RFvz5JrVdkDDAStLjbsB",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Distant space radio static with faint garbled transmission tones",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "W5FgPXhILTuXJTd3TLxt",
+        "credits": 5
       }
     },
     {
@@ -14654,18 +14709,19 @@
       "triggers": [
         "ambience.verse.p2.portal"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "nEtrBFp4C4pOiUHH2fRd",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Portal humming swell, warping resonant whoosh",
         "settings": {
           "duration_seconds": 3,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "edniPr8VImVPwkNyQpQZ",
+        "credits": 5
       }
     },
     {
@@ -14686,18 +14742,19 @@
       "triggers": [
         "ambience.rooftop.helicopter"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "1kIltBO5lpB0IRQvWrrI",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Helicopter flying past overhead in the city, Doppler",
         "settings": {
           "duration_seconds": 5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "o4V97t26m3NFvypbCHHo",
+        "credits": 8
       }
     },
     {
@@ -14718,18 +14775,19 @@
       "triggers": [
         "ambience.codebreak.p1.drives"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": "qMBw2xBtzHld8VFhE39D",
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Hard drives chattering and relays clicking in a server room",
         "settings": {
           "duration_seconds": 2.5,
           "prompt_influence": 0.45,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "9A2yojLKLosB7NHOApet",
+        "credits": 4
       }
     },
     {

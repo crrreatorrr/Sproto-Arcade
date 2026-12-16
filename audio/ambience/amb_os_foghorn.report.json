@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_foghorn",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 4,
+    "lufs": -27.3,
+    "truePeak": -17.9,
+    "samplePeak": -17.9,
+    "leadingSilence": 0.111
+  },
+  "after": {
+    "duration": 2.737313,
+    "lufs": -13.5,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_foghorn.ogg",
+      "bytes": 21070
+    },
+    {
+      "file": "audio/ambience/amb_os_foghorn.m4a",
+      "bytes": 34526
+    }
+  ]
+}

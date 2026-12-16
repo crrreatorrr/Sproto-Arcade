@@ -1,0 +1,33 @@
+{
+  "id": "sfx_impact_fire_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.6,
+    "lufs": -19.3,
+    "truePeak": -5.3,
+    "samplePeak": -5.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.511583,
+    "lufs": -18.8,
+    "truePeak": -6.5,
+    "samplePeak": -6.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": [],
+    "file": "audio/sfx/sfx_impact_fire_02.ogg"
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_impact_fire_02.ogg",
+      "bytes": 4399
+    },
+    {
+      "file": "audio/sfx/sfx_impact_fire_02.m4a",
+      "bytes": 7481
+    }
+  ],
+  "note": "the .m4a overshot to +2.4 dBTP on the onset transient (13 ms in; AAC, the .ogg was -2.3): the processed ogg was run through a fast peak limiter (alimiter 0.42, attack 0.1 ms, latency-compensated) and both formats re-encoded (libopus 64k, aac 96k); .m4a -2.3 dBTP, about 1 LU quieter than before."
+}

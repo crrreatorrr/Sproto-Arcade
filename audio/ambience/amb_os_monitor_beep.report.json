@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_monitor_beep",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -25.5,
+    "truePeak": -14.8,
+    "samplePeak": -14.8,
+    "leadingSilence": 0.113
+  },
+  "after": {
+    "duration": 1.870125,
+    "lufs": -14.2,
+    "truePeak": -2.5,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_monitor_beep.ogg",
+      "bytes": 13845
+    },
+    {
+      "file": "audio/ambience/amb_os_monitor_beep.m4a",
+      "bytes": 24207
+    }
+  ]
+}

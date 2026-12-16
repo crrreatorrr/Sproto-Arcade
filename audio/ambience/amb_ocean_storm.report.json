@@ -1,0 +1,41 @@
+{
+  "id": "amb_ocean_storm",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -29.2,
+    "truePeak": -12.3,
+    "samplePeak": -12.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -23.7,
+    "truePeak": -7,
+    "samplePeak": -7,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.77,
+    "seamClick": false,
+    "seamStep": 0.0033,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_ocean_storm.ogg",
+      "bytes": 234926
+    },
+    {
+      "file": "audio/ambience/amb_ocean_storm.m4a",
+      "bytes": 329115
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "amb_ranch_dusk",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -36.3,
+    "truePeak": -20.5,
+    "samplePeak": -20.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -23.9,
+    "truePeak": -8.2,
+    "samplePeak": -8.2,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.68,
+    "seamClick": false,
+    "seamStep": 0.0006,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_ranch_dusk.ogg",
+      "bytes": 233037
+    },
+    {
+      "file": "audio/ambience/amb_ranch_dusk.m4a",
+      "bytes": 329176
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

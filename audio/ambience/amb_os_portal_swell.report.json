@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_portal_swell",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 3,
+    "lufs": -15.7,
+    "truePeak": -1.9,
+    "samplePeak": -2.1,
+    "leadingSilence": 0.061
+  },
+  "after": {
+    "duration": 2.144292,
+    "lufs": -17.5,
+    "truePeak": -2.2,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_portal_swell.ogg",
+      "bytes": 14984
+    },
+    {
+      "file": "audio/ambience/amb_os_portal_swell.m4a",
+      "bytes": 27361
+    }
+  ]
+}

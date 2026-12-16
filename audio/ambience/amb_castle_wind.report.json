@@ -1,0 +1,41 @@
+{
+  "id": "amb_castle_wind",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -36,
+    "truePeak": -21.5,
+    "samplePeak": -21.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -23.9,
+    "truePeak": -9.6,
+    "samplePeak": -9.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.7,
+    "seamClick": false,
+    "seamStep": 0.0005,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_castle_wind.ogg",
+      "bytes": 235784
+    },
+    {
+      "file": "audio/ambience/amb_castle_wind.m4a",
+      "bytes": 329242
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

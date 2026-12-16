@@ -1,0 +1,41 @@
+{
+  "id": "amb_neon_street",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -35.3,
+    "truePeak": -18.3,
+    "samplePeak": -18.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -24,
+    "truePeak": -6.9,
+    "samplePeak": -6.9,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.18,
+    "seamClick": false,
+    "seamStep": 0.0014,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_neon_street.ogg",
+      "bytes": 239637
+    },
+    {
+      "file": "audio/ambience/amb_neon_street.m4a",
+      "bytes": 329418
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}

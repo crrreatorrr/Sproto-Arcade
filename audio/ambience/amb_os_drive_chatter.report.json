@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_drive_chatter",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2.48,
+    "lufs": -37.9,
+    "truePeak": -17.6,
+    "samplePeak": -17.6,
+    "leadingSilence": 0.032
+  },
+  "after": {
+    "duration": 2.453125,
+    "lufs": -24.8,
+    "truePeak": -2.2,
+    "samplePeak": -2.3,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_drive_chatter.ogg",
+      "bytes": 18848
+    },
+    {
+      "file": "audio/ambience/amb_os_drive_chatter.m4a",
+      "bytes": 31108
+    }
+  ]
+}

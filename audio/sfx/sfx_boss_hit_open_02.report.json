@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_hit_open_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.48,
+    "lufs": -22.1,
+    "truePeak": -7.9,
+    "samplePeak": -8.2,
+    "leadingSilence": 0.134
+  },
+  "after": {
+    "duration": 0.347292,
+    "lufs": -70,
+    "truePeak": -2.5,
+    "samplePeak": -2.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_hit_open_02.ogg",
+      "bytes": 3218
+    },
+    {
+      "file": "audio/sfx/sfx_boss_hit_open_02.m4a",
+      "bytes": 5378
+    }
+  ]
+}

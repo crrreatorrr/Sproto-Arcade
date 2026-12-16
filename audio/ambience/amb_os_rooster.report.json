@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_rooster",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 2,
+    "lufs": -10.6,
+    "truePeak": -1.9,
+    "samplePeak": -2,
+    "leadingSilence": 0.042
+  },
+  "after": {
+    "duration": 1.855021,
+    "lufs": -13.4,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_rooster.ogg",
+      "bytes": 16213
+    },
+    {
+      "file": "audio/ambience/amb_os_rooster.m4a",
+      "bytes": 23913
+    }
+  ]
+}

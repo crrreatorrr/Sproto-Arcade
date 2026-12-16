@@ -1,0 +1,31 @@
+{
+  "id": "amb_os_gulls",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 3,
+    "lufs": -31,
+    "truePeak": -15.9,
+    "samplePeak": -16,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 3.006563,
+    "lufs": -20.4,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_os_gulls.ogg",
+      "bytes": 22870
+    },
+    {
+      "file": "audio/ambience/amb_os_gulls.m4a",
+      "bytes": 37911
+    }
+  ]
+}

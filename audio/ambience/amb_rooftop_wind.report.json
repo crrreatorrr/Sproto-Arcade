@@ -1,0 +1,41 @@
+{
+  "id": "amb_rooftop_wind",
+  "kind": "ambience",
+  "loop": true,
+  "before": {
+    "duration": 28,
+    "lufs": -37.3,
+    "truePeak": -23.8,
+    "samplePeak": -23.8,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 26.5025,
+    "lufs": -24,
+    "truePeak": -10.6,
+    "samplePeak": -10.6,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.55,
+    "seamClick": false,
+    "seamStep": 0.0019,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/ambience/amb_rooftop_wind.ogg",
+      "bytes": 236517
+    },
+    {
+      "file": "audio/ambience/amb_rooftop_wind.m4a",
+      "bytes": 329122
+    }
+  ],
+  "m4aLoop": {
+    "sampleRate": 48000,
+    "loopSamples": 1271808,
+    "prerollSamples": 9600,
+    "padSamples": 9600,
+    "note": ".m4a encoded from the .ogg wrapped in its own last/first padSamples, so the AAC seam is clean; the .m4a loops prerollSamples..prerollSamples+loopSamples, the .ogg 0..loopSamples"
+  }
+}
