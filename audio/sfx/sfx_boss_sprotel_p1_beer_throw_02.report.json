@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_p1_beer_throw_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.88,
+    "lufs": -38.9,
+    "truePeak": -18.6,
+    "samplePeak": -18.6,
+    "leadingSilence": 0.091
+  },
+  "after": {
+    "duration": 0.790313,
+    "lufs": -26.6,
+    "truePeak": -2.5,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_beer_throw_02.ogg",
+      "bytes": 6492
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p1_beer_throw_02.m4a",
+      "bytes": 10788
+    }
+  ]
+}

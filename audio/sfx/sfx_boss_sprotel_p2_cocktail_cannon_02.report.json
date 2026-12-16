@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_sprotel_p2_cocktail_cannon_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.88,
+    "lufs": -17.1,
+    "truePeak": -1.9,
+    "samplePeak": -1.9,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.721146,
+    "lufs": -21,
+    "truePeak": -2.1,
+    "samplePeak": -2.1,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p2_cocktail_cannon_02.ogg",
+      "bytes": 5166
+    },
+    {
+      "file": "audio/sfx/sfx_boss_sprotel_p2_cocktail_cannon_02.m4a",
+      "bytes": 10098
+    }
+  ]
+}

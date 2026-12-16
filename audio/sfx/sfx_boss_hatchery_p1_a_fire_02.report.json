@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_hatchery_p1_a_fire_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -18.9,
+    "truePeak": -1.1,
+    "samplePeak": -1.1,
+    "leadingSilence": 0.026
+  },
+  "after": {
+    "duration": 0.305813,
+    "lufs": -70,
+    "truePeak": -2.4,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_p1_a_fire_02.ogg",
+      "bytes": 2529
+    },
+    {
+      "file": "audio/sfx/sfx_boss_hatchery_p1_a_fire_02.m4a",
+      "bytes": 4891
+    }
+  ]
+}

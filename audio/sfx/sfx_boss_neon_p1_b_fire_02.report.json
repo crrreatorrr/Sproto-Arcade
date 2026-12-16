@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_neon_p1_b_fire_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -25.2,
+    "truePeak": -2.2,
+    "samplePeak": -2.2,
+    "leadingSilence": 0.149
+  },
+  "after": {
+    "duration": 0.470125,
+    "lufs": -27.4,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_neon_p1_b_fire_02.ogg",
+      "bytes": 3433
+    },
+    {
+      "file": "audio/sfx/sfx_boss_neon_p1_b_fire_02.m4a",
+      "bytes": 6960
+    }
+  ]
+}

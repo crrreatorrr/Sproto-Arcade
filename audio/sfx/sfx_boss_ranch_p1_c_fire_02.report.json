@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_ranch_p1_c_fire_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -17.9,
+    "truePeak": -3.5,
+    "samplePeak": -3.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.006563,
+    "lufs": -18.6,
+    "truePeak": -2.6,
+    "samplePeak": -2.6,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_ranch_p1_c_fire_02.ogg",
+      "bytes": 7755
+    },
+    {
+      "file": "audio/sfx/sfx_boss_ranch_p1_c_fire_02.m4a",
+      "bytes": 13505
+    }
+  ]
+}

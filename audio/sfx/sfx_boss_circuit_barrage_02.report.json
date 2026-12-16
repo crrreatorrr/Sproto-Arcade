@@ -1,0 +1,31 @@
+{
+  "id": "sfx_boss_circuit_barrage_02",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -19.5,
+    "truePeak": -1.1,
+    "samplePeak": -1.1,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.828,
+    "lufs": -22.5,
+    "truePeak": -2.8,
+    "samplePeak": -2.9,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_boss_circuit_barrage_02.ogg",
+      "bytes": 5887
+    },
+    {
+      "file": "audio/sfx/sfx_boss_circuit_barrage_02.m4a",
+      "bytes": 11403
+    }
+  ]
+}
