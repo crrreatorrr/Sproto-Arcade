@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Machine Trials audio hooks (trials-audio.js) in real Chromium over a local HTTP server, with
 // ?audioDebug=1. One stage per mode family (01 naval, 07 jet, 14 Sprotel, 12 Codebreak):
-// run.start, autofire, jump (ground stages), boss windup/fire on the drawn pose (attackPose),
+// run.start, autofire, jump (ground stages), the vehicle engine loop (speedboat on 01, jet on 07,
+// none on foot, gone after the clear), boss windup/fire on the drawn pose (attackPose),
 // phase.shift.start + transform, phase.two.start after the transition, boss.defeat and the clear
 // screen. Then determinism: the same seed and scripted inputs give the same world state with the
 // hooks enabled and with ArcadeTrialsAudio.enabled=false. No console errors.
@@ -83,14 +84,20 @@ try{
      if(!ok)bad.push({e,p});}
     return {run:t.some(e=>e.kind==='director'&&e.name==='run.start'),play:t.some(e=>e.name==='screen:play'),fire:t.some(e=>e.name.startsWith('player.fire')),jump:t.some(e=>e.name==='player.jump'||e.name==='player.jump.air'),
      windups:t.filter(e=>/\\.windup$/.test(e.name)).length,fires:t.filter(e=>/^boss\\..*\\.fire$/.test(e.name)).length,launches:t.filter(e=>/^proj\\./.test(e.name)).length,bad:bad.slice(0,4)};})()`);
+   // Vehicle engine loop: boat on naval, jet on stage 7, none on foot; traced even with the stub engine.
+   const wantLoop={naval:'boat',jet:'jet'}[stage.family]||null,loopEvent={boat:'player.vehicle.speedboat',jet:'player.vehicle.jet'}[wantLoop];
+   if(wantLoop)await until(`ArcadeTrialsAudio.engineLoop().kind===${JSON.stringify(wantLoop)}&&ArcadeTrialsAudio.trace.some(e=>e.name===${JSON.stringify(loopEvent)})`,5000);
+   const loop=await b.evaluate(`({...ArcadeTrialsAudio.engineLoop(),traced:ArcadeTrialsAudio.trace.filter(e=>/^player\\.vehicle\\./.test(e.name)).map(e=>e.name).filter((n,i,a)=>a.indexOf(n)===i),running:ArcadeSound.state==='running'&&!ArcadeSound.__stub})`);
+   const loopOk=loop.kind===wantLoop&&(wantLoop?loop.traced.length===1&&loop.traced[0]===loopEvent:!loop.traced.length);
    await b.evaluate('ArcadeApp.world.advancePhase()');
    const shifted=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='phase.shift.start')&&ArcadeTrialsAudio.trace.some(e=>e.name==='boss.${slug}.transform.start')`,3000);
    const progress=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='phase.shift.progress')`,3000);
    const p2=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='phase.two.start')&&ArcadeApp.world.phaseIndex===1&&ArcadeApp.world.state==='playing'`,15000);
    await b.evaluate('ArcadeApp.world.player.hp=60;ArcadeApp.world.clear()');
    const cleared=await until(`ArcadeTrialsAudio.trace.some(e=>e.name==='boss.defeat')&&ArcadeTrialsAudio.trace.some(e=>e.name==='screen:clear')&&ArcadeTrialsAudio.trace.some(e=>e.name==='boss.${slug}.death')`,3000);
-   const r={...p1,fired,shifted,progress,p2,cleared,errors:await b.evaluate('ArcadeTrialsAudio.errors')};
-   if(!r.run||!r.play||!r.fire||(stage.jump&&!r.jump)||!fired||r.bad.length||!shifted||!progress||!p2||!cleared||r.errors)throw Error(JSON.stringify(r));
+   const loopAfterClear=await b.evaluate('ArcadeTrialsAudio.engineLoop().kind');
+   const r={...p1,fired,shifted,progress,p2,cleared,loop,loopOk,loopAfterClear,errors:await b.evaluate('ArcadeTrialsAudio.errors')};
+   if(!r.run||!r.play||!r.fire||(stage.jump&&!r.jump)||!fired||r.bad.length||!shifted||!progress||!p2||!cleared||!loopOk||loopAfterClear!==null||r.errors)throw Error(JSON.stringify(r));
    return r;
   });
  }
