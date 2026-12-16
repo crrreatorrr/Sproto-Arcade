@@ -1,0 +1,31 @@
+{
+  "id": "sfx_pickup_shield_timeout",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.680249,
+    "lufs": -24.5,
+    "truePeak": -12.9,
+    "samplePeak": -12.9,
+    "leadingSilence": 0.056
+  },
+  "after": {
+    "duration": 0.362,
+    "lufs": -70,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_pickup_shield_timeout.ogg",
+      "bytes": 2983
+    },
+    {
+      "file": "audio/sfx/sfx_pickup_shield_timeout.m4a",
+      "bytes": 5608
+    }
+  ]
+}

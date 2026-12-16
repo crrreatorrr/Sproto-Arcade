@@ -1,0 +1,31 @@
+{
+  "id": "sfx_player_fall",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -23.6,
+    "truePeak": -20.4,
+    "samplePeak": -20.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 1.106063,
+    "lufs": -7.8,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_fall.ogg",
+      "bytes": 10222
+    },
+    {
+      "file": "audio/sfx/sfx_player_fall.m4a",
+      "bytes": 14726
+    }
+  ]
+}

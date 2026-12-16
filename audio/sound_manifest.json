@@ -1508,18 +1508,19 @@
         "player.dash.evade",
         "player.counter.dash"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Perfect dodge, quick phasing whoosh with a shimmering reverse swell, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "i541JCf7Q5L1zW5U9wH1",
+        "credits": 1
       }
     },
     {
@@ -1540,19 +1541,20 @@
       "triggers": [
         "player.shield.up"
       ],
-      "status": "pending",
+      "status": "new",
       "legacyKey": "480:850",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Energy shield activating, bright shimmering hum swell with a crisp crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "ZXdKYxzjf2nIiyofhRuC",
+        "credits": 1
       }
     },
     {
@@ -1561,11 +1563,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_shield_block_01.ogg",
-        "audio/sfx/sfx_player_shield_block_01.m4a",
-        "audio/sfx/sfx_player_shield_block_02.ogg",
-        "audio/sfx/sfx_player_shield_block_02.m4a"
+        "audio/sfx/sfx_player_shield_block_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 85,
       "maxInstances": 4,
@@ -1576,18 +1576,26 @@
         "player.shield.block",
         "player.counter.shield"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Energy shield blocking a hit, sharp electric deflect zing with a bassy thump, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "oH8p6M9GsdmGYY2efAxj",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_player_shield_block_02"
+        ],
+        "node_id": "zFQbEWTw10xqnEnERVg3"
       }
     },
     {
@@ -1608,18 +1616,19 @@
       "triggers": [
         "player.shield.end"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Energy shield fading out, short descending shimmer, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "iNdTpuaV4sSS3XR6lc7B",
+        "credits": 1
       }
     },
     {
@@ -1640,18 +1649,19 @@
       "triggers": [
         "player.shield.ready"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Shield recharged, soft glassy ping, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "9lxwasBqv89tumszrh3E",
+        "credits": 1
       }
     },
     {
@@ -1660,13 +1670,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_hit_01.ogg",
-        "audio/sfx/sfx_player_hit_01.m4a",
-        "audio/sfx/sfx_player_hit_02.ogg",
-        "audio/sfx/sfx_player_hit_02.m4a",
-        "audio/sfx/sfx_player_hit_03.ogg",
-        "audio/sfx/sfx_player_hit_03.m4a"
+        "audio/sfx/sfx_player_hit_01.m4a"
       ],
-      "variants": 3,
+      "variants": 1,
       "loop": false,
       "priority": 88,
       "maxInstances": 4,
@@ -1676,19 +1682,28 @@
       "triggers": [
         "player.hit"
       ],
-      "status": "pending",
+      "status": "new",
       "legacyKey": "135:47",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Small character taking damage, crunchy electric hit with a short pained digital squelch, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 3,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "s9crWazvWO5csne2L6Gw",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 3,
+        "missing": [
+          "sfx_player_hit_02",
+          "sfx_player_hit_03"
+        ],
+        "node_id": "rECDQV3SMv3mTNA9RRZ7"
       }
     },
     {
@@ -1709,18 +1724,19 @@
       "triggers": [
         "player.hit.god"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Muted dull thud with a soft invulnerable ping, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "n5yrrCKXtyFEShCJXUds",
+        "credits": 1
       }
     },
     {
@@ -1742,18 +1758,19 @@
         "player.death",
         "coop.seat.down"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Player knocked out, crunchy impact followed by a descending glitchy power-down whine, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "qCgf336ufuyljfPk7AhK",
+        "credits": 2
       }
     },
     {
@@ -1774,18 +1791,19 @@
       "triggers": [
         "player.fall"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Falling into a pit, long descending whistle fading away, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "hNzjlcBlumF5zuO300TT",
+        "credits": 2
       }
     },
     {
@@ -1806,19 +1824,20 @@
       "triggers": [
         "coop.revive"
       ],
-      "status": "pending",
+      "status": "new",
       "legacyKey": "520:880",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Teammate revived, rising sparkling energy swell with a bright chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "zzH8d26zPV8oeF6sa3Cr",
+        "credits": 2
       }
     },
     {
@@ -1839,18 +1858,19 @@
       "triggers": [
         "coop.revive.progress"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Soft charging tick, gentle rising electronic blip, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "adLrAK2LPrleAKV9JULk",
+        "credits": 1
       }
     },
     {
@@ -1871,18 +1891,19 @@
       "triggers": [
         "player.vehicle.speedboat"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Small outboard speedboat engine running steadily, buzzing motor drone with water spray and hull slap, constant",
         "settings": {
           "duration_seconds": 6,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "x0ZIdEX7rZ0EqriYSjLx",
+        "credits": 10
       }
     },
     {
@@ -1891,11 +1912,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_player_boat_splash_01.ogg",
-        "audio/sfx/sfx_player_boat_splash_01.m4a",
-        "audio/sfx/sfx_player_boat_splash_02.ogg",
-        "audio/sfx/sfx_player_boat_splash_02.m4a"
+        "audio/sfx/sfx_player_boat_splash_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -1906,18 +1925,26 @@
         "player.land.naval",
         "player.boat.wake"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Speedboat hull slapping down on water, big splash with spray, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "wgbS5WIlGk1UMlfKCdY0",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_player_boat_splash_02"
+        ],
+        "node_id": "hrK5ixAUpsfjeWk5R6xa"
       }
     },
     {
@@ -1934,22 +1961,23 @@
       "maxInstances": 1,
       "gainDb": -10,
       "pitchJitter": 0.03,
-      "scope": "boot",
+      "scope": "combat",
       "triggers": [
         "player.vehicle.ufo"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Small flying saucer hovering, warbling sci-fi hum with a soft pulsing oscillation, constant",
         "settings": {
           "duration_seconds": 6,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "P2WhMEIzaD3r5seXtXdV",
+        "credits": 10
       }
     },
     {
@@ -1970,18 +1998,19 @@
       "triggers": [
         "player.vehicle.jet"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Small jet fighter cruising, steady turbine whine and air rush, constant",
         "settings": {
           "duration_seconds": 6,
           "prompt_influence": 0.4,
           "loop": true
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "XEtuoebA9m6won0Rzc6O",
+        "credits": 10
       }
     },
     {
@@ -2034,18 +2063,19 @@
       "triggers": [
         "weapon.pickup.spawn"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Weapon crate materializing, rising digital shimmer with a soft thump, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "kFWO9K0IlWGqPaCzYP6N",
+        "credits": 1
       }
     },
     {
@@ -2054,11 +2084,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_pickup_collect_01.ogg",
-        "audio/sfx/sfx_weapon_pickup_collect_01.m4a",
-        "audio/sfx/sfx_weapon_pickup_collect_02.ogg",
-        "audio/sfx/sfx_weapon_pickup_collect_02.m4a"
+        "audio/sfx/sfx_weapon_pickup_collect_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -2069,18 +2097,26 @@
         "weapon.pickup.collect",
         "weapon.switch"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Picking up a weapon, chunky mechanical reload clack with a bright chip chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "VRxxxOsNiC3QSoYHw4Ra",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_weapon_pickup_collect_02"
+        ],
+        "node_id": "9qsFjaa8mMozzHm9Tgy2"
       }
     },
     {
@@ -2101,18 +2137,19 @@
       "triggers": [
         "weapon.empty"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Weapon out of ammo, dry hollow click click, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "xc8h80zZCwo0nJlXKkv1",
+        "credits": 1
       }
     },
     {
@@ -2121,11 +2158,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_prism_rail_fire_01.ogg",
-        "audio/sfx/sfx_weapon_prism_rail_fire_01.m4a",
-        "audio/sfx/sfx_weapon_prism_rail_fire_02.ogg",
-        "audio/sfx/sfx_weapon_prism_rail_fire_02.m4a"
+        "audio/sfx/sfx_weapon_prism_rail_fire_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -2135,18 +2170,26 @@
       "triggers": [
         "weapon.prism-rail.fire"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Railgun firing a prism beam, charged electric snap into a piercing glassy beam crack, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "KhOJpb8wNune6EKdmUdl",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_weapon_prism_rail_fire_02"
+        ],
+        "node_id": "BPDnKFOnkFjqfwTfZIiO"
       }
     },
     {
@@ -2155,11 +2198,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_prism_rail_hit_01.ogg",
-        "audio/sfx/sfx_weapon_prism_rail_hit_01.m4a",
-        "audio/sfx/sfx_weapon_prism_rail_hit_02.ogg",
-        "audio/sfx/sfx_weapon_prism_rail_hit_02.m4a"
+        "audio/sfx/sfx_weapon_prism_rail_hit_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -2169,18 +2210,26 @@
       "triggers": [
         "weapon.prism-rail.hit"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Piercing beam passing through a target, sharp crystalline zing, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "HGluVWhBKC3KQw5xjnYL",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_weapon_prism_rail_hit_02"
+        ],
+        "node_id": "SmE9mAdWnZ5gdTry1Pyr"
       }
     },
     {
@@ -2201,18 +2250,19 @@
       "triggers": [
         "weapon.ricochet-mine.fire"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mine launcher, hollow metallic thunk with spinning whirr, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.7,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "eB9XadH07Fgh6FW2n3TO",
+        "credits": 1
       }
     },
     {
@@ -2221,11 +2271,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_ricochet_mine_bounce_01.ogg",
-        "audio/sfx/sfx_weapon_ricochet_mine_bounce_01.m4a",
-        "audio/sfx/sfx_weapon_ricochet_mine_bounce_02.ogg",
-        "audio/sfx/sfx_weapon_ricochet_mine_bounce_02.m4a"
+        "audio/sfx/sfx_weapon_ricochet_mine_bounce_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -2235,18 +2283,26 @@
       "triggers": [
         "weapon.ricochet-mine.bounce"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Metal mine ricocheting off a wall, sharp clank ping, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "ZjqDSJND9Kqb7O1YHVYN",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_weapon_ricochet_mine_bounce_02"
+        ],
+        "node_id": "siuTRkP2vzWhif1QtYMZ"
       }
     },
     {
@@ -2255,11 +2311,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_weapon_ricochet_mine_blast_01.ogg",
-        "audio/sfx/sfx_weapon_ricochet_mine_blast_01.m4a",
-        "audio/sfx/sfx_weapon_ricochet_mine_blast_02.ogg",
-        "audio/sfx/sfx_weapon_ricochet_mine_blast_02.m4a"
+        "audio/sfx/sfx_weapon_ricochet_mine_blast_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 80,
       "maxInstances": 4,
@@ -2269,18 +2323,26 @@
       "triggers": [
         "weapon.ricochet-mine.blast"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Mine detonating, punchy metallic explosion with shrapnel rattle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "xAqekNFRJpQVCOWxL7iE",
+        "credits": 2
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_weapon_ricochet_mine_blast_02"
+        ],
+        "node_id": "fm8884sGhbP9YeJjeTy5"
       }
     },
     {
@@ -2301,18 +2363,19 @@
       "triggers": [
         "weapon.echo-decoy.deploy"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Hologram decoy deploying, wobbling echo whoosh with a digital stutter, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "WBYlDtHVtJAgXV3OJNC6",
+        "credits": 2
       }
     },
     {
@@ -2333,18 +2396,19 @@
       "triggers": [
         "weapon.echo-decoy.lure"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Decoy drawing fire, glitchy echoing chirp with a reverse swell then pop, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "iWg6sMh2FJcDWLQ55PhV",
+        "credits": 2
       }
     },
     {
@@ -2365,18 +2429,19 @@
       "triggers": [
         "pickup.heart.spawn"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Health heart appearing, soft magical sparkle pop with a warm chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "WSKOyOBcojRiEtttCzoZ",
+        "credits": 1
       }
     },
     {
@@ -2397,18 +2462,19 @@
       "triggers": [
         "pickup.shield.spawn"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Shield power-up appearing, glassy shimmer pop with a metallic chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "T7ljprhV93a2cAUqVtSG",
+        "credits": 1
       }
     },
     {
@@ -2417,11 +2483,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_pickup_heart_collect_01.ogg",
-        "audio/sfx/sfx_pickup_heart_collect_01.m4a",
-        "audio/sfx/sfx_pickup_heart_collect_02.ogg",
-        "audio/sfx/sfx_pickup_heart_collect_02.m4a"
+        "audio/sfx/sfx_pickup_heart_collect_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 85,
       "maxInstances": 4,
@@ -2431,18 +2495,26 @@
       "triggers": [
         "pickup.heart.collect"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Collecting a health heart, warm rising three-note chip arpeggio with sparkle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "JznBBHkE4wxOz2x1WbwD",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_pickup_heart_collect_02"
+        ],
+        "node_id": "4ELnJ52Rhh7JonMZs4nu"
       }
     },
     {
@@ -2451,11 +2523,9 @@
       "group": "player",
       "files": [
         "audio/sfx/sfx_pickup_shield_collect_01.ogg",
-        "audio/sfx/sfx_pickup_shield_collect_01.m4a",
-        "audio/sfx/sfx_pickup_shield_collect_02.ogg",
-        "audio/sfx/sfx_pickup_shield_collect_02.m4a"
+        "audio/sfx/sfx_pickup_shield_collect_01.m4a"
       ],
-      "variants": 2,
+      "variants": 1,
       "loop": false,
       "priority": 85,
       "maxInstances": 4,
@@ -2465,18 +2535,26 @@
       "triggers": [
         "pickup.shield.collect"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Collecting a shield power-up, bright electric shimmer swell and crisp lock-on chime, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.9,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 2,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "qrT3ahzcoXoq2wMDZcjd",
+        "credits": 1
+      },
+      "pendingTakes": {
+        "planned": 2,
+        "missing": [
+          "sfx_pickup_shield_collect_02"
+        ],
+        "node_id": "wy64gllKDFOhnXFplw1f"
       }
     },
     {
@@ -2498,18 +2576,19 @@
         "pickup.heart.expire_warning",
         "pickup.shield.expire_warning"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Soft blinking warning tick, quiet high blip, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.5,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "X5MkXJmNPuLz9lFDpen3",
+        "credits": 1
       }
     },
     {
@@ -2531,18 +2610,19 @@
         "pickup.heart.expire",
         "pickup.shield.expire"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Power-up vanishing, quick descending fizzle poof, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.6,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "zoLGAjnRgCkpuHuUzuSK",
+        "credits": 1
       }
     },
     {
@@ -2563,18 +2643,19 @@
       "triggers": [
         "pickup.shield.absorb"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Bubble shield shattering after absorbing a hit, glassy energy burst and crackle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.8,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "X3IHgRnrGtqKdyxVIwjm",
+        "credits": 1
       }
     },
     {
@@ -2595,18 +2676,19 @@
       "triggers": [
         "pickup.shield.timeout"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Bubble shield running out, wobbling descending hum that pops softly, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 0.7,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "WNuEbTgWEASYrI5BYcQn",
+        "credits": 1
       }
     },
     {
@@ -2627,18 +2709,19 @@
       "triggers": [
         "phase.refill"
       ],
-      "status": "pending",
-      "pending": {
-        "reason": "not generated yet; generate from docs/audio/prompts.json",
-        "node_id": null,
+      "status": "new",
+      "source": {
+        "generator": "elevenlabs",
+        "model": "eleven_text_to_sound_v3",
         "prompt": "Health fully restored, rapid ascending chip arpeggio of five notes with sparkle, retro arcade style, punchy, slightly crunchy",
         "settings": {
           "duration_seconds": 1.2,
           "prompt_influence": 0.55,
           "loop": false
         },
-        "takes": 1,
-        "generated_files": []
+        "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
+        "generation_id": "l02Bz42zwDaTCgkhJgG9",
+        "credits": 2
       }
     },
     {

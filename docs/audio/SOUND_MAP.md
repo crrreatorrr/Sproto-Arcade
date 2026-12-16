@@ -58,41 +58,41 @@ Generated from the sound-designer data (`docs/audio/prompts.json` holds every pr
 | `sfx_player_dash` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `player.dash` | `470:155` | 0.6 | Fast dash burst, sharp airy whoosh with a quick energy zip |
 | `sfx_player_dash_vehicle` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.vehicle` | `470:155 (moveSaucer)` | 0.7 | Vehicle boost dash, short jet thruster blast with rushing air |
 | `sfx_player_dash_ready` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.dash.ready` |  | 0.5 | Ability recharged ping, small bright two-tone chime |
-| `sfx_player_dash_evade` | pending | sfx / player | 1 |  | 85 / 4 | boot | `player.dash.evade`, `player.counter.dash` |  | 0.6 | Perfect dodge, quick phasing whoosh with a shimmering reverse swell |
-| `sfx_player_shield_up` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.up` | `480:850` | 0.8 | Energy shield activating, bright shimmering hum swell with a crisp crackle |
-| `sfx_player_shield_block` | pending | sfx / player | 2 |  | 85 / 4 | boot | `player.shield.block`, `player.counter.shield` |  | 0.6 | Energy shield blocking a hit, sharp electric deflect zing with a bassy thump |
-| `sfx_player_shield_end` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.end` |  | 0.5 | Energy shield fading out, short descending shimmer |
-| `sfx_player_shield_ready` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.ready` |  | 0.5 | Shield recharged, soft glassy ping |
-| `sfx_player_hit` | pending | sfx / player | 3 |  | 88 / 4 | boot | `player.hit` | `135:47` | 0.6 | Small character taking damage, crunchy electric hit with a short pained digital squelch |
-| `sfx_player_hit_god` | pending | sfx / player | 1 |  | 80 / 4 | boot | `player.hit.god` |  | 0.5 | Muted dull thud with a soft invulnerable ping |
-| `sfx_player_death` | pending | sfx / player | 1 |  | 95 / 1 | boot | `player.death`, `coop.seat.down` |  | 1.5 | Player knocked out, crunchy impact followed by a descending glitchy power-down whine |
-| `sfx_player_fall` | pending | sfx / player | 1 |  | 95 / 1 | boot | `player.fall` |  | 1.2 | Falling into a pit, long descending whistle fading away |
-| `sfx_player_revive` | pending | sfx / player | 1 |  | 80 / 4 | boot | `coop.revive` | `520:880` | 1.2 | Teammate revived, rising sparkling energy swell with a bright chime |
-| `sfx_coop_revive_progress` | pending | sfx / player | 1 |  | 80 / 4 | boot | `coop.revive.progress` |  | 0.5 | Soft charging tick, gentle rising electronic blip |
-| `sfx_player_speedboat_engine` | pending | sfx / player | 1 | yes | 80 / 1 | encounter:1 | `player.vehicle.speedboat` |  | 6 | Small outboard speedboat engine running steadily, buzzing motor drone with water spray and hull slap, constant |
-| `sfx_player_boat_splash` | pending | sfx / player | 2 |  | 80 / 4 | encounter:1 | `player.land.naval`, `player.boat.wake` |  | 0.8 | Speedboat hull slapping down on water, big splash with spray |
-| `sfx_player_ufo_engine` | pending | sfx / player | 1 | yes | 80 / 1 | boot | `player.vehicle.ufo` |  | 6 | Small flying saucer hovering, warbling sci-fi hum with a soft pulsing oscillation, constant |
-| `sfx_player_jet_engine` | pending | sfx / player | 1 | yes | 80 / 1 | encounter:7 | `player.vehicle.jet` |  | 6 | Small jet fighter cruising, steady turbine whine and air rush, constant |
+| `sfx_player_dash_evade` | new | sfx / player | 1 |  | 85 / 4 | boot | `player.dash.evade`, `player.counter.dash` |  | 0.6 | Perfect dodge, quick phasing whoosh with a shimmering reverse swell |
+| `sfx_player_shield_up` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.up` | `480:850` | 0.8 | Energy shield activating, bright shimmering hum swell with a crisp crackle |
+| `sfx_player_shield_block` | new (partial takes) | sfx / player | 2 |  | 85 / 4 | boot | `player.shield.block`, `player.counter.shield` |  | 0.6 | Energy shield blocking a hit, sharp electric deflect zing with a bassy thump |
+| `sfx_player_shield_end` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.end` |  | 0.5 | Energy shield fading out, short descending shimmer |
+| `sfx_player_shield_ready` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.shield.ready` |  | 0.5 | Shield recharged, soft glassy ping |
+| `sfx_player_hit` | new (partial takes) | sfx / player | 3 |  | 88 / 4 | boot | `player.hit` | `135:47` | 0.6 | Small character taking damage, crunchy electric hit with a short pained digital squelch |
+| `sfx_player_hit_god` | new | sfx / player | 1 |  | 80 / 4 | boot | `player.hit.god` |  | 0.5 | Muted dull thud with a soft invulnerable ping |
+| `sfx_player_death` | new | sfx / player | 1 |  | 95 / 1 | boot | `player.death`, `coop.seat.down` |  | 1.5 | Player knocked out, crunchy impact followed by a descending glitchy power-down whine |
+| `sfx_player_fall` | new | sfx / player | 1 |  | 95 / 1 | boot | `player.fall` |  | 1.2 | Falling into a pit, long descending whistle fading away |
+| `sfx_player_revive` | new | sfx / player | 1 |  | 80 / 4 | boot | `coop.revive` | `520:880` | 1.2 | Teammate revived, rising sparkling energy swell with a bright chime |
+| `sfx_coop_revive_progress` | new | sfx / player | 1 |  | 80 / 4 | boot | `coop.revive.progress` |  | 0.5 | Soft charging tick, gentle rising electronic blip |
+| `sfx_player_speedboat_engine` | new | sfx / player | 1 | yes | 80 / 1 | encounter:1 | `player.vehicle.speedboat` |  | 6 | Small outboard speedboat engine running steadily, buzzing motor drone with water spray and hull slap, constant |
+| `sfx_player_boat_splash` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | encounter:1 | `player.land.naval`, `player.boat.wake` |  | 0.8 | Speedboat hull slapping down on water, big splash with spray |
+| `sfx_player_ufo_engine` | new | sfx / player | 1 | yes | 80 / 1 | combat | `player.vehicle.ufo` |  | 6 | Small flying saucer hovering, warbling sci-fi hum with a soft pulsing oscillation, constant |
+| `sfx_player_jet_engine` | new | sfx / player | 1 | yes | 80 / 1 | encounter:7 | `player.vehicle.jet` |  | 6 | Small jet fighter cruising, steady turbine whine and air rush, constant |
 | `sfx_player_lowhealth_heartbeat` | existing (shared pack) | sfx / player | 1 | yes | 90 / 1 | boot | `hud.lowhealth` |  | 4 | Heavy slow heartbeat, two deep thumping beats repeating, tense, dry |
-| `sfx_weapon_pickup_spawn` | pending | sfx / player | 1 |  | 80 / 4 | boot | `weapon.pickup.spawn` |  | 0.8 | Weapon crate materializing, rising digital shimmer with a soft thump |
-| `sfx_weapon_pickup_collect` | pending | sfx / player | 2 |  | 80 / 4 | boot | `weapon.pickup.collect`, `weapon.switch` |  | 0.8 | Picking up a weapon, chunky mechanical reload clack with a bright chip chime |
-| `sfx_weapon_empty` | pending | sfx / player | 1 |  | 80 / 4 | boot | `weapon.empty` |  | 0.5 | Weapon out of ammo, dry hollow click click |
-| `sfx_weapon_prism_rail_fire` | pending | sfx / player | 2 |  | 80 / 4 | boot | `weapon.prism-rail.fire` |  | 1 | Railgun firing a prism beam, charged electric snap into a piercing glassy beam crack |
-| `sfx_weapon_prism_rail_hit` | pending | sfx / player | 2 |  | 80 / 4 | boot | `weapon.prism-rail.hit` |  | 0.6 | Piercing beam passing through a target, sharp crystalline zing |
-| `sfx_weapon_ricochet_mine_fire` | pending | sfx / player | 1 |  | 80 / 4 | boot | `weapon.ricochet-mine.fire` |  | 0.7 | Mine launcher, hollow metallic thunk with spinning whirr |
-| `sfx_weapon_ricochet_mine_bounce` | pending | sfx / player | 2 |  | 80 / 4 | boot | `weapon.ricochet-mine.bounce` |  | 0.5 | Metal mine ricocheting off a wall, sharp clank ping |
-| `sfx_weapon_ricochet_mine_blast` | pending | sfx / player | 2 |  | 80 / 4 | boot | `weapon.ricochet-mine.blast` |  | 1 | Mine detonating, punchy metallic explosion with shrapnel rattle |
-| `sfx_weapon_echo_decoy_deploy` | pending | sfx / player | 1 |  | 80 / 4 | boot | `weapon.echo-decoy.deploy` |  | 1 | Hologram decoy deploying, wobbling echo whoosh with a digital stutter |
-| `sfx_weapon_echo_decoy_lure` | pending | sfx / player | 1 |  | 80 / 4 | boot | `weapon.echo-decoy.lure` |  | 1 | Decoy drawing fire, glitchy echoing chirp with a reverse swell then pop |
-| `sfx_pickup_heart_spawn` | pending | sfx / player | 1 |  | 75 / 4 | boot | `pickup.heart.spawn` |  | 0.8 | Health heart appearing, soft magical sparkle pop with a warm chime |
-| `sfx_pickup_shield_spawn` | pending | sfx / player | 1 |  | 75 / 4 | boot | `pickup.shield.spawn` |  | 0.8 | Shield power-up appearing, glassy shimmer pop with a metallic chime |
-| `sfx_pickup_heart_collect` | pending | sfx / player | 2 |  | 85 / 4 | boot | `pickup.heart.collect` |  | 0.8 | Collecting a health heart, warm rising three-note chip arpeggio with sparkle |
-| `sfx_pickup_shield_collect` | pending | sfx / player | 2 |  | 85 / 4 | boot | `pickup.shield.collect` |  | 0.9 | Collecting a shield power-up, bright electric shimmer swell and crisp lock-on chime |
-| `sfx_pickup_expire_warning` | pending | sfx / player | 1 |  | 80 / 2 | boot | `pickup.heart.expire_warning`, `pickup.shield.expire_warning` |  | 0.5 | Soft blinking warning tick, quiet high blip |
-| `sfx_pickup_expire` | pending | sfx / player | 1 |  | 80 / 4 | boot | `pickup.heart.expire`, `pickup.shield.expire` |  | 0.6 | Power-up vanishing, quick descending fizzle poof |
-| `sfx_pickup_shield_absorb` | pending | sfx / player | 1 |  | 88 / 4 | boot | `pickup.shield.absorb` |  | 0.8 | Bubble shield shattering after absorbing a hit, glassy energy burst and crackle |
-| `sfx_pickup_shield_timeout` | pending | sfx / player | 1 |  | 80 / 4 | boot | `pickup.shield.timeout` |  | 0.7 | Bubble shield running out, wobbling descending hum that pops softly |
-| `sfx_phase_refill` | pending | sfx / player | 1 |  | 80 / 4 | boot | `phase.refill` |  | 1.2 | Health fully restored, rapid ascending chip arpeggio of five notes with sparkle |
+| `sfx_weapon_pickup_spawn` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.pickup.spawn` |  | 0.8 | Weapon crate materializing, rising digital shimmer with a soft thump |
+| `sfx_weapon_pickup_collect` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.pickup.collect`, `weapon.switch` |  | 0.8 | Picking up a weapon, chunky mechanical reload clack with a bright chip chime |
+| `sfx_weapon_empty` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.empty` |  | 0.5 | Weapon out of ammo, dry hollow click click |
+| `sfx_weapon_prism_rail_fire` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.prism-rail.fire` |  | 1 | Railgun firing a prism beam, charged electric snap into a piercing glassy beam crack |
+| `sfx_weapon_prism_rail_hit` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.prism-rail.hit` |  | 0.6 | Piercing beam passing through a target, sharp crystalline zing |
+| `sfx_weapon_ricochet_mine_fire` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.ricochet-mine.fire` |  | 0.7 | Mine launcher, hollow metallic thunk with spinning whirr |
+| `sfx_weapon_ricochet_mine_bounce` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.ricochet-mine.bounce` |  | 0.5 | Metal mine ricocheting off a wall, sharp clank ping |
+| `sfx_weapon_ricochet_mine_blast` | new (partial takes) | sfx / player | 2 |  | 80 / 4 | boot | `weapon.ricochet-mine.blast` |  | 1 | Mine detonating, punchy metallic explosion with shrapnel rattle |
+| `sfx_weapon_echo_decoy_deploy` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.echo-decoy.deploy` |  | 1 | Hologram decoy deploying, wobbling echo whoosh with a digital stutter |
+| `sfx_weapon_echo_decoy_lure` | new | sfx / player | 1 |  | 80 / 4 | boot | `weapon.echo-decoy.lure` |  | 1 | Decoy drawing fire, glitchy echoing chirp with a reverse swell then pop |
+| `sfx_pickup_heart_spawn` | new | sfx / player | 1 |  | 75 / 4 | boot | `pickup.heart.spawn` |  | 0.8 | Health heart appearing, soft magical sparkle pop with a warm chime |
+| `sfx_pickup_shield_spawn` | new | sfx / player | 1 |  | 75 / 4 | boot | `pickup.shield.spawn` |  | 0.8 | Shield power-up appearing, glassy shimmer pop with a metallic chime |
+| `sfx_pickup_heart_collect` | new (partial takes) | sfx / player | 2 |  | 85 / 4 | boot | `pickup.heart.collect` |  | 0.8 | Collecting a health heart, warm rising three-note chip arpeggio with sparkle |
+| `sfx_pickup_shield_collect` | new (partial takes) | sfx / player | 2 |  | 85 / 4 | boot | `pickup.shield.collect` |  | 0.9 | Collecting a shield power-up, bright electric shimmer swell and crisp lock-on chime |
+| `sfx_pickup_expire_warning` | new | sfx / player | 1 |  | 80 / 2 | boot | `pickup.heart.expire_warning`, `pickup.shield.expire_warning` |  | 0.5 | Soft blinking warning tick, quiet high blip |
+| `sfx_pickup_expire` | new | sfx / player | 1 |  | 80 / 4 | boot | `pickup.heart.expire`, `pickup.shield.expire` |  | 0.6 | Power-up vanishing, quick descending fizzle poof |
+| `sfx_pickup_shield_absorb` | new | sfx / player | 1 |  | 88 / 4 | boot | `pickup.shield.absorb` |  | 0.8 | Bubble shield shattering after absorbing a hit, glassy energy burst and crackle |
+| `sfx_pickup_shield_timeout` | new | sfx / player | 1 |  | 80 / 4 | boot | `pickup.shield.timeout` |  | 0.7 | Bubble shield running out, wobbling descending hum that pops softly |
+| `sfx_phase_refill` | new | sfx / player | 1 |  | 80 / 4 | boot | `phase.refill` |  | 1.2 | Health fully restored, rapid ascending chip arpeggio of five notes with sparkle |
 
 ## Stingers
 

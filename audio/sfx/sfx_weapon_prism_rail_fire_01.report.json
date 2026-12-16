@@ -1,0 +1,31 @@
+{
+  "id": "sfx_weapon_prism_rail_fire_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -19.6,
+    "truePeak": -5.9,
+    "samplePeak": -6.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.713333,
+    "lufs": -17.4,
+    "truePeak": -2.3,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_weapon_prism_rail_fire_01.ogg",
+      "bytes": 5556
+    },
+    {
+      "file": "audio/sfx/sfx_weapon_prism_rail_fire_01.m4a",
+      "bytes": 9871
+    }
+  ]
+}

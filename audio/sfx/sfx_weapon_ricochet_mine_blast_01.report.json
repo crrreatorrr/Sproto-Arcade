@@ -1,0 +1,31 @@
+{
+  "id": "sfx_weapon_ricochet_mine_blast_01",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -23.8,
+    "truePeak": -5.3,
+    "samplePeak": -5.4,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.934625,
+    "lufs": -24.2,
+    "truePeak": -2.8,
+    "samplePeak": -2.8,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_weapon_ricochet_mine_blast_01.ogg",
+      "bytes": 6203
+    },
+    {
+      "file": "audio/sfx/sfx_weapon_ricochet_mine_blast_01.m4a",
+      "bytes": 12680
+    }
+  ]
+}

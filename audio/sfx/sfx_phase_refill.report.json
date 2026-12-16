@@ -1,0 +1,31 @@
+{
+  "id": "sfx_phase_refill",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1.2,
+    "lufs": -26.6,
+    "truePeak": -13.2,
+    "samplePeak": -13.6,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.882271,
+    "lufs": -17.1,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_phase_refill.ogg",
+      "bytes": 8891
+    },
+    {
+      "file": "audio/sfx/sfx_phase_refill.m4a",
+      "bytes": 11860
+    }
+  ]
+}

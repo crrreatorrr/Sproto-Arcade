@@ -1,0 +1,34 @@
+{
+  "id": "sfx_player_jet_engine",
+  "kind": "sfx",
+  "loop": true,
+  "before": {
+    "duration": 6,
+    "lufs": -16.4,
+    "truePeak": -6.3,
+    "samplePeak": -6.3,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 5.617167,
+    "lufs": -15.2,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
+    "leadingSilence": 0,
+    "seamJumpDb": 0.49,
+    "seamClick": false,
+    "seamStep": 0.0061,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_player_jet_engine.ogg",
+      "bytes": 42570
+    },
+    {
+      "file": "audio/sfx/sfx_player_jet_engine.m4a",
+      "bytes": 69722
+    }
+  ]
+}

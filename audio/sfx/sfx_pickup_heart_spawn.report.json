@@ -1,0 +1,31 @@
+{
+  "id": "sfx_pickup_heart_spawn",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 0.8,
+    "lufs": -22.1,
+    "truePeak": -1.5,
+    "samplePeak": -1.5,
+    "leadingSilence": 0
+  },
+  "after": {
+    "duration": 0.537375,
+    "lufs": -23.2,
+    "truePeak": -2.4,
+    "samplePeak": -2.4,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_pickup_heart_spawn.ogg",
+      "bytes": 4154
+    },
+    {
+      "file": "audio/sfx/sfx_pickup_heart_spawn.m4a",
+      "bytes": 7666
+    }
+  ]
+}

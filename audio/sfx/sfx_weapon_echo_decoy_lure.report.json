@@ -1,0 +1,31 @@
+{
+  "id": "sfx_weapon_echo_decoy_lure",
+  "kind": "sfx",
+  "loop": false,
+  "before": {
+    "duration": 1,
+    "lufs": -24.6,
+    "truePeak": 0,
+    "samplePeak": -0.1,
+    "leadingSilence": 0.237
+  },
+  "after": {
+    "duration": 0.743542,
+    "lufs": -29.1,
+    "truePeak": -2.7,
+    "samplePeak": -2.7,
+    "leadingSilence": 0,
+    "ok": true,
+    "problems": []
+  },
+  "files": [
+    {
+      "file": "audio/sfx/sfx_weapon_echo_decoy_lure.ogg",
+      "bytes": 6067
+    },
+    {
+      "file": "audio/sfx/sfx_weapon_echo_decoy_lure.m4a",
+      "bytes": 10260
+    }
+  ]
+}
