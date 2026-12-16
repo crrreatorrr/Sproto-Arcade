@@ -1,8 +1,8 @@
 {
  "status": "passed",
  "kind": "audio-asset-qa",
- "checked": 1164,
- "passed": 1162,
+ "checked": 1166,
+ "passed": 1164,
  "warnings": 2,
  "failed": 0,
  "tool": "process-audio.mjs --check",
@@ -14412,6 +14412,38 @@
     "lufs": -24.7,
     "truePeak": -2.6,
     "samplePeak": -2.7,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_verse_p2_b_fire_02.ogg",
+   "id": "sfx_boss_verse_p2_b_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.531396,
+    "lufs": -25.9,
+    "truePeak": -3.4,
+    "samplePeak": -3.5,
+    "leadingSilence": 0
+   }
+  },
+  {
+   "file": "audio/sfx/sfx_boss_verse_p2_b_fire_02.m4a",
+   "id": "sfx_boss_verse_p2_b_fire",
+   "kind": "sfx",
+   "loop": false,
+   "status": "passed",
+   "problems": [],
+   "notes": [],
+   "measured": {
+    "duration": 0.525,
+    "lufs": -26,
+    "truePeak": -2.5,
+    "samplePeak": -2.5,
     "leadingSilence": 0
    }
   },

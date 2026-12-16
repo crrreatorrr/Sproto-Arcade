@@ -76,7 +76,7 @@ Rules the audio code follows:
 
 Packs are committed, so a plain checkout plays from `index.html` or `legacy.html` on file://.
 
-**Current sizes:** 435 sounds are packed (28 music, the UI set, the shared pack, the stingers, the generated player, boss-common and per-boss SFX, and the ambience beds and one-shots). One format's packs total 45.09 MB (ogg) or 62.91 MB (m4a); the boot packs are 1.67 MB (ogg) and 2.19 MB (m4a), `combat` 1.43 MB (ogg) and 2.28 MB (m4a), and the largest pack is `encounter-marina` at 2.75 MB (m4a). Boot holds only what the menu needs: put any sound that plays in a fight in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
+**Current sizes:** 435 sounds are packed (28 music, the UI set, the shared pack, the stingers, the generated player, boss-common and per-boss SFX, and the ambience beds and one-shots). One format's packs total 45.10 MB (ogg) or 62.92 MB (m4a); the boot packs are 1.67 MB (ogg) and 2.19 MB (m4a), `combat` 1.43 MB (ogg) and 2.28 MB (m4a), and the largest pack is `encounter-marina` at 2.75 MB (m4a). Boot holds only what the menu needs: put any sound that plays in a fight in `combat` or an `encounter:<slug>` scope. Run `node qa/build-budget.mjs .` for exact current numbers.
 
 ### 3.2 `tools/build-audio-packs.mjs` (Node, no ffmpeg)
 It wraps already-encoded files; it never re-encodes.
@@ -728,16 +728,16 @@ After any audio change: `node tools/encode-loop-m4a.mjs <loop ids>` (loops), `no
 
 ## 11. Spec items not built yet
 
-1. **Sounds pending generation:** 382 of 435 manifest entries are `pending` (318 sfx: 255 boss, 52 player, 10 enemy, 1 world; 50 ambience: 28 bed loops, 22 one-shots; 10 music stingers; 4 UI). 53 are generated: 28 music and 21 UI (`new`), 4 shared-pack sounds (`existing`). `sfx_player_fire_laser` is `pending` but 1 of its 3 variants is on disk and packed. Effect: Story gameplay sounds are the synth voices (legacy keys) or silent (new events); Trials gameplay is silent apart from music, UI, `tone()` and the laser variant.
-2. **Ambience:** no bed or emitter file exists, so the ambience bus is silent (no synth ambience).
-3. **Stingers:** all 10 are pending, so there is no boss-intro sting or −18 dB dip (the theme starts at once with the intro impact), no victory, defeat, retry, new-record, unlock or campaign-end stinger, and the stinger duck never fires. `sting_level_start` (`level.start`) and `sting_relic` (`unlock.relic`) have triggers no code emits; `sting_opening` would play through `story.opening` (ui-audio.js) as a plain sound, without the stinger duck.
+1. **Sound generation: done.** All 435 manifest entries have files: 431 generated with ElevenLabs (`new`: sfx, ambience, stingers and UI; 28 music) and 4 from the shared pack (`existing`), with every planned extra take. No entry is `pending` and none lists `pendingTakes`. The sfx, ambience, stinger and UI entries carry their generation record (prompt, settings, generation ids, credits) in `source`, also in `docs/audio/prompts.json`; the music records are item 10.
+2. **Ambience:** the 28 bed loops and 22 one-shots exist and play: `music-director.js` runs each encounter's bed and its random one-shot emitters (§6).
+3. **Stingers:** all 10 exist and play through the director. `sting_level_start` (`level.start`) and `sting_relic` (`unlock.relic`) still have triggers no code emits (only feedback-link.js records a `level_start` crumb, which is telemetry, not audio).
 4. **Short riser:** the planned short riser for no-clip transforms was not built; a short transform plays the tail of the 4 s riser.
 5. **Voice bus:** none; the game has no voice lines. The `voice` duck kind exists unused.
-6. **Tick-synced emitters:** only the Neon train is emitted (its sound is pending), and its pan sweep is not built (the engine has no pan automation; the train pans at its start x). The Ranch water wheel and Codebreak scanner emitters are not emitted.
-7. **Final blow with synth:** boss death samples are pending, so the synth death cue (`235:900`, `165:38`) plays at once (the 0.23 s delay applies to samples only), inside the final-blow window where `sfx.legacy` is ducked −12 dB.
+6. **Tick-synced emitters:** only the Neon train is emitted, and its pan sweep is not built (the engine has no pan automation; the train pans at its start x). The Ranch water wheel and Codebreak scanner emitters are not emitted.
+7. **Final blow with synth:** the synth death cue (`235:900`, `165:38`) now plays only when the boss death sample is not loaded yet; then it plays at once (the 0.23 s delay applies to samples only), inside the final-blow window where `sfx.legacy` is ducked −12 dB.
 8. **Duck timing of scheduled sounds:** a manifest `duck:"impact"` starts when `play()` is called, not at the sound's scheduled start, so the riser's −4 dB duck happens when the riser is scheduled and the phase hit's about 0.24 s before its peak.
 9. **Manifest → index:** `duck` objects, `duck:"voice"` and `minGapMs` are dropped by `build-audio-packs.mjs` (§10.1 item 11). No manifest `music` object, `spatial` or `fallback` fields.
 10. **Generation records (spec §7):** the 28 music entries have no `source` record in the manifest.
-11. **Trials-only sounds** (prism rail, ricochet mine, echo decoy, targets, counters): none generated, so there is no `trials` pack.
+11. **Trials-only sounds:** the weapon sounds (prism rail, ricochet mine, echo decoy) are generated and live in `combat`; there are no target or counter sounds, so no `trials` pack exists.
 12. **Events not emitted** for lack of a sound-map trigger: `hud.banner`, `phase.shift.blackout`, `pickup.shield.up`, the tell starts of `ceilingSweep`, `shieldPulse`, `drop` and `arenaHazard`.
 13. **Human checks not done:** listening and the mix pass (bus gains are starting values), the Safari m4a path (seams were checked with ffmpeg and macOS `afconvert` only), iOS interruption and silent switch, a gamepad-only start on real hardware, and the §8 human playtest list. The automated browser scripts are not playtests.

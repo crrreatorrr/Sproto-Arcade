@@ -11477,9 +11477,11 @@
       "group": "boss",
       "files": [
         "audio/sfx/sfx_boss_verse_p2_b_fire_01.ogg",
-        "audio/sfx/sfx_boss_verse_p2_b_fire_01.m4a"
+        "audio/sfx/sfx_boss_verse_p2_b_fire_01.m4a",
+        "audio/sfx/sfx_boss_verse_p2_b_fire_02.ogg",
+        "audio/sfx/sfx_boss_verse_p2_b_fire_02.m4a"
       ],
-      "variants": 1,
+      "variants": 2,
       "loop": false,
       "priority": 90,
       "maxInstances": 3,
@@ -11502,14 +11504,11 @@
         },
         "flow_id": "KSMdsvmaSnYQiA0ZsxaM",
         "generation_id": "qVCK05uYr8asicebvwOH",
-        "credits": 1
-      },
-      "pendingTakes": {
-        "planned": 2,
-        "missing": [
-          "sfx_boss_verse_p2_b_fire_02"
+        "generation_ids": [
+          "qVCK05uYr8asicebvwOH",
+          "NF8S59EDO7b7gBUBPGx5"
         ],
-        "node_id": "5SzhcAAm6xRwdAI1C5gq"
+        "credits": 2
       }
     },
     {
