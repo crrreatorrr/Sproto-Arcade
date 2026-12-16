@@ -413,6 +413,7 @@ Wrapping pattern: `const o=X; X=function(){ let pre; try{pre=snap()}catch{} cons
 
 **C. Per-frame poller** (`ArcadeSound.onFrame`)
 - **Pause and leave cleanup** (`watchMode`): play → paused stops the held transform foley and Neon train (keeping the transform's identity); paused → play restarts the transform foley at the clip's position when more than 0.3 s remains; any other mode stops both. `begin`, `returnToTitle`, a co-op restore and any reseed also stop them and send low health and barrage off.
+- **Vehicle engine loop** (`syncEngineLoop`): while `mode==='play'`, the local pilot is alive, `isFlying()` and neither `phaseShift` nor `transition` runs, one loop plays: `player.vehicle.speedboat` (naval), `player.vehicle.jet` (level 7) or `player.vehicle.ufo` (other flight stages), started with a 0.3 s fade-in. After the fade-in it follows a smoothed throttle (`|(vx,vy)|/10.4`, a dash is 1): playback rate `0.94+0.16t` and level `-4+4t` dB, sent only when they move. A change of vehicle swaps the loop; pause, death, the cutscenes, leaving play, any reseed and `enabled=false` stop it (0.25 s fade). A failed start (no buffer yet, muted or suspended) is retried every 30 frames. `ArcadeAudioHooks.engineLoop()` reports its state. Tested by `qa/audio-vehicle-loops.test.cjs`.
 - **Shift clock:** while `phaseShift>0` or Codebreak `boss.shift>0`, `remaining = pos!==null ? (299-pos)/60 : codebreak ? (80-boss.shift)/60 : (STAGE_SHIFT_END(96)-phaseShift)/60`, with `pos = storyTransition.position(boss)`. It waits one frame at the shift's first tick so the presentation clock can take it. Sends `director.event('phase.shift.progress',{remaining, total: pos!==null?5:first remaining, running: mode==='play'})`.
 
 ### 5.3 Trials: `trials-audio.js` and `rework.js`
@@ -437,6 +438,7 @@ Wrapping pattern: `const o=X; X=function(){ let pre; try{pre=snap()}catch{} cons
 - `world===null` → `director.event('menu')`.
 - `ArcadeApp.paused` changes → `director pause {on}`; pause stops the held transform foley, resume restarts it at the clip's position when more than 0.3 s remains.
 - `state==='transition'` → `phase.shift.progress {remaining: clip ? (299-pos)/60 : (90-transitionTick)/60, total: 5 or 1.5, running: !paused}`.
+- **Vehicle engine loop:** while `state==='playing'`, not paused and `player.hp>0`, the same loops as Story (§5.2 C) by `vehicle(w)`: `boat` (naval phase), `jet` (stage 7), `ufo` (flight or orbit phase). Throttle `|(vx,vy)|/6` (a dash is 1), the same pitch and level curve. A change of vehicle, pause, loss, clear, the phase change, a retry, the menu and the kill switch stop it. `ArcadeTrialsAudio.engineLoop()` reports its state.
 - A `MutationObserver` on `#curtain` (`hidden`, `data-mode`) sends `screen` (`menu` → `director menu`; `paused`, `lost`, `clear`, `play`), and `record` when the clear curtain's message contains `NEW BEST`.
 
 ### 5.4 Boss weapon animation sync

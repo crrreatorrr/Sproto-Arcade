@@ -15,7 +15,7 @@
   // pickup.shield.up (same tick as pickup.shield.collect), the tell starts of ceilingSweep,
   // shieldPulse, drop and arenaHazard (their strikes sound through LEGACY, their tells through
   // hud.cue.urgent), and story.knockout (ui-audio.js owns it).
-  const EVENTS=/* audio-events:begin */["player.land","player.footstep","player.crouch","player.shield.end","player.shield.ready","player.dash.ready","player.shield.block","player.hit.god","player.dash.evade","player.bomb.throw","player.death","player.fall","pickup.heart.spawn","pickup.shield.spawn","pickup.heart.expire_warning","pickup.shield.expire_warning","pickup.heart.expire","pickup.shield.expire","pickup.heart.collect","pickup.shield.collect","pickup.shield.absorb","pickup.shield.end","phase.refill","coop.seat.down","coop.revive.progress","coop.seat.drop","boss.<slug>.intro","boss.<slug>.p<phase>.<row>.windup","boss.<slug>.p<phase>.<row>.fire","boss.sprotel.p1.walk.step","proj.marina.p<phase>.<row>.launch","proj.redkev.p<phase>.<row>.launch","proj.lastlight.p<phase>.<row>.launch","proj.mudline.p<phase>.<row>.launch","proj.ranch.p<phase>.<row>.launch","proj.neon.p<phase>.<row>.launch","proj.circuit.p<phase>.<row>.launch","proj.moonkeep.p<phase>.<row>.launch","proj.crown.p<phase>.<row>.launch","proj.hatchery.p<phase>.<row>.launch","proj.verse.p<phase>.<row>.launch","proj.rooftop.p<phase>.<row>.launch","proj.codebreak.p<phase>.<row>.launch","proj.sprotel.p<phase>.<anim>.launch","proj.<slug>.p<phase>.impact.<kind>","boss.<slug>.hit","boss.<slug>.hit.heavy","boss.<slug>.hit.missile","boss.<slug>.hit.laser","boss.<slug>.hit.blocked","boss.<slug>.exposed","boss.<slug>.move.rush.start","boss.<slug>.move.<signature>.start","boss.sprotel.move.sprotelDiskLaser.start","boss.sprotel.move.sprotelSoundWave.start","boss.<slug>.transform.start","boss.<slug>.barrage.start","boss.<slug>.barrage.end","boss.marina.barrage.wave","boss.redkev.barrage.wave","boss.lastlight.barrage.wave","boss.mudline.barrage.wave","boss.ranch.barrage.wave","boss.neon.barrage.wave","boss.circuit.barrage.wave","boss.moonkeep.barrage.wave","boss.crown.barrage.wave","boss.hatchery.barrage.wave","boss.verse.barrage.wave","boss.rooftop.barrage.wave","boss.codebreak.barrage.wave","arena.neon.train","hud.cue.urgent","hud.cue.shield","hud.cue.change"]/* audio-events:end */;
+  const EVENTS=/* audio-events:begin */["player.land","player.footstep","player.crouch","player.shield.end","player.shield.ready","player.dash.ready","player.shield.block","player.hit.god","player.dash.evade","player.bomb.throw","player.death","player.fall","pickup.heart.spawn","pickup.shield.spawn","pickup.heart.expire_warning","pickup.shield.expire_warning","pickup.heart.expire","pickup.shield.expire","pickup.heart.collect","pickup.shield.collect","pickup.shield.absorb","pickup.shield.end","phase.refill","coop.seat.down","coop.revive.progress","coop.seat.drop","boss.<slug>.intro","boss.<slug>.p<phase>.<row>.windup","boss.<slug>.p<phase>.<row>.fire","boss.sprotel.p1.walk.step","proj.marina.p<phase>.<row>.launch","proj.redkev.p<phase>.<row>.launch","proj.lastlight.p<phase>.<row>.launch","proj.mudline.p<phase>.<row>.launch","proj.ranch.p<phase>.<row>.launch","proj.neon.p<phase>.<row>.launch","proj.circuit.p<phase>.<row>.launch","proj.moonkeep.p<phase>.<row>.launch","proj.crown.p<phase>.<row>.launch","proj.hatchery.p<phase>.<row>.launch","proj.verse.p<phase>.<row>.launch","proj.rooftop.p<phase>.<row>.launch","proj.codebreak.p<phase>.<row>.launch","proj.sprotel.p<phase>.<anim>.launch","proj.<slug>.p<phase>.impact.<kind>","boss.<slug>.hit","boss.<slug>.hit.heavy","boss.<slug>.hit.missile","boss.<slug>.hit.laser","boss.<slug>.hit.blocked","boss.<slug>.exposed","boss.<slug>.move.rush.start","boss.<slug>.move.<signature>.start","boss.sprotel.move.sprotelDiskLaser.start","boss.sprotel.move.sprotelSoundWave.start","boss.<slug>.transform.start","boss.<slug>.barrage.start","boss.<slug>.barrage.end","boss.marina.barrage.wave","boss.redkev.barrage.wave","boss.lastlight.barrage.wave","boss.mudline.barrage.wave","boss.ranch.barrage.wave","boss.neon.barrage.wave","boss.circuit.barrage.wave","boss.moonkeep.barrage.wave","boss.crown.barrage.wave","boss.hatchery.barrage.wave","boss.verse.barrage.wave","boss.rooftop.barrage.wave","boss.codebreak.barrage.wave","arena.neon.train","hud.cue.urgent","hud.cue.shield","hud.cue.change","player.vehicle.speedboat","player.vehicle.ufo","player.vehicle.jet"]/* audio-events:end */;
   // Sound-map names (audio/sound_manifest.json triggers) tried when the name before them has no
   // playable sound. Placeholders fill from the same values as the event's own.
   const ALIASES=/* audio-aliases:begin */{"player.death":["player.knockout"],"pickup.shield.end":["pickup.shield.timeout"],"coop.seat.drop":["coop.partner.disconnect"],"boss.<slug>.intro":["boss.intro"],"proj.marina.p<phase>.<row>.launch":["boss.marina.p<phase>.<row>.fire","boss.marina.heavy.fire"],"proj.redkev.p<phase>.<row>.launch":["boss.redkev.p<phase>.<row>.fire","boss.redkev.heavy.fire"],"proj.lastlight.p<phase>.<row>.launch":["boss.lastlight.p<phase>.<row>.fire","boss.lastlight.heavy.fire"],"proj.mudline.p<phase>.<row>.launch":["boss.mudline.p<phase>.<row>.fire","boss.mudline.heavy.fire"],"proj.ranch.p<phase>.<row>.launch":["boss.ranch.p<phase>.<row>.fire","boss.ranch.heavy.fire"],"proj.neon.p<phase>.<row>.launch":["boss.neon.p<phase>.<row>.fire","boss.neon.heavy.fire"],"proj.circuit.p<phase>.<row>.launch":["boss.circuit.p<phase>.<row>.fire","boss.circuit.heavy.fire"],"proj.moonkeep.p<phase>.<row>.launch":["boss.moonkeep.p<phase>.<row>.fire","boss.moonkeep.heavy.fire"],"proj.crown.p<phase>.<row>.launch":["boss.crown.p<phase>.<row>.fire","boss.crown.heavy.fire"],"proj.hatchery.p<phase>.<row>.launch":["boss.hatchery.p<phase>.<row>.fire","boss.hatchery.heavy.fire"],"proj.verse.p<phase>.<row>.launch":["boss.verse.p<phase>.<row>.fire","boss.verse.heavy.fire"],"proj.rooftop.p<phase>.<row>.launch":["boss.rooftop.p<phase>.<row>.fire","boss.rooftop.heavy.fire"],"proj.codebreak.p<phase>.<row>.launch":["boss.codebreak.p<phase>.<row>.fire","boss.codebreak.heavy.fire"],"proj.sprotel.p<phase>.<anim>.launch":["boss.sprotel.p<phase>.<anim>.fire"],"proj.<slug>.p<phase>.impact.<kind>":["projectile.impact.<material>"],"boss.<slug>.hit":["boss.hit"],"boss.<slug>.hit.heavy":["boss.hit.heavy","boss.hit"],"boss.<slug>.hit.missile":["boss.hit.missile","boss.hit"],"boss.<slug>.hit.laser":["boss.hit.laser","boss.hit"],"boss.<slug>.hit.blocked":["boss.hit.blocked","boss.hit.armor"],"boss.<slug>.exposed":["boss.exposed"],"boss.<slug>.move.rush.start":["boss.rush"],"boss.<slug>.move.<signature>.start":["boss.<slug>.<signature>"],"boss.sprotel.move.sprotelDiskLaser.start":["boss.sprotel.diskLaser.lock"],"boss.sprotel.move.sprotelSoundWave.start":["boss.sprotel.p2.soundWave.charge"],"boss.<slug>.transform.start":["boss.<slug>.transform"],"boss.<slug>.barrage.start":["barrage.start"],"boss.<slug>.barrage.end":["barrage.end"],"boss.marina.barrage.wave":["boss.marina.barrage.fire"],"boss.redkev.barrage.wave":["boss.redkev.barrage.fire"],"boss.lastlight.barrage.wave":["boss.lastlight.barrage.fire"],"boss.mudline.barrage.wave":["boss.mudline.barrage.fire"],"boss.ranch.barrage.wave":["boss.ranch.barrage.fire"],"boss.neon.barrage.wave":["boss.neon.barrage.fire"],"boss.circuit.barrage.wave":["boss.circuit.barrage.fire"],"boss.moonkeep.barrage.wave":["boss.moonkeep.barrage.fire"],"boss.crown.barrage.wave":["boss.crown.barrage.fire"],"boss.hatchery.barrage.wave":["boss.hatchery.barrage.fire"],"boss.verse.barrage.wave":["boss.verse.barrage.fire"],"boss.rooftop.barrage.wave":["boss.rooftop.barrage.fire"],"boss.codebreak.barrage.wave":["boss.codebreak.barrage.fire"],"arena.neon.train":["arena.nightTransit.train","ambience.neon.p2.train"],"hud.cue.shield":["hud.cue.urgent"]}/* audio-aliases:end */;
@@ -202,6 +202,54 @@
     if(offset>0)held.transform=emit('boss.<slug>.transform.start',held.transformVars,{x:held.transformX,offset});
   }
 
+  // ---- vehicle engine loop (§5.2): one loop for the local pilot's vehicle while it flies ----
+  // speedboat on naval stages, jet on Moonkeep (level 7), UFO on every other flight stage. It runs
+  // while mode is 'play', the pilot is alive and no phase change or clear transition is playing, follows the pilot's speed (pitch and level, the
+  // same 0..1 throttle the HUD-less saucer movement gives: |v| / 10.4 px per tick, a dash is 1), and
+  // stops on pause, death, the end of the run and a change of vehicle. A failed start (no buffer yet,
+  // muted or suspended context) is retried every VEHICLE_RETRY frames, not every frame.
+  const VEHICLE_EVENTS={boat:'player.vehicle.speedboat',ufo:'player.vehicle.ufo',jet:'player.vehicle.jet'};
+  const VEHICLE_SPEED=10.4,VEHICLE_RETRY=30,VEHICLE_FADE_IN=.3,VEHICLE_FADE_OUT=.25;
+  const engineLoop={kind:null,voice:null,retryAt:0,throttle:0,sentRate:0,sentDb:0,startFrame:0};
+  function vehicleWanted(){
+    if(!H.enabled||!playing()||!player||!(player.hp>0)||!flying())return null;
+    // The phase-change cutscene and the level-clear transition play without the pilot's engine.
+    if((typeof phaseShift==='number'&&phaseShift>0)||(typeof transition==='number'&&transition>0))return null;
+    return naval()?'boat':levelId()===7?'jet':'ufo';
+  }
+  function stopEngineLoop(fade=VEHICLE_FADE_OUT){
+    stopVoice(engineLoop.voice,fade);
+    engineLoop.voice=null;engineLoop.kind=null;engineLoop.retryAt=0;
+  }
+  /** Throttle 0..1 from the pilot's velocity this tick (a dash counts as full throttle). */
+  function vehicleThrottle(p){
+    if(p.dash>0)return 1;
+    const v=Math.hypot(num(p.vx)||0,num(p.vy)||0)/VEHICLE_SPEED;
+    return v>1?1:v;
+  }
+  function syncEngineLoop(){
+    const kind=vehicleWanted();
+    if(kind!==engineLoop.kind){stopEngineLoop();engineLoop.kind=kind;engineLoop.throttle=0;}
+    if(!kind)return;
+    const v=engineLoop.voice;
+    if(!v||v.ended||v.stopping){
+      engineLoop.voice=null;
+      if(frameNo<engineLoop.retryAt)return;
+      engineLoop.retryAt=frameNo+VEHICLE_RETRY;
+      engineLoop.voice=emit(VEHICLE_EVENTS[kind],null,{x:num(player.x),fadeIn:VEHICLE_FADE_IN});
+      engineLoop.sentRate=1;engineLoop.sentDb=0;engineLoop.startFrame=frameNo;
+      if(engineLoop.voice)record('vehicle',VEHICLE_EVENTS[kind],{on:true});
+      return;
+    }
+    // Smooth the throttle (one-pole, ~0.2 s) and send pitch/level only when they move, after the fade-in.
+    engineLoop.throttle+=(vehicleThrottle(player)-engineLoop.throttle)*.15;
+    if(frameNo-engineLoop.startFrame<Math.ceil(VEHICLE_FADE_IN*60))return;
+    const t=engineLoop.throttle,rate=.94+.16*t,db=-4+4*t;
+    if(Math.abs(rate-engineLoop.sentRate)>=.01&&fn(v,'setRate')){engineLoop.sentRate=rate;try{v.setRate(rate,undefined,.12);}catch(e){fail(e,'vehicle rate');}}
+    if(Math.abs(db-engineLoop.sentDb)>=.25&&fn(v,'fadeDb')){engineLoop.sentDb=db;try{v.fadeDb(db,undefined,.12);}catch(e){fail(e,'vehicle level');}}
+  }
+  H.engineLoop=()=>({kind:engineLoop.kind,live:Boolean(engineLoop.voice&&!engineLoop.voice.ended&&!engineLoop.voice.stopping),throttle:engineLoop.throttle,rate:engineLoop.sentRate,db:engineLoop.sentDb});
+
   // ---- game context (globals from game.js / codebreak.js / levels.js, read only) ----
   const levelId=()=>typeof LEVELS!=='undefined'&&typeof levelIndex==='number'?LEVELS[levelIndex]?.id:null;
   const slugNow=()=>SLUGS[levelId()]||null;
@@ -268,7 +316,7 @@
     try{
       if(last?.density)director('barrage',{on:false});
       if(lowOn){lowOn=false;director('lowhealth',{on:false});}
-      stopHeld(.05);
+      stopHeld(.05);stopEngineLoop(.05);
       last=snap();posePrev.clear();shiftClock=null;
       if(typeof impacts!=='undefined'&&impacts)for(const i of impacts)seenImpacts.add(i);
     }catch(e){fail(e,'reseed');last=null;}
@@ -469,10 +517,11 @@
     else if(now!=='play'&&now!=='paused')stopHeld(.12);
   }
   function onFrame(){
-    if(!H.enabled)return;
+    if(!H.enabled){if(engineLoop.voice||engineLoop.kind)stopEngineLoop(.05);return;}
     frameNo++;
     try{watchMode();}catch(e){fail(e,'pause watch');}
     pollShift();
+    try{syncEngineLoop();}catch(e){fail(e,'vehicle loop');}
   }
 
   // ---- legacy sound() keys (§5.6) ----

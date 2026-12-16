@@ -5,6 +5,7 @@
 //  - run.start reaches the director, the hooks are installed and record no errors,
 //  - boss windup/fire follow the drawn pose (fire only on column 2), player autofire resolves
 //    through the legacy table when the context is running,
+//  - the vehicle engine loop (speedboat/UFO/jet) plays while the pilot flies, stops on pause, resumes,
 //  - with god mode: phase.shift.start, phase.shift.progress and phase.two.start, then boss.defeat;
 //    the director's state history passes through boss_p1 → phase_shift → boss_p2 → victory,
 //  - pause (the Story pause menu and the feedback pause) applies the engine's pause duck to music
@@ -121,6 +122,21 @@ try{
   const shots=await log(`e.kind==='legacy'&&e.key==='500:250'`);
   if(!shots.length)throw Error('no 500:250 resolution');
   return {count:shots.length,event:shots[0].name};
+ });
+ await check('vehicle engine loop plays while flying, stops on pause and comes back',async()=>{
+  const want=await b.evaluate(`isFlying()?(isNaval()?'boat':LEVELS[levelIndex].id===7?'jet':'ufo'):null`);
+  if(context!=='running')return 'skipped: audio context '+context;
+  if(!want){const r=await b.evaluate(`ArcadeAudioHooks.engineLoop()`);if(r.kind||r.live)throw Error('a loop on foot: '+JSON.stringify(r));return 'on foot: none';}
+  if(!await until(`ArcadeAudioHooks.engineLoop().live`,15000))throw Error('no live loop: '+JSON.stringify(await b.evaluate(`ArcadeAudioHooks.engineLoop()`)));
+  const playing=await b.evaluate(`ArcadeAudioHooks.engineLoop()`);
+  if(playing.kind!==want)throw Error('kind '+playing.kind+', want '+want);
+  const voices=await b.evaluate(`ArcadeSound.__test.voices.filter(v=>v.loop&&/^sfx_player_(speedboat|ufo|jet)_engine$/.test(v.id)&&v.live()).map(v=>v.id)`);
+  if(voices.length!==1)throw Error('engine voices: '+JSON.stringify(voices));
+  await b.evaluate(`pause()`);
+  if(!await until(`mode==='paused'&&!ArcadeAudioHooks.engineLoop().live`,3000))throw Error('pause did not stop it');
+  await b.evaluate(`pause()`);
+  if(!await until(`mode==='play'&&ArcadeAudioHooks.engineLoop().live`,5000))throw Error('resume did not restart it');
+  return {kind:playing.kind,voice:voices[0]};
  });
  // Phase shift: god mode with the damage boost ends phase 1 quickly.
  await b.evaluate(`godMode=true;godDamageBoost=true;`);
