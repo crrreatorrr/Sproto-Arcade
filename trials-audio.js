@@ -18,7 +18,7 @@
 // hud.cue.change and ui.trials.start are emitted by rework.js tone().
 // Fallback chains this file tries at run time (first playable wins), declared for qa/audio-coverage.test.cjs.
 const ALIASES=/* audio-aliases:begin */{"pickup.shield.end":["pickup.shield.timeout"],"proj.<slug>.p<phase>.<row>.launch":["boss.slowMissile.launch","boss.<slug>.heavy.fire","boss.pressure.fire"],"proj.sprotel.p<phase>.<anim>.launch":["boss.sprotel.p<phase>.<anim>.fire"],"boss.<slug>.heavy.fire":["boss.slowMissile.launch"],"boss.<slug>.barrage.start":["barrage.start"],"boss.<slug>.barrage.end":["barrage.end"],"boss.<slug>.barrage.wave":["boss.<slug>.barrage.fire","barrage.start"],"boss.<slug>.barrage.fire":["barrage.start"],"boss.<slug>.transform.start":["boss.<slug>.transform"],"boss.<slug>.death":["boss.death.explode"],"ui.trials.start":["ui.start"]}/* audio-aliases:end */;
-const EVENTS=/* audio-events:begin */["player.jump","player.jump.air","player.land","player.land.naval","player.dash","player.dash.vehicle","player.dash.ready","player.shield.up","player.shield.ready","player.hit","player.death","player.fall","player.knockout","player.fire","player.fire.flight","player.fire.codebreak","player.redlaser.fire","player.beam.fire","player.missile.fire","player.heavy.fire","player.ball.fire","player.torpedo.fire","player.watermine.fire","player.bomb.explode","player.projectile.bounce","player.counter.dash","player.counter.shield","player.dash.evade","player.shield.block","target.hit","boss.hit","boss.death.pop","target.deflect","shot.deflect","boss.lastlight.reflection","boss.lastlight.coverReturn","weapon.prism-rail.fire","weapon.prism-rail.hit","weapon.ricochet-mine.fire","weapon.ricochet-mine.bounce","weapon.ricochet-mine.blast","weapon.echo-decoy.deploy","weapon.echo-decoy.lure","weapon.pickup.spawn","weapon.pickup.collect","weapon.switch","weapon.empty","pickup.heart.spawn","pickup.shield.spawn","pickup.heart.collect","pickup.shield.collect","pickup.heart.expire","pickup.shield.expire","pickup.heart.expire_warning","pickup.shield.expire_warning","pickup.shield.absorb","pickup.shield.end","pickup.shield.timeout","barrage.start","barrage.end","boss.slowMissile.launch","boss.pressure.fire","boss.death.explode","boss.<slug>.p<phase>.<row>.windup","boss.<slug>.p<phase>.<row>.fire","proj.<slug>.p<phase>.<row>.launch","boss.<slug>.heavy.fire","boss.<slug>.barrage.start","boss.<slug>.barrage.end","boss.<slug>.barrage.wave","boss.<slug>.barrage.fire","boss.<slug>.transform.start","boss.<slug>.transform","boss.<slug>.death","hud.cue.change","ui.trials.start","projectile.impact.water","proj.sprotel.p<phase>.<anim>.launch","player.vehicle.speedboat","player.vehicle.ufo","player.vehicle.jet"]/* audio-events:end */;
+const EVENTS=/* audio-events:begin */["player.jump","player.jump.air","player.land","player.land.naval","player.dash","player.dash.vehicle","player.dash.ready","player.shield.up","player.shield.ready","player.hit","player.death","player.fall","player.knockout","player.fire","player.fire.flight","player.fire.codebreak","player.redlaser.fire","player.beam.fire","player.missile.fire","player.heavy.fire","player.ball.fire","player.torpedo.fire","player.watermine.fire","player.bomb.explode","player.projectile.bounce","player.counter.dash","player.counter.shield","player.dash.evade","player.shield.block","target.hit","boss.hit","boss.death.pop","target.deflect","shot.deflect","boss.lastlight.reflection","boss.lastlight.coverReturn","weapon.prism-rail.fire","weapon.prism-rail.hit","weapon.ricochet-mine.fire","weapon.ricochet-mine.bounce","weapon.ricochet-mine.blast","weapon.echo-decoy.deploy","weapon.echo-decoy.lure","weapon.pickup.spawn","weapon.pickup.collect","weapon.switch","weapon.empty","pickup.heart.spawn","pickup.shield.spawn","pickup.heart.collect","pickup.shield.collect","pickup.heart.expire","pickup.shield.expire","pickup.heart.expire_warning","pickup.shield.expire_warning","pickup.shield.absorb","pickup.shield.end","pickup.shield.timeout","barrage.start","barrage.end","boss.slowMissile.launch","boss.pressure.fire","boss.death.explode","boss.<slug>.p<phase>.<row>.windup","boss.<slug>.p<phase>.<row>.fire","proj.<slug>.p<phase>.<row>.launch","boss.<slug>.heavy.fire","boss.<slug>.barrage.start","boss.<slug>.barrage.end","boss.<slug>.barrage.wave","boss.<slug>.barrage.fire","boss.<slug>.transform.start","boss.<slug>.transform","boss.<slug>.death","hud.cue.change","ui.trials.start","projectile.impact.water","proj.sprotel.p<phase>.<anim>.launch","player.vehicle.speedboat","player.vehicle.ufo","player.vehicle.jet","boss.<slug>.p<phase>.idle"]/* audio-events:end */;
 // Director events (a separate namespace, never triggers; §9.2).
 const DIRECTOR_EVENTS=['menu','run.start','screen','pause','lowhealth','barrage','phase.shift.start','phase.shift.progress','phase.two.start','boss.defeat','record'];
 const SLUGS={1:'marina',2:'lastlight',3:'mudline',4:'ranch',5:'neon',6:'circuit',7:'moonkeep',8:'crown',9:'hatchery',10:'verse',11:'rooftop',12:'codebreak',13:'redkev',14:'sprotel'};
@@ -333,6 +333,38 @@ function syncEngineLoop(w,paused){
  if(Math.abs(rate-engineLoop.sentRate)>=.01&&typeof v.setRate==='function'){engineLoop.sentRate=rate;try{v.setRate(rate,undefined,.12);}catch(e){logOnce(e);}}
  if(Math.abs(db-engineLoop.sentDb)>=.25&&typeof v.fadeDb==='function'){engineLoop.sentDb=db;try{v.fadeDb(db,undefined,.12);}catch(e){logOnce(e);}}
 }
+// ---------- Boss idle loop (§5.3): boss.<slug>.p<phase>.idle while the machine is alive and on screen ----------
+// One loop for the stage and phase, BOSS_IDLE_DB under its sound-map level (under the music). Runs
+// while the world is 'playing', not paused, a target is standing and the machine is within the view
+// (plus a margin). The phase change ('transition') stops it and phase 2 starts its own; pause, loss,
+// clear, a retry, the menu and the kill switch stop it. A failed start is retried every VEHICLE_RETRY frames.
+const BOSS_IDLE_DB=-4,BOSS_IDLE_FADE_IN=.6,BOSS_IDLE_FADE_OUT=.4,BOSS_ON_SCREEN=160;
+const bossIdle={key:null,voice:null,retryAt:0};
+function bossIdleWanted(w,paused){
+ if(off()||paused||!w||w.state!=='playing'||!SLUGS[levelId(w)])return null;
+ const targets=w.targets;
+ if(Array.isArray(targets)&&targets.length&&!targets.some(t=>t&&!t.removed&&t.hp>0))return null;
+ const x=bossX(w),left=w.camera?.x||0;
+ if(!Number.isFinite(x)||x<left-BOSS_ON_SCREEN||x>left+1280+BOSS_ON_SCREEN)return null;
+ return 'boss.'+slug(w)+'.p'+((w.phaseIndex|0)+1)+'.idle';
+}
+function stopBossIdle(fade=BOSS_IDLE_FADE_OUT){
+ const v=bossIdle.voice;bossIdle.voice=null;bossIdle.key=null;bossIdle.retryAt=0;
+ if(v&&typeof v.stop==='function')try{v.stop(fade);}catch(e){logOnce(e);}
+}
+function syncBossIdle(w,paused){
+ const key=bossIdleWanted(w,paused);
+ if(key!==bossIdle.key){stopBossIdle();bossIdle.key=key;}
+ if(!key)return;
+ const v=bossIdle.voice;
+ if(v&&!v.ended&&!v.stopping)return;
+ bossIdle.voice=null;
+ const f=engineLoop.frame;
+ if(f<bossIdle.retryAt)return;
+ bossIdle.retryAt=f+VEHICLE_RETRY;
+ bossIdle.voice=sfx(key,at(w,bossX(w),{fadeIn:BOSS_IDLE_FADE_IN,gainDb:BOSS_IDLE_DB}),w.tick);
+}
+api.bossIdle=()=>({key:bossIdle.key,live:Boolean(bossIdle.voice&&!bossIdle.voice.ended&&!bossIdle.voice.stopping)});
 api.engineLoop=()=>({kind:engineLoop.kind,live:Boolean(engineLoop.voice&&!engineLoop.voice.ended&&!engineLoop.voice.stopping),throttle:engineLoop.throttle,rate:engineLoop.sentRate,db:engineLoop.sentDb});
 
 // ---------- Screens, run start and the per-frame poller ----------
@@ -348,7 +380,7 @@ function nextLevelId(w){
 function runStart(w,retry){
  const n=levelId(w),next=nextLevelId(w);
  lastScreen='run';
- stopHeld(.08);stopEngineLoop(.05);
+ stopHeld(.08);stopEngineLoop(.05);stopBossIdle(.05);
  director('run.start',{mode:'trials',levelId:n,phase:(w.phaseIndex|0)+1,retry:!!retry},w.tick);
  const P=packs();if(!P)return;
  try{
@@ -379,7 +411,7 @@ function pauseChanged(w,paused){
  if(offset>0)held.transform=sfx(m.names,at(w,m.x,{offset}),w.tick);
 }
 function poll(){
- if(off()){if(engineLoop.voice||engineLoop.kind)stopEngineLoop(.05);return;}
+ if(off()){if(engineLoop.voice||engineLoop.kind)stopEngineLoop(.05);if(bossIdle.voice||bossIdle.key)stopBossIdle(.05);return;}
  const app=root.ArcadeApp;if(!app)return;
  const w=syncWorld();
  // Steps that ran without the projectileHitsTrial hook (it is absent or was replaced) are caught up here.
@@ -395,6 +427,7 @@ function poll(){
  }else{frame.transitionNoted=null;if(held.meta&&w?.state!=='transition'&&!paused)held.meta=null;}
  if(paused!==frame.paused){frame.paused=paused;if(w)pauseChanged(w,paused);}
  syncEngineLoop(w,paused);
+ syncBossIdle(w,paused);
 }
 function readCurtain(){
  const curtain=document.getElementById('curtain');if(!curtain)return;
