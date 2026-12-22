@@ -36,13 +36,14 @@
   // Redkev (12) and Sprotel (13) do not. The Sheriff (11) is the twelfth and delivers it.
   const REMOTE_TWELVE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+  // phaseName is the banner the level really announces for phase 2 (enterPhaseTwo in game.js).
   const ENCOUNTERS = {
     0: {
       key: 'dave', speaker: 'Fat Head Dave', stage: 'TIDEBREAK MARINA',
       intros: ['Nobody gets past the breakwater.', 'Big head, bigger boat. Turn back.', 'You look like somebody I used to know.'],
       exchange: ['High Sproto: "Dave? It\'s me."', 'Fat Head Dave: "Never met you, pal."'],
       barks: ['Fat Head Dave: "Stay off my dock."', 'High Sproto: "This sea used to move."'],
-      phaseName: 'Engine Vault',
+      phaseName: 'Storm Waters',
       phase: ['High Sproto: "A vault? Already?"', 'Fat Head Dave: "It\'s just the engine room, pal."'],
       woke: 'woke_dave', remote: 'remote_part_dave',
       relic: 'breakwater_coin', relicFlag: 'got_breakwater_coin',
@@ -57,7 +58,7 @@
       intros: ['Same water. Different watch.', "Don't mix us up.", "You cleared him. You didn't clear me."],
       exchange: ['High Sproto: "I just fought this machine."', 'Redkev: "Then you fought him. Not me."'],
       barks: ['Redkev: "I\'m not his encore."', 'Redkev: "Look at the color before you name me."', 'Voice: "SECOND CREDIT."\nRedkev: "Don\'t you start."'],
-      phaseName: 'Engine Vault',
+      phaseName: 'Crimson Rotunda',
       phase: ['Redkev: "Their room. My fight."'],
       woke: 'woke_redkev',
       first: ['Redkev: "See? Not him."', 'Redkev: "That\'s all I\'ll say."', 'High Sproto: "You got a name besides the red one?"', 'Redkev: "Redkev. Remember it when they change the rest."'],
@@ -419,6 +420,7 @@
     skip.textContent = 'Skip';
     skip.addEventListener('click', (event) => { event.stopPropagation(); hideCard(); });
     card.append(skip);
+    card.classList.toggle('raised', typeof isFlying === 'function' && !isFlying());
     card.hidden = false;
     root.setTimeout(hideCard, 9000);
   }

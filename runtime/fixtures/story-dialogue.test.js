@@ -105,6 +105,13 @@ assert.match(D.phaseScript(0, { story: {} }), /engine room/);
 assert.match(D.phaseScript(0, save({ channel_changed: true, woke_collector: true })), /Still just an engine room/);
 assert.match(D.phaseScript(12, { story: {} }), /Their room/);
 assert.doesNotMatch(D.phaseScript(12, { story: {} }), /nothing's ever been kept/);
+// The phase-2 lines wait for the banner their level announces, so each phaseName must be one of theirs.
+const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+const announced = /announce\(isNaval\(\)\?'([^']+)':LEVELS\[levelIndex\]\.id===13\?'([^']+)':PHASE_TWO_NAMES/.exec(game);
+assert.equal(D.ENCOUNTERS[0].phaseName, announced[1], 'the marina is the naval level');
+assert.equal(D.ENCOUNTERS[12].phaseName, announced[2]);
+const names = /const PHASE_TWO_NAMES\s*=\s*\[([^\]]*)\]/.exec(fs.readFileSync(path.join(root, 'arena-effects.js'), 'utf8'))[1];
+for (const [index, enc] of Object.entries(D.ENCOUNTERS)) if (enc.phaseName && index !== '0' && index !== '12') assert.ok(names.includes(enc.phaseName), enc.phaseName);
 
 const ko = D.knockoutExtra({ continues: 0, voiceAt: -1, barkAt: -1 });
 assert.match(ko.text, /INSERT COIN/);
