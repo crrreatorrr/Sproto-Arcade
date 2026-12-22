@@ -13,7 +13,7 @@ function draw(c,w,mirror){
  if(!w.densityBarrage&&w.data.lockY){c.setLineDash([10,10]);c.strokeStyle='#ffe5ba';c.lineWidth=3;c.beginPath();c.moveTo(1060,w.data.lockY);c.lineTo(w.data.lockX,w.data.lockY);c.stroke();c.setLineDash([]);}
  if(w.data.reflectedUntil>w.phaseTick){c.strokeStyle='#fff5b7';c.lineWidth=7;c.beginPath();c.moveTo(mirror?675:530,w.data.lockY);c.lineTo(1090,530);c.stroke();}text(c,iris?.open?'IRIS OPEN':'IRIS ARMORED',985,630);text(c,mirror?'MIRROR GANTRY':'PRISM PROJECTOR',970,305);
 }
-function core(w,hp,next){w.target({id:'light-iris',x:1040,y:490,w:100,h:110,hp,maxHp:hp,open:false,label:'Iris housing',onDefeat(z){next?z.advancePhase():z.clear();}});}
+function core(w,hp,next){w.target({id:'light-iris',x:1040,y:490,w:100,h:110,standingFloor:600,hp,maxHp:hp,open:false,label:'Iris housing',onDefeat(z){next?z.advancePhase():z.clear();}});}
 function attack(w,reflect){const t=w.phaseTick%C,cycle=Math.floor(w.phaseTick/C);
  if(t===60){const aim=w.redirectVolley({id:'light-aim-'+w.phaseIndex+'-'+cycle,eligibleAim:true,rule:'ordinary',targetX:w.player.x,targetY:w.player.y-26});w.data.lockX=aim.targetX;w.data.lockY=aim.targetY;w.cue(reflect?'LENS LOCKED: hold a beam line through the mirror, then move.':'LENS LOCKED: hide left of the booth.',100);}
  if(t===120){const y=w.data.lockY??574,behind=(w.data.lockX??850)<(reflect?650:480),aligned=y>=(reflect?500:480)&&y<=600;

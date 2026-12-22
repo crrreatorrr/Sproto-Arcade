@@ -19,17 +19,19 @@ const frameOfMask=mask=>({mask});
 function client(relay,name,inputs,level=1,{transport=relay.transport(name),now=()=>relay.clock}={}){
   const sim=peer();
   let tick=0,mode='idle',clearTick=null;
-  const self={sim,name,outcome:null,events:[],get tick(){return tick;},get mode(){return mode;}};
+  const self={sim,name,outcome:null,cancelled:null,events:[],applied:new Map(),hashes:new Map(),get tick(){return tick;},get mode(){return mode;}};
   const hooks={
     level:()=>level,pilot:()=>'rivet',maskOf:f=>f.mask,frameOf:frameOfMask,
     start:({levelIndex,pilots,seed,seat})=>{self.seat=seat;self.seed=seed;assert.equal(levelIndex,level-1);return Promise.resolve({go(){assert.equal(sim.coop.start(level,pilots,seed),true);mode='play';tick=0;}});},
-    tick:()=>tick,snapshot:()=>sim.coop.snapshot(),restore:s=>{sim.coop.restore(s);tick=sim.coop.state().tick;},
+    tick:()=>tick,snapshot:()=>sim.coop.snapshot(),restore:s=>{sim.coop.restore(s);({tick,mode}=sim.coop.state());},mode:()=>mode,
     outcome:o=>{self.outcome=o;},
   };
-  hooks.lost=t=>{self.lost=t;};
+  hooks.lost=t=>{self.lost=t;mode='won';};
+  hooks.cancel=c=>{self.cancelled=c;mode='won';};
   const session=Net.createSession({transport,hooks,now,timers:noTimers});
   session.onChange(s=>{if(s.lastEvent)self.events.push(s.lastEvent.type);});
   self.session=session;
+  self.edit=change=>{const snap=JSON.parse(sim.coop.snapshot());change(snap);sim.coop.restore(JSON.stringify(snap));};
   // One fixed step of the story loop (game.js storyFrame, online branch).
   self.frame=()=>{
     if(mode!=='play')return;
@@ -38,6 +40,8 @@ function client(relay,name,inputs,level=1,{transport=relay.transport(name),now=(
     const frames=session.take(tick+1);
     if(frames.dropSeat!==undefined)sim.coop.dropSeat(frames.dropSeat);
     mode=sim.coop.step(frames[0].mask,frames[1].mask);tick=sim.coop.state().tick;
+    self.applied.set(tick,frames[0].mask+','+frames[1].mask);
+    if(tick%10===0||mode!=='play')self.hashes.set(tick,sim.coop.hash());
     session.afterTick(tick,()=>sim.coop.hash(),mode);
   };
   return self;
@@ -45,6 +49,14 @@ function client(relay,name,inputs,level=1,{transport=relay.transport(name),now=(
 const masks=peer().decodeInputs(golden.log.inputs,golden.log.ticks).masks;
 const DOWN=peer().maskOf({down:true});
 const goldenInput=(t,c)=>masks[(t+(c.seat?17:0))%masks.length];
+// The largest snapshot of a short real fight, and the tick an all-idle run of a match's seed ends at.
+function peerSnapshot(level){const s=peer();s.coop.start(level,['rivet','rivet'],7);let big='';for(let t=0;t<700;t++){s.coop.step(masks[t%masks.length],masks[(t+17)%masks.length]);if(t%50===0){const now=s.coop.snapshot();if(now.length>big.length)big=now;}}return big;}
+async function wipeTick(c,relay,clients){
+  for(let i=0;i<40&&c.mode!=='play';i++)await run(relay,clients,1);
+  const s=peer();s.coop.start(1,['rivet','rivet'],c.seed);
+  for(let i=0;i<20000;i++)if(s.coop.step(0,0)==='lost')return s.coop.state().tick;
+  throw Error('an idle run never ended');
+}
 async function run(relay,clients,steps,{every}={}){
   for(let i=0;i<steps;i++){relay.step();for(const c of clients)c.frame();if(every)every(i);await null;}
 }
@@ -222,6 +234,154 @@ async function setup(opts={},inputs=goldenInput){
     assert.equal(u.session.state.phase,'error');
     assert.match(u.lost||'',/connection/i,'a lost connection is reported to the page');
     pass('a match closed by a failed reconnect reports a lost connection');
+  }
+  // Recovery from drops and desyncs, on the hub's rules (the mock sends LOBBY on every rejoin, asks
+  // for the resync and closes a socket above 8,192 bytes). Whichever way it went, both seats must
+  // play on, with the same frames at the same ticks and the same state hashes.
+  const match=async(level,opts={})=>{
+    const relay=createRelay({latency:3,...opts}),ms=()=>relay.clock*17;
+    const ta=relay.transport('alice'),tb=relay.transport('bob');
+    const a=client(relay,'alice',goldenInput,level,{transport:ta,now:ms}),b=client(relay,'bob',goldenInput,level,{transport:tb,now:ms});
+    await a.session.create();await b.session.join(a.session.state.code);
+    return {relay,a,b,ta,tb,m:[...relay.matches.values()][0]};
+  };
+  // The recorded inputs are for one seat and lose with two: hearts for a long run, the same in both sims.
+  const sturdy=async x=>{
+    for(let i=0;i<60&&!(x.a.mode==='play'&&x.b.mode==='play');i++)await run(x.relay,[x.a,x.b],1);
+    for(const c of [x.a,x.b])c.edit(snap=>{for(const p of snap.$o.find(([k])=>k==='players')[1])p.$o.find(([k])=>k==='hp')[1]=100000;});
+    assert.equal(x.a.tick,x.b.tick);assert.equal(x.a.sim.coop.hash(),x.b.sim.coop.hash());
+    return x;
+  };
+  const corrupt=c=>c.edit(snap=>{snap.$o.find(([k])=>k==='boss')[1].$o.find(([k])=>k==='hp')[1]-=7;});
+  const recovered=async(name,{relay,a,b,m},{from,ticks=200}={})=>{
+    await run(relay,[a,b],600);
+    assert.equal(a.lost??b.lost??a.cancelled??b.cancelled??null,null,name+': the match was not ended');
+    assert.ok(Math.min(a.tick,b.tick)>from+ticks,name+': both seats play on from tick '+from+': '+a.tick+' '+b.tick);
+    assert.equal(a.session.state.phase+' '+b.session.state.phase,'play play',name);
+    let hashes=0;
+    for(const [t,h] of a.hashes)if(t>from+ticks/2&&b.hashes.has(t)){assert.equal(b.hashes.get(t),h,name+': same state at tick '+t);hashes++;}
+    assert.ok(hashes>=5,name+': hashes compared '+hashes);
+    for(const [t,f] of a.applied)if(b.applied.has(t))assert.equal(b.applied.get(t),f,name+': same input frames at tick '+t);
+    assert.ok(m.agreedThrough>from+60,name+': the hub sees equal hashes again, through '+m.agreedThrough);
+    for(const c of [a,b]){assert.equal(c.session.state.message,'',name+': no notice left over');assert.equal(c.session.state.waiting,0,name);}
+    assert.ok(relay.closed.every(c=>c.code!==1009),name+': no message over the socket limit');
+    pass('recovers: '+name);
+  };
+  const drops=[
+    ['seat 0 drops',x=>x.ta.drop()],
+    ['seat 1 drops',x=>x.tb.drop()],
+    ['seat 0 drops and is back before the hub noticed',x=>x.ta.drop({noticed:false})],
+    ['seat 1 drops and is back before the hub noticed',x=>x.tb.drop({noticed:false})],
+    ['seat 1 drops for 14 s of the 15 s grace',x=>x.tb.drop({rejoinAfter:840})],
+    ['seat 1 drops twice in a row',async x=>{x.tb.drop();await run(x.relay,[x.a,x.b],34);x.tb.drop();}],
+    ['seat 0 drops, then seat 1',async x=>{x.ta.drop();await run(x.relay,[x.a,x.b],36);x.tb.drop();}],
+    ['both drop, seat 0 back first',x=>{x.ta.drop({rejoinAfter:30});x.tb.drop({rejoinAfter:90});}],
+    ['both drop, seat 1 back first',x=>{x.ta.drop({rejoinAfter:90});x.tb.drop({rejoinAfter:30});}],
+    ['both drop and come back together',x=>{x.ta.drop();x.tb.drop();}],
+  ];
+  for(const [name,fault] of drops){
+    const x=await sturdy(await match(1));await run(x.relay,[x.a,x.b],300);
+    const from=Math.max(x.a.tick,x.b.tick);assert.ok(from>150);
+    await fault(x);await run(x.relay,[x.a,x.b],300);if(name.includes('14 s'))await run(x.relay,[x.a,x.b],700);
+    await recovered(name,x,{from});
+    assert.equal(x.m.desyncs,0,name+': a rejoin is not a failed check');
+  }
+  // Busy levels: the snapshot is 30 KB or more. A desync, and a drop of either seat while the
+  // snapshot is on its way.
+  for(const level of [9,10])for(const [name,fault] of [
+    ['desync',()=>{}],
+    ['desync, then the source drops during the resync',x=>x.ta.drop()],
+    ['desync, then the other seat drops during the resync',x=>x.tb.drop()],
+    ['desync, then both drop during the resync',x=>{x.ta.drop({rejoinAfter:20});x.tb.drop({rejoinAfter:50});}],
+  ]){
+    const x=await sturdy(await match(level));await run(x.relay,[x.a,x.b],860);
+    const from=Math.max(x.a.tick,x.b.tick);assert.equal(x.m.desyncs,0);
+    corrupt(x.b);
+    for(let i=0;i<200&&!x.a.events.includes('desync');i++)await run(x.relay,[x.a,x.b],1);
+    assert.equal(x.a.session.state.message,'Resyncing with your partner…','the notice shows while it resyncs');
+    if(name==='desync')assert.ok(x.a.sim.coop.snapshot().length>8192,'level '+level+' is busy enough to need parts: '+x.a.sim.coop.snapshot().length);
+    fault(x);
+    await recovered('level '+level+', '+name,x,{from});
+  }
+  // A seat that was the one to stay is the source from then on: its state is the one both play.
+  {
+    const x=await sturdy(await match(1));await run(x.relay,[x.a,x.b],300);
+    x.ta.drop();await run(x.relay,[x.a,x.b],200);
+    assert.equal(x.m.source,1);
+    corrupt(x.a);const from=x.a.tick;
+    for(let i=0;i<200&&!x.m.desyncs;i++)await run(x.relay,[x.a,x.b],1);
+    await recovered('desync after seat 0 came back (seat 1 is the source)',x,{from});
+    assert.ok(x.a.events.includes('restored')&&!x.b.events.includes('restored'),'seat 0 takes seat 1\'s state');
+  }
+  // A drop between READY and GO: the seat still starts.
+  for(const noticed of [true,false]){
+    const x=await match(1);
+    for(let i=0;i<40&&!x.m.go;i++)await run(x.relay,[x.a,x.b],1);
+    assert.equal(x.b.mode,'idle','GO is still on its way');
+    x.tb.drop({noticed});await run(x.relay,[x.a,x.b],100);
+    await recovered('GO lost in a drop'+(noticed?'':' the hub did not notice'),x,{from:x.a.tick});
+  }
+  // A drop around the end of the run: both seats still finish and report, so the hub can settle.
+  for(const [name,who,noticed] of [['seat 0','ta',true],['seat 1','tb',true],['seat 1, not noticed','tb',false]])for(const before of [0,3]){
+    const idle=()=>0,relay=createRelay({latency:3}),ms=()=>relay.clock*17;
+    const x={ta:relay.transport('alice'),tb:relay.transport('bob')};
+    const a=client(relay,'alice',idle,1,{transport:x.ta,now:ms}),b=client(relay,'bob',idle,1,{transport:x.tb,now:ms});
+    await a.session.create();await b.session.join(a.session.state.code);
+    // An idle run always ends at the same tick: find it on a third sim, then cut the socket there.
+    const last=await wipeTick(a,relay,[a,b]);
+    for(let i=0;i<20000&&a.tick<last-before;i++)await run(relay,[a,b],1);
+    x[who].drop({noticed});
+    await run(relay,[a,b],600);
+    assert.equal(a.mode+' '+b.mode,'lost lost',name+': both runs end');
+    assert.equal(a.hashes.get(last),b.hashes.get(last),name+': in the same state');
+    assert.ok(a.outcome&&b.outcome,name+' drops '+before+' ticks before the wipe: the match settles');
+    assert.equal(a.outcome.status,'wipe');
+  }
+  pass('a drop at the end of the run still settles');
+  // Failed checks that no snapshot can mend: the hub ends the match after the third, and both
+  // pages say so instead of freezing on a run that gets no more frames.
+  {
+    const x=await sturdy(await match(1));await run(x.relay,[x.a,x.b],200);
+    for(let i=0;i<1500&&!x.m.ended;i++){if(x.b.tick%60===50)corrupt(x.b);await run(x.relay,[x.a,x.b],1);}
+    await run(x.relay,[x.a,x.b],10);
+    for(const c of [x.a,x.b]){
+      assert.equal(c.outcome?.reason,'desync');
+      assert.match(c.cancelled?.reason||'',/stopped matching/,'the page is told why');
+      assert.equal(c.session.state.message,'','the resync notice goes with the match');
+    }
+    pass('a match that cannot resync ends with a message on both pages');
+  }
+  // Snapshot parts: each fits the hub's part size, and together they are the same string.
+  {
+    const nasty='"\\\n\u0001 é • 日本 😀'.repeat(900)+'\ud83d'+'x'.repeat(5000);
+    for(const text of [nasty,' '+nasty,'  '+nasty,'','a',peerSnapshot(10)]){
+      const parts=Net.splitSnapshot(123456,text);
+      parts.forEach((data,part)=>assert.ok(Buffer.byteLength(JSON.stringify({tick:123456,part,parts:parts.length,data}))<=Net.SNAPSHOT_PART_BYTES,'part '+part+' fits'));
+      assert.equal(parts.map(d=>JSON.parse(Buffer.from(JSON.stringify(d)).toString())).join(''),text,'the parts join to the same text');
+    }
+    // The receiving side takes parts too (a hub may pass them on): any order, repeated, with some
+    // missing, or left over from an older snapshot.
+    const text=peerSnapshot(10),older=peerSnapshot(9),got=[];
+    const rx=Net.createLockstep({seat:1,send(){},maskOf:f=>f.mask,frameOf:frameOfMask,restore:s=>got.push(s)});
+    const of=(tick,t)=>Net.splitSnapshot(tick,t).map((data,part,all)=>({tick,part,parts:all.length,data}));
+    const now=of(500,text),old=of(440,older);
+    assert.ok(now.length>5&&old.length>5);
+    old.slice(0,-1).forEach(p=>rx.snapshot(p));
+    assert.equal(got.length,0,'an incomplete snapshot is not applied');
+    const shuffled=[...now].reverse();
+    shuffled.slice(0,4).forEach(p=>{rx.snapshot(p);rx.snapshot(p);});
+    rx.snapshot(old.at(-1));
+    assert.equal(got.length,0,'a late part of the older snapshot changes nothing');
+    shuffled.slice(4).forEach(p=>rx.snapshot(p));
+    assert.deepEqual(got,[text],'the newer snapshot is applied once, bit for bit');
+    now.forEach(p=>rx.snapshot(p));
+    assert.equal(got.length,1,'repeated parts do not apply it again');
+    for(const bad of [null,{},{tick:600},{tick:600,part:0,parts:0,data:''},{tick:600,part:3,parts:2,data:'x'},{tick:600,part:0,parts:1e9,data:'x'},{tick:600,part:0,parts:1,data:5}])rx.snapshot(bad);
+    assert.equal(got.length,1,'malformed parts are ignored');
+    const src=Net.createLockstep({seat:0,send(){},maskOf:f=>f.mask,frameOf:frameOfMask,restore:s=>got.push(s)});
+    src.snapshot({tick:1,state:'{}'});
+    assert.equal(got.length,1,'the source seat never restores');
+    pass('snapshot parts: size, exact join, missing, repeated, out of order, older');
   }
   // Settlement: both clear -> rewards from the server only; an AFK seat earns nothing.
   {

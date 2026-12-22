@@ -24,7 +24,7 @@ function actions(kind) {
     return [...dirs.map(d=>act(d,fire)),act(U,DASH|fire),act(D,DASH|fire),act(L,DASH|fire),act(0,SHIELD|fire)];
   }
   if (kind==='chase') return [act(0),act(R),act(L),act(HOLD,JUMP),act(R|HOLD,JUMP),act(L|HOLD,JUMP),act(R,DASH),act(D),act(0,SHIELD)];
-  if (kind==='climb') return [act(0,fire),act(L,fire),act(R,fire),act(HOLD,JUMP|fire),act(L|HOLD,JUMP|fire),act(R|HOLD,JUMP|fire),act(L|HOLD,DASH),act(R|HOLD,DASH),act(0,SHIELD)];
+  if (kind==='climb') return [act(0,fire),act(L,fire),act(R,fire),act(HOLD,JUMP|fire),act(L|HOLD,JUMP|fire),act(R|HOLD,JUMP|fire),act(L,DASH),act(R,DASH),act(0,SHIELD)];
   return [act(0,fire),act(L,fire),act(R,fire),act(HOLD,JUMP|fire),act(L|HOLD,JUMP|fire),act(R|HOLD,JUMP|fire),act(D,fire),
     act(L,DASH|fire),act(R,DASH|fire),act(0,SHIELD|fire)];
 }

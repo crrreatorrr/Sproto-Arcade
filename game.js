@@ -821,6 +821,7 @@ function begin(index = firstLevel, carryShield = false, checkpointPhase = 1, see
   const seed=(seedOverride??window.crypto?.getRandomValues(new Uint32Array(1))[0]??(0x5eed+index+runAttempt++))>>>0;
   const coop=coopConfig&&coopLevel(index)?{pilots:coopConfig.pilots}:null;
   resetRun(index,coop?coop.pilots[0]:selectedSproto.id,shieldWait,seed,coop);
+  window.ArcadeControls?.refresh?.(); // Local 2P shows its own fixed keys
   phaseCheckpointRun=checkpointPhase===2&&!LEVELS[index].singlePhase;
   if(phaseCheckpointRun){
     if(isCodebreak())startCodebreakArena();
@@ -2135,6 +2136,7 @@ function startStageShift() {
 
 function advanceStageShift() {
   phaseShift++;
+  if (shake) shake--;
   // Keep the replay bundle's cue calls stable. The renderer ignores the old
   // phase marker and the browser sound adapter suppresses its blast cue.
   if (phaseShift===STAGE_BLAST) sound(155+levelIndex*23,37+levelIndex*12,.52,.13);
@@ -2190,7 +2192,9 @@ function keepPlayerLeft(contact=true) {
   if (p.x<front) return;
   const flying=isFlying(), top=flying?p.y-31:p.y-playerHeight(), bottom=flying?p.y+31:p.y;
   if (boss.hp && top<bossBottom && bottom>bossTop) {
-    if (contact && !ceilingSweepInProgress()) hurt(true);
+    // The bigger phase-2 boss can appear over a spot phase 1 left safe, and nobody can move before
+    // it does: on that first tick (enterPhaseTwo's calm, once counted) it only pushes.
+    if (contact && boss.calm!==PHASE_TWO_BANNER && !ceilingSweepInProgress()) hurt(true);
     p.x=front-32;
     p.vx=-7;
     p.dash=0;
@@ -2391,6 +2395,9 @@ function updateChaseAttacks() {
   bullets=bullets.filter(shot=>!shot.dead && shot.age<170 && shot.x<W+60 && shot.y<H+60);
 }
 
+// Goldie catches a runner at or behind this x.
+const goldieCatchX=()=>boss.x+combatHitboxValue(GOLDIE_CATCH_REACH,'boss','contact','reach');
+
 function updateChase() {
   const p=player;
   if (p.dashWait) p.dashWait--;
@@ -2407,10 +2414,13 @@ function updateChase() {
   boss.x=clamp(boss.x+pace-CHASE_SCROLL,GOLDIE_START_X,GOLDIE_MAX_X);
   boss.y=390+SimMath.sin(authoredTime()*.035)*24+SimMath.sin(authoredTime()*.019)*9;
   updateChaseAttacks();
-  if (mode!=='play') return;
+  if (mode!=='play') {
+    refreshHud();
+    return;
+  }
   if (p.dash) p.dash--;
   if (banner && --banner===0) ui.notice.hidden=true;
-  if (p.y>H+60 || boss.x+combatHitboxValue(GOLDIE_CATCH_REACH,'boss','contact','reach')>=p.x || p.x<55) {
+  if (p.y>H+60 || goldieCatchX()>=p.x || p.x<55) {
     p.hp=0;
     const reason=p.y>H+60?'You fell between the rooftops.':'Goldie caught you.';
     setOverlay('lost','Chase failed','Down for the count!',reason,'Retry chase');
@@ -2522,7 +2532,10 @@ function updateLegacyDensity(){
   eachSeat(()=>{
   movePlayer(false);
   if(isCodebreak()&&!isCodebreakClimb())player.x=Math.min(player.x,boss.x-200*CODE_MECHA_SCALE);
-  else if(!isChase()&&!isCodebreak())keepPlayerLeft(false);
+  // Goldie catches nobody during a barrage, so she holds the runner off, as the bosses do: standing
+  // in her reach used to end the run on the tick after it.
+  else if(isChase())player.x=Math.max(player.x,goldieCatchX()+1);
+  else if(!isCodebreak())keepPlayerLeft(false);
   if((isChase()||isCodebreakClimb())&&player.y>H+60)barrageFall();
   });
   const halfWidth=isFlying()&&!HISTORICAL_SAUCER_HITBOX?SAUCER_HALF_WIDTH:18*(isCodebreak()?CODE_CHARACTER_SCALE:1);
@@ -2892,7 +2905,7 @@ function renderBoss() {
     else if (phaseTwoMoves.includes(b.move)) pose=art[31];
     else if (frames.ranged.length) pose=frames.ranged[Math.min(frames.ranged.length-1,Math.floor((b.age-b.tell)/4))];
     else pose=art[30];
-  } else if (b.flash) pose=art[24];
+  } else if (b.flash && !densityShots.length) pose=art[24];
   else if (b.moving) pose=walk(fallbackId,b.distance);
   const sheetBox=bossSheetBox(b);
   const bottom=sheetBox.y+sheetBox.h;
@@ -2925,7 +2938,8 @@ function renderBoss() {
     else sprite(b.id,pose,b.x,b.y,-1,b.scale);
   };
   paintBoss(0);
-  if (b.flash && b.hp) paintBoss(.38);
+  // Not in a barrage: nothing can hit the boss then, and boss.flash (in the replay hash) stops counting down.
+  if (b.flash && b.hp && !densityShots.length) paintBoss(.38);
   ctx.restore();
   if (b.move==='ceilingSweep') drawSweepCharge(id,b,sheetPose,sheetBox);
   if (exposed && b.hp && !densityShots.length) {
@@ -3616,15 +3630,21 @@ function retryCurrentPhase(){
 // Browser only and never reached by the server build. Nothing is saved or reported: a run left
 // here simply ends, like closing the tab mid-level.
 const TITLE_DESCRIPTION=ui.description.textContent;
+// The fighters and HUD of a run that is over. They belong to the level they were made for: drawing
+// them on another one (Codebreak's attack number on the rooftop chase) threw every frame.
+function dropFinishedRun(){
+  player=undefined;boss=undefined;players=null;seatFrames=null;
+  gameScreen.classList.remove('stage-blackout');
+  hud.hidden=true;ui.boss.hidden=true;ui.notice.hidden=true;setCue('');
+  window.ArcadeControls?.refresh?.();
+}
 function returnToTitle(){
   if (mode==='loading' || mode==='title') return;
   if (coopConfig?.kind==='online') endOnlineCoop();
   keys.clear();pressed.clear();trustedPressed.clear();lastNine=-Infinity;
   pendingStart++;
   replayRecorder=null;phaseCheckpointRun=false;
-  player=undefined;boss=undefined;players=null;seatFrames=null;
-  gameScreen.classList.remove('stage-blackout');
-  hud.hidden=true;ui.boss.hidden=true;ui.notice.hidden=true;setCue('');
+  dropFinishedRun();
   window.ArcadeAudio?.music.stop?.();
   camera=0;
   levelSelect.value=String(levelIndex);
@@ -3637,7 +3657,7 @@ function returnToTitle(){
 
 window.addEventListener('keydown',e=>{
   // Cmd/Ctrl+R stays the browser's reload rather than a retry.
-  if(e.code==='KeyR'&&mode==='lost'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();retryCurrentPhase();return;}
+  if(e.code==='KeyR'&&mode==='lost'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();if(!onlineLobbyChosen())retryCurrentPhase();return;}
   if (e.code==='Digit9' || e.code==='Numpad9') {
     // Online co-op is lockstep: god mode on one peer would desync the match.
     if (coopConfig?.kind==='online') return;
@@ -3702,7 +3722,7 @@ if (window.ArcadeAudio && document.getElementById('audio-controls')) {
     mute.setAttribute('aria-pressed',String(muted));
   });
 }
-document.getElementById('restart-full')?.addEventListener('click',()=>{ if (mode==='lost' && coopConfig?.kind!=='online') restartFullRun(); });
+document.getElementById('restart-full')?.addEventListener('click',()=>{ if (mode==='lost' && coopConfig?.kind!=='online' && !onlineLobbyChosen()) restartFullRun(); });
 // ---- Players choice on the title card: Solo, Local 2P (second Sproto picked here) or Online 2P
 // (coop-net.js runs the lobby). Browser only.
 const playersSelect=document.getElementById('players-select'),p2Select=document.getElementById('p2-sproto');
@@ -3725,6 +3745,15 @@ function syncCoopChoice(){
   if(choice==='online')window.ArcadeCoopNet?.openLobby?.(document.getElementById('coop-lobby'),{level:()=>coopLevel(Number(levelSelect.value))?LEVELS[Number(levelSelect.value)].id:null,pilot:()=>selectedSproto.id,start:startOnlineCoop});
 }
 playersSelect?.addEventListener('change',()=>{paintP2Choices();syncCoopChoice();});
+// Online 2P chosen but no match yet: the lobby starts the run, not Start, Rematch, Next level or R.
+// Says so and returns true. A result screen keeps its report above the message.
+const ONLINE_LOBBY_NOTE='Online 2P: create or join a room below; the match starts when both players are in.';
+function onlineLobbyChosen(){
+  if (playersSelect?.value!=='online' || !['title','coach','won','lost','clear'].includes(mode)) return false;
+  if (mode==='title'||mode==='coach') ui.description.textContent=ONLINE_LOBBY_NOTE;
+  else if (!ui.description.textContent.includes(ONLINE_LOBBY_NOTE)) ui.description.textContent+='\n'+ONLINE_LOBBY_NOTE;
+  return true;
+}
 p2Select?.addEventListener('change',syncCoopChoice);
 paintP2Choices();
 // coop-net.js calls this on OP_START: load the level for both seats, then report ready. The run
@@ -3766,8 +3795,7 @@ ui.start.addEventListener('click',e=>{
   if (coopConfig?.kind==='online' && (mode==='lost'||mode==='won'||mode==='clear')) { endOnlineCoop(); returnToTitle(); return; }
   if (mode==='title'||mode==='won') syncCoopChoice();
   if (coopConfig?.kind==='online' && mode!=='paused') return;
-  // Online 2P chosen but no match yet: the lobby starts the run, not this button.
-  if (playersSelect?.value==='online' && (mode==='title'||mode==='coach'||mode==='won')) { ui.description.textContent='Online 2P: create or join a room below; the match starts when both players are in.'; return; }
+  if (onlineLobbyChosen()) return;
   if(typeof SPRITE_HITBOXES!=='undefined'&&SPRITE_HITBOXES.enabled&&
     (typeof globalThis.ArcadeBossSheets?.stageReady!=='function'||typeof globalThis.ArcadeBossSheets?.preloadStage!=='function')){location.reload();return;}
   if (mode==='loading') { loadInitialLevel();return; }
@@ -3996,7 +4024,7 @@ function whenReady(index,start) {
 // Title-screen choices: load the chosen group, keep Start disabled until it is ready.
 function refreshTitleReadiness() {
   if (mode!=='title' && mode!=='won') return;
-  const index=Number(levelSelect.value), ticket=++pendingStart, label=mode==='won'?'Play again':'Start level';
+  const index=Number(levelSelect.value), ticket=++pendingStart, label=mode!=='won'?'Start level':coopConfig?.kind==='online'?'Main menu':'Play again';
   if (isReady(index)) {
     ui.start.disabled=false;
     ui.start.textContent=label;
@@ -4039,6 +4067,18 @@ function adoptSavedStart() {
   levelSelect.dispatchEvent(new Event('change'));
   adoptingStart=false;
 }
+// Live from the start: a level picked while the first one loads is kept (loadInitialLevel reads it).
+levelSelect.addEventListener('change',()=>{
+  if (!adoptingStart) startChosen=true;
+  if (mode==='loading') return;
+  levelIndex=Number(levelSelect.value);
+  dropFinishedRun();
+  showLevelControls();
+  camera=0;
+  ui.title.textContent=LEVELS[levelIndex].title;
+  drawBackground();
+  refreshTitleReadiness();
+});
 let initialLoad=null;
 function loadInitialLevel(){
  if(initialLoad)return initialLoad;
@@ -4046,27 +4086,19 @@ function loadInitialLevel(){
  initialLoad=loadFor(firstLevel).then(()=>{
   goldieHoverSheet=makeGoldieHoverSheet();
   camera=0;
-  levelIndex=firstLevel;
+  levelIndex=Number(levelSelect.value);
   showLevelControls();
   drawBackground();
-  ui.title.textContent=LEVELS[firstLevel].title;
+  ui.title.textContent=LEVELS[levelIndex].title;
   mode='title';
-  levelSelect.addEventListener('change',()=>{
-    if (!adoptingStart) startChosen=true;
-    levelIndex=Number(levelSelect.value);
-    showLevelControls();
-    camera=0;
-    ui.title.textContent=LEVELS[levelIndex].title;
-    drawBackground();
-    refreshTitleReadiness();
-  });
   sprotoSelect.addEventListener('click',()=>refreshTitleReadiness());
-  ui.start.disabled=false;
-  ui.start.textContent='Start level';
+  refreshTitleReadiness();
   window.ArcadeDialogue?.onTitle?.();
   adoptSavedStart();
   requestAnimationFrame(loop);
-  if(nextCampaignLevel(firstLevel)>=0)prefetchLevel(nextCampaignLevel(firstLevel));
+  // This level first: its art is in already, its music (audio-hooks.js) is not.
+  prefetchLevel(levelIndex);
+  if(nextCampaignLevel(levelIndex)>=0)prefetchLevel(nextCampaignLevel(levelIndex));
 }).catch(()=>{
   initialLoad=null;ui.start.disabled=false;ui.start.textContent=typeof SPRITE_HITBOXES!=='undefined'&&SPRITE_HITBOXES.enabled&&typeof globalThis.ArcadeBossSheets?.preloadStage!=='function'?'Reload game':'Retry loading';
   ui.description.textContent='Some game art could not load. Reload or retry loading to start.';

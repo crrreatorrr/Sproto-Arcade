@@ -198,7 +198,7 @@ Silent story events (no call site), by move in `updateBoss` (game.js ~1800-2035)
 - It also copies `EXTRA` (favicon, pixel-bar.css, art/pixel-bar/*).
 - It then serves `dist/` and replays the run, failing on any missing request or page error, and runs `budgetViolations`.
 - Audio shipped as `<script>`-tag `.js` files is copied automatically. Raw audio files would need a regex/TYPES change or must be requested during the exercise.
-- **CI never runs the game over file://.** build-web serves over HTTP, and `qa/browser-cdp.mjs:17` launches Chrome with `--allow-file-access-from-files`. So a fetch-based loader could pass QA and still fail for real file:// players.
+- **CI never runs the game over file://.** build-web serves over HTTP, and `qa/browser-cdp.mjs:17` launches Chrome with `--allow-file-access-from-files`. So a fetch-based loader could pass QA and still fail for real file:// players. *(2026-12-21: fixed. The helper no longer adds the flag, and the `from-disk` job in `.github/workflows` runs `qa/file-play-browser.mjs` and `qa/audio-file-browser.mjs`.)*
 
 ### Budget
 - `qa/build-budget.mjs` has **no size limit**. It only rejects `art/reference/**` and a canonical PNG that sits next to its `-presentation.webp`.

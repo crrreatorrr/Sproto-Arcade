@@ -6,7 +6,8 @@
  * seats' 10-bit input frames (runtime/story/replay.js masks). A peer's own frame for tick T is
  * sampled at T-4 (4-tick input delay) and sent in batches every 2 ticks; the server relays it to
  * the other seat, stamping the sender's seat. Every 60 ticks each peer sends its state hash; on a
- * mismatch the server sends OP_DESYNC, seat 0 sends a snapshot and seat 1 restores it.
+ * mismatch, or when a seat comes back mid-run, the server sends OP_DESYNC naming the `source` seat:
+ * that seat sends a snapshot (in parts) and the other restores it.
  * Rewards are never granted here: the server settles a match once and sends OP_OUTCOME. */
 (function (root) {
   'use strict';
@@ -26,6 +27,10 @@
   const RTT_WARN_MS = 160, RTT_BLOCK_QUICK_MS = 250;
   // The hub relays at most this many frames per OP_INPUT (arcade_coop.ts MAX_FRAMES).
   const MAX_FRAMES = 32;
+  // Snapshot parts, as the hub takes them (arcade_coop.ts SNAPSHOT_PART_BYTES, MAX_SNAPSHOT_PARTS):
+  // the hub's socket closes on a message over 8,192 bytes, and a busy level's snapshot is 30 KB.
+  const SNAPSHOT_PART_BYTES = 2048, MAX_SNAPSHOT_PARTS = 128;
+  const RESYNC_TEXT = 'Resyncing with your partner…', AWAY_TEXT = 'Partner disconnected';
   // A peer stalled on its partner's frames resends its own recent frames this often: frames lost in
   // a network drop (the SDK drops sends while reconnecting, and the hub relays nothing to a seat
   // that is away) are never sent again otherwise, and both peers would wait for each other forever.
@@ -40,18 +45,45 @@
   const cleanCode = (text) => String(text ?? '').toUpperCase().split('').filter((c) => CODE_ALPHABET.includes(c)).join('').slice(0, 5);
 
   /**
+   * Splits a snapshot into the `data` strings of its OP_SNAPSHOT parts, each part's JSON body at most
+   * SNAPSHOT_PART_BYTES of UTF-8. Joined in order they are the same string: a cut never falls inside
+   * a surrogate pair, which UTF-8 could not carry.
+   */
+  function splitSnapshot(tick, state) {
+    const room = SNAPSHOT_PART_BYTES - JSON.stringify({ tick, part: MAX_SNAPSHOT_PARTS, parts: MAX_SNAPSHOT_PARTS, data: '' }).length;
+    const out = [];
+    let from = 0, used = 0;
+    for (let i = 0; i < state.length;) {
+      const c = state.codePointAt(i), length = c > 0xffff ? 2 : 1;
+      // Bytes inside a JSON string: quotes and backslashes are escaped, and control characters and
+      // lone surrogates can take six (\u001f).
+      const bytes = c === 0x22 || c === 0x5c ? 2 : c < 0x20 || (c >= 0xd800 && c <= 0xdfff) ? 6 : c < 0x80 ? 1 : c < 0x800 ? 2 : c > 0xffff ? 4 : 3;
+      if (used + bytes > room) { out.push(state.slice(from, i)); from = i; used = 0; }
+      used += bytes;
+      i += length;
+    }
+    out.push(state.slice(from));
+    return out;
+  }
+
+  /**
    * The lockstep engine for one match, independent of the page and the network.
    * opts: {seat, send(op, payload), maskOf(frame), frameOf(mask), snapshot(), restore(state),
-   *        onEvent(type, detail)}
+   *        mode(), onEvent(type, detail)}
    */
   function createLockstep(opts) {
     const { seat, send, maskOf, frameOf } = opts;
     const other = 1 - seat;
     const masks = [new Map(), new Map()];
     for (let t = 1; t <= INPUT_DELAY; t++) { masks[0].set(t, 0); masks[1].set(t, 0); }
-    let nextLocal = INPUT_DELAY + 1, sentThrough = INPUT_DELAY, lastResult = null;
+    let nextLocal = INPUT_DELAY + 1, sentThrough = INPUT_DELAY;
     let drop = null; // {seat, tick} once the server has dropped a seat for good
     let highestRemote = INPUT_DELAY, desyncs = 0, closed = false;
+    let source = 0; // the seat whose snapshot the hub relays (OP_DESYNC `source`)
+    let rejoin = false; // the last OP_DESYNC was a request after a rejoin, not a failed check
+    let result = null; // this seat's OP_RESULT: its run is over
+    let snap = null; // {tick, parts}: the last snapshot sent
+    let incoming = null; // {tick, parts, got, data}: a snapshot arriving in parts
     const frameCache = [];
     const frame = (mask) => frameCache[mask] || (frameCache[mask] = frameOf(mask));
     const emit = (type, detail) => opts.onEvent?.(type, detail);
@@ -71,6 +103,27 @@
       if (pending <= 0 || (!force && pending < SEND_EVERY)) return;
       // A dropped batch stays pending and goes out with the next one.
       if (sendFrames(sentThrough + 1, nextLocal - 1)) sentThrough = nextLocal - 1;
+    }
+    // The same tick is always sent as the same parts: the hub can hold some of them from before a drop.
+    function sendSnapshot(tick) {
+      if (snap?.tick !== tick) {
+        const state = opts.snapshot?.();
+        if (typeof state !== 'string') return;
+        snap = { tick, parts: splitSnapshot(tick, state) };
+      }
+      const parts = snap.parts.length;
+      if (parts <= MAX_SNAPSHOT_PARTS) snap.parts.forEach((data, part) => send(OP.SNAPSHOT, { tick, part, parts, data }));
+    }
+    // Adds one snapshot part; returns the whole state once every part is here. Parts may repeat or
+    // come in any order; parts of an older snapshot than the newest one seen are ignored.
+    function addPart({ tick, part, parts, data } = {}) {
+      if (!Number.isInteger(tick) || !Number.isInteger(part) || !Number.isInteger(parts) || typeof data !== 'string') return null;
+      if (parts < 1 || parts > MAX_SNAPSHOT_PARTS || part < 0 || part >= parts) return null;
+      if (incoming && tick < incoming.tick) return null;
+      if (!incoming || tick > incoming.tick || parts !== incoming.parts) incoming = { tick, parts, got: 0, data: [] };
+      if (incoming.data[part] !== undefined) return null;
+      incoming.data[part] = data;
+      return ++incoming.got === parts ? incoming.data.join('') : null;
     }
     return {
       seat,
@@ -124,20 +177,45 @@
       afterTick(tick, hash, mode) {
         if (closed) return;
         if (tick % HASH_EVERY === 0) send(OP.HASH, { tick, hash: hash() });
-        if ((mode === 'lost') && lastResult !== 'wipe') { lastResult = 'wipe'; this.sendResult({ status: 'wipe', level: opts.level, tick, god: false }); }
+        if (mode === 'lost') this.wiped(tick);
       },
-      sendResult(result) { if (!closed) send(OP.RESULT, result); },
-      /** OP_DESYNC: seat 0 answers with its state; the server ends the match after the third. */
+      wiped(tick) { if (result?.status !== 'wipe') this.sendResult({ status: 'wipe', level: opts.level, tick, god: false }); },
+      sendResult(value) {
+        if (closed) return;
+        result = value;
+        send(OP.RESULT, value);
+      },
+      /** A seat came back mid-run: whatever either seat sent around the drop may be lost, so send it again. */
+      rejoined(tick) {
+        this.resend(tick + 1);
+        if (result && !closed) send(OP.RESULT, result);
+      },
+      /**
+       * OP_DESYNC: the source seat (seat 0 unless the hub names one) answers with its state; the
+       * server ends the match after the third failed check.
+       */
       desync(payload, tick) {
         desyncs = payload?.count ?? desyncs + 1;
+        source = payload?.source === 1 ? 1 : 0;
+        rejoin = payload?.resync === 'rejoin';
+        incoming = null;
+        // A finished run stays finished: after a rejoin the partner needs only the last frames
+        // (rejoined), and a won state has nothing left to play from.
+        if (result && (rejoin || result.status !== 'wipe')) return;
         emit('desync', { tick: payload?.tick, count: desyncs });
-        if (seat === 0 && opts.snapshot) send(OP.SNAPSHOT, { tick, state: opts.snapshot() });
+        if (seat === source) sendSnapshot(tick);
       },
-      /** OP_SNAPSHOT relayed to seat 1: restore seat 0's state. */
+      /** OP_SNAPSHOT relayed to the seat that is not the source, whole or in parts: restore it. */
       snapshot(payload) {
-        if (seat !== 1 || typeof payload?.state !== 'string') return;
-        opts.restore?.(payload.state);
+        if (seat === source || (result && rejoin)) return;
+        const text = typeof payload?.state === 'string' ? payload.state : addPart(payload ?? undefined);
+        if (text === null) return;
+        opts.restore?.(text);
+        snap = null;
+        result = null;
         emit('restored', { tick: payload.tick });
+        // The source had already lost: no more ticks run here, so report the wipe now.
+        if (opts.mode?.() === 'lost') this.wiped(payload.tick);
       },
       seatDrop(payload) {
         if (!Number.isInteger(payload?.seat) || !Number.isInteger(payload?.tick)) return;
@@ -145,6 +223,7 @@
         emit('seat-drop', drop);
       },
       get desyncs() { return desyncs; },
+      get finished() { return result !== null; },
       get highestRemote() { return highestRemote; },
       close() { closed = true; },
       JITTER_TICKS,
@@ -193,7 +272,7 @@
   function createSession({ transport, hooks, now = () => Date.now(), timers = root }) {
     let match = null, lockstep = null, seat = null, start = null, started = false, rtt = null, pingTimer = null, closed = false;
     const listeners = new Set();
-    let stalledSince = null, lastResend = 0;
+    let stalledSince = null, lastResend = 0, resyncTick = 0;
     // waiting: whole seconds the run has been stalled on the partner (0 = not stalled, or briefly).
     const state = { phase: 'idle', code: '', seats: [], message: '', outcome: null, peer: null, waiting: 0 };
     const update = (patch) => { Object.assign(state, patch); for (const cb of listeners) cb(state); };
@@ -225,12 +304,39 @@
       const seconds = waited >= WAIT_NOTICE_MS ? Math.floor(waited / 1000) : 0;
       if (seconds !== state.waiting) update({ waiting: seconds });
     }
+    function onLockstep(type, detail) {
+      const patch = { lastEvent: { type, ...detail } };
+      if (type === 'desync') { patch.message = RESYNC_TEXT; resyncTick = hooks.tick?.() ?? 0; }
+      if (type === 'restored' && state.message === RESYNC_TEXT) patch.message = '';
+      if (type === 'seat-drop') patch.message = 'Your partner left. Boss health returns to solo.';
+      update(patch);
+    }
+    /** OP_GO, once: a second one must not restart a run in progress. */
+    function go() {
+      if (!api.run || state.phase !== 'ready') return;
+      update({ phase: 'play' });
+      api.run.go();
+    }
+    /**
+     * OP_LOBBY after the start: the hub sends it whenever a seat comes back. The match goes on, so
+     * the phase stays; what was sent around the drop can be lost, so it is sent again.
+     */
+    function rejoined(seats) {
+      const away = state.peer?.present === false && seats.some((s) => s?.seat === 1 - seat && s.present);
+      // Both seats were away: this one never got the partner's OP_PEER.
+      if (away) update({ peer: { seat: 1 - seat, present: true, graceS: 0 }, message: state.message.startsWith(AWAY_TEXT) ? '' : state.message });
+      if (state.phase === 'play') lockstep.rejoined(hooks.tick?.() ?? 0);
+      else if (state.phase === 'ready') send(OP.READY, {});
+    }
     function onMessage(op, data) {
       if (closed) return;
       switch (op) {
-        case OP.LOBBY:
-          update({ phase: 'lobby', code: data?.code ?? state.code, seats: Array.isArray(data?.seats) ? data.seats : [] });
+        case OP.LOBBY: {
+          const seats = Array.isArray(data?.seats) ? data.seats : [];
+          update({ ...(started ? {} : { phase: 'lobby' }), code: data?.code ?? state.code, seats });
+          if (started) rejoined(seats);
           break;
+        }
         case OP.START: {
           if (started || closed) return;
           // Checked before anything loads: a malformed START would throw here or load a level
@@ -244,26 +350,35 @@
           lockstep = createLockstep({
             seat, level: LEVEL_IDS[data.levelIndex], send,
             maskOf: hooks.maskOf, frameOf: hooks.frameOf,
-            snapshot: hooks.snapshot, restore: hooks.restore,
-            onEvent: (type, detail) => update({ message: type === 'desync' ? 'Resyncing with your partner…' : type === 'seat-drop' ? 'Your partner left. Boss health returns to solo.' : state.message, lastEvent: { type, ...detail } }),
+            snapshot: hooks.snapshot, restore: hooks.restore, mode: hooks.mode, onEvent: onLockstep,
           });
           Promise.resolve(hooks.start({ levelIndex: data.levelIndex, pilots: data.pilots, seed: data.seed >>> 0, seat, names: data.names, net }))
             .then((run) => { api.run = run; send(OP.READY, {}); update({ phase: 'ready' }); })
             .catch(() => { update({ phase: 'error', message: 'Could not load the level.' }); api.close(); });
           break;
         }
-        case OP.GO:
-          if (api.run) { update({ phase: 'play' }); api.run.go(); }
+        case OP.GO: go(); break;
+        case OP.INPUT:
+          lockstep?.receive(data);
+          // The partner is playing, so the hub's GO was lost in a drop.
+          go();
           break;
-        case OP.INPUT: lockstep?.receive(data); break;
-        case OP.DESYNC: lockstep?.desync(data, hooks.tick?.() ?? 0); break;
-        case OP.SNAPSHOT: lockstep?.snapshot(data); break;
+        // Before GO there is no run to copy or replace.
+        case OP.DESYNC: if (state.phase === 'play') lockstep.desync(data, hooks.tick?.() ?? 0); break;
+        case OP.SNAPSHOT: if (state.phase === 'play') lockstep.snapshot(data); break;
         case OP.SEAT_DROP: lockstep?.seatDrop(data); break;
-        case OP.PEER: update({ peer: data, message: data?.present ? '' : 'Partner disconnected · waiting ' + (data?.graceS ?? 15) + ' s' }); break;
+        case OP.PEER: update({ peer: data, message: data?.present ? '' : AWAY_TEXT + ' · waiting ' + (data?.graceS ?? 15) + ' s' }); break;
         case OP.PING:
           if (data && Number.isFinite(data.c)) { rtt = Math.max(0, now() - data.c); update({ rtt }); }
           break;
-        case OP.OUTCOME: update({ phase: 'done', outcome: data }); hooks.outcome?.(data); break;
+        case OP.OUTCOME: {
+          // Settled while this seat still plays (three failed checks): no more frames will come.
+          const cut = state.phase === 'play' && !lockstep.finished;
+          update({ phase: 'done', outcome: data, message: '', waiting: 0 });
+          hooks.outcome?.(data);
+          if (cut) hooks.cancel?.({ reason: data?.reason === 'desync' ? 'the two games stopped matching' : data?.reason });
+          break;
+        }
         case OP.CANCEL: update({ phase: 'cancelled', message: 'Match cancelled: ' + (data?.reason ?? 'unknown') }); hooks.cancel?.(data); break;
       }
     }
@@ -285,7 +400,7 @@
       // After OUTCOME or CANCEL that is expected; mid-match the run cannot go on.
       match.onClose?.((reason) => { if (match === joined && reason !== 'left') lost('Lost the connection to the hub, so the match ended. No rewards.'); });
       send(OP.HELLO, ownLevel ? { v: V, pilot: hooks.pilot(), level: hooks.level() } : { v: V, pilot: hooks.pilot() });
-      update({ phase: 'lobby', ...extra });
+      update({ ...(started ? {} : { phase: 'lobby' }), ...extra });
       pingTimer = timers.setInterval?.(() => send(OP.PING, { c: now() }), 2000) ?? null;
       send(OP.PING, { c: now() });
     }
@@ -322,7 +437,11 @@
         if (state.phase === 'play') stall(ok, tick);
         return ok;
       },
-      take(tick) { return lockstep.take(tick); },
+      take(tick) {
+        // The seat that sent the snapshot hears nothing back: a second of play says it worked.
+        if (state.message === RESYNC_TEXT && tick > resyncTick + HASH_EVERY) update({ message: '' });
+        return lockstep.take(tick);
+      },
       buffered(tick) { return lockstep ? lockstep.buffered(tick) : 0; },
       afterTick(tick, hash, mode) { lockstep?.afterTick(tick, hash, mode); },
       sendResult(result) { lockstep?.sendResult(result); },
@@ -330,6 +449,7 @@
       get seat() { return seat; },
       get lockstep() { return lockstep; },
       close() {
+        if (state.message === RESYNC_TEXT) update({ message: '' });
         closed = true;
         if (pingTimer !== null) timers.clearInterval?.(pingTimer);
         pingTimer = null;
@@ -384,6 +504,7 @@
       tick: () => root.ArcadeStoryCoop?.state()?.tick ?? 0,
       snapshot: () => root.ArcadeStoryCoop?.snapshot?.(),
       restore: (s) => root.ArcadeStoryCoop?.restore?.(s),
+      mode: () => root.ArcadeStoryCoop?.state()?.mode,
       // The hub match credited the Tickets itself: re-read the balance so the hub bar shows it.
       outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
       cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
@@ -444,8 +565,8 @@
   }
 
   const ArcadeCoopNet = { V, MATCH, GAME_ID, OP, RPC, CODE_ALPHABET, INPUT_DELAY, SEND_EVERY, HASH_EVERY, JITTER_TICKS, RTT_WARN_MS, RTT_BLOCK_QUICK_MS,
-    MAX_FRAMES, RESEND_MS, WAIT_NOTICE_MS, STALL_GIVE_UP_MS, RECONNECT_GIVE_UP_MS,
-    cleanCode, createLockstep, createSession, hubTransport, openLobby, describeOutcome, unavailableMessage, transport: null };
+    MAX_FRAMES, SNAPSHOT_PART_BYTES, MAX_SNAPSHOT_PARTS, RESEND_MS, WAIT_NOTICE_MS, STALL_GIVE_UP_MS, RECONNECT_GIVE_UP_MS,
+    cleanCode, splitSnapshot, createLockstep, createSession, hubTransport, openLobby, describeOutcome, unavailableMessage, transport: null };
   root.ArcadeCoopNet = ArcadeCoopNet;
   if (typeof module !== 'undefined' && module.exports) module.exports = ArcadeCoopNet;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

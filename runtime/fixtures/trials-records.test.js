@@ -28,4 +28,19 @@ for(const stored of [null,'','null','42','"text"','[1,2]','true','{not json','{"
  assert.match(el.textContent,/Best full run: 10\.0s/,'a valid record still shows');checks++;}
 {const ctx=vm.createContext({localStorage:{getItem:()=>{throw Error('blocked');}},$:()=>({})});
  vm.runInContext(found.readRecords,ctx);assert.deepEqual(JSON.parse(JSON.stringify(ctx.readRecords())),{},'blocked storage reads as no records');checks++;}
+// C-05: a sector reached again through a phase 2 retry keeps its own key, so its short time is never
+// shown as the sector's best. Keys already saved by older versions still mean what they meant.
+{const scope=vm.createContext({});
+ for(const f of ['runtime/contract.js','runtime/core/world.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),scope);
+ vm.runInContext(text.match(/function recordKey\(w\)\{[^\n]+/)[0],scope);
+ const A=scope.Arcade,stage={id:'s',phases:[0,1].map(()=>({mode:'flight',spawn:{x:100,y:350},enter(){}}))};
+ const key=w=>{scope.w=w;return vm.runInContext('recordKey(w)',scope);};
+ const dieInPhaseTwo=w=>{if(w.phaseIndex===0)w.enterPhase(1,true);w.lose('test');w.restart();return w;};
+ const sector=()=>new A.World(stage,{practice:true,phase:0,sector:2});
+ assert.equal(key(new A.World(stage)),'s:full');assert.equal(key(sector()),'s:practice:phase0:sector2');
+ assert.equal(key(dieInPhaseTwo(new A.World(stage))),'s:checkpoint:phase1');
+ const retried=dieInPhaseTwo(sector());assert.equal(retried.phaseIndex,1);assert.equal(retried.tick,0);
+ assert.equal(key(retried),'s:practice:phase0:sector2:checkpoint:phase1','the retried part of a sector run is its own record');
+ retried.clear();retried.restart();assert.equal(key(retried),'s:practice:phase0:sector2','playing the sector again from its start counts for the sector');
+ assert.equal(key(dieInPhaseTwo(new A.World(stage,{practice:true,phase:1}))),'s:practice:phase1:sector0','practice that starts in phase 2 has no earlier part to skip');checks++;}
 console.log(JSON.stringify({status:'passed',kind:'trials-records',checks}));

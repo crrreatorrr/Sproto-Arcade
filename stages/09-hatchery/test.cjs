@@ -35,7 +35,14 @@ for(const seed of [17,37,777]){const idle=new A.World(stage,{seed,phase:1,practi
 {const p2=new A.World(stage,{phase:1,practice:true});const shell=p2.targets.find(t=>t.id==='conveyor-first-shell');p2.shots.push({id:'auto-qa',x:shell.x-20,y:shell.y+40,w:10,h:6,vx:16,vy:0,damage:1,ttl:10,hit:new Set()});p2.updateShots();assert.equal(shell.hp,2,'autofire does no damage to a conveyor shell');
  p2.shots.push({id:'beam-qa',x:shell.x-20,y:shell.y+40,w:16,h:12,vx:28,vy:0,damage:4,piercing:true,ttl:10,hit:new Set(),type:'beam'});p2.updateShots();assert.equal(p2.data.pods[0].state,'broken','the C missile cracks it');
  const p1=new A.World(stage),tier=p1.targets.find(t=>t.id==='pod-a-shell');p1.shots.push({id:'auto-qa',x:tier.x-20,y:tier.y+40,w:10,h:6,vx:16,vy:0,damage:1,ttl:10,hit:new Set()});p1.updateShots();assert.equal(tier.hp,1,'Phase 1 footing shells still take autofire');}
-console.log('PASS pod shell/break/hatch footing lifecycle, moving shell and actual lane gate; idle Phase 2 does not clear');
+// C-02: the hatch faces the lane. From behind the crawler no shell is ever between the muzzle and the hatch,
+// so standing at the right wall and facing left used to clear the phase in 5 seconds with no special and no hit.
+for(const x of [1100,1150,1200,1260]){const behind=new A.World(stage,{seed:777,phase:1,practice:true});behind.player.x=behind.player.prevX=x;behind.step({left:true});
+ for(let i=0;i<1500&&behind.state==='playing';i++){behind.player.hp=5;behind.step({});}
+ assert.equal(behind.state,'playing','no clear from behind the crawler (x '+x+')');assert.equal(behind.targets.find(t=>t.id==='crawler-hatch').hp,18,'no hatch damage from behind (x '+x+')');}
+{const front=new A.World(stage,{phase:1,practice:true});front.targets.find(t=>t.id==='conveyor-first-shell').hp=0;front.data.pods[0].state='broken';const hatch=front.targets.find(t=>t.id==='crawler-hatch');
+ front.step({});assert.equal(hatch.open,true,'a clear lane is open from the front');front.player.x=front.player.prevX=hatch.x+5;front.step({});assert.equal(hatch.open,false,'and closed once the pilot is past the hatch');assert.match(front.objective,/back in front/,'and the objective says why');}
+console.log('PASS pod shell/break/hatch footing lifecycle, moving shell and actual lane gate; idle Phase 2 does not clear, nor does firing from behind the crawler');
 // ARC-011: finished pods leave the world's arrays. 12,000 ticks of a seeded random player in each
 // practice phase (player and core kept alive) used to end with 64 targets and 67 platforms (phase 1)
 // and 52 and 52 (phase 2); the live set now stays small.

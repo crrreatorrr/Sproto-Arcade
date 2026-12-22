@@ -68,7 +68,7 @@ Updated at the end of every phase.
 | What | Before | After | How |
 |---|---|---|---|
 | `dist/` | 1446 files, 551.8 MB (117 MB `art/reference/`, 68.5 MB duplicate PNGs) | Phase 0: 1371 files, 361.4 MB. Phase 1: 1371 files, 342.1 MB. Final: 1372 files, 342.2 MB | `node tools/build-web.mjs <dir>` summary |
-| Level 1 cold start (until Start reads "Start level") | 312 requests, 25.87 MB (274 PNG / 22.6 MB, 33 JS / 1.88 MB) | End of Phase 1: 219 requests, 13.26 MB. Final (with coop-net.js): 220 requests, 13.30 MB. Phase 1 detail: 219 requests, 13.26 MB (160 PNG / 4.19 MB, 25 WebP / 7.17 MB, 33 JS / 1.88 MB). The transition atlas and next-level prefetch (10 requests, 11.1 MB) now load after Start is enabled. | `node qa/cold-start-browser.mjs <dist>`; fresh Chromium profile, loopback server. A request counts if it was issued before Start was enabled. |
+| Level 1 cold start (until Start reads "Start level") | 312 requests, 25.87 MB (274 PNG / 22.6 MB, 33 JS / 1.88 MB) | End of Phase 1: 219 requests, 13.26 MB. Final (with coop-net.js): 220 requests, 13.30 MB. Phase 1 detail: 219 requests, 13.26 MB (160 PNG / 4.19 MB, 25 WebP / 7.17 MB, 33 JS / 1.88 MB). The transition atlas and next-level prefetch (10 requests, 11.1 MB) now load after Start is enabled. Measured again 2026-12-21 at 4cc2e7f: 234 requests, 18.88 MB. | `node qa/cold-start-browser.mjs <dist>`; fresh Chromium profile, loopback server. A request counts if it was issued before Start was enabled. |
 | Handoff target <2.5 MB / <25 requests | not met | The rest is the Level 1 boss: both phase sheets and projectile atlases (Start waits for both phases, `stageReady`), plus 33 scripts. Deferring phase 2 art needs a phase-2 readiness gate, since the fallback sprites no longer load. | |
 
 ## Checks
@@ -84,7 +84,7 @@ Updated at the end of every phase.
 | `cd tools/goja-verify && go run . ../..` | passed: 14 goldens and fuzz hashes in goja |
 | `node qa/build-budget.mjs . <dist>` | passed on the final build; fails on the pre-fix build |
 | `node qa/coop-browser.mjs` | passed: Local 2P in Chromium, two seats, P2 HUD, no page errors |
-| Browser QA in `qa/` | passed: story, story-hud, replay-golden, replay, menus, hub-link, feedback. Failing identically on `main` (aa0f6ba), so pre-existing: story-results ("2 of 13 cleared" expectation), ui (`ArcadeStory…state` null), gamepad ("stick up does not jump"), lazy-load (40 stage-effects paths from its baseline; 40 on main and on this branch after ef1e005). Not run: adapter, affected, art, baseline, filter-budget, guide, local-server, missile, pacing, playtest, refresh (Machine Trials / art evidence, unaffected by this work). |
+| Browser QA in `qa/` | passed: story, story-hud, replay-golden, replay, menus, hub-link, feedback. Failing at the time, identically on `main` (aa0f6ba), and passing again on `main` since (checked 2026-12-21 at 4cc2e7f): story-results ("2 of 13 cleared" expectation), ui (`ArcadeStory…state` null), gamepad ("stick up does not jump"), lazy-load (40 stage-effects paths from its baseline; 40 on main and on this branch after ef1e005). Not run: adapter, affected, art, baseline, filter-budget, guide, local-server, missile, pacing, playtest, refresh (Machine Trials / art evidence, unaffected by this work). |
 | Online against the real hub | not run: needs metaverse-hub's `sproto_arcade_coop`. Human playtests of co-op balance not done. |
 | Browser spot check | Level 1 title and gameplay screenshots from the built dist: portraits, boat, boss, missiles render; no page errors |
 

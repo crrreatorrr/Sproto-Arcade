@@ -50,3 +50,23 @@ jobs:
       - name: Story replay goldens in goja (the hub's server engine)
         working-directory: tools/goja-verify
         run: go run . ../..
+  # The game is also played by opening the pages from disk (README.md, PLAY.txt), where the browser
+  # refuses things a web server allows. Neither check passes --allow-file-access-from-files.
+  from-disk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Every fight and phase from file://
+        run: node qa/file-play-browser.mjs .
+      - name: Audio from file://
+        run: node qa/audio-file-browser.mjs .
+        env:
+          CHROME_BIN: /usr/bin/google-chrome

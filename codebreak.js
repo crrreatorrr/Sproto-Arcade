@@ -444,7 +444,10 @@ function buildCodeLightMasks(arena) {
 
 function drawCodeServerMotion(arena) {
   if (arena!==codeLightTile) {
-    codeLightMasks=buildCodeLightMasks(arena);
+    // From disk (file://) the browser refuses to read the art's pixels back (SecurityError): the room
+    // then keeps its painted lights and only the glow on top of them is missing.
+    try { codeLightMasks=buildCodeLightMasks(arena); }
+    catch { codeLightMasks=[]; }
     codeLightTile=arena;
   }
   ctx.save();

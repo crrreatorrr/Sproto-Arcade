@@ -21,7 +21,7 @@ const line=re=>{const m=source.match(re);assert.ok(m,'rework.js still defines '+
 // after a knockout or clear curtain opens; each ignored press holds them back another 350 ms.
 {
  let now=1000;const curtain={hidden:false};
- const scope=vm.createContext({performance:{now:()=>now},paused:false,world:{state:'clear'},$:id=>id==='curtain'?curtain:{}});
+ const scope=vm.createContext({performance:{now:()=>now},paused:false,loading:false,world:{state:'clear'},$:id=>id==='curtain'?curtain:{}});
  vm.runInContext(line(/const RESULT_GRACE_MS=[^\n]+/),scope);
  vm.runInContext(line(/function resultGuarded\(e\)\{[^\n]+/),scope);
  const opened=()=>vm.runInContext('resultGuard=performance.now()+RESULT_GRACE_MS',scope);
@@ -40,5 +40,6 @@ const line=re=>{const m=source.match(re);assert.ok(m,'rework.js still defines '+
  scope.world={state:'lost'};scope.paused=true;opened();now+=100;assert.equal(guarded({detail:0}),false,'not while paused');
  scope.paused=false;curtain.hidden=true;opened();now+=100;assert.equal(guarded({detail:0}),false,'not once the curtain is gone');
  assert.equal(guarded(undefined),false,'a direct call (no event) is not held');
+ scope.loading=true;assert.equal(guarded({detail:1}),true,'nothing on the result screen acts while the next art loads (C-04)');
 }
 console.log('PASS Trials records keep only finite positive ticks (ARC-016); result buttons ignore key and pad presses for 700 ms after a result (ARC-009)');

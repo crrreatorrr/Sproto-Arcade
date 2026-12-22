@@ -27,6 +27,10 @@ Run the stage clear fixture and `node stages/12-codebreak/pacing.cjs` after inte
 
 Prism Rail and Ricochet Mine are eligible. Echo Decoy is excluded: no attack here is an eligible aimed volley (none calls `w.redirectVolley`), so a decoy would take the slot and a charge for nothing. `runtime/fixtures/decoy-eligibility.test.js` enforces this.
 
+## Firing side (C-02, 2026-12-21)
+
+The Phase 2 hatch faces the lane. It is closed while the pilot is level with or past its left edge (`player.x >= hatch.x`), and the objective line says to get back in front. Shells arrive just behind the hatch and move left, so from behind the crawler none was ever between the muzzle and the hatch: standing at the right wall and facing left cleared the phase at tick 300 with no special and no dodge. The lane, shells, HP and timings are unchanged. One cracked shell can still be enough: the hatch takes 216 ticks of autofire (18HP) and the next shell arrives at tick 240.
+
 ## Finished pods (ARC-011, 2026-12-08)
 
 Once a pod hatches or breaks, its shell target and footing platform leave the world's arrays (they were already inactive), and its flat remnant is drawn for 300 more ticks instead of for the rest of the phase. Over 12,000 fuzz ticks the live set stays at 4 targets / 7 platforms in Phase 1 and 3 / 3 in Phase 2 (previously 64 / 67 and 52 / 52). The seed 37 clear is unchanged (1425 ticks, HP 5).

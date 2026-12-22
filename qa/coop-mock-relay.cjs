@@ -3,30 +3,41 @@
  * room codes, HELLO -> LOBBY -> START (server seed) -> READY -> GO, input relay with the seat
  * stamped from the sender, AFK counting, hash comparison with DESYNC and snapshot relay, PING,
  * reconnect grace with PEER and SEAT_DROP, RESULT agreement and a single OUTCOME.
+ * As on the hub (arcade_coop.ts): every join and rejoin sends LOBBY to both seats, whatever the
+ * match is doing; a seat back mid-run also gets START and both seats get DESYNC {source, resync};
+ * only the source seat's snapshot is relayed, whole or put together from parts; and a message over
+ * the socket limit (deploy/nakama/config.yml, 8,192 bytes) closes the sender's socket.
+ * transport.drop() cuts a player's socket the way a network drop does. The mock then rejoins as the
+ * hub SDK does: sends made meanwhile are queued, whatever was on its way is lost.
  * Not production code: the real match runs in Nakama (metaverse-hub). Messages are delivered
  * after `latency` clock steps; the test advances the clock with relay.step(). */
 const OP={HELLO:1,LOBBY:2,START:3,READY:4,GO:5,INPUT:10,HASH:11,DESYNC:12,SNAPSHOT:13,RESULT:14,OUTCOME:15,PEER:16,SEAT_DROP:17,PING:18,CANCEL:19};
 const ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[]}={}){
+const MAX_MESSAGE_BYTES=8192,MAX_FRAMES=32,MAX_SNAPSHOT=262144,MAX_SNAPSHOT_PARTS=128,REJOIN_STEPS=30;
+// Bytes of the SDK's envelope for one match message (a Nakama match id is a UUID, a dot and a node name).
+const wireBytes=(op,payload)=>Buffer.byteLength(JSON.stringify({match_data_send:{match_id:'x'.repeat(45),op_code:String(op),data:Buffer.from(JSON.stringify(payload)).toString('base64'),reliable:true}}));
+function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMessageBytes=MAX_MESSAGE_BYTES}={}){
   let clock=0,nextId=1,rng=seed>>>0;
   const rand=()=>{rng=(rng*1664525+1013904223)>>>0;return rng;};
-  const matches=new Map(),codes=new Map(),queue=[];
-  function deliver(conn,op,data){queue.push({at:clock+latency,conn,op,data:JSON.parse(JSON.stringify(data))});}
+  const matches=new Map(),codes=new Map(),queue=[],closed=[],rejoins=[];
+  function deliver(conn,op,data){queue.push({at:clock+latency,conn,socket:conn.socket,op,data:JSON.parse(JSON.stringify(data))});}
   function broadcast(m,op,data){for(const s of m.seats)if(s&&s.present)deliver(s.conn,op,data);}
-  function lobby(m){broadcast(m,OP.LOBBY,{code:m.code,level:m.level,seats:m.seats.map((s,i)=>({seat:i,name:s?s.name:'',pilot:s?s.pilot:'',present:Boolean(s&&s.present)}))});}
+  function lobby(m){broadcast(m,OP.LOBBY,{code:m.code,level:m.level,seats:m.seats.flatMap((s,i)=>s?[{seat:i,name:s.name,pilot:s.pilot,present:s.present}]:[])});}
+  function askResync(m){broadcast(m,OP.DESYNC,{tick:Math.max(...m.lastRelayed),count:m.desyncs,source:m.source,resync:'rejoin'});}
+  function startBody(m,seat){return {levelIndex:m.level-1,pilots:m.seats.map(x=>x.pilot),seed:m.seed,seat,names:m.seats.map(x=>x.name)};}
   function newMatch(level){
     let code;do{code='';for(let i=0;i<5;i++)code+=ALPHABET[rand()%ALPHABET.length];}while(codes.has(code));
-    const m={id:'m'+nextId++,code,level,seats:[null,null],started:false,go:false,ready:new Set(),hashes:new Map(),agreedThrough:0,desyncs:0,
+    const m={id:'m'+nextId++,code,level,seats:[null,null],started:false,go:false,ready:new Set(),hashes:new Map(),agreedThrough:0,desyncs:0,lastCheckOk:true,source:0,snap:null,covered:[0,0],
       combatTicks:[0,0],activeFrames:[0,0],results:[null,null],settled:false,ended:false,lastRelayed:[0,0]};
     matches.set(m.id,m);codes.set(code,m);return m;
   }
   function seatOf(m,conn){return m.seats.findIndex(s=>s&&s.conn===conn);}
   function settle(m,reason){
     if(m.settled)return;m.settled=true;m.ended=true;
-    const present=m.seats.map((s,i)=>s&&s.present?i:-1).filter(i=>i>=0);
+    const present=m.seats.map((s,i)=>s&&!s.dropped?i:-1).filter(i=>i>=0);
     const results=present.map(i=>m.results[i]);
     const agreed=results.length>0&&results.every(r=>r&&r.status==='clear'&&r.level===m.level&&r.god===false);
-    const hashesOk=m.desyncs<3&&!m.pendingMismatch;
+    const hashesOk=m.desyncs<3&&m.lastCheckOk;
     for(const i of present){
       const s=m.seats[i],afk=m.activeFrames[i]<0.5*m.combatTicks[i];
       const pays=!reason&&agreed&&hashesOk&&!afk;
@@ -36,11 +47,76 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[]}={}){
         ledger.push({account:s.name,type:'tickets',amount:20,reason:'arcade_clear',key:'arcade:coop:'+m.id+':'+s.name});
         if(m.level===1)ledger.push({account:s.name,type:'relic',relic:'breakwater_coin',key:'arcade:coop:'+m.id+':'+s.name+':relic'});
       }
-      deliver(s.conn,OP.OUTCOME,{status:pays?'clear':results[0]?.status||'abort',...(pays?{}:{reason:reason||(afk?'afk':!hashesOk?'desync':!agreed?'disagree':'')}),rewards});
+      if(s.present)deliver(s.conn,OP.OUTCOME,{status:pays?'clear':results[0]?.status||'abort',...(pays?{}:{reason:reason||(afk?'afk':!hashesOk?'desync':!agreed?'disagree':'')}),rewards});
     }
   }
+  function maybeSettle(m){if(m.seats.every((s,i)=>!s||s.dropped||m.results[i]))settle(m,null);}
+  function sourceOther(m,seat){
+    const other=m.seats[1-seat];
+    if(!other||!other.present||other.dropped||m.source===1-seat)return;
+    m.source=1-seat;m.snap=null;
+  }
+  // matchJoin, for a first join and a rejoin. Returns false when the hub refuses the seat.
+  function enter(m,conn){
+    const i=seatOf(m,conn),s=m.seats[i];
+    if(!s||s.dropped||m.ended)return false;
+    const back=s.hello&&!s.present;
+    s.present=true;
+    if(back){
+      if(m.seats[1-i]?.present)deliver(m.seats[1-i].conn,OP.PEER,{seat:i,present:true,graceS:0});
+      if(m.started)deliver(conn,OP.START,startBody(m,i));
+      if(m.go){m.ready.delete(i);sourceOther(m,i);askResync(m);}
+    }
+    lobby(m);
+    return true;
+  }
+  // matchLeave.
+  function away(m,conn){
+    const i=seatOf(m,conn);if(i<0||!m.seats[i].present)return;
+    if(!m.started){m.seats[i]=null;lobby(m);return;}
+    m.seats[i].present=false;m.seats[i].leftAt=clock;
+    if(!m.ended)broadcast(m,OP.PEER,{seat:i,present:false,graceS:15});
+  }
+  /* Cuts the socket. rejoinAfter: steps until the SDK is back (Infinity: never). noticed:false is a
+   * drop the hub has not seen by the time of the rejoin: it replaces the old session and sends only LOBBY. */
+  function cut(conn,{rejoinAfter=REJOIN_STEPS,noticed=true,code=1006}={}){
+    if(conn.down)return;
+    conn.down=true;conn.socket++;
+    closed.push({name:conn.name,code,at:clock});
+    if(conn.match&&noticed)away(conn.match,conn);
+    rejoins.push({conn,at:clock+rejoinAfter});
+  }
+  function rejoin(conn){
+    if(conn.left)return;
+    conn.down=false;
+    if(!enter(conn.match,conn)){for(const cb of conn.closers.splice(0))cb('rejoin_failed');return;}
+    for(const [op,payload] of conn.queued.splice(0))post(conn,op,payload);
+  }
+  function post(conn,op,payload){
+    if(conn.down){if(op!==OP.PING)conn.queued.push([op,payload]);return op!==OP.PING;}
+    if(wireBytes(op,payload)>maxMessageBytes){cut(conn,{code:1009});return true;}
+    queue.push({at:clock+latency,toServer:true,m:conn.match,conn,socket:conn.socket,op,data:JSON.parse(JSON.stringify(payload))});
+    return true;
+  }
+  function onSnapshot(m,seat,data){
+    if(!m.go||seat!==m.source||!Number.isInteger(data?.tick)||data.tick<0)return;
+    let state=data.state;
+    if(data.part!==undefined){
+      const {tick,part,parts,data:text}=data;
+      if(!Number.isInteger(part)||!Number.isInteger(parts)||typeof text!=='string'||parts<1||parts>MAX_SNAPSHOT_PARTS||part<0||part>=parts)return;
+      if(!m.snap||m.snap.tick!==tick||m.snap.parts!==parts)m.snap={tick,parts,got:0,bytes:0,data:[]};
+      if(m.snap.data[part]===undefined){
+        if(m.snap.bytes+text.length>MAX_SNAPSHOT){m.snap=null;return;}
+        m.snap.data[part]=text;m.snap.got++;m.snap.bytes+=text.length;
+      }
+      if(m.snap.got<parts)return;
+      state=m.snap.data.join('');m.snap=null;
+    }
+    const other=m.seats[1-seat];
+    if(state!==undefined&&other?.present)deliver(other.conn,OP.SNAPSHOT,{tick:data.tick,state});
+  }
   function onMessage(m,conn,op,data){
-    const seat=seatOf(m,conn);if(seat<0||m.ended)return;
+    const seat=seatOf(m,conn);if(seat<0||m.ended||!m.seats[seat].present)return;
     switch(op){
       case OP.HELLO:
         if(data?.v!==1){deliver(conn,OP.CANCEL,{reason:'version_mismatch'});return;}
@@ -48,17 +124,19 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[]}={}){
         if(data.level!==undefined&&data.level!==m.level){deliver(conn,OP.CANCEL,{reason:'level_mismatch'});return;}
         m.seats[seat].pilot=data.pilot;m.seats[seat].hello=true;lobby(m);
         if(!m.started&&m.seats.every(s=>s&&s.hello)){
-          m.started=true;const shared=rand();
-          m.seats.forEach((s,i)=>deliver(s.conn,OP.START,{levelIndex:m.level-1,pilots:m.seats.map(x=>x.pilot),seed:shared,seat:i,names:m.seats.map(x=>x.name)}));
+          m.started=true;m.seed=rand();
+          m.seats.forEach((s,i)=>deliver(s.conn,OP.START,startBody(m,i)));
         }
         break;
       case OP.READY:
-        m.ready.add(seat);if(m.ready.size===2&&!m.go){m.go=true;broadcast(m,OP.GO,{});}
+        if(m.go){if(!m.ready.has(seat)){m.ready.add(seat);sourceOther(m,seat);deliver(conn,OP.GO,{});askResync(m);}break;}
+        m.ready.add(seat);if(m.ready.size===2){m.go=true;broadcast(m,OP.GO,{});}
         break;
       case OP.INPUT:{
-        if(!m.go||!Array.isArray(data?.frames))return;
+        if(!m.go||!Array.isArray(data?.frames)||!data.frames.length||data.frames.length>MAX_FRAMES)return;
         const other=m.seats[1-seat];
-        m.combatTicks[seat]+=data.frames.length;m.activeFrames[seat]+=data.frames.filter(f=>f!==0).length;
+        // AFK count: each sim tick once, so a resent frame is not counted twice.
+        data.frames.forEach((f,k)=>{if(data.from+k<m.covered[seat])return;m.covered[seat]=data.from+k+1;m.combatTicks[seat]++;if(f!==0)m.activeFrames[seat]++;});
         m.lastRelayed[seat]=Math.max(m.lastRelayed[seat],data.from+data.frames.length-1);
         // The seat comes from the sender's presence, never from the payload.
         if(other&&other.present)deliver(other.conn,OP.INPUT,{seat,from:data.from,frames:data.frames});
@@ -66,28 +144,30 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[]}={}){
       }
       case OP.HASH:{
         const row=m.hashes.get(data.tick)||[null,null];row[seat]=data.hash;m.hashes.set(data.tick,row);
-        const live=m.seats.filter(s=>s&&s.present).length;
+        const live=m.seats.filter(s=>s&&!s.dropped).length;
         if(row[0]&&row[1]){
+          m.lastCheckOk=row[0]===row[1];
           if(row[0]===row[1])m.agreedThrough=Math.max(m.agreedThrough,data.tick);
-          else{m.desyncs++;broadcast(m,OP.DESYNC,{tick:data.tick,count:m.desyncs});if(m.desyncs>=3)settle(m,'desync');}
+          else{m.desyncs++;broadcast(m,OP.DESYNC,{tick:data.tick,count:m.desyncs,source:m.source});if(m.desyncs>=3)settle(m,'desync');}
           m.hashes.delete(data.tick);
         }else if(live<2)m.hashes.delete(data.tick);
         break;
       }
       case OP.SNAPSHOT:
-        if(seat===0&&m.seats[1]?.present)deliver(m.seats[1].conn,OP.SNAPSHOT,data);
+        onSnapshot(m,seat,data);
         break;
       case OP.RESULT:
-        m.results[seat]=data;
-        if(m.seats.every((s,i)=>!s||!s.present||m.results[i]))settle(m,null);
+        if(m.results[seat])break;
+        m.results[seat]=data;maybeSettle(m);
         break;
       case OP.PING:deliver(conn,OP.PING,{c:data.c,s:clock});break;
     }
   }
   function transport(name){
-    const conn={name,handlers:[]};
+    const conn={name,handlers:[],closers:[],queued:[],socket:0,down:false,match:null};
     return {
       conn,
+      drop:opts=>cut(conn,opts),
       async rpc(id,body){
         if(id==='arcade.coop_create'){const m=newMatch(body.level);return {match_id:m.id,code:m.code};}
         if(id==='arcade.coop_join'){const m=codes.get(body.code);if(!m)return {error:'not_found'};if(m.seats.every(Boolean))return {error:'full'};return {match_id:m.id};}
@@ -96,11 +176,12 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[]}={}){
       },
       async join(matchId){
         const m=matches.get(matchId);const free=m.seats.findIndex(s=>!s);
-        m.seats[free]={conn,name,pilot:'',present:true};
+        m.seats[free]={conn,name,pilot:'',present:true};conn.match=m;enter(m,conn);
         return {
-          send:(op,payload)=>queue.push({at:clock+latency,toServer:true,m,conn,op,data:JSON.parse(JSON.stringify(payload))}),
+          send:(op,payload)=>post(conn,op,payload),
           onMessage:cb=>conn.handlers.push(cb),
-          leave:()=>{const i=seatOf(m,conn);if(i<0)return;m.seats[i].present=false;m.seats[i].leftAt=clock;broadcast(m,OP.PEER,{seat:i,present:false,graceS:15});},
+          onClose:cb=>conn.closers.push(cb),
+          leave:()=>{conn.left=true;away(m,conn);},
         };
       },
     };
@@ -109,21 +190,25 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[]}={}){
     clock++;
     for(const m of matches.values()){
       m.seats.forEach((s,i)=>{
-        if(s&&!s.present&&!s.dropped&&clock-s.leftAt>=graceSteps&&m.go){
+        if(s&&!s.present&&!s.dropped&&clock-s.leftAt>=graceSteps&&m.started&&!m.ended){
           s.dropped=true;
+          if(!m.go){broadcast(m,OP.CANCEL,{reason:'peer_left'});m.ended=true;return;}
           // Deterministic drop tick, at least 10 ticks after the latest input relayed from either seat.
           const tick=Math.max(...m.lastRelayed)+10;
           broadcast(m,OP.SEAT_DROP,{seat:i,tick});
+          if(m.seats.some(x=>x&&!x.dropped))maybeSettle(m);
         }
       });
     }
+    for(const j of rejoins.filter(j=>j.at<=clock)){rejoins.splice(rejoins.indexOf(j),1);rejoin(j.conn);}
     const due=queue.filter(q=>q.at<=clock);
     for(const q of due)queue.splice(queue.indexOf(q),1);
     for(const q of due){
+      if(q.socket!==q.conn.socket)continue; // sent on a socket that has closed since
       if(q.toServer)onMessage(q.m,q.conn,q.op,q.data);
       else for(const cb of q.conn.handlers)cb(q.op,q.data);
     }
   }
-  return {transport,step,get clock(){return clock;},matches,ledger,OP};
+  return {transport,step,get clock(){return clock;},matches,ledger,closed,OP};
 }
 module.exports={createRelay,OP};

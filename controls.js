@@ -302,6 +302,11 @@
       retryLive: () => { const a = trialsApp(); return Boolean(a && a.world && !a.paused && /^(lost|clear)$/.test(a.world.state)); }
     }
   }[profileName];
+  // Local 2P shares one keyboard, so both seats play on fixed keys and controller layouts, the ones
+  // its note names (game.js SEAT_KEYS, docs/COOP.md): these bindings are for solo and online play.
+  // Returns the seats' keys during a Local 2P run, else null.
+  /* global players, coopConfig, SEAT_KEYS */
+  const localSeats = () => { try { return profileName === 'story' && players && coopConfig?.kind === 'local' ? SEAT_KEYS : null; } catch { return null; } };
   const panelOpen = () => { const m = root.ArcadeMenus; return Boolean(m && typeof m.activePanel === 'function' && m.activePanel()); };
   const feedbackOpen = () => { const f = root.ArcadeFeedback; return Boolean(f && typeof f.isOpen === 'function' && f.isOpen()); };
 
@@ -370,6 +375,9 @@
     if (allDefault(state, profileName)) return;
     const canonical = translate(state, profileName, e.code);
     if (canonical === null) return;
+    // Local 2P: the seats read the real keys. Only an extra pause key still works, unless a seat plays on it.
+    const seats = localSeats();
+    if (seats && (canonical !== 'Escape' || seats.some(seat => Object.values(seat).some(codes => codes.includes(e.code))))) return;
     // On a result curtain only the retry key is live: the bound retry key becomes KeyR.
     const live = page.playing() || (canonical === 'Escape' && page.pauseLive()) || (canonical === 'KeyR' && page.retryLive());
     if (!live) {
@@ -407,6 +415,7 @@
 
   // Prompts in game text: the fallback while the player kept the default, else the bound keys.
   function prompt(actionId, fallback, kind) {
+    if (localSeats()) return fallback;
     if (kind === 'pad') return isDefault(state, profileName, actionId, 'pad') ? fallback : (actionPad(state, actionId).map(padLabel).join(' / ') || 'unbound');
     return isDefault(state, profileName, actionId, 'keys') ? fallback : (actionKeys(state, actionId).map(keyLabel).join(' / ') || 'unbound');
   }
@@ -419,6 +428,7 @@
     get fixed() { return PROFILES[profileName].fixed; },
     get capturing() { return capture ? { device: capture.device, action: capture.action, slot: capture.slot } : null; },
     get deadzone() { return state.deadzone; },
+    refresh: notify, // game.js: a run began or ended, so the prompts may differ (Local 2P)
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     bindKey(action, slot, code, strict) { const r = bindKey(state, profileName, action, slot, code, strict); if (r.ok) commit(r.state); return r; },
     bindPad(action, slot, name, strict) { const r = bindPad(state, profileName, action, slot, name, strict); if (r.ok) commit(r.state); return r; },

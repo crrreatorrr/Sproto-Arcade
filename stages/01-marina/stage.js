@@ -41,11 +41,11 @@
   }
   const phase1={
     name:'Breakwater Slam',machine:'Breakwater Tug',mode:'fixed',camera:'fixed',drawsTargetLabels:true,
-    objective:'Jump the low wake; fire into the steaming vent.',hudLabel:'VENT INTEGRITY',
+    objective:'Jump the low wake; fire into the steaming vent.',hudLabel:'VENT DAMAGE',
     spawn:{x:230,y:FLOOR},practiceSpawn:{x:230,y:FLOOR},pilot:{x:1048,y:440},attackIds:['marina.breakwater-slam.wake'],
     enter(w){
       floor(w);w.data.rewarded=false;w.progress=0;
-      w.target({id:'marina-vent',...VENT,hp:18,maxHp:18,open:false,label:'Steam vent',onDefeat(world){world.cue('Tug docks: wheelhouse and piston connect to pressure pipes.',90);world.advancePhase();}});
+      w.target({id:'marina-vent',...VENT,standingFloor:w.phase?.naval?undefined:FLOOR,hp:18,maxHp:18,open:false,label:'Steam vent',onDefeat(world){world.cue('Tug docks: wheelhouse and piston connect to pressure pipes.',90);world.advancePhase();}});
       w.cue(w.phase?.naval?'Dave raises the piston. Steer above the wake, then shoot the steaming vent.':'Dave raises the piston. Jump the wake, then shoot the steaming vent.',180);
     },
     update(w){
@@ -71,7 +71,7 @@
     spawn:{x:260,y:FLOOR},practiceSpawn:{x:260,y:FLOOR},pilot:{x:1048,y:440},attackIds:['marina.pressure-lock.front','marina.breakwater-slam.wake'],
     enter(w){
       floor(w);Object.assign(w.data,{unlocked:false,ventUntil:0,valveBroken:false,valveCycle:0});w.progress=0;
-      w.target({id:'marina-vent',...VENT,hp:20,maxHp:20,open:false,label:'Pressure vent',onDefeat(world){world.clear();}});
+      w.target({id:'marina-vent',...VENT,standingFloor:w.phase?.naval?undefined:FLOOR,hp:20,maxHp:20,open:false,label:'Pressure vent',onDefeat(world){world.clear();}});
       makeValve(w,0);w.cue('NEW TASK: dash through ≫ pressure, then shoot the valve to vent the press.',240);
     },
     update(w){
