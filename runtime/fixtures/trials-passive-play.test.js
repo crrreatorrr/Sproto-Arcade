@@ -42,6 +42,8 @@ const checks={
   passive('09-hatchery',1);
   for(let at=0;at<600;at+=10)assert.equal(play('09-hatchery',1,9,t=>({beam:t===at})),'lost','Hatchery P2: one missile at tick '+at);
  },
+ // C-03: standing shots reach Red Kev's vent, so standing still won his phase 1 for one hit.
+ redkev(){passive('13-redkev',0);},
 };
 // A single check can be named: node trials-passive-play.test.js <root> redkev
 const wanted=process.argv[3]?[process.argv[3]]:Object.keys(checks);
