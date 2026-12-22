@@ -73,14 +73,14 @@ check('labels',()=>{
 });
 
 // ---- The browser layer with a stand-in window: storage, capture and live translation.
-function page(profile,{stored,throwing=false,playing=true,state='playing',curtain=true}={}){
+function page(profile,{stored,throwing=false,playing=true,state='playing',curtain=true,game={}}={}){
  const listeners={},sent=[],store=new Map(stored?[['sproto-arcade-controls-v1:'+profile,stored]]:[]);
  class KeyboardEvent{constructor(type,init){Object.assign(this,init,{type,isTrusted:false});}}
  const win={KeyboardEvent,console,
   localStorage:{getItem:k=>{if(throwing)throw Error('blocked');return store.has(k)?store.get(k):null;},setItem:(k,v)=>{if(throwing)throw Error('blocked');store.set(k,v);}},
   addEventListener:(t,f)=>(listeners[t]??=[]).push(f),dispatchEvent:e=>{sent.push(e.type+':'+e.code+(e.repeat?':repeat':''));return true;}};
  const doc={currentScript:{dataset:{profile}},getElementById:()=>({hidden:curtain})};
- const ctx=vm.createContext({...win,document:doc,mode:playing?'play':'title'});
+ const ctx=vm.createContext({...win,document:doc,mode:playing?'play':'title',...game});
  Object.assign(ctx,{addEventListener:win.addEventListener,dispatchEvent:win.dispatchEvent});
  if(profile==='trials')ctx.ArcadeApp={world:{state},paused:!playing};
  vm.runInContext(source,ctx);
@@ -103,6 +103,35 @@ check('a remap saves under the page key, applies live and survives a reload',()=
  e=p.key('keydown','ShiftLeft');assert.ok(e.stopped,'Shift is swallowed');p.key('keyup','ShiftLeft');assert.equal(p.sent.length,2);
  const again=page('story',{stored:p.store.get('sproto-arcade-controls-v1:story')});assert.deepEqual(J(again.C.state).keys.dash,['KeyQ',null]);
  const trials=page('trials');assert.equal(trials.C.storageKey,'sproto-arcade-controls-v1:trials','Machine Trials keeps its own bindings');assert.deepEqual(J(trials.C.state).keys.dash,['ShiftLeft','ShiftRight']);
+});
+// Local 2P (game.js SEAT_KEYS): both seats read real, trusted keys, which the note on the title names.
+const SEAT_KEYS=[
+ {left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],jump:['Space','KeyW'],dash:['ShiftLeft'],shield:['KeyX'],missile:['KeyC'],bomb:['KeyV']},
+ {left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ArrowUp','Numpad0'],dash:['ShiftRight','Numpad1'],shield:['KeyM','Numpad2'],missile:['Comma','Numpad4'],bomb:['Period','Numpad5']}
+];
+const localRun=(more={})=>({SEAT_KEYS,players:[{},{}],coopConfig:{kind:'local'},...more});
+check('Local 2P with custom controls: every seat key reaches the game untouched',()=>{
+ const codes=SEAT_KEYS.flatMap(seat=>Object.values(seat).flat());
+ // A plain remap, one that takes a player 2 key, and an extra pause key on a player 2 key.
+ for(const [action,slot,code] of [['shield',0,'KeyQ'],['jump',0,'KeyM'],['pause',1,'Comma']]){
+  const p=page('story',{game:localRun()});assert.ok(p.C.bindKey(action,slot,code).ok);
+  for(const c of [...codes,'KeyQ']){for(const type of ['keydown','keyup']){const e=p.key(type,c);assert.ok(!e.stopped&&!e.prevented,action+' on '+code+': '+type+' '+c);}}
+  assert.deepEqual(p.sent,[],action+' on '+code);
+ }
+ const extra=page('story',{game:localRun()});extra.C.bindKey('pause',1,'KeyP');
+ extra.key('keydown','KeyP');assert.deepEqual(extra.sent,['keydown:Escape'],'an extra pause key that no seat uses still pauses');
+});
+check('Local 2P prompts name the fixed keys; solo and online runs keep the custom ones',()=>{
+ const p=page('story',{game:localRun()});let painted=0;p.C.onChange(()=>painted++);
+ p.C.bindKey('shield',0,'KeyQ');p.C.bindPad('shield',1,'RB');painted=0;
+ assert.equal(p.C.prompt('shield','X'),'X');assert.equal(p.C.padPrompt('shield','X / LT'),'X / LT');
+ p.ctx.players=null;p.C.refresh();assert.equal(painted,1,'the page repaints its labels');
+ assert.equal(p.C.prompt('shield','X'),'Q');
+ // The chase and the climb run solo even with Local 2P chosen (players is null), and online reads the solo keys.
+ for(const game of [{SEAT_KEYS,players:null,coopConfig:{kind:'local'}},{SEAT_KEYS,players:[{},{}],coopConfig:{kind:'online'}}]){
+  const q=page('story',{game});q.C.bindKey('shield',0,'KeyQ');q.key('keydown','KeyQ');
+  assert.deepEqual(q.sent,['keydown:KeyX']);assert.equal(q.C.prompt('shield','X'),'Q');
+ }
 });
 check('two keys on one action: the game sees one release, after the last key goes up',()=>{
  const p=page('story');p.C.bindKey('left',1,'KeyJ');
