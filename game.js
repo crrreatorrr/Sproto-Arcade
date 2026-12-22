@@ -786,7 +786,10 @@ function setOverlay(next, label, title, description, button) {
   ui.title.textContent = title;
   ui.description.textContent = description;
   ui.start.textContent = button;
-  if (!overlay.hidden) ui.start.focus();
+  // The 'won' screen can be taller than the window. Its button is sticky (legacy.html), so it shows
+  // without scrolling: focusing it must not scroll the title away.
+  if (next==='won') { overlay.scrollTop=0; ui.start.focus({preventScroll:true}); }
+  else if (!overlay.hidden) ui.start.focus();
   window.ArcadeDialogue?.onMode?.(next);
   if (next==='lost') window.ArcadeDialogue?.onKnockout?.(label, ui.description.textContent);
 }
@@ -3781,7 +3784,9 @@ window.ArcadeStoryCoop={startOnlineCoop,endOnlineCoop,snapshot:()=>players?seria
   // coop-net.js gave up on the match (connection lost, or no partner input for too long).
   lost:(text)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Connection lost',LEVELS[levelIndex]?.title??'',text,'Main menu');},
   cancel:(reason)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Match cancelled',LEVELS[levelIndex]?.title??'','The hub ended the match'+(reason?' ('+reason+')':'')+'. No rewards.','Main menu');},state:()=>players?{tick:time,mode,seats:players.map(p=>({hp:p.hp,connected:p.connected!==false}))}:null,
-  dropSeat:(slot)=>{if(players)dropSeat(slot);},showOutcome:(text)=>{if(ui.description)ui.description.textContent+='\n'+text;}};
+  dropSeat:(slot)=>{if(players)dropSeat(slot);},
+  // The hub settled the match: its answer takes the place of clearCoopLevel's "waiting" line.
+  showOutcome:(text)=>{if(ui.description)ui.description.textContent=ui.description.textContent.replace(/\nRewards: waiting for the hub[^\n]*/,'')+'\n'+text;}};
 
 ui.start.addEventListener('click',e=>{
   // detail is 0 for a click made by Space, Enter or a controller button, and 1 or more for the mouse.

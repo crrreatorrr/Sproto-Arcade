@@ -422,6 +422,7 @@ async function setup(opts={},inputs=goldenInput){
     pass('client never self-grants co-op rewards');
     const net=fs.readFileSync(path.join(root,'coop-net.js'),'utf8');
     assert.match(net,/outcome: \(o\) => \{[^\n]*ArcadeHub\?\.refreshTickets\?\.\(\)/,'a paid OP_OUTCOME re-reads the hub Ticket balance');
+    assert.match(net,/outcome: \(o\) => \{[^\n]*ArcadeHub\?\.noteRelics\?\.\(o\?\.rewards\?\.relics\)/,'an OP_OUTCOME shows the Relics it granted (qa/coop-clear-browser.mjs plays it)');
     pass('a paid co-op outcome refreshes the shown balance');
   }
   // Leave pressed while the join is still in flight: the late match is left, not adopted.
