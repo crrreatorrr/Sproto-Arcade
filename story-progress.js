@@ -36,7 +36,7 @@
   const STORY_REVISION = 2;
   const STORY_FLAGS = [
     'opening_seen', 'vault_mission', 'got_cabinet_slug',
-    'woke_dave', 'woke_redkev', 'woke_morelight', 'woke_crapto', 'woke_halloween', 'woke_collector',
+    'woke_dave', 'woke_redkev', 'woke_morelight', 'woke_sprotel', 'woke_crapto', 'woke_halloween', 'woke_collector',
     'woke_bongraker', 'woke_swole', 'woke_alpha', 'woke_copy', 'woke_botsales', 'woke_goldie', 'woke_sheriff',
     'remote_part_dave', 'remote_part_morelight', 'remote_part_crapto', 'remote_part_halloween',
     'remote_part_collector', 'remote_part_bongraker', 'remote_part_swole', 'remote_part_alpha',
@@ -45,7 +45,7 @@
     'got_void_warrant', 'got_remote', 'channel_changed',
   ];
   const STORY_RELICS = ['arrow_reel', 'breakwater_coin', 'cabinet_slug', 'prism_fragment', 'smoke_signal', 'the_remote', 'void_warrant', 'warden_empty_ring'];
-  const INTRO_KEYS = ['dave', 'redkev', 'morelight', 'crapto', 'halloween', 'collector', 'bongraker', 'swole', 'alpha', 'copy', 'botsales', 'goldie', 'sheriff'];
+  const INTRO_KEYS = ['dave', 'redkev', 'morelight', 'sprotel', 'crapto', 'halloween', 'collector', 'bongraker', 'swole', 'alpha', 'copy', 'botsales', 'goldie', 'sheriff'];
 
   function empty() {
     return { v: STORY_REVISION, cleared: [], unlocked: [], updatedAt: 0 };
