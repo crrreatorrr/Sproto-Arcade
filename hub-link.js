@@ -346,6 +346,15 @@
     }
   }
 
+  /** Shows Relics the hub already granted this account outside this page's own reports (online co-op). */
+  function noteRelics(ids) {
+    if (!connected() || !Array.isArray(ids)) return;
+    const added = ids.filter((id) => typeof id === 'string' && !state.relics.includes(id));
+    if (!added.length) return;
+    state.relics = [...new Set([...state.relics, ...added])];
+    emit();
+  }
+
   /** Re-reads the balance from the hub, after Tickets this page did not earn itself (online co-op). */
   async function refreshTickets() {
     if (!connected()) return;
@@ -471,6 +480,7 @@
     recordBest,
     reportHubClear,
     refreshTickets,
+    noteRelics,
     isUnlocked: (id) => P.isUnlocked(id, state.save, state.relics, state.unlockAll),
     // levels.js declares LEVELS with const, so it is a global binding but not a window property.
     lockReason: (id) => P.lockReason(id, typeof LEVELS !== 'undefined' ? LEVELS : undefined),

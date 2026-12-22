@@ -505,8 +505,9 @@
       snapshot: () => root.ArcadeStoryCoop?.snapshot?.(),
       restore: (s) => root.ArcadeStoryCoop?.restore?.(s),
       mode: () => root.ArcadeStoryCoop?.state()?.mode,
-      // The hub match credited the Tickets itself: re-read the balance so the hub bar shows it.
-      outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
+      // The hub match credited the rewards itself. The hub bar shows them: the Relics are named in the
+      // outcome (they can come without Tickets, at a cap), the Ticket balance is read again.
+      outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); root.ArcadeHub?.noteRelics?.(o?.rewards?.relics); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
       cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
       lost: (text) => root.ArcadeStoryCoop?.lost?.(text),
     };
