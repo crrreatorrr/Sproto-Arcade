@@ -17,7 +17,10 @@ export async function openBrowser(url,{initScripts=[],allowFileAccess=false}={})
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'arcade-qa-cdp-'));
  const chrome=process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
  // Chrome still writes to its profile while it shuts down: remove it only after the process is gone.
- const stop=async()=>{if(child.exitCode===null&&child.signalCode===null){const gone=new Promise(r=>child.once('exit',r));child.kill('SIGTERM');if(!await Promise.race([gone.then(()=>true),wait(5000)])){child.kill('SIGKILL');await gone;}}fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});};
+ // On Linux its helper processes can outlive it for a while, so keep trying for up to 12 s. A folder
+ // left in the temp directory says nothing about the game, so it is a warning, never a failed check.
+ const removeProfile=()=>{try{fs.rmSync(profile,{recursive:true,force:true,maxRetries:15,retryDelay:100});}catch(e){console.warn('could not remove the Chrome profile '+profile+': '+e.code);}};
+ const stop=async()=>{if(child.exitCode===null&&child.signalCode===null){const gone=new Promise(r=>child.once('exit',r));child.kill('SIGTERM');if(!await Promise.race([gone.then(()=>true),wait(5000)])){child.kill('SIGKILL');await gone;}}removeProfile();};
  const child=spawn(chrome,['--headless=new','--no-first-run','--no-default-browser-check','--disable-gpu',...(allowFileAccess?['--allow-file-access-from-files']:[]),'--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
  let socket,seq=0;const pending=new Map(),events=[];
  try{
