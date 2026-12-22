@@ -37,6 +37,11 @@ const checks={
   for(const x of [100,265,500,650])assert.equal(front(x).type,'counter','a timed dash from '+x+' passes the front');
   const edge=front(790);assert.equal(edge.type,'hit','a dash against the edge does not');assert.match(edge.cue,/NO ROOM TO DASH/,'and the cue says why');
  },
+ // C-02: one missile opened Hatchery phase 2 for long enough to win it standing still.
+ hatchery(){
+  passive('09-hatchery',1);
+  for(let at=0;at<600;at+=10)assert.equal(play('09-hatchery',1,9,t=>({beam:t===at})),'lost','Hatchery P2: one missile at tick '+at);
+ },
 };
 // A single check can be named: node trials-passive-play.test.js <root> redkev
 const wanted=process.argv[3]?[process.argv[3]]:Object.keys(checks);

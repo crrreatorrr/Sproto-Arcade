@@ -3,6 +3,7 @@ const root=path.resolve(__dirname,'../..'),scope=vm.createContext({});
 const runtime=path.resolve(process.argv[2]||path.join(root,'runtime/core/world.js'));
 // Isolate the authored encounter contract; qa/density-modern.test.cjs covers the barrage.
 for(const file of [path.join(root,'phase-powerups.js'),path.join(root,'runtime/contract.js'),runtime,path.join(__dirname,'stage.js')])vm.runInContext(fs.readFileSync(file,'utf8'),scope);
+const HATCH_HP=22; // 18 until C-02
 const A=scope.Arcade,stage=A.stages.get('09-hatchery');
 const w=new A.World(stage,{seed:37});let target=null,jumped=false;
 for(let t=0;t<6000&&w.state!=='clear'&&w.state!=='lost';t++){
@@ -27,11 +28,11 @@ const podWorld=new A.World(stage),pod=podWorld.data.pods[0],shell=podWorld.targe
 assert.equal(pod.state,'shell');assert.equal(foot.active,undefined);podWorld.damageTarget(shell,2,'fixture-shot');assert.equal(pod.state,'broken');assert.equal(foot.active,false);assert.ok(podWorld.data.openUntil>0);
 const hatchWorld=new A.World(stage),hatchFoot=hatchWorld.platforms.find(t=>t.id==='pod-a-foot');hatchWorld.phaseTick=299;hatchWorld.step({});assert.equal(hatchWorld.data.pods[0].state,'hatched');assert.equal(hatchFoot.active,false);assert.ok(hatchWorld.hazards.some(h=>h.source==='09-hatchery/hatch-timer'));
 const lane=new A.World(stage,{phase:1,practice:true});lane.step({});const core=lane.targets.find(t=>t.id==='crawler-hatch');assert.equal(core.open,false);const blocker=lane.targets.find(t=>t.id==='conveyor-first-shell');const oldX=blocker.x;lane.step({});assert.ok(blocker.x<oldX);lane.damageTarget(blocker,2,'fixture-shot');lane.step({});assert.equal(core.open,true);assert.equal(lane.data.pods[0].state,'broken');
-const untouched=new A.World(stage,{phase:1});untouched.phaseTick=10;stage.phases[1].update(untouched);assert.equal(untouched.targets[0].hp,18);assert.equal(untouched.state,'playing');
+const untouched=new A.World(stage,{phase:1});untouched.phaseTick=10;stage.phases[1].update(untouched);assert.equal(untouched.targets[0].hp,HATCH_HP);assert.equal(untouched.state,'playing');
 // ARC-008: with no input, autofire glances off the conveyor shells, so Phase 2 never clears on its own.
 for(const seed of [17,37,777]){const idle=new A.World(stage,{seed,phase:1,practice:true});let deflected=0;
  for(let i=0;i<3000&&idle.state==='playing';i++){idle.step({});deflected+=idle.events.filter(e=>e.type==='targetDeflect').length;}
- assert.notEqual(idle.state,'clear','idle Phase 2 must not clear (seed '+seed+')');assert.equal(idle.targets.find(t=>t.id==='crawler-hatch').hp,18,'the hatch takes no autofire damage behind a shell');assert.ok(deflected>0,'autofire hits the shell and stops');}
+ assert.notEqual(idle.state,'clear','idle Phase 2 must not clear (seed '+seed+')');assert.equal(idle.targets.find(t=>t.id==='crawler-hatch').hp,HATCH_HP,'the hatch takes no autofire damage behind a shell');assert.ok(deflected>0,'autofire hits the shell and stops');}
 {const p2=new A.World(stage,{phase:1,practice:true});const shell=p2.targets.find(t=>t.id==='conveyor-first-shell');p2.shots.push({id:'auto-qa',x:shell.x-20,y:shell.y+40,w:10,h:6,vx:16,vy:0,damage:1,ttl:10,hit:new Set()});p2.updateShots();assert.equal(shell.hp,2,'autofire does no damage to a conveyor shell');
  p2.shots.push({id:'beam-qa',x:shell.x-20,y:shell.y+40,w:16,h:12,vx:28,vy:0,damage:4,piercing:true,ttl:10,hit:new Set(),type:'beam'});p2.updateShots();assert.equal(p2.data.pods[0].state,'broken','the C missile cracks it');
  const p1=new A.World(stage),tier=p1.targets.find(t=>t.id==='pod-a-shell');p1.shots.push({id:'auto-qa',x:tier.x-20,y:tier.y+40,w:10,h:6,vx:16,vy:0,damage:1,ttl:10,hit:new Set()});p1.updateShots();assert.equal(tier.hp,1,'Phase 1 footing shells still take autofire');}
@@ -39,7 +40,7 @@ for(const seed of [17,37,777]){const idle=new A.World(stage,{seed,phase:1,practi
 // so standing at the right wall and facing left used to clear the phase in 5 seconds with no special and no hit.
 for(const x of [1100,1150,1200,1260]){const behind=new A.World(stage,{seed:777,phase:1,practice:true});behind.player.x=behind.player.prevX=x;behind.step({left:true});
  for(let i=0;i<1500&&behind.state==='playing';i++){behind.player.hp=5;behind.step({});}
- assert.equal(behind.state,'playing','no clear from behind the crawler (x '+x+')');assert.equal(behind.targets.find(t=>t.id==='crawler-hatch').hp,18,'no hatch damage from behind (x '+x+')');}
+ assert.equal(behind.state,'playing','no clear from behind the crawler (x '+x+')');assert.equal(behind.targets.find(t=>t.id==='crawler-hatch').hp,HATCH_HP,'no hatch damage from behind (x '+x+')');}
 {const front=new A.World(stage,{phase:1,practice:true});front.targets.find(t=>t.id==='conveyor-first-shell').hp=0;front.data.pods[0].state='broken';const hatch=front.targets.find(t=>t.id==='crawler-hatch');
  front.step({});assert.equal(hatch.open,true,'a clear lane is open from the front');front.player.x=front.player.prevX=hatch.x+5;front.step({});assert.equal(hatch.open,false,'and closed once the pilot is past the hatch');assert.match(front.objective,/back in front/,'and the objective says why');}
 console.log('PASS pod shell/break/hatch footing lifecycle, moving shell and actual lane gate; idle Phase 2 does not clear, nor does firing from behind the crawler');
