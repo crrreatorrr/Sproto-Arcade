@@ -151,20 +151,39 @@ await check('the pilot list says how to open each locked Sproto',async()=>{
   await shot(page,'pilot');
 });
 
-// On foot. In the boat, saucer and jet the fighter flies over the whole screen, so no place is free.
-for(const [level,width,height] of [[2,1320,900],[3,1320,900],[2,1024,768],[2,812,375]])
+for(const [level,width,height] of [[2,1320,900],[3,1320,900],[2,1024,768],[2,812,375],...[1,3,7].flatMap(level=>[[level,1320,900],[level,1024,768],[level,960,540],[level,800,450]])])
 await check(`the opening card leaves the fighter in view, level ${level} at ${width}x${height}`,async()=>{
   const {page}=await openStory(browser,level,{start:false});
   await page.setViewportSize({width,height});await page.click('#start');
   await page.waitForSelector('#story-card:not([hidden])',{timeout:5000});
   const r=await page.evaluate(()=>{
     const c=document.getElementById('story-card').getBoundingClientRect(),g=ctx.canvas.getBoundingClientRect(),line=document.getElementById('story-line').getBoundingClientRect(),k=g.height/H;
-    const flying=isFlying();return {card:[c.top,c.bottom],inside:c.top>=g.top,head:g.top+(flying?player.y-60:player.y-playerHeight())*k,feet:g.top+(flying?player.y+60:player.y)*k,line:[line.top,line.bottom]};
+    const flying=isFlying();return {flying,sides:[c.left,c.right],fighter:[g.left+(player.x-115)*k,g.left+(player.x+115)*k],within:c.right<=g.right&&c.bottom<=g.bottom,card:[c.top,c.bottom],inside:c.top>=g.top,head:g.top+(flying?player.y-60:player.y-playerHeight())*k,feet:g.top+(flying?player.y+60:player.y)*k,line:[line.top,line.bottom]};
   });
   await shot(page,`card-${level}-${width}`);
-  assert.ok(r.inside);assert.ok(r.card[1]<=r.head||r.card[0]>=r.feet,'fighter: '+JSON.stringify(r));
+  assert.ok(r.inside&&r.within);
+  // Above, below or, for the boat, saucer and jet (230 px across), beside the fighter.
+  assert.ok(r.card[1]<=r.head||r.card[0]>=r.feet||(r.flying&&(r.sides[0]>=r.fighter[1]||r.sides[1]<=r.fighter[0])),'fighter: '+JSON.stringify(r));
   // On a phone held sideways there is no room for both; the fighter comes first.
   if(height>400)assert.ok(!(r.line[1]>r.line[0])||r.line[1]<=r.card[0]||r.line[0]>=r.card[1],'intro line: '+JSON.stringify(r));
+});
+
+await check('the opening card closes before a fighter flown by a key held since the menu reaches it',async()=>{
+  const {page}=await openStory(browser,1,{start:false});
+  // The keydown happens before the card exists, so only the held key moves the boat.
+  await page.evaluate(()=>{
+    const card=document.getElementById('story-card'),out=window.cardRun={shown:0,from:null,to:null,deepest:-1e9};
+    const watch=()=>{
+      if(!card.hidden&&mode==='play'){const g=ctx.canvas.getBoundingClientRect(),k=g.width/W;out.shown++;out.from??=player.x;out.deepest=Math.max(out.deepest,g.left+(player.x+115)*k-card.getBoundingClientRect().left);}
+      else if(out.shown){out.to=player.x;return;}
+      requestAnimationFrame(watch);
+    };watch();
+  });
+  await page.keyboard.down('ArrowRight');await page.click('#start');
+  await page.waitForFunction(()=>cardRun.to!==null,null,{timeout:6000});
+  const r=await page.evaluate(()=>cardRun);
+  await page.keyboard.up('ArrowRight');
+  assert.ok(r.shown>1&&r.to>r.from,JSON.stringify(r));assert.ok(r.deepest<60,'px of the boat under the card: '+r.deepest);
 });
 
 await check('the hit flash is short and never stuck on in a barrage; the hearts show the last chase hit',async()=>{
