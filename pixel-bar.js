@@ -86,7 +86,9 @@
     if (story) {
       const pilots = [...document.querySelectorAll('#sproto-portraits [data-fighter]')];
       $('pb-fighter').replaceChildren(...pilots.map(p => {
-        const o = new Option(p.textContent.trim() + (p.disabled ? ' · locked' : ''), p.dataset.fighter);
+        // The unlock in the list itself: the level to clear; the full rule (hub relics too) is the tooltip.
+        const how = p.disabled ? p.title.split(', or ')[0] : '';
+        const o = new Option(p.textContent.trim() + (p.disabled ? ' · locked' + (how ? ' · ' + how : '') : ''), p.dataset.fighter);
         o.disabled = p.disabled; o.title = p.title; o.selected = p.getAttribute('aria-pressed') === 'true'; return o;
       }));
     }
