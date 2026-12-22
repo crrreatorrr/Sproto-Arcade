@@ -66,8 +66,8 @@ JSON payloads). `coop-net.js` is the client; `qa/coop-mock-relay.cjs` is a test 
 | 5 | GO | server → clients | `{}`; the run starts at tick 0 |
 | 10 | INPUT | client → server → peer | `{seat, from, frames:[mask…]}`; the server sets `seat` from the sender |
 | 11 | HASH | client → server | `{tick, hash}` every 60 ticks |
-| 12 | DESYNC | server → clients | `{tick, count}`; seat 0 then sends SNAPSHOT |
-| 13 | SNAPSHOT | seat 0 → server → seat 1 | `{tick, state}` (`serializeSimState()`, a few KB) |
+| 12 | DESYNC | server → clients | `{tick, count, source, resync?}`; seat `source` (0 if absent) then sends SNAPSHOT. `resync: "rejoin"` marks a request after a rejoin, not a failed check |
+| 13 | SNAPSHOT | source seat → server → other seat | up: parts `{tick, part, parts, data}`; down: `{tick, state}` (`serializeSimState()`, 4 to 45 KB) |
 | 14 | RESULT | client → server | `{status: "clear" \| "wipe" \| "abort", level, tick, god}` |
 | 15 | OUTCOME | server → clients | `{status, reason?, rewards:{tickets, relics}}` |
 | 16 | PEER | server → clients | `{seat, present, graceS}` |
@@ -85,6 +85,24 @@ Client details:
 - Rewards are settled only by the server, once per match. The page shows OP_OUTCOME and never calls a reward API for
   co-op (checked by `qa/coop-net.test.cjs`).
 - RTT: PING every 2 s; the badge warns above 160 ms; a quick match above 250 ms is left.
+
+### Drops and resyncs
+
+- The hub's socket closes (code 1009) on a message over 8,192 bytes. A snapshot therefore goes up in parts whose JSON
+  body is at most 2,048 UTF-8 bytes (`splitSnapshot`, at most 128 parts); the hub joins the `data` strings in part
+  order and relays the whole state. A tick is always sent as the same parts, because the hub may still hold some of
+  them from before a drop. The receiving side takes a whole snapshot or parts, in any order, repeated or with an older
+  snapshot's parts mixed in, and applies it only when complete.
+- The hub sends LOBBY to both seats on every rejoin. Once a match has started it does not change the client's phase:
+  both seats send their recent frames again, and their RESULT if their run is over. A client still waiting for GO sends
+  READY again, and a partner's INPUT counts as GO. A second GO never restarts a run.
+- If a seat comes back mid-run the hub also sends DESYNC with `resync: "rejoin"`, and the seat that stayed is the
+  source. A client whose run is over keeps it and sends no snapshot for such a request.
+- Limits: the hub drops a seat 15 s after it left (SEAT_DROP; the partner plays on alone). A client that gets no
+  partner frames for 30 s ends the match with a message. Three failed hash checks end it on the hub (OUTCOME `abort`,
+  `desync`), and the page says so.
+- The resync notice clears when the snapshot is applied, on the source after a second of play, and when the match ends.
+- A reloaded page cannot return to its match: `coop_join` answers `full` for a started room.
 
 Contract deviations: none. Additions that stay backward compatible: `coop_join` may also answer `{error}` in the
 body instead of an RPC error (the client accepts both), and `OP_READY` carries `{}`.
@@ -113,5 +131,9 @@ under this contract; the API exists for the lockstep tests and for a future serv
   revive, phase-2 auto-revive, downed-only vs dropped rescaling, and a duration comparison (two unkillable seats
   at 1.80x against one seat at solo health, same inputs: 0.85-1.08x on 11 levels).
 - `qa/coop-net.test.cjs`: two clients and two sim peers through the mock relay with latency: codes, lockstep,
-  desync recovery, grace and seat drop, settlement (AFK, god mode), no client-side rewards.
-- `qa/coop-browser.mjs` (browser, separate): Local 2P in Chromium.
+  desync recovery, grace and seat drop, settlement (AFK, god mode), no client-side rewards. Drops of either or both
+  seats, twice in a row, during a resync, before GO and at the end of a run, on quiet and busy levels: both seats must
+  end with equal state hashes and the same frames at the same ticks. The mock relay follows the hub here: LOBBY on
+  every rejoin, resync requests with a `source`, snapshot parts, and the 8,192-byte socket limit.
+- `qa/coop-browser.mjs` (browser, separate): Local 2P in Chromium. Its screenshot goes to the temporary folder, or to
+  the path given as the second argument.
