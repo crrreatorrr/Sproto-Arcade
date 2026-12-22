@@ -376,7 +376,11 @@
       }
     }
     hit(h){
-      const p=this.player;const counter=h.rule==='dash'?p.dash>0:h.rule==='shield'?p.shield>0:h.rule==='ordinary'?(p.dash>0||p.shield>0):false;
+      const p=this.player;
+      // G-01: a front marked dashThrough needs a dash that moves. One pressed against the edge goes nowhere.
+      const pinned=!!h.dashThrough&&p.dash>0&&p.x===p.prevX&&p.y===p.prevY;
+      if(pinned)this.events.push({type:'pinnedDash',source:h.source});
+      const counter=h.rule==='dash'?p.dash>0&&!pinned:h.rule==='shield'?p.shield>0:h.rule==='ordinary'?(p.dash>0||p.shield>0):false;
       if(counter){this.events.push({type:'counter',source:h.source,rule:h.rule});return;}
       // Mandatory fronts cannot be bypassed by a preceding ordinary hit's grace.
       if(p.inv&&h.rule==='ordinary')return;

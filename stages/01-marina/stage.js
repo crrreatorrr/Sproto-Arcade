@@ -80,11 +80,11 @@
       if(t===30){
         w.data.unlocked=false;w.data.valveBroken=false;makeValve(w,cycle);
         w.cue('PIPES 1 → 2 → 3. PRESSURE FRONT: SHIFT ≫',120);
-        w.hazard({id:'marina-pressure-'+cycle,source:'marina.pressure-lock.front',rule:'dash',x:1210,y:0,w:30,h:720,vx:-12,vy:0,windup:90,active:110,recovery:10,cue:'≫ DASH THROUGH THE FULL-HEIGHT FRONT ≫'});
+        w.hazard({id:'marina-pressure-'+cycle,source:'marina.pressure-lock.front',rule:'dash',dashThrough:!!w.phase?.naval,x:1210,y:0,w:30,h:720,vx:-12,vy:0,windup:90,active:110,recovery:10,cue:'≫ DASH THROUGH THE FULL-HEIGHT FRONT ≫'});
       }
       for(const event of w.events){if(event.type==='counter'&&event.source==='marina.pressure-lock.front'){
         w.data.unlocked=true;w.cue('DASH COUNTER! SHOOT THE RELEASE VALVE',180);
-      }}
+      }else if(event.type==='pinnedDash'&&event.source==='marina.pressure-lock.front')w.cue('NO ROOM TO DASH — STEER LEFT, THEN DASH THROUGH',150);}
       const valve=w.targets.find(x=>x.id==='marina-valve');
       if(valve)valve.open=w.data.unlocked&&!w.data.valveBroken;
       if(vent){vent.open=w.phaseTick<w.data.ventUntil;w.progress=1-Math.max(0,vent.hp)/20;}
