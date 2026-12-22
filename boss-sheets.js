@@ -797,7 +797,10 @@
     const [x,y,w,h]=crop,cw=img.naturalWidth/4,ch=img.naturalHeight/4;
     ctx.imageSmoothingEnabled=false;
     ctx.drawImage(img,2*cw+x,row*ch+y,w,h,0,0,40,40);
-    const alpha=ctx.getImageData(0,0,40,40).data;
+    // A page opened from disk (file://) may draw its art but never read it back: getImageData throws
+    // SecurityError. The mask only places a cosmetic muzzle line, so remember "no mask" and go on.
+    let alpha=null;
+    try{alpha=ctx.getImageData(0,0,40,40).data;}catch{}
     masks.set(row,alpha);
     return alpha;
   }
