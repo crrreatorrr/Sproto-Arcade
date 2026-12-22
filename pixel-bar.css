@@ -27,6 +27,7 @@
 .pb-picker{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:4px 0 8px;text-align:center}
 .pb-picker small,.pb-fields label{font:inherit;color:#eed39a}.pb-picker small{font-size:.88em;letter-spacing:.06em}.pb-picker button{min-width:44px}
 .pb-chips,.pb-tabs,.pb-fields,.pb-actions,.pb-volume{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pixel-bar button[aria-pressed=true]:is(:hover,:focus-visible):not(:disabled),.pixel-bar :is([data-slot=launch],[data-slot=resume]) button:is(:hover,:focus-visible):not(:disabled){color:#252725;background:#ffd896}
 .pb-chips{border-block:2px dashed #8c896a;padding:8px 0}
 .pb-chips button{flex:1;line-height:1.1}
 .pixel-bar button[aria-pressed=true],.pixel-bar [data-slot=launch] button,.pixel-bar [data-slot=resume] button{background:#f4c074;border-color:#ffdf9b;color:#252725;box-shadow:inset 0 -3px #bc865a}
@@ -35,7 +36,7 @@
 .pb-fields select{display:block;width:100%;margin:0}
 .pb-fields #coop-choice{display:flex;gap:8px 16px;align-items:end;flex-wrap:wrap;margin:0!important}.pb-fields [data-slot=players]{display:contents}
 .pb-fields #coop-note,.pb-fields #coop-lobby{flex-basis:100%;color:var(--muted);margin:0!important}
-.pb-fields input[type=number]{width:86px}
+.pb-fields input[type=number]{width:9.5em}
 .pb-status,.pb-status #records{color:var(--muted);font:inherit;font-size:.9em;padding:0;text-align:left}
 .pb-actions{justify-content:space-between;margin-top:8px}
 :is([data-bar-view=pause],[data-bar-view=settings],[data-bar-view=help]) .pb-cabinet{align-self:flex-start;width:min(100%,500px);margin:auto 0}

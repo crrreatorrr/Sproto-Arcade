@@ -13,7 +13,7 @@ const PAD_LABEL={dash:'B',C:'Y',V:'RB',F:'LB'};const padPrompts=()=>document.doc
 const PROMPT_ACTION={dash:'dash',C:'beam',V:'bomb',F:'power',X:'shield'};const keyLabel=k=>{const c=controls(),a=PROMPT_ACTION[k];if(padPrompts())return (c&&a?c.padPrompt(a,PAD_LABEL[k]||k):PAD_LABEL[k])||k;return c&&a?c.prompt(a,k):k;};
 const dashKeyCode=()=>controls()?.keysFor('dash')[0]||'ShiftLeft';
 const nativeFillText=ctx.fillText.bind(ctx);ctx.fillText=(value,...args)=>nativeFillText(String(value).replace(/\bSHIFT\b/gi,padPrompts()?keyLabel('dash'):(controls()?.prompt('dash','Shift')??'Shift')),...args);
-const trialPhaseNoted=new Set();let seedNoted=false;let seedLine='';const trialCurtain=$('message')?.textContent||'';
+const trialPhaseNoted=new Map();let seedNoted=false;let seedLine='';const trialCurtain=$('message')?.textContent||'';
 function trialFlavor(id){if(id==='13-redkev')return 'REDKEV. SAME WATER. DIFFERENT OPENING.';if(id==='12-codebreak')return "LEARN THE WARRANT'S PATTERN. PAPER COMES LATER.";return '';}
 function paintTrialNote(){const extra=trialFlavor($('stage')?.value||'');if($('message'))$('message').textContent=trialCurtain+(extra?' '+extra:'');const note=$('trial-note');if(!note)return;const text=[extra,seedLine].filter(Boolean).join('  ');note.hidden=!text;note.textContent=text;}
 function tone(hz=420){try{if(window.ArcadeSound?.emit(hz===580?'hud.cue.change':'ui.trials.start'))return;}catch{}const prefs=window.ArcadeAudio;if(prefs?.muted || prefs?.volume===0)return;try{prefs?.beep?.(hz);}catch{}}
@@ -25,11 +25,16 @@ for(const [id,name] of pilots)$('pilot').add(new Option(name,id));
 // Stored text that parses to null, a number or an array (old or hand-edited data) reads as no records, not a crash at boot.
 // Only finite positive tick counts are records: "NaN", null or text would show as "NaNs" and poison the next Math.min.
 function readRecords(){try{const r=JSON.parse(localStorage.getItem('arcade-v1-records')||'{}');if(!r||typeof r!=='object'||Array.isArray(r))return {};const out={};for(const [k,v] of Object.entries(r))if(typeof v==='number'&&Number.isFinite(v)&&v>0)out[k]=v;return out;}catch{return {};}}
-function recordKey(w){return w.stage.id+':'+(w.checkpointRetry?'checkpoint:phase1':w.practice?`practice:phase${w.options.phase}:sector${w.options.sector}`:'full');}
+// A phase 2 retry starts with the clock at 0, so its time never shares a key with the run or sector it came from.
+function recordKey(w){const start=w.practice?`practice:phase${w.options.phase}:sector${w.options.sector}`:'';return w.stage.id+':'+(w.checkpointRetry?(start&&start+':')+'checkpoint:phase1':start||'full');}
 function records(){const r=readRecords(),id=$('stage').value,o=$('entry').selectedOptions[0],phase=Number(o?.dataset.phase??o?.value)||0,sector=Number(o?.dataset.sector)||0;const f=r[id+':full'],p=r[id+`:practice:phase${phase}:sector${sector}`];$('records').textContent=`Best full run: ${f?(f/60).toFixed(1)+'s':'—'} · Best selected practice: ${p?(p/60).toFixed(1)+'s':'—'}`;}
 function refreshEntries(){const s=Arcade.stages.get($('stage').value);$('entry').replaceChildren(new Option('Full run · Phase 1','0'),...(s?.phases.length>1?[new Option('Practice · Phase 2','1')]:[]));for(const sec of s?.practiceSectors||[]){const o=new Option('Practice · '+sec.label,'sector-'+sec.id);o.dataset.phase=sec.phase??0;o.dataset.sector=sec.id;$('entry').add(o);}records();}
 function startNow(){trialTransition?.reset();incomingWorld=null;const s=Arcade.stages.get($('stage').value);if(!s)return;pilot=$('pilot').value;world=new Arcade.World(s,{pickupAttempt:pickupAttempt++,seed:Number($('seed').value)||777,phase:Number($('entry').selectedOptions[0]?.dataset.phase??$('entry').value)||0,sector:Number($('entry').selectedOptions[0]?.dataset.sector)||0,practice:$('entry').value!=='0'});paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;$('next').hidden=true;records();tone();}
-let startRequest=0;const startLabel=$('start').textContent;
+// Loading is not a pause: a finished run stays on its result screen while the next one's art loads.
+let startRequest=0,loading=false,nextFrom=null;const startLabel=$('start').textContent;
+function loadEnded(){loading=false;$('start').disabled=false;$('start').textContent=startLabel;$('next').textContent='Next encounter →';}
+// Drops a load still in progress; its result is ignored when it arrives.
+function cancelLoad(){startRequest++;nextFrom=null;loadEnded();}
 function clearSeedError(){
  const field=$('seed'),error=$('pb-seed-error');
  field.removeAttribute('aria-invalid');
@@ -37,7 +42,7 @@ function clearSeedError(){
 }
 $('seed').oninput=()=>{
  clearSeedError();
- if($('start').disabled){startRequest++;$('start').disabled=false;$('start').textContent=startLabel;}
+ if($('start').disabled)cancelLoad();
 };
 function start(){
  const field=$('seed'),seed=field.valueAsNumber;
@@ -52,28 +57,36 @@ function start(){
  const stage=Arcade.stages.get(id);
  if(!stage)return;
  const adapterReady=typeof art?.stageReady==='function'&&typeof art?.preloadStage==='function';
- if(!adapterReady&&typeof SPRITE_HITBOXES!=='undefined'&&SPRITE_HITBOXES.enabled){paused=true;$('start').disabled=false;$('start').textContent='Reload game';$('start').onclick=()=>location.reload();$('status').textContent='Boss art could not load. Reload the game before starting.';return;}
+ if(!adapterReady&&typeof SPRITE_HITBOXES!=='undefined'&&SPRITE_HITBOXES.enabled){loadEnded();$('start').textContent='Reload game';$('start').onclick=()=>location.reload();$('status').textContent='Boss art could not load. Reload the game before starting.';return;}
  const hullAssets=stage.phases?.some(phase=>phase.naval)?ArcadeSpeedboat.assets:[];
  const vehicleAssets=hullAssets.length||stage.number===7?[...hullAssets,...[0,1].map(i=>ART.sprites[selectedPilot].poses[i][0])]:[];
  const sceneAssets=stage.number===13?[...vehicleAssets,...RedkevGallery.assets]:vehicleAssets;
- if((!adapterReady||art.stageReady(id))&&sceneAssets.every(path=>img(path))&&transitions?.settled(id)!==false){ $('start').disabled=false;$('start').textContent=startLabel;return startNow(); }
- paused=true;$('start').disabled=true;$('start').textContent='Loading…';$('status').textContent='Loading boss art…';
- return Promise.all([adapterReady?art.preloadStage(id):null,transitions?.preload(id),...sceneAssets.map(path=>image(path).decode().catch(error=>{images.delete(path);throw error;}))]).then(()=>{
+ // The poses play switches between, so the first jump or dash has its picture. These never block a start.
+ const pilotPoses=typeof ART==='undefined'||vehicleAssets.length?[]:[0,6,8,10].map(i=>ART.sprites[selectedPilot]?.poses[i]?.[0]).filter(Boolean);
+ if((!adapterReady||art.stageReady(id))&&[...sceneAssets,...pilotPoses].every(path=>img(path))&&transitions?.settled(id)!==false){nextFrom=null;loadEnded();return startNow();}
+ // A run in progress (ArcadeApp.start) still stops until the new one starts.
+ if(['playing','transition'].includes(world?.state))paused=true;
+ loading=true;$('start').disabled=true;$('start').textContent='Loading…';$('status').textContent='Loading boss art…';
+ return Promise.all([adapterReady?art.preloadStage(id):null,transitions?.preload(id),...sceneAssets.map(path=>image(path).decode().catch(error=>{images.delete(path);throw error;})),...pilotPoses.map(path=>image(path).decode().catch(()=>images.delete(path)))]).then(()=>{
   if(ticket!==startRequest)return;
-  $('start').disabled=false;$('start').textContent=startLabel;
-  if($('stage').value===id)return vehicleAssets.length&&$('pilot').value!==selectedPilot?start():startNow();
+  loadEnded();
+  if($('stage').value===id){if((vehicleAssets.length||pilotPoses.length)&&$('pilot').value!==selectedPilot)return start();nextFrom=null;return startNow();}
   $('status').textContent='Choose Start to load the selected encounter.';
- },()=>{if(ticket!==startRequest)return;if(vehicleAssets.length&&$('pilot').value!==selectedPilot)return start();$('start').disabled=false;$('start').textContent='Retry art loading';$('status').textContent='Boss art could not load. Retry to start the encounter.';});
+ },()=>{if(ticket!==startRequest)return;if(vehicleAssets.length&&$('pilot').value!==selectedPilot)return start();loadEnded();
+  // After Next, the finished encounter is selected again: Play again repeats it and Next tries the load again.
+  if(nextFrom){$('stage').value=nextFrom;nextFrom=null;refreshEntries();$('status').textContent='The next encounter\'s art could not load. Press Next to try again, or Play again to repeat this one.';return;}
+  $('start').textContent='Retry art loading';$('status').textContent='Boss art could not load. Retry to start the encounter.';});
 }
 // A knockout or clear curtain focuses nothing, and the menu key layer (gamepad.js) turns Space or pad A
 // into a press of its main button. Jump may still be going down from play, so for this long after such
 // a curtain opens, key and controller presses of Retry, Play again and Next are ignored (the same guard
 // as story mode's result screens in game.js). Mouse clicks and the retry key are unaffected.
 const RESULT_GRACE_MS=700,RESULT_REPEAT_MS=350;let resultGuard=0;
-function resultGuarded(e){if(!e||e.detail!==0||paused||!['lost','clear'].includes(world?.state)||$('curtain').hidden||performance.now()>=resultGuard)return false;resultGuard=Math.max(resultGuard,performance.now()+RESULT_REPEAT_MS);return true;}
-$('next').onclick=e=>{if(resultGuarded(e))return;const n=stages.findIndex(s=>s.id===world.stage.id)+1;if(stages[n]){$('stage').value=stages[n].id;refreshEntries();start();}};
+// While art loads, the result buttons do nothing: the finished run cannot be reopened under the one that is coming.
+function resultGuarded(e){if(loading)return true;if(!e||e.detail!==0||paused||!['lost','clear'].includes(world?.state)||$('curtain').hidden||performance.now()>=resultGuard)return false;resultGuard=Math.max(resultGuard,performance.now()+RESULT_REPEAT_MS);return true;}
+$('next').onclick=e=>{if(resultGuarded(e))return;const n=stages.findIndex(s=>s.id===world.stage.id)+1;if(stages[n]){nextFrom=world.stage.id;$('stage').value=stages[n].id;refreshEntries();start();if(loading)$('next').textContent='Loading…';else nextFrom=null;}};
 function overlay(title,message,button){$('curtain').dataset.mode=title==='Paused'?'paused':world?.state==='lost'?'lost':world?.state==='clear'?'clear':'menu';$('next').hidden=!(world?.state==='clear'&&!world.practice&&stages.findIndex(s=>s.id===world.stage.id)<stages.length-1);$('result').textContent=title;$('message').textContent=message;$('resume').textContent=button;const fb=$('feedback-open');if(fb)fb.hidden=!(title==='Paused'&&globalThis.ArcadeFeedback?.allowed);if(title!=='Paused'&&['lost','clear'].includes(world?.state))resultGuard=performance.now()+RESULT_GRACE_MS;$('curtain').hidden=false;}
-$('entry').onchange=records;$('start').onclick=start;$('stage').onchange=()=>{startRequest++;$('start').disabled=false;$('start').textContent=startLabel;refreshEntries();paintTrialNote();};$('resume').onclick=e=>{if(resultGuarded(e))return;endCapture();if(paused){paused=false;held.clear();press.clear();$('curtain').hidden=true;}else if(world?.state==='lost'){world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();press.clear();acc=0;}else start();};
+$('entry').onchange=records;$('start').onclick=start;$('stage').onchange=()=>{cancelLoad();refreshEntries();paintTrialNote();};$('resume').onclick=e=>{if(resultGuarded(e))return;endCapture();if(paused){paused=false;held.clear();press.clear();$('curtain').hidden=true;}else if(world?.state==='lost'){world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();press.clear();acc=0;}else start();};
 // Quick dash remap: press-to-bind through controls.js, so it is saved and shown in controller settings. A key another action uses is refused.
 let quickDash=null;const dashButtonLabel=()=>(quickDash&&quickDash.code===dashKeyCode()?quickDash.key:controls()?controls().keyLabel(dashKeyCode()):'Shift')+' · Dash (remap)';
 $('dash-key').onclick=()=>{const c=controls();if(!c)return;$('dash-key').textContent='Press a key for dash…';c.beginCapture({action:'dash',slot:0,device:'key',strict:true,
@@ -88,11 +101,14 @@ function togglePause(){
  paused=!paused;held.clear();press.clear();if(!paused)endCapture();
  if(paused)overlay('Paused','Take a breath. The simulation is stopped.','Resume');else $('curtain').hidden=true;
 }
-window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyR'&&(e.metaKey||e.ctrlKey))return;if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){togglePause();e.preventDefault();return;}if(!held.has(e.code))press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
+window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyR'&&(e.metaKey||e.ctrlKey))return;if(e.code==='KeyR'&&loading){e.preventDefault();return;}if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){togglePause();e.preventDefault();return;}if(!held.has(e.code)&&!e.repeat)press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
 window.addEventListener('keyup',e=>held.delete(e.code));window.addEventListener('blur',()=>{held.clear();press.clear();if(['playing','transition'].includes(world?.state)&&!paused){paused=true;overlay('Paused','The game paused when this window lost focus.','Resume');}});
 function input(){const i={left:held.has('ArrowLeft')||held.has('KeyA'),right:held.has('ArrowRight')||held.has('KeyD'),up:held.has('ArrowUp')||held.has('KeyW'),down:held.has('ArrowDown')||held.has('KeyS'),dash:press.has('ShiftLeft')||press.has('ShiftRight')};for(const [a,codes]of Object.entries(actions))i[a]=codes.some(c=>press.has(c));press.clear();return i;}
 function text(s,x,y,size=18,color='#fff1d0',align='left'){ctx.font=`700 ${size}px system-ui`;ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(String(s),x,y);}
-function sprite(id,x,y,height=76,pose=0,facing=1){const a=ART.sprites[id],p=a?.poses?.[pose]||a?.poses?.[0],i=img(p?.[0]);if(i){const b=Arcade.spriteBounds?.[p[0]]||[0,0,i.naturalWidth,i.naturalHeight],w=height*b[2]/b[3];ctx.save();ctx.translate(x,y);ctx.imageSmoothingEnabled=false;ctx.scale(facing<0?-1:1,1);ctx.drawImage(i,b[0],b[1],b[2],b[3],-w/2,-height,w,height);ctx.restore();}else{ctx.fillStyle='#ffdb8a';ctx.fillRect(x-13,y-height,26,height);}}
+function sprite(id,x,y,height=76,pose=0,facing=1){const a=ART.sprites[id];let p=a?.poses?.[pose]||a?.poses?.[0],i=img(p?.[0]);
+ // A pose still loading shows the standing one; the block is only for a pilot with no picture at all.
+ if(!i&&pose&&a?.poses?.[0]){p=a.poses[0];i=img(p[0]);}
+ if(i){const b=Arcade.spriteBounds?.[p[0]]||[0,0,i.naturalWidth,i.naturalHeight],w=height*b[2]/b[3];ctx.save();ctx.translate(x,y);ctx.imageSmoothingEnabled=false;ctx.scale(facing<0?-1:1,1);ctx.drawImage(i,b[0],b[1],b[2],b[3],-w/2,-height,w,height);ctx.restore();}else{ctx.fillStyle='#ffdb8a';ctx.fillRect(x-13,y-height,26,height);}}
 function trialJetWeapon(w,p,releases,type,age,mount){
  if(age>=22)return;
  const launchTick=w.tick-age,id=type+'-'+launchTick;
@@ -217,8 +233,34 @@ if(w.state==='transition'){
  ctx.fillStyle='#09131ee8';ctx.fillRect(280,127,720,63);
  text(next.machine,640,151,20,'#ffdf95','center');
  text(next.objective,640,176,16,'#d8ebea','center');
- if(!trialPhaseNoted.has(w.stage.id)){trialPhaseNoted.add(w.stage.id);text('NEW RULE. NOT JUST MORE HEALTH.',640,214,13,'#ffce7a','center');}
+ // Once per encounter, for the whole of that first shift.
+ if(!trialPhaseNoted.has(w.stage.id))trialPhaseNoted.set(w.stage.id,{world:w,attempt:w.attempt});
+ const noted=trialPhaseNoted.get(w.stage.id);
+ if(noted.world===w&&noted.attempt===w.attempt){text('NEW RULE. NOT JUST MORE HEALTH.',640,214,13,'#ffce7a','center');}
 }
+}
+// What hit the pilot, in words. Keys are hazard sources (stages/*/stage.js); runtime/fixtures/trials-failure-names.test.js checks that none is missing.
+const FAILURE_NAMES={fall:'a fall',
+ 'marina.breakwater-slam.wake':'the low wake','marina.pressure-lock.front':'the pressure front','marina-dock-spray':'dock spray',
+ 'light.iris-shot.beam':'the iris beam','light.house-of-mirrors.beam':'the mirror beam','light.iris-shot.reprise':'the low projector shot','light-prism-motes':'prism motes',
+ 'sludge-belch':'the sludge belch','pump-sludge-belch':'the sludge belch','backflush-front':'the backflush front','mudline-silt':'drifting silt',
+ 'ranch.harvest-roll':'the harvest roller','ranch.harvest-roll.return':'the returning harvest roller','ranch.uncouple.dash':'the coupling front','ranch.engine-pressure':'engine sparks',
+ 'neon.magnet-snatch':'the magnetic claw','neon.magnet-snatch.return':'the returning magnetic claw','neon.street-pressure':'street debris',
+ 'circuit.relay-arc.discharge':'the low cable discharge','circuit.firewall-transfer.front':'the firewall','circuit-capacitors':'loose capacitors',
+ '07-moonkeep/iron-fang':'the Iron Fang bite','07-moonkeep/dragon-breath':'dragon breath','moonkeep-air-front':'the sky current','moonkeep-rampart':'rampart shots',
+ 'crown.jackpot-pulse.shield':'the jackpot pulse','crown.royal-joust.front':'the royal joust lance','crown-reel-spill':'spilled reels',
+ '09-hatchery/hatch-timer':'a hatched pod','09-hatchery/brood-conveyor':'the brood shot','hatchery-spores':'hatchery spores',
+ 'demo-drone-volley':'the demo drone volley','showroom-side-volley':'the demo drone side volley','showroom-demo-rift':'the returning demo rift','verse-exhibits':'loose exhibits',
+ 'goldie.afterburner.dash-crossing':'the afterburner front','goldie.afterburner.aimed-shot':"Goldie's burst from behind",'goldie.afterburner.returning-burst':"Goldie's returning burst",
+ 'goldie.cutoff.aimed-shot':"Goldie's intercept burst",'goldie.cutoff.final-crossing':'the final crossing front','goldie.extraction-pressure':'rooftop debris',
+ '12-codebreak/warrant-drop':'a warrant drop','12-codebreak/upper-crossing':'the upper crossing front','12-codebreak/summit-scanner':'the summit scanner','codebreak-warrants':'flying warrants',
+ 'sprotel.beer':'a thrown beer','sprotel.cocktail':'a thrown cocktail','sprotel.marlin':'the blue marlin','sprotel.disk-laser':'the disk laser','sprotel.beer-stick':'the beer stick',
+ 'sprotel.cocktail-cannon':'the cocktail cannon','sprotel.snacks.pretzel':'a flying pretzel','sprotel.snacks.nacho':'a flying nacho','sprotel.snacks.popcorn':'flying popcorn','sprotel.sound-wave':'the speaker missiles'};
+const FAILURE_KINDS=[[/^boss-density-\d+$/,'the missile barrage'],[/slow-missile$/,'a slow missile'],[/^demo-rift-\d+$/,'the demo rift'],[/^carrier-debris-/,'carrier debris']];
+// An id nobody named still reads as words: "07-somewhere/laser-gate.2" becomes "laser gate".
+function failureName(source){
+ const id=String(source||''),named=Object.hasOwn(FAILURE_NAMES,id)?FAILURE_NAMES[id]:FAILURE_KINDS.find(([re])=>re.test(id))?.[1];
+ return named||id.replace(/^\d+-[^/]*\//,'').replace(/[^a-z]+/gi,' ').trim().toLowerCase()||'an unknown hazard';
 }
 // Each frame runs inside the crash guard (runtime/crash-guard.js) and the next frame is always scheduled: a throw ends the frame (no more fixed steps on a half-applied state) and drops the step backlog; a streak of failing frames halts behind a "Something broke" panel.
 function loop(now){try{if(globalThis.ArcadeCrash)ArcadeCrash.runFrame(trialsFrame,now,()=>{acc=0;});else trialsFrame(now);}finally{requestAnimationFrame(loop);}}
@@ -229,7 +271,8 @@ function stepTrials(inputFrame){
  world.step(inputFrame);
  if(world.tick!==tick)globalThis.ArcadeBossSheets?.projectileHitsTrial?.(world);
 }
-function trialsFrame(now){const dt=Math.min(250,now-last||0);last=now;acc+=dt;let steps=0;const running=!!(world&&!paused);if(running){while(acc>=1000/60){const i=input();if(i.retry){trialTransition?.reset();incomingWorld=null;world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();}else stepTrials(i);acc-=1000/60;steps++;}if(world.state!==visibleState){visibleState=world.state;if(world.state==='lost')overlay('Try the next opening',`Cause: ${world.failure||'Unknown hazard'}. Press ${controls()?.prompt('retry','R')??'R'} or retry. Phase ${world.phaseIndex+1} restarts with the standard kit.`,'Retry');if(world.state==='clear'){const key=recordKey(world),r=readRecords();const prev=r[key];r[key]=Math.min(prev||Infinity,world.tick);const beat=Number.isFinite(prev)&&r[key]<prev;try{localStorage.setItem('arcade-v1-records',JSON.stringify(r));}catch{}records();overlay('Encounter cleared',`${world.stage.operator}'s machine is down. ${world.checkpointRetry?'Phase checkpoint result':world.practice?'Practice result':'Full-run result'} · ${(world.tick/60).toFixed(1)} seconds.${beat?' NEW BEST. YOU\'VE RUN THIS INPUT BEFORE.':''}`,'Play again');}}$('status').textContent=`${world.state.toUpperCase()} · Seed ${world.seed??$('seed').value} · Tick ${world.tick} · ${world.failure?'Last hit: '+world.failure:'Read the cue, then commit.'}`;}else{acc=0;press.clear();}render();return !running||steps>0;}
+// A result screen keeps the line it opened with, so a load's progress or failure can be read there.
+function trialsFrame(now){const dt=Math.min(250,now-last||0);last=now;acc+=dt;let steps=0;const running=!!(world&&!paused),shown=world?.state;if(running){while(acc>=1000/60){const i=input();if(i.retry){trialTransition?.reset();incomingWorld=null;world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();}else stepTrials(i);acc-=1000/60;steps++;}const settled=shown===world.state&&shown===visibleState&&['lost','clear'].includes(shown);if(world.state!==visibleState){visibleState=world.state;if(world.state==='lost')overlay('Try the next opening',`Cause: ${failureName(world.failure)}. Press ${controls()?.prompt('retry','R')??'R'} or retry. Phase ${world.phaseIndex+1} restarts with the standard kit.`,'Retry');if(world.state==='clear'){const key=recordKey(world),r=readRecords();const prev=r[key];r[key]=Math.min(prev||Infinity,world.tick);const beat=Number.isFinite(prev)&&r[key]<prev;try{localStorage.setItem('arcade-v1-records',JSON.stringify(r));}catch{}records();overlay('Encounter cleared',`${world.stage.operator}'s machine is down. ${world.checkpointRetry?'Phase checkpoint result':world.practice?'Practice result':'Full-run result'} · ${(world.tick/60).toFixed(1)} seconds.${beat?' NEW BEST. YOU\'VE RUN THIS INPUT BEFORE.':''}`,'Play again');}}if(!settled)$('status').textContent=`${world.state.toUpperCase()} · Seed ${world.seed??$('seed').value} · Tick ${world.tick} · ${world.failure?'Last hit: '+failureName(world.failure):'Read the cue, then commit.'}`;}else{acc=0;press.clear();}render();return !running||steps>0;}
 function applyEntryQuery(query){
  const id=query.get('stage');
  if(stages.some(s=>s.id===id))$('stage').value=id;
@@ -237,12 +280,12 @@ function applyEntryQuery(query){
  if(query.get('phase')==='1'&&Arcade.stages.get($('stage').value)?.phases.length>1)$('entry').value='1';
 }
 $('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;applyEntryQuery(new URLSearchParams(location.search));paintTrialNote();records();
-$('seed').addEventListener('change',()=>{if(seedNoted)return;seedNoted=true;seedLine='SAME SEED, SAME FIGHT. THE HOUSE CAN PLAY IT BACK.';const status=$('status');if(status)status.textContent=seedLine;paintTrialNote();});
+$('seed').addEventListener('change',()=>{if(seedNoted)return;seedNoted=true;seedLine='THE SEED DEALS THE WEAPON DROPS, HEARTS AND SHIELDS. THE ATTACKS STAY THE SAME.';const status=$('status');if(status)status.textContent=seedLine;paintTrialNote();});
 requestAnimationFrame(loop);globalThis.ArcadeCrash?.markStarted();
 // Public read-only-in-spirit diagnostics for reproducible QA; no forced completion UI.
 // Main menu (menus.js): leave the run and show the first curtain with the setup again.
 const menuCurtain={result:$('result').textContent,message:$('message').textContent,button:$('resume').textContent};
-function mainMenu(){startRequest++;world=null;paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('start').disabled=false;$('start').textContent=startLabel;$('next').hidden=true;const fb=$('feedback-open');if(fb)fb.hidden=true;
+function mainMenu(){cancelLoad();world=null;paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('next').hidden=true;const fb=$('feedback-open');if(fb)fb.hidden=true;
  $('result').textContent=menuCurtain.result;$('message').textContent=menuCurtain.message;$('resume').textContent=menuCurtain.button;$('curtain').dataset.mode='menu';$('curtain').hidden=false;$('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;seedLine='';paintTrialNote();records();render();}
 globalThis.ArcadeApp={get world(){return world;},get transition(){return world?.state==='transition'?trialTransition?.position(world)??null:null;},start,render,mainMenu,togglePause,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
  // In-game feedback window (feedback-link.js): stop the simulation without the Paused curtain. feedbackPause returns whether the run was already paused; feedbackResume(before) restarts it only if this pause stopped it.
