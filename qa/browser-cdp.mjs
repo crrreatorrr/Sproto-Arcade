@@ -10,11 +10,14 @@ export async function waitForStart(b,timeout=60000){
  for(const end=Date.now()+timeout;Date.now()<end;await wait(50))if(await b.evaluate('!!globalThis.ArcadeApp?.world&&ArcadeApp.world!==globalThis.__qaPrevWorld&&!ArcadeApp.paused'))return;
  throw Error('the encounter did not start within '+timeout+' ms');
 }
-// allowFileAccess:false launches without --allow-file-access-from-files, as a player's browser runs a
-// page opened from disk (qa/audio-file-browser.mjs); every other caller keeps the flag.
-export async function openBrowser(url,{initScripts=[],allowFileAccess=true}={}){
+// A page opened from disk runs as it does in a player's browser: without --allow-file-access-from-files.
+// allowFileAccess:true adds the flag, for a harness that must read local files itself; it hides file://
+// failures, so never use it to check the game.
+export async function openBrowser(url,{initScripts=[],allowFileAccess=false}={}){
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'arcade-qa-cdp-'));
  const chrome=process.env.CHROME_BIN||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+ // Chrome still writes to its profile while it shuts down: remove it only after the process is gone.
+ const stop=async()=>{if(child.exitCode===null&&child.signalCode===null){const gone=new Promise(r=>child.once('exit',r));child.kill('SIGTERM');if(!await Promise.race([gone.then(()=>true),wait(5000)])){child.kill('SIGKILL');await gone;}}fs.rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});};
  const child=spawn(chrome,['--headless=new','--no-first-run','--no-default-browser-check','--disable-gpu',...(allowFileAccess?['--allow-file-access-from-files']:[]),'--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
  let socket,seq=0;const pending=new Map(),events=[];
  try{
@@ -31,6 +34,6 @@ export async function openBrowser(url,{initScripts=[],allowFileAccess=true}={}){
   const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});
   const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
   await send('Runtime.enable');await send('Log.enable');await send('Page.enable');await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1150,deviceScaleFactor:1,mobile:false});for(const source of initScripts)await send('Page.addScriptToEvaluateOnNewDocument',{source});await send('Page.navigate',{url});
-  return {send,evaluate,events,async close(){socket.close();child.kill('SIGTERM');await wait(300);fs.rmSync(profile,{recursive:true,force:true});}};
- }catch(e){socket?.close();child.kill('SIGTERM');await wait(300);fs.rmSync(profile,{recursive:true,force:true});throw e;}
+  return {send,evaluate,events,async close(){socket.close();await stop();}};
+ }catch(e){socket?.close();await stop();throw e;}
 }

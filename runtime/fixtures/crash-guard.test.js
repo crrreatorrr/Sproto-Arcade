@@ -178,12 +178,12 @@ for(const [page,script] of [['legacy.html','game.js'],['index.html','rework.js']
  const html=fs.readFileSync(path.join(root,page),'utf8'),guardAt=html.indexOf('src="runtime/crash-guard.js'),scriptAt=html.indexOf(`src="${script}`);
  assert.ok(guardAt>=0&&guardAt<scriptAt,`${page} loads runtime/crash-guard.js before ${script}`);
 }
-// Every local script on both pages carries ?v=<first 12 hex of its sha256>, so an edit reaches cached players.
+// Every local script and stylesheet on both pages carries ?v=<first 12 hex of its sha256>, so an edit reaches cached players.
 // The review pages (boss-sheets-review.html, sprotel-review.html, controlled-stage-review.html, ...)
 // key theirs the same way; node tools/refresh-script-keys.mjs rewrites every top-level page.
 for(const page of fs.readdirSync(root).filter(f=>f.endsWith('.html')).sort()){
  const html=fs.readFileSync(path.join(root,page),'utf8');let n=0;
- for(const [,file,key] of html.matchAll(/src="([^"?]+)\?v=([0-9a-f]+)"/g)){
+ for(const [,file,key] of html.matchAll(/\b(?:src|href)="([^"?]+)\?v=([0-9a-f]+)"/g)){
   if(!fs.existsSync(path.join(root,file)))continue;
   n++;assert.equal(key,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex').slice(0,12),`${page}: ${file}?v= matches the file (node tools/refresh-script-keys.mjs)`);
  }
