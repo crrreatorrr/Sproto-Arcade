@@ -3,6 +3,7 @@
   'use strict';
   const clamp=A.clamp, EPS=1e-8;
   const STANDING_HEIGHT=52,CROUCH_HEIGHT=30;
+  const STANDING_SHOT_BOTTOM=20; // autoFire: a 6px shot 26px above the floor
   const box=(p,height=STANDING_HEIGHT)=>({x:p.x-16,y:p.y-height,w:32,h:height});
   const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
   // Collision geometry is separate from authored bounds used by aiming, spawning and routes.
@@ -20,6 +21,10 @@
       }
     }
     const fitted=typeof spriteHitboxRect==='function'?spriteHitboxRect(base,w.stage.id,w.phaseIndex,kind,key,index):base;
+    // A target authored for baseline standing shots stays reachable from its floor: the box fitted to the
+    // artwork is extended down to the standing shot line when it ends above it.
+    const shotLine=kind==='targets'&&Number.isFinite(base.standingFloor)?base.standingFloor-STANDING_SHOT_BOTTOM:-Infinity;
+    if(fitted.y+fitted.h<shotLine)return {...fitted,h:shotLine-fitted.y};
     if(w.phase?.naval&&kind==='targets'&&key==='marina-vent'&&typeof marinaTrialMotion==='function'){
       const offset=marinaTrialMotion(w.phaseTick);
       return {...fitted,x:fitted.x+offset.x,y:fitted.y+offset.y};
@@ -51,7 +56,8 @@
     restart(){
       this.attempt=(this.attempt??(this.options.pickupAttempt??0)-1)+1;
       const deathPhase=this.state==='lost'?this.phaseIndex:null;
-      this.checkpointRetry=deathPhase===1&&!this.options.practice;
+      // Practice that was chosen to start in phase 2 restarts at its own start, which is not a checkpoint.
+      this.checkpointRetry=deathPhase===1&&!(this.options.practice&&this.options.phase===1);
       this.tick=0;this.failure='';this.practice=!!this.options.practice;this.sector=this.options.sector;
       this.attackRandom=A.rng(this.seed^hash(this.stage.id)^0xa77ac);
       if(this.weapons)this.weapons.reset();

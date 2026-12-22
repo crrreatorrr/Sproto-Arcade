@@ -38,7 +38,7 @@
   }
   const phase1={
     drawsTargetLabels:true,name:'Sludge Belch',machine:'Sludge Dredger',mode:'flight',camera:'fixed',
-    objective:'Reposition after the nozzle locks, then punish the glass vent.',hudLabel:'VENT INTEGRITY',
+    objective:'Reposition after the nozzle locks, then punish the glass vent.',hudLabel:'VENT DAMAGE',
     spawn:{x:220,y:360},practiceSpawn:{x:220,y:360},pilot:{x:1050,y:270},
     enter(w){
       w.data.aimY=360;w.data.rewarded=false;w.data.damageStart=20;
@@ -76,7 +76,7 @@
   }
   const phase2={
     drawsTargetLabels:true,name:'Backflush',machine:'Floodgate Pump',mode:'flight',camera:'fixed',
-    objective:'Release a shutter, dash the marked front, then hit the glass vent.',hudLabel:'PUMP INTEGRITY',
+    objective:'Release a shutter, dash the marked front, then hit the glass vent.',hudLabel:'PUMP DAMAGE',
     spawn:{x:220,y:345},practiceSpawn:{x:220,y:345},pilot:{x:1050,y:270},
     enter(w){
       Object.assign(w.data,{round:0,introduced:false,gateUnlocked:false,aimY:350,rewarded:false});
