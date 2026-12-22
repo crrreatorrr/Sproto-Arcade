@@ -3,6 +3,7 @@
  *  - the screen shake runs out during the phase change;
  *  - the bigger phase-2 boss never hits a player on the tick it appears (nobody can move before it);
  *  - Goldie holds the runner off during a chase barrage instead of catching them the tick after it.
+ *  - (2026-12-22) the rooftop chase leaves time for a first jump.
  * State edits only set the situation up; every tick is the real update(). */
 const path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(process.env.STORY_ROOT||path.join(__dirname,'../..'));
@@ -71,6 +72,21 @@ const LEFT=1;
     for(let n=1;n<=45;n++){roof(dev.state());dev.step(0);assert.equal(dev.state().mode,'play','caught '+n+' ticks after the barrage');}
     for(let n=0;n<10&&dev.state().mode==='play';n++){roof(dev.state());dev.step(LEFT);}
     assert.equal(dev.state().mode,'lost','running into Goldie still ends the chase');
+  });
+  check('a first jump 1.3 seconds into the rooftop chase still lands',()=>{
+    const level=sim.levels.findIndex(l=>l.stage===11),JUMP=16,HOLD=32;
+    // The tick the runner is back on a roof after leaving the first one, or 0 when the run is lost.
+    const landing=at=>{
+      dev.reset(level,'rivet',0,1);let left=false;
+      for(let n=0;n<240;n++){
+        dev.step(n===at?JUMP|HOLD:n>at&&n<at+20?HOLD:0);const s=dev.state();
+        if(s.mode!=='play')return 0;
+        if(!s.player.grounded)left=true;else if(left)return n;
+      }
+      throw Error('the runner never left the first roof');
+    };
+    for(let at=54;at<=80;at++)assert.ok(landing(at),'a jump at tick '+at+' lands on the next roof'); // the last chance was tick 54
+    assert.equal(landing(100),0,'a runner who never reacts still falls');
   });
   if(problems.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});
