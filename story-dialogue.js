@@ -82,6 +82,20 @@
       postPhase: ['High Sproto: "Still a light show."', 'Morelight: "I HOST. I DON\'T STORE."'],
       unlock: 'morelight',
     },
+    13: {
+      key: 'sprotel', speaker: 'Sprotel Bitcoin', stage: 'LAST CALL',
+      intros: ["We're closed.", 'Last call was an hour ago.', "You're not on the list. There's no list."],
+      exchange: ['High Sproto: "They said the bartender was out."', 'Sprotel Bitcoin: "I was. Then somebody broke my lights."'],
+      barks: ['Sprotel Bitcoin: "This one\'s on the house."'],
+      barks2: ['Sprotel Bitcoin: "Four arms. Still no tips."'],
+      phaseName: 'Prism Vault',
+      phase: ['High Sproto: "Vault. It\'s right there on the sign."', 'Sprotel Bitcoin: "That\'s a cocktail."'],
+      woke: 'woke_sprotel',
+      first: ['Sprotel Bitcoin: "Fine. Bar\'s open. What are you having?"', 'High Sproto: "The vault."', 'Sprotel Bitcoin: "Not on the menu. You\'d have to leave the bar for that one."'],
+      toast: 'NOT ON THE MENU',
+      replay: 'Sprotel Bitcoin: "Still not on the menu. Mind the step."',
+      idle: 'Sprotel Bitcoin: "Last call\'s over. This one\'s mine."',
+    },
     2: {
       key: 'crapto', speaker: 'Crapto', stage: 'MUDLINE TRENCHES',
       intros: ['Welcome to the bottom.', 'Everything ends up down here eventually.', "Mind the sludge. It's mine."],
@@ -375,6 +389,7 @@
   const doc = root.document;
   let attractTimer = 0;
   let lineTimer = 0;
+  let cardTimer = 0;
   let voiceAt = -1;
   let barkAt = -1;
   let attempt = { barks: new Set() };
@@ -404,6 +419,18 @@
   function hideCard() {
     const card = doc?.getElementById('story-card');
     if (card) card.hidden = true;
+    root.clearInterval(cardTimer);
+  }
+
+  // A key held since before Start flies the fighter without a new key press. The card gives way.
+  function fighterUnderCard(card) {
+    if (typeof player === 'undefined' || typeof ctx === 'undefined') return false;
+    const c = card.getBoundingClientRect(), g = ctx.canvas.getBoundingClientRect(), k = g.width / W;
+    const seats = typeof players !== 'undefined' && players ? players : [player];
+    return seats.some((p) => {
+      const x = g.left + p.x * k, y = g.top + p.y * k;
+      return x + 115 * k > c.left && x - 115 * k < c.right && y + 60 * k > c.top && y - 60 * k < c.bottom;
+    });
   }
 
   function showOpening(lines) {
@@ -420,8 +447,11 @@
     skip.textContent = 'Skip';
     skip.addEventListener('click', (event) => { event.stopPropagation(); hideCard(); });
     card.append(skip);
-    card.classList.toggle('raised', typeof isFlying === 'function' && !isFlying());
+    const flying = typeof isFlying === 'function' && isFlying();
+    card.classList.toggle('raised', typeof isFlying === 'function' && !flying);
+    card.classList.toggle('ahead', flying);
     card.hidden = false;
+    if (flying) cardTimer = root.setInterval(() => { if (fighterUnderCard(card)) hideCard(); }, 50);
     root.setTimeout(hideCard, 9000);
   }
 

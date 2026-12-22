@@ -2,7 +2,11 @@
 (function (A) {
   'use strict';
   const FLOOR=600, CYCLE=420;
+  // On foot (Red Kev) standing shots reach the vent, and one opening takes up to 19 of them. 22 HP asks for
+  // a second opening, so a player who never moves no longer wins the phase for one hit (C-03).
+  const PHASE_ONE_VENT_HP={naval:18,ground:22};
   const VENT={x:1040,y:490,w:110,h:110};
+  const ventHp=w=>w.phase?.naval?PHASE_ONE_VENT_HP.naval:PHASE_ONE_VENT_HP.ground;
   function floor(w){w.platform({id:'marina-dock',x:0,y:FLOOR,w:1280,h:80});}
   function wake(w,cycle,delay=0){
     w.hazard({id:'marina-wake-'+w.phaseIndex+'-'+cycle,source:'marina.breakwater-slam.wake',rule:'ordinary',x:1020,y:568,w:76,h:32,vx:-9,vy:0,windup:delay,active:126,recovery:12,cue:w.phase?.naval?'BOW PISTON — STEER ABOVE THE LOW WAKE':'BOW PISTON — JUMP THE LOW WAKE'});
@@ -45,16 +49,16 @@
     spawn:{x:230,y:FLOOR},practiceSpawn:{x:230,y:FLOOR},pilot:{x:1048,y:440},attackIds:['marina.breakwater-slam.wake'],
     enter(w){
       floor(w);w.data.rewarded=false;w.progress=0;
-      w.target({id:'marina-vent',...VENT,standingFloor:w.phase?.naval?undefined:FLOOR,hp:18,maxHp:18,open:false,label:'Steam vent',onDefeat(world){world.cue('Tug docks: wheelhouse and piston connect to pressure pipes.',90);world.advancePhase();}});
+      w.target({id:'marina-vent',...VENT,standingFloor:w.phase?.naval?undefined:FLOOR,hp:ventHp(w),maxHp:ventHp(w),open:false,label:'Steam vent',onDefeat(world){world.cue('Tug docks: wheelhouse and piston connect to pressure pipes.',90);world.advancePhase();}});
       w.cue(w.phase?.naval?'Dave raises the piston. Steer above the wake, then shoot the steaming vent.':'Dave raises the piston. Jump the wake, then shoot the steaming vent.',180);
     },
     update(w){
       const t=w.phaseTick%CYCLE,cycle=Math.floor(w.phaseTick/CYCLE),vent=w.targets.find(x=>x.id==='marina-vent');
       if(t===60)w.cue(w.phase?.naval?'PISTON HANGS — LOW WAKE IN 60 TICKS: STEER UP':'PISTON HANGS — LOW WAKE IN 60 TICKS: JUMP',100);
       if(t===120)wake(w,cycle);
-      if(vent){vent.open=t>=180&&t<390;w.progress=1-Math.max(0,vent.hp)/18;
+      if(vent){vent.open=t>=180&&t<390;w.progress=1-Math.max(0,vent.hp)/ventHp(w);
         if(t===180)w.cue('STEAM OPENING — FIRE AT THE VENT',160);
-        if(!w.data.rewarded&&vent.hp<18){w.data.rewarded=true;w.drop('marina-first-vent-punish',w.player.x+55,FLOOR-24);}
+        if(!w.data.rewarded&&vent.hp<ventHp(w)){w.data.rewarded=true;w.drop('marina-first-vent-punish',w.player.x+55,FLOOR-24);}
       }
       w.objective=vent&&vent.open?'Vent open: land your baseline shots.':w.phase?.naval?'Steer above the low wake. Steam reveals the vent after the slam.':'Jump the low wake. Steam reveals the vent after the slam.';
     },draw(ctx,w){machine(ctx,w,false);}
@@ -80,11 +84,11 @@
       if(t===30){
         w.data.unlocked=false;w.data.valveBroken=false;makeValve(w,cycle);
         w.cue('PIPES 1 → 2 → 3. PRESSURE FRONT: SHIFT ≫',120);
-        w.hazard({id:'marina-pressure-'+cycle,source:'marina.pressure-lock.front',rule:'dash',x:1210,y:0,w:30,h:720,vx:-12,vy:0,windup:90,active:110,recovery:10,cue:'≫ DASH THROUGH THE FULL-HEIGHT FRONT ≫'});
+        w.hazard({id:'marina-pressure-'+cycle,source:'marina.pressure-lock.front',rule:'dash',dashThrough:!!w.phase?.naval,x:1210,y:0,w:30,h:720,vx:-12,vy:0,windup:90,active:110,recovery:10,cue:'≫ DASH THROUGH THE FULL-HEIGHT FRONT ≫'});
       }
       for(const event of w.events){if(event.type==='counter'&&event.source==='marina.pressure-lock.front'){
         w.data.unlocked=true;w.cue('DASH COUNTER! SHOOT THE RELEASE VALVE',180);
-      }}
+      }else if(event.type==='pinnedDash'&&event.source==='marina.pressure-lock.front')w.cue('NO ROOM TO DASH — STEER LEFT, THEN DASH THROUGH',150);}
       const valve=w.targets.find(x=>x.id==='marina-valve');
       if(valve)valve.open=w.data.unlocked&&!w.data.valveBroken;
       if(vent){vent.open=w.phaseTick<w.data.ventUntil;w.progress=1-Math.max(0,vent.hp)/20;}

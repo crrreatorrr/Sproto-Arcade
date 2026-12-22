@@ -21,8 +21,12 @@ const CHASE_ATTACKS=[
   {name:'ARC BOMBS',shots:[[45,-12,12,-7,'pumpkin',.27],[64,10,11,-5,'pumpkin',.26]]},
   {name:'PLASMA COMETS',shots:[[45,-20,16,2.8,'comet'],[60,21,15,-1.5,'comet']]}
 ];
+// 2026-12-22 (S-08): the first roof was 430 px, so a runner who had not jumped 0.9 s in was lost. The
+// extra 162 px are 30 ticks of scrolling. Every later roof keeps its size and gap. True only in replays
+// of the archived recordings, like the HISTORICAL_* rules below.
+const HISTORICAL_CHASE_FIRST_ROOF=false;
 const CHASE_LAYOUT=[
-  [0,430,CHASE_START_Y],[122,210,490],[140,220,455],[128,292,515],
+  [0,HISTORICAL_CHASE_FIRST_ROOF?430:592,CHASE_START_Y],[122,210,490],[140,220,455],[128,292,515],
   [155,171,469],[132,234,520],[140,183,456],[147,300,501],
   [126,224,447],[142,200,483],[137,284,526],[152,190,465],
   [132,221,421],[160,293,492],[135,202,462],[146,240,516],

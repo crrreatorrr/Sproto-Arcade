@@ -54,7 +54,26 @@ assert.doesNotMatch(redkev.text, /VAULT CLUE|REMOTE|COIN GET|nothing's ever been
 const redkevAgain = D.buildClear(12, { flags: { woke_redkev: true }, cleared: [12], paysTickets: false, checkpoint: false, opened: [] });
 assert.equal(redkevAgain.text, 'Redkev: "Still not him. Move."');
 
-assert.deepEqual(plain(D.buildClear(13, { flags: {}, cleared: [13], paysTickets: true, checkpoint: false, opened: [] })), { text: '', patch: { flags: {}, relics: [] } }, 'Sprotel has no written lines in this pass');
+// S-06: every campaign level speaks. Sprotel, like Redkev, holds no part of the Remote and no Relic.
+const levelCount = 14;
+assert.deepEqual(Object.keys(D.ENCOUNTERS).map(Number).sort((a, b) => a - b), Array.from({ length: levelCount }, (_, i) => i));
+for (const [index, enc] of Object.entries(D.ENCOUNTERS)) {
+  assert.ok(enc.intros.length >= 3 && enc.exchange.length === 2 && enc.barks.length && enc.idle && enc.replay, enc.speaker);
+  assert.ok(D.introScript(Number(index), { story: {} }).text.startsWith(enc.speaker + ': "'), enc.speaker);
+}
+const sprotel = D.buildClear(13, { flags: {}, cleared: [1, 13], paysTickets: true, checkpoint: false, opened: [] });
+assert.match(sprotel.text, /leave the bar/);
+assert.match(sprotel.text, /STAGE CLEAR  ·  NOT ON THE MENU  ·  \+20 TICKETS/);
+assert.deepEqual(plain(sprotel.patch), { flags: { woke_sprotel: true }, relics: [] });
+assert.equal(D.buildClear(13, { flags: { woke_sprotel: true }, cleared: [13], paysTickets: false, checkpoint: false, opened: [] }).text, D.ENCOUNTERS[13].replay);
+assert.match(D.phaseScript(13, { story: {} }), /That's a cocktail/);
+assert.match(D.introScript(13, save({ channel_changed: true, woke_sprotel: true })).text, /Last call's over/);
+// The save keeps what the lines write; an unknown flag or intro key would be dropped.
+vm.runInContext(fs.readFileSync(path.join(root, 'story-progress.js'), 'utf8'), ctx);
+for (const enc of Object.values(D.ENCOUNTERS)) {
+  const kept = ctx.ArcadeProgress.recordStory(ctx.ArcadeProgress.empty(), { flags: { [enc.woke]: true }, lastIntro: { [enc.key]: 1 } }, 1).story;
+  assert.deepEqual(plain(kept), { flags: { [enc.woke]: true }, lastIntro: { [enc.key]: 1 } }, enc.speaker);
+}
 
 const more = D.buildClear(1, { flags: {}, cleared: [1], paysTickets: false, checkpoint: false, opened: ['morelight'] });
 assert.match(more.text, /NOT A VENUE/);

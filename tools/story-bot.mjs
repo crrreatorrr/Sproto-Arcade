@@ -7,6 +7,7 @@
 //   node tools/story-bot.mjs [levelNumber ...]   write qa/golden/story-<NN>.json (default: all 13)
 import fs from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {loadSourceSim,root} from './build-server-sim.mjs';
 
 const L=1,R=2,U=4,D=8,JUMP=16,HOLD=32,DASH=64,SHIELD=128,MISSILE=256,BOMB=512;
@@ -97,7 +98,7 @@ function encode(masks) {
   return Buffer.from(bytes).toString('base64');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const wanted=process.argv.slice(2).map(Number).filter(Boolean);
   const levels=(wanted.length?wanted:Array.from({length:sim.levels.length},(_,i)=>i+1)).map(n=>n-1);
   fs.mkdirSync(path.join(root,'qa/golden'),{recursive:true});

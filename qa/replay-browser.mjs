@@ -42,7 +42,7 @@ try{
         frames.push({...held,jump:!platform&&rnd()<.05,dash:!platform&&rnd()<.03,shield:rnd()<.02,missile:rnd()<.04,bomb:rnd()<.03});
       }
       const wasGod=godMode;godMode=true;godFire=true;godDamageBoost=false;godHits=0; // survive the whole script
-      begin(index);
+      begin(index,false,1,7); // one fixed run seed: begin() otherwise draws a random one, and with it other pickups
       for(const frame of frames){if(mode!=='play')break;inputFrame=frame;update();pressed.clear();}
       const round=v=>typeof v==='number'?Math.round(v*1000)/1000:v;
       const pick=(o,keys)=>o?keys.map(k=>round(o[k])):null;
