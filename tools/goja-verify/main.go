@@ -5,6 +5,9 @@
 //	cd tools/goja-verify && go run . [repo root]
 //	cd tools/goja-verify && go run . -slices [-rounds 3] [-levels 1,12] [-profile file] [repo root]
 //
+// The bundle is loaded as the hub's server loads it (loadBundle), in the goja that server is built with:
+// go.mod names the version in the go.mod of the Nakama release in the hub's server/Dockerfile (3.41.0).
+//
 // It exits non-zero when any case fails, and prints per-golden replay times. With -slices it
 // measures ArcadeSim.replaySlice instead (slices.go): what a step of each size costs.
 package main
@@ -26,6 +29,42 @@ func must(err error) {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
+	}
+}
+
+// serverFreeze is what Nakama runs in every runtime once its script is loaded, unless js_read_only_globals is
+// turned off: freezeGlobalObject in server/runtime_javascript.go. In goja the loop meets only the globals that
+// the script itself declares, not Math or Array, and freezes them (not what they contain) and their prototypes.
+const serverFreeze = `
+for (const k of Reflect.ownKeys(globalThis)) {
+    const v = globalThis[k];
+    if (v) {
+        Object.freeze(v);
+        v.prototype && Object.freeze(v.prototype);
+        v.__proto__ && Object.freeze(v.__proto__);
+    }
+}
+`
+
+// otherGlobals stands for the rest of the hub's script: a list, function or pattern declared there gets the
+// prototype it shares with the bundle's own values frozen too.
+const otherGlobals = `[Array, Function, Number, Boolean, RegExp, Date, Error, Map, Set].forEach(function (type) { Object.freeze(type.prototype); })`
+
+// loadBundle loads the bundle as Nakama does: compiled as strict code (in main), run, then frozen. Whatever the
+// check adds comes before the freeze, like the rest of the hub's script; goja declares no function after it.
+func loadBundle(vm *goja.Runtime, program *goja.Program, more string) {
+	_, err := vm.RunProgram(program)
+	must(err)
+	_, err = vm.RunString(more)
+	must(err)
+	_, err = vm.RunString(serverFreeze)
+	must(err)
+	_, err = vm.RunString(otherGlobals)
+	must(err)
+	frozen, err := vm.RunString(`Object.isFrozen(ArcadeSim) && Object.isFrozen(Object.prototype)`)
+	must(err)
+	if !frozen.ToBoolean() {
+		must(fmt.Errorf("the bundle is not frozen as it is on the server"))
 	}
 }
 
@@ -62,7 +101,7 @@ func main() {
 	goldens += "]"
 	fuzz, err := os.ReadFile(filepath.Join(root, "qa/golden/fuzz.json"))
 	must(err)
-	program, err := goja.Compile("arcade-sim.server.js", string(bundle), false)
+	program, err := goja.Compile("arcade-sim.server.js", string(bundle), true)
 	must(err)
 	if *slices {
 		measureSlices(program, goldens, *levels, *rounds, *profile)
@@ -74,13 +113,9 @@ func main() {
 	must(vm.Set("__now", func() float64 { return float64(time.Since(start).Nanoseconds()) / 1e6 }))
 	must(vm.Set("__goldens", goldens))
 	must(vm.Set("__fuzz", string(fuzz)))
-	// The bundle is loaded as a plain script, the way the hub concatenates it into its runtime.
 	loadStart := time.Now()
-	_, err = vm.RunString(string(bundle))
-	must(err)
+	loadBundle(vm, program, string(cases))
 	loadMs := float64(time.Since(loadStart).Microseconds()) / 1000
-	_, err = vm.RunString(string(cases))
-	must(err)
 	out, err := vm.RunString(`JSON.stringify((function () {
 		var r = runServerSimCases(ArcadeSim, JSON.parse(__goldens), JSON.parse(__fuzz), __now);
 		var replay = {}, max = 0, sum = 0, n = 0, failures = [];

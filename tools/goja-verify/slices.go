@@ -32,8 +32,7 @@ const playerScript = `({
 
 func newPlayer(program *goja.Program, goldens string) *player {
 	vm := goja.New()
-	_, err := vm.RunProgram(program)
-	must(err)
+	loadBundle(vm, program, "")
 	must(vm.Set("__goldens", goldens))
 	value, err := vm.RunString(playerScript)
 	must(err)
@@ -43,7 +42,12 @@ func newPlayer(program *goja.Program, goldens string) *player {
 		return func(_ goja.Value, args ...goja.Value) (goja.Value, error) { return f(self, args...) }
 	}
 	p := &player{vm: vm, verify: method("verify"), slice: method("slice"), last: method("last")}
-	must(vm.ExportTo(self.Get("logs"), &p.logs))
+	// Nakama keeps a match's state as Go values between two steps, so that is what a step reads a log from.
+	var logs []map[string]any
+	must(vm.ExportTo(self.Get("logs"), &logs))
+	for _, log := range logs {
+		p.logs = append(p.logs, vm.ToValue(log))
+	}
 	return p
 }
 
@@ -65,8 +69,8 @@ func (p *player) step(log int, cursor *string, ticks int) *string {
 
 // resumeElsewhere replays every golden in 60-tick steps and again in steps of 13, 331 or 1000 ticks,
 // each step in the runtime that did not run the one before. Every step takes the whole state through
-// this engine's own number printing, which Node cannot stand in for: the goja of June 2025 misprints
-// one fraction in about 10,000.
+// this engine's own number printing. The goja of June 2025 misprints one fraction in about 10,000, and
+// the server's version may change; runtime/fixtures/replay-slices.test.js imitates that fault in Node.
 func resumeElsewhere(program *goja.Program, goldens string) (int, []string) {
 	var golds []struct {
 		Level  int
@@ -121,12 +125,14 @@ func claimCost(program *goja.Program, goldens string) (float64, []string) {
 	}
 	measure()
 	ordinary := measure()
-	must(p.vm.Set("__log", p.logs[0]))
-	_, err := p.vm.RunString(`(function () {
+	value, err := p.vm.RunString(`(function (log) {
 		var deep = []; for (var i = 0; i < 8000; i++) deep = [deep];
-		__log.claimed.stage = deep; __log.claimed.bossId = new Array(20001).join('x').split('');
-		__log.claimed.endHash = new Array(200001).join('x');
-	})()`)
+		log.claimed.stage = deep; log.claimed.bossId = new Array(20001).join('x').split('');
+		log.claimed.endHash = new Array(200001).join('x');
+	})`)
+	must(err)
+	enlarge, _ := goja.AssertFunction(value)
+	_, err = enlarge(nil, p.logs[0])
 	must(err)
 	ratio := measure() / ordinary
 	if ratio > 1.05 {
@@ -195,7 +201,7 @@ func measureSlices(program *goja.Program, goldens, levels string, rounds int, pr
 	}
 	runs := float64(len(picked))
 	budgets := []map[string]any{}
-	for _, budget := range []int{60, 120, 300, 600} {
+	for _, budget := range []int{30, 60, 120, 300} {
 		total, most, first, last := cost{}, cost{}, cost{}, cost{}
 		count, bytes, largest := 0, 0, 0
 		sliceAllocs := 0.0
