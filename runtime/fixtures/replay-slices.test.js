@@ -6,9 +6,13 @@
  * - So do losses, logs that end early or late, false claims, god mode and malformed logs.
  * - Slices are pure: repeated, interleaved with other runs, and resumed in a runtime that has never
  *   seen the run. The log may lose its property order between slices, as it does in Nakama.
+ * - So do slices in an engine that misprints numbers. The goja of June 2025 does: String(0.7016570306969449)
+ *   reads back one bit off there, as does one fraction in about 10,000, and a cursor is text.
  * - A cursor that is damaged, from another log or from another version is refused, never thrown on.
- * - The build refuses a simulation variable that the cursor does not carry, and the state holds nothing
- *   that JSON would lose or that two places share.
+ * - A huge or deeply nested claim changes only the verdict: no slice before the last reads it.
+ * - The build refuses a simulation variable that a function visibly writes to and the cursor does not carry.
+ *   For writes it cannot see, every other variable must hold the same value before and after replays.
+ * - The state holds nothing that JSON would lose or that two places share.
  * The parts run side by side, one worker each. --exhaustive also resumes every 60-tick slice of every
  * golden in a new runtime. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
@@ -145,14 +149,43 @@ const parts={
     runs.forEach((run,i)=>{const {done,winner,...rest}=run.result;assert.equal(JSON.stringify(rest),wants[i],'interleaved run '+i);assert.equal(winner,'player');});
     return `three interleaved runs: ${turns} slices, each repeated`;
   },
-  /** Every slice in a runtime created for it. */
+  /** Every slice in a runtime created for it. A resumed run's cursor is also that of a run that never stopped. */
   fresh({stages,size}){
     let calls=0;
     for(const n of stages){
-      const run=sameVerdict(golden(n).log,every(size),()=>runtime(),`golden ${n}, a new runtime per ${size}-tick slice`);
+      const {log}=golden(n),run=sameVerdict(log,every(size),()=>runtime(),`golden ${n}, a new runtime per ${size}-tick slice`);
       assert.equal(run.whole.ok,true);calls+=run.calls;
+      let cursor=null,ticks=0;
+      for(let r;size>=1000&&!(r=runtime().replaySlice(log,cursor,size)).done;){
+        cursor=r.cursor;ticks+=size;
+        assert.equal(cursor,A.replaySlice(log,null,ticks).cursor,`golden ${n}: the state after ${ticks} ticks`);
+      }
     }
     return `goldens ${stages.join(', ')}: ${calls} slices of ${size} ticks, each in a new runtime`;
+  },
+  /** An engine that prints one fraction in forty as its neighbour, wherever it prints numbers. */
+  misprint({stages}){
+    const scope=vm.createContext({}),print=vm.runInContext('String',scope),{JSON:own}=vm.runInContext('({JSON})',scope),json=own.stringify,view=new DataView(new ArrayBuffer(8));
+    let wrong=0;
+    const off=v=>{
+      if(typeof v!=='number'||v%1===0||!Number.isFinite(v))return v;
+      view.setFloat64(0,v);
+      if((view.getUint32(4)^view.getUint32(0))%40)return v;
+      wrong++;return v*(1+2**-52);
+    };
+    scope.String=Object.assign(v=>print(off(v)),{fromCharCode:print.fromCharCode});
+    own.stringify=v=>json(v,(_,item)=>off(item));
+    bundle.runInContext(scope);
+    let calls=0;
+    for(const n of stages){
+      const {log}=golden(n);
+      assert.equal(scope.ArcadeSim.verifyClear(log).ok,true,'a whole replay prints no numbers');
+      calls+=sameVerdict(log,every(60),()=>scope.ArcadeSim,`golden ${n} where numbers are misprinted`).calls;
+      // In an engine that prints them well, the state in a cursor is the co-op snapshot, letter for letter.
+      for(let cursor=null,r;!(r=A.replaySlice(log,cursor,331)).done;){cursor=r.cursor;assert.equal(cursor.slice(cursor.indexOf('{')),A.coop.snapshot());}
+    }
+    assert.ok(wrong>1000,'the engine did misprint: '+wrong);
+    return `goldens ${stages.join(', ')} with ${wrong} misprinted numbers: ${calls} slices`;
   },
   /** Calls that get no answer: a bad budget, or a cursor that does not continue this log. */
   refusals(){
@@ -183,9 +216,7 @@ const parts={
     refused(log,foreign,60,/^cursor belongs to a different log/,'another run\'s cursor');
     const masks=A.decodeInputs(log.inputs,log.ticks).masks,late=masks.slice();late[masks.length-5]^=1;
     const near={seed:{...log,seed:log.seed+1},shieldWait:{...log,rules:{...log.rules,shieldWait:1}},pilot:{...log,loadout:{pilot:'sproto763'}},level:{...log,rules:{...log.rules,level:6}},
-      inputs:withMasks(log,late),length:withMasks(log,masks.slice(0,-1)),kind:{...log,claimed:{...log.claimed,kind:'clear'}},stage:{...log,claimed:{...log.claimed,stage:6}},
-      boss:{...log,claimed:{...log.claimed,bossId:'rune'}},ticks:{...log,claimed:{...log.claimed,ticks:1}},hash:{...log,claimed:{...log.claimed,endHash:'0000000000000000'}},
-      'no hash':{...log,claimed:{...log.claimed,endHash:undefined}},'null hash':{...log,claimed:{...log.claimed,endHash:null}}};
+      inputs:withMasks(log,late),length:withMasks(log,masks.slice(0,-1))};
     for(const [what,l] of Object.entries(near))refused(l,cursor,60,/^cursor belongs to a different log/,'a log that differs in '+what);
     // The log was good when the replay began, so a bad one now is the caller's mistake, not a verdict.
     for(const l of [null,undefined,{},{...log,ticks:0},{...log,inputs:null},{...log,godMode:true},{...log,simVersion:'ffffffffffffffff'}])refused(l,cursor,60,/^cursor belongs to a different log/,'an unusable log');
@@ -196,11 +227,81 @@ const parts={
     assert.equal(A.replaySlice(log,cursor,ALL).ok,true);
     return `${count} refused calls`;
   },
+  /** The claim is the one part of a log whose size nothing limits. It decides the verdict and costs a slice nothing. */
+  claims(){
+    const {log}=golden(5),nested=depth=>{let v=[];for(let i=0;i<depth;i++)v=[v];return v;};
+    const huge={'a long text':'x'.repeat(200000),'deep arrays':nested(20000),'a wide list':Array(100000).fill(7)};
+    let count=0;
+    for(const [what,value] of Object.entries(huge))for(const field of ['stage','bossId','ticks','endHash','kind','note']){
+      const {result}=sameVerdict({...log,claimed:{...log.claimed,[field]:value}},every(2000),undefined,`${what} as claimed.${field}`);
+      assert.ok(!result.refused);assert.equal(result.ok,field==='note');count++;
+    }
+    // No slice but the last looks at the claim, except at its kind, which every log needs.
+    let reads=0;
+    const watched={...log,claimed:Object.defineProperties({kind:log.claimed.kind},Object.fromEntries(['stage','bossId','ticks','endHash'].map(k=>[k,{enumerable:true,get(){reads++;return log.claimed[k];}}])))};
+    let cursor=null,r,early=0;
+    while(!(r=A.replaySlice(watched,cursor,500)).done){cursor=r.cursor;early+=reads;reads=0;}
+    assert.equal(early,0,'slices read the claim before the end');
+    assert.ok(r.ok&&reads>=4);
+    // So the claim that counts is the one in the log given with the last slice.
+    const late={...log,claimed:{...log.claimed,stage:6}},{done,winner,...rest}=A.replaySlice(late,cursor,ALL);
+    assert.equal(JSON.stringify(rest),JSON.stringify(A.verifyClear(late)));assert.equal(winner,'player');
+    return `${count} huge or deeply nested claims`;
+  },
+  /** No replay leaves a trace: every variable that the cursor does not carry, inside modules too, keeps its value. */
+  async variables({logs}){
+    const {buildSimSource,withVariables}=await import(path.join(root,'tools/build-server-sim.mjs')),{source}=buildSimSource();
+    /** The whole value as text: objects by content, functions by identity plus whatever hangs on them. */
+    const ids=new Map(),picture=value=>{
+      const seen=new Map();
+      return (function show(v){
+        if(typeof v==='string')return JSON.stringify(v);
+        if(v===null||(typeof v!=='object'&&typeof v!=='function'))return Object.is(v,-0)?'-0':String(v);
+        if(seen.has(v))return '#'+seen.get(v);
+        seen.set(v,seen.size);
+        let text='';
+        if(typeof v==='function'){if(!ids.has(v))ids.set(v,ids.size);text='f'+ids.get(v);}
+        const kind=Object.prototype.toString.call(v).slice(8,-1);
+        if(kind==='Set'||kind==='Map')v.forEach((x,k)=>{text+='<'+show(k)+show(x)+'>';});
+        if(kind==='DataView')for(let i=0;i<v.byteLength;i++)text+=v.getUint8(i)+' ';
+        return kind+text+'{'+Reflect.ownKeys(v).map(k=>{const p=Object.getOwnPropertyDescriptor(v,k);return String(k)+':'+('value' in p?show(p.value):'accessor');}).join()+'}';
+      })(value);
+    };
+    const holdsFunction=(v,seen=new Set())=>typeof v==='function'||(v!==null&&typeof v==='object'&&!seen.has(v)&&!!seen.add(v)&&
+      (Object.values(v).some(x=>holdsFunction(x,seen))||(/Set|Map/.test(Object.prototype.toString.call(v))&&[...v].some(x=>holdsFunction(x,seen)))));
+    /** -> {count, changed, hiding}: variables compared, those a replay changed, and functions that came out of a call. */
+    const trace=(text,runs)=>{
+      const probe=withVariables(text),scope=vm.createContext({ARCADE_SIM_VERSION:A.ARCADE_SIM_VERSION});
+      vm.runInContext(`var ArcadeSim=(function(){'use strict';\n${probe.source}\nreturn api;})();`,scope);
+      const sim=scope.ArcadeSim,kept=()=>Object.entries(sim._variables()).filter(([name])=>!probe.exempt.has(name));
+      const before=new Map(kept().map(([name,v])=>[name,picture(v)]));
+      for(const log of runs)sliced(log,every(777),()=>sim);
+      return {count:before.size,changed:kept().filter(([name,v])=>picture(v)!==before.get(name)).map(([name])=>name),
+        hiding:kept().filter(([name,v])=>probe.made.includes(name)&&holdsFunction(v)).map(([name])=>name)};
+    };
+    const {count,changed,hiding}=trace(source,[...levels.map(n=>golden(n).log),...logs]);
+    assert.ok(count>300,'the check sees the simulation\'s variables: '+count);
+    assert.deepEqual(changed,[],'a replay changes variables that the cursor does not carry');
+    // api is written out in server-entry.js; the call in it only lists the levels. (cosmeticRandom hides its
+    // position too, but the cursor carries that.)
+    assert.deepEqual(hiding,['api'],'a function that came out of a call can hide state: carry it, or list it here with the reason');
+    // Writes that uncarriedState cannot see.
+    const at='function update(){',log=golden(14).log;
+    for(const [what,declaration,use,found] of [
+      ['a row under another name','const TABLE=[{n:0}];','const row=TABLE[0];row.n++;','changed'],
+      ['a loop over rows','const TABLE=[{n:0}];','for(const row of TABLE)row.n++;','changed'],
+      ['forEach','const TABLE=[{n:0}];','TABLE.forEach(row=>{row.n++;});','changed'],
+      ['a table given to a function','const TABLE={n:0};function bump(t){t.n++;}','bump(TABLE);','changed'],
+      ['a row inside a module','const Module=(()=>{const TABLE=[{n:0}];return{tick(){const row=TABLE[0];row.n++;}};})();','Module.tick();','changed'],
+      ['a closure from a named function','function counter(){let n=0;return()=>++n;}const TABLE=counter();','TABLE();','hiding']
+    ])assert.ok(trace(source.replace(at,declaration+'\n'+at+use),[log])[found].some(name=>name.endsWith('TABLE')),'the check notices '+what);
+    return `${count} variables unchanged by ${levels.length+logs.length} replays`;
+  },
   /** What the cursor has to carry: every variable of the simulation, and nothing JSON would lose. */
   async state({stages}){
     const {loadSourceSim,buildSimSource,uncarriedState}=await import(path.join(root,'tools/build-server-sim.mjs'));
     const {source}=buildSimSource();
-    assert.deepEqual(uncarriedState(source),[],'every variable the simulation changes is in the cursor or listed with a reason');
+    assert.deepEqual(uncarriedState(source),[],'every variable the simulation visibly changes is in the cursor or listed with a reason');
     const inject=(declaration,use)=>{
       const at='function update(){';
       assert.equal(source.split(at).length,2,'the test still finds update()');
@@ -261,7 +362,7 @@ if(!isMainThread){
   const {fuzzLogs}=runCases(A,levels.map(golden),null,()=>performance.now());
   const jobs=[
     ...[[10,1,5,14],[9,2,6,11],[8,7,3],[12,4,13]].map(stages=>['goldens',{stages}]),
-    ['fuzz',{logs:fuzzLogs}],['verdicts'],['purity'],['refusals'],
+    ['fuzz',{logs:fuzzLogs}],['verdicts'],['purity'],['refusals'],['claims'],['variables',{logs:fuzzLogs}],['misprint',{stages:[1,3,7,12]}],
     ['fresh',{stages:levels,size:1000}],['state',{stages:[1,5,7,9,11,12]}],['state',{stages:[2,3,4,6,8,10,13,14]}],
     ...(exhaustive?[[1,2,3,4],[5,6,7],[8,9,10],[11,12,13,14]].map(stages=>['fresh',{stages,size:60}]):[])
   ];

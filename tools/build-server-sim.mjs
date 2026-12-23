@@ -264,10 +264,143 @@ function arraysOnly(source) {
   return out;
 }
 
+// ---- What ArcadeSim.replaySlice must carry from one slice to the next. The cursor holds what
+// simState() and serializeSimState() read and restoreSimState() writes back. Every other variable
+// that a function writes to is listed here with the reason a replay can do without it; the build
+// fails on one that is not, so a new state variable cannot be left out of the cursor.
+const NOT_CARRIED={
+  inputFrame:'set from the log before every tick',
+  seatFrames:'co-op only: a replay has one seat',
+  clearedAt:'set by the clear, which ends the replay',
+  clearedHash:'set by the clear, which ends the replay',
+  godHits:'counts hits in god mode, which is never replayed',
+  ui:'stand-in for the page: the simulation hides its notice and never reads it',
+  gameScreen:'stand-in for the page: its class list keeps nothing',
+  inputFrames:'the 1,024 possible input frames, each always the same',
+  'SimMath.reduced':'scratch space inside one sin or cos',
+  'ArcadeReplay.view':'scratch space inside one hash'
+};
+const MUTATORS=new Set(['push','pop','shift','unshift','splice','sort','reverse','fill','copyWithin','set','add','delete','clear','seek',
+  'setInt8','setUint8','setInt16','setUint16','setInt32','setUint32','setFloat32','setFloat64']);
+/** Names a node of the syntax tree declares for the code inside it. */
+function scopeNames(node) {
+  if (/Function/.test(node.type)) {
+    const names=node.params.flatMap(p=>patternNames(p));
+    if (node.type==='FunctionExpression' && node.id) names.push(node.id.name);
+    if (node.body.type==='BlockStatement') names.push(...hoisted(node.body.body,[]));
+    return names;
+  }
+  if (node.type==='BlockStatement') return blockNames(node.body);
+  if (node.type==='SwitchStatement') return blockNames(node.cases.flatMap(c=>c.consequent));
+  if (node.type==='CatchClause') return patternNames(node.param);
+  const loop=/^For/.test(node.type) && (node.init||node.left);
+  return loop && loop.type==='VariableDeclaration' ? loop.declarations.flatMap(d=>patternNames(d.id)) : [];
+}
+/** The variables that outlive a call and that a function visibly writes to, and those that simState() and
+ * serializeSimState() read. */
+function stateWriters(source) {
+  const acorn=require('acorn'),walk=require('acorn-walk');
+  const ast=acorn.parse(source,{ecmaVersion:'latest',sourceType:'script'});
+  const top=new Set(ast.body.flatMap(declaredNames)),scopes=new Map(),writers=new Map();
+  // Modules: `const Name=(()=>{...})()`. Their variables live as long as the bundle does.
+  const modules=new Map(),runsNow=new Set();
+  for (const s of ast.body) if (s.type==='VariableDeclaration') for (const d of s.declarations)
+    if (d.init?.type==='CallExpression' && /Function/.test(d.init.callee.type)) modules.set(d.init.callee,d.id.name);
+  walk.full(ast,node=>{ if (node.type==='CallExpression') for (const f of [node.callee,...node.arguments]) if (/Function/.test(f.type)) runsNow.add(f); });
+  const targets=node=>{ // the variables a write reaches, through properties and patterns
+    if (!node) return [];
+    switch (node.type) {
+      case 'Identifier': return [node.name];
+      case 'MemberExpression': case 'ChainExpression': return targets(node.object||node.expression);
+      case 'AssignmentPattern': return targets(node.left);
+      case 'RestElement': return targets(node.argument);
+      case 'ArrayPattern': return node.elements.flatMap(targets);
+      case 'ObjectPattern': return node.properties.flatMap(p=>targets(p.type==='RestElement'?p.argument:p.value));
+    }
+    return [];
+  };
+  const written=node=>{
+    switch (node.type) {
+      case 'AssignmentExpression': return targets(node.left);
+      case 'UpdateExpression': return targets(node.argument);
+      case 'UnaryExpression': return node.operator==='delete'?targets(node.argument):[];
+      case 'ForInStatement': case 'ForOfStatement': return node.left.type==='VariableDeclaration'?[]:targets(node.left);
+      case 'CallExpression': {
+        const {callee}=node;
+        if (callee.type!=='MemberExpression' || callee.computed) return [];
+        if (callee.object.type==='Identifier' && callee.object.name==='Object') return ['assign','defineProperty','defineProperties','setPrototypeOf'].includes(callee.property.name)?targets(node.arguments[0]):[];
+        return MUTATORS.has(callee.property.name)?targets(callee.object):[];
+      }
+    }
+    return [];
+  };
+  walk.fullAncestor(ast,(node,_,ancestors)=>{
+    for (const name of written(node)) {
+      let at=ancestors.length-1;
+      for (;at>0;at--) {
+        const holder=ancestors[at];
+        if (!scopes.has(holder)) scopes.set(holder,new Set(scopeNames(holder)));
+        if (scopes.get(holder).has(name)) break;
+      }
+      // A module's own variables are declared by its function or by that function's block.
+      const module=at>0 && (modules.get(ancestors[at]) || (ancestors[at].type==='BlockStatement' && modules.get(ancestors[at-1])));
+      if (at>0 ? !module : !top.has(name)) continue;
+      // A write outside every function, or in one that is called on the spot, happens while loading.
+      const inside=ancestors.slice(at+1).filter(a=>/Function/.test(a.type) && !runsNow.has(a));
+      if (!inside.length) continue;
+      const key=module?module+'.'+name:name;
+      if (!writers.has(key)) writers.set(key,new Set());
+      writers.get(key).add(inside[0].id?.name||'a function');
+    }
+  });
+  const fn=name=>{ const f=ast.body.find(s=>s.type==='FunctionDeclaration' && s.id.name===name); if (!f) throw Error(`${name}() is not in the simulation`); return f; };
+  const saved=new Set([...freeNames(fn('simState')),...freeNames(fn('serializeSimState'))]);
+  return {ast,modules,writers,carried:new Set([...writers].filter(([name,by])=>saved.has(name) && by.has('restoreSimState')).map(([name])=>name))};
+}
+/** Variables that a function writes to but that a replay cursor would lose, one line each. It sees writes that
+ * name the variable. One made through another name (`const row=TABLE[0]; row.n++`) is for the test to find: withVariables. */
+export function uncarriedState(source) {
+  const {writers,carried}=stateWriters(source),lost=[];
+  for (const [name,by] of writers) if (!carried.has(name) && !Object.hasOwn(NOT_CARRIED,name))
+    lost.push(`${name} (written by ${[...by].slice(0,3).join(', ')}) is lost between two replay slices: save it in simState() and restoreSimState(), or give the reason not to in NOT_CARRIED`);
+  for (const name of Object.keys(NOT_CARRIED)) if (!writers.has(name)) lost.push(`NOT_CARRIED lists ${name}, which nothing writes to any more`);
+  return lost;
+}
+
+/** The simulation with `api._variables()` added: the value now of every variable that outlives a call, by name,
+ * those inside its modules included. -> {source, exempt, made}. `exempt` may change during a replay: the cursor
+ * carries it or NOT_CARRIED explains it. `made` came out of a call, so a function in it may hide variables of
+ * its own that nobody else can read. */
+export function withVariables(source) {
+  const {ast,modules,carried}=stateWriters(source),inserts=[],made=[];
+  const calls=node=>Array.isArray(node)?node.some(calls):!!node && typeof node==='object' && !/Function/.test(node.type) &&
+    (/^(Call|New|TaggedTemplate)Expression$/.test(node.type) || Object.values(node).some(calls));
+  const collect=(body,prefix)=>{
+    for (const s of body) if (s.type==='VariableDeclaration') for (const d of s.declarations)
+      if (!modules.has(d.init?.callee) && calls(d.init)) made.push(...patternNames(d.id).map(n=>prefix+n));
+  };
+  collect(ast.body,'');
+  for (const [f,name] of modules) {
+    const body=f.body.body,names=new Set([...f.params.flatMap(p=>patternNames(p)),...hoisted(body,[]),...blockNames(body)]);
+    collect(body,name+'.');
+    inserts.push([body.find(s=>!s.directive).start,`__inside.${name}=()=>({${[...names].join(',')}});`]);
+  }
+  let text=source;
+  for (const [at,code] of inserts.sort((a,b)=>b[0]-a[0])) text=text.slice(0,at)+code+text.slice(at);
+  return {made,exempt:new Set([...carried,...Object.keys(NOT_CARRIED)]),source:`const __inside={};
+${text}
+api._variables=()=>{
+  const all={${[...new Set(ast.body.flatMap(declaredNames))].join(',')}};
+  for (const module in __inside) { const own=__inside[module](); for (const name in own) all[module+'.'+name]=own[name]; }
+  return all;
+};`};
+}
+
 /** -> {bundle, version, body, skipped}. */
 export function buildBundle() {
   const ts=require('typescript');
-  const built=buildSimSource();
+  const built=buildSimSource(),lost=uncarriedState(built.source);
+  if (lost.length) throw Error('Server simulation build failed:\n  '+lost.join('\n  '));
   const source=arraysOnly(built.source),skipped=built.skipped;
   const out=ts.transpileModule(source,{reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES5,module:ts.ModuleKind.CommonJS,moduleDetection:ts.ModuleDetectionKind.Legacy,
     removeComments:true,alwaysStrict:false,newLine:ts.NewLineKind.LineFeed}});

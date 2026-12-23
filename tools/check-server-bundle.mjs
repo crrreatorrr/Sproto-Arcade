@@ -12,7 +12,9 @@
 //     import/require, eval/Function, timers, or browser globals (window, document, performance,
 //     requestAnimationFrame, ...);
 //   - loaded as a plain script it exposes ArcadeSim.verifyClear and ArcadeSim.ARCADE_SIM_VERSION,
-//     and verifyClear answers garbage with {ok:false, error, simVersion, godMode, ticks, endHash}.
+//     and verifyClear answers garbage with {ok:false, error, simVersion, godMode, ticks, endHash};
+//   - ArcadeSim.replaySlice gives garbage the same answer with done:true and winner:null, and refuses
+//     a cursor or a budget it cannot use.
 //   node tools/check-server-bundle.mjs [--no-rebuild]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,6 +73,12 @@ try {
     const r=api.verifyClear(bad);
     if (!r || r.ok!==false || typeof r.error!=='string' || r.simVersion!==version || typeof r.godMode!=='boolean' || typeof r.ticks!=='number' || !/^[0-9a-f]{16}$/.test(r.endHash))
       errors.push('verifyClear('+JSON.stringify(bad)+') gave '+JSON.stringify(r));
+    const slice=api.replaySlice(bad,null,60);
+    if (JSON.stringify(slice)!==JSON.stringify({...r,done:true,winner:null})) errors.push('replaySlice('+JSON.stringify(bad)+') gave '+JSON.stringify(slice));
+    for (const [cursor,ticks] of [[undefined,60],['ARS1',60],[null,0]]) {
+      const refused=api.replaySlice(bad,cursor,ticks);
+      if (!refused.done || refused.ok!==false || refused.refused!==true || typeof refused.error!=='string') errors.push('replaySlice took cursor '+cursor+', maxTicks '+ticks);
+    }
   }
 } catch (e) { errors.push('loading the bundle in a bare context failed: '+e.message); }
 

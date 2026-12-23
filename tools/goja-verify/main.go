@@ -3,12 +3,15 @@
 // qa/server-sim-goldens.mjs (qa/server-sim-cases.js), including the fuzz hashes Node recorded.
 //
 //	cd tools/goja-verify && go run . [repo root]
+//	cd tools/goja-verify && go run . -slices [-rounds 3] [-levels 1,12] [-profile file] [repo root]
 //
-// It exits non-zero when any case fails, and prints per-golden replay times.
+// It exits non-zero when any case fails, and prints per-golden replay times. With -slices it
+// measures ArcadeSim.replaySlice instead (slices.go): what a step of each size costs.
 package main
 
 import (
 	"encoding/json"
+	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -27,9 +30,14 @@ func must(err error) {
 }
 
 func main() {
+	slices := flag.Bool("slices", false, "measure replaySlice instead of running the cases")
+	rounds := flag.Int("rounds", 3, "with -slices: runs of every slice; the cheapest counts")
+	levels := flag.String("levels", "", "with -slices: only these stages, for example 1,12")
+	profile := flag.String("profile", "", "with -slices: write a CPU profile by JavaScript function to this file")
+	flag.Parse()
 	root := "../.."
-	if len(os.Args) > 1 {
-		root = os.Args[1]
+	if flag.NArg() > 0 {
+		root = flag.Arg(0)
 	}
 	bundle, err := os.ReadFile(filepath.Join(root, "dist/arcade-sim.server.js"))
 	must(err)
@@ -54,6 +62,12 @@ func main() {
 	goldens += "]"
 	fuzz, err := os.ReadFile(filepath.Join(root, "qa/golden/fuzz.json"))
 	must(err)
+	program, err := goja.Compile("arcade-sim.server.js", string(bundle), false)
+	must(err)
+	if *slices {
+		measureSlices(program, goldens, *levels, *rounds, *profile)
+		return
+	}
 
 	vm := goja.New()
 	start := time.Now()
@@ -83,8 +97,14 @@ func main() {
 	must(json.Unmarshal([]byte(out.String()), &report))
 	report["kind"] = "story-replay-goldens-goja"
 	report["bundleLoadMs"] = loadMs
+	resumed, wrong := resumeElsewhere(program, goldens)
+	ratio, dear := claimCost(program, goldens)
+	wrong = append(wrong, dear...)
+	report["resumedInAnotherRuntime"] = resumed
+	report["hugeClaimCost"] = fmt.Sprintf("%.3f", ratio)
+	report["sliceFailures"] = wrong
 	status := "passed"
-	if report["failed"].(float64) > 0 || report["version"] != report["header"] {
+	if report["failed"].(float64) > 0 || report["version"] != report["header"] || len(wrong) > 0 {
 		status = "failed"
 	}
 	report["status"] = status

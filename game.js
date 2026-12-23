@@ -623,8 +623,11 @@ function drawBackground(phaseTwo=boss?.phase===2) {
   ctx.restore();
 }
 
+// Low graphics (display.js) keeps the painted scenery still. On a slowed-down CPU this motion was a
+// third to nine tenths of a phase-two frame (its canvas filters most of all), and it tells the player
+// nothing: warnings and hazards are drawn elsewhere, always.
 function drawArenaMotion(phaseTwo) {
-  if (isNaval() || LEVELS[levelIndex].id===13) return;
+  if (globalThis.ArcadeDisplay?.low || isNaval() || LEVELS[levelIndex].id===13) return;
   if (phaseTwo) {
     drawPhaseTwoAtmosphere(ctx,mechanicsIndex(levelIndex),time);
   } else if (mechanicsIndex(levelIndex)===0) {
@@ -636,6 +639,7 @@ function drawArenaMotion(phaseTwo) {
 }
 
 function drawShade() {
+  if (globalThis.ArcadeDisplay?.low) return;
   const shade = ctx.createLinearGradient(0, H - 108, 0, H);
   shade.addColorStop(0, '#100b1600');
   shade.addColorStop(1, '#100b16aa');
@@ -1338,10 +1342,13 @@ function updatePhasePowerups(){
   const tick=++phasePowerupsState.tick,flying=isFlying(),bounds={x:80,y:200,w:650,h:350},delta=camera-(phasePowerupsState.camera??camera);
   phasePowerupsState.camera=camera;
   for(const item of phasePowerupsState.items.pickups){if(isChase())item.x-=delta;else if(isCodebreakClimb())item.y+=delta;}
-  let surfaces=flying?null:[{x:80,y:FLOOR,w:650}];
-  if(isChase())surfaces=chasePlatforms.map(p=>({x:p.x-camera,y:p.y,w:p.width}));
-  else if(isCodebreakClimb())surfaces=Array.from({length:Math.ceil(CODE_LOOP/CODE_SPACING)+5},(_,i)=>codePlatform(i)).filter(Boolean).map(p=>({x:p.x,y:p.y,w:p.width}));
-  if(surfaces)surfaces=surfaces.filter(p=>Math.abs(p.y-player.y)<=150&&p.x+p.w>60&&p.x<820).map(p=>({x:Math.max(60,p.x),y:p.y,w:Math.min(820,p.x+p.w)-Math.max(60,p.x)})).filter(p=>p.w>=64);
+  // Built only when an item is due: the climb would list its platforms every tick for nothing.
+  const surfaces=flying?null:()=>{
+    let list=[{x:80,y:FLOOR,w:650}];
+    if(isChase())list=chasePlatforms.map(p=>({x:p.x-camera,y:p.y,w:p.width}));
+    else if(isCodebreakClimb())list=Array.from({length:Math.ceil(CODE_LOOP/CODE_SPACING)+5},(_,i)=>codePlatform(i)).filter(Boolean).map(p=>({x:p.x,y:p.y,w:p.width}));
+    return list.filter(p=>Math.abs(p.y-player.y)<=150&&p.x+p.w>60&&p.x<820).map(p=>({x:Math.max(60,p.x),y:p.y,w:Math.min(820,p.x+p.w)-Math.max(60,p.x)})).filter(p=>p.w>=64);
+  };
   // Nothing appears during a barrage or in the blink after a hit, and a heart waits for a hurt player.
   const events=ArcadePhasePowerups.step(phasePowerupsState.items,{tick,ready:!densityShots.length&&!player.inv,hold:{life:player.hp>=MAX_HP},player:{x:player.x-18,y:player.y-(flying?31:playerHeight()),w:36,h:flying?62:playerHeight()},bounds,surfaces});
   for(const e of events)if(e.type==='collect'&&e.kind==='life'&&player.hp<MAX_HP)player.hp++;
@@ -1501,10 +1508,10 @@ function combatHitboxProfile(kind,key,shot) {
   const c=combatHitboxContext(kind,shot);
   return typeof spriteHitboxProfile==='function'?spriteHitboxProfile(LEVELS[levelIndex].id,c.phase,kind,key,c.row):null;
 }
-function combatHitbox(base,kind,key,shot) {
-  const c=combatHitboxContext(kind,shot);
+// `known` is combatHitboxProfile's answer for the same arguments, if the caller already has it.
+function combatHitbox(base,kind,key,shot,known) {
   if((kind==='projectiles'||kind==='beams'&&key==='vault')&&shot&&typeof spriteProjectileCoreRect==='function'){
-    const profile=combatHitboxProfile(kind,key,shot);
+    const profile=known||combatHitboxProfile(kind,key,shot);
     if(typeof spriteProjectileProfileValid==='function'&&spriteProjectileProfileValid(profile)){
       const code=shot.attack&&typeof shot.angle==='number',column=key==='floor-column',vault=kind==='beams'&&key==='vault';
       let center={x:code?shot.x:Math.round(shot.x),y:code?shot.y:Math.round(shot.y)},angle=code?shot.angle:SimMath.atan2(shot.vy,shot.vx),visualBox,layout;
@@ -1513,6 +1520,7 @@ function combatHitbox(base,kind,key,shot) {
       const projected=spriteProjectileCoreRect(profile,center,angle,visualBox,{kind:layout,shot});if(projected)return projected;
     }
   }
+  const c=combatHitboxContext(kind,shot);
   return typeof spriteHitboxRect==='function'?spriteHitboxRect(base,LEVELS[levelIndex].id,c.phase,kind,key,c.row):base;
 }
 function combatHitboxValue(base,kind,key,property,shot) {
@@ -1520,9 +1528,9 @@ function combatHitboxValue(base,kind,key,property,shot) {
   return typeof spriteHitboxValue==='function'?spriteHitboxValue(base,LEVELS[levelIndex].id,c.phase,kind,key,property,c.row):base;
 }
 function enemyShotContact(shot,halfWidth,top,bottom) {
-  const box=boxes[shot.shape],keys=[shot.laser?'laser':shot.shape,shot.shape];
-  if(!combatHitboxProfile('projectiles',keys,shot))return Math.abs(shot.x-player.x)<halfWidth+box.w/2&&shot.y+box.h/2>top&&shot.y-box.h/2<bottom;
-  const b=combatHitbox({x:shot.x-box.w/2,y:shot.y-box.h/2,w:box.w,h:box.h},'projectiles',keys,shot);
+  const box=boxes[shot.shape],keys=[shot.laser?'laser':shot.shape,shot.shape],profile=combatHitboxProfile('projectiles',keys,shot);
+  if(!profile)return Math.abs(shot.x-player.x)<halfWidth+box.w/2&&shot.y+box.h/2>top&&shot.y-box.h/2<bottom;
+  const b=combatHitbox({x:shot.x-box.w/2,y:shot.y-box.h/2,w:box.w,h:box.h},'projectiles',keys,shot,profile);
   return player.x+halfWidth>b.x&&player.x-halfWidth<b.x+b.w&&b.y+b.h>top&&b.y<bottom;
 }
 
@@ -2583,9 +2591,11 @@ function updateLegacyDensity(){
     if(shot.age>=shot.delay){
       shot.x+=shot.vx;
       shot.y+=shot.vy;
-      const core=ArcadeDensityAttacks.damageRect(shot);
+      let core;
       eachSeat(()=>{
-      if(shot.dead)return;
+      // The solid core always lies inside the missile's box, so a missile beside the pilot needs none.
+      if(shot.dead||player.x+halfWidth<=shot.x||player.x-halfWidth>=shot.x+shot.w)return;
+      core??=ArcadeDensityAttacks.damageRect(shot);
       const top=player.y-(isFlying()?31:playerHeight()),bottom=player.y+(isFlying()?31:0);
       if(player.x+halfWidth>core.x&&player.x-halfWidth<core.x+core.w&&bottom>core.y&&top<core.y+core.h){
         shot.dead=true;
@@ -3034,7 +3044,7 @@ function drawVerseGemLaser() {
     const height=22+6*SimMath.sin(ageOn*.55);
     const beam=attackArt('boss/higgsfield/vault-laser/beam');
     ctx.rotate(boss.gemAim);
-    ctx.filter='hue-rotate(68deg) saturate(1.35)';
+    if (!globalThis.ArcadeDisplay?.low) ctx.filter='hue-rotate(68deg) saturate(1.35)';
     if(!globalThis.ArcadeBossSheets?.drawProjectile(ctx,10,{laser:true,age,source:'verse-gem'},{x:0,y:-height/2,w:W,h:height},{phaseIndex:boss.phase-1,variant:globalThis.ArcadeBossSheets.legacyVariant(boss),tick:time}))ctx.drawImage(beam,0,-height/2,W,height);
   }
   ctx.restore();
@@ -4078,6 +4088,11 @@ function releaseLevelArt(keep) {
   for (const [key,images] of groupImages) for (const img of images) (release.includes(key)?drop:kept).add(img);
   for (const key of release) { groupImages.delete(key); assetGroups.delete(key); readyGroups.delete(key); warmGroups.delete(key); }
   for (const [path,cached] of pictures) if (drop.has(cached) && !kept.has(cached)) pictures.delete(path);
+  // Panels that drawBackground() asks for as the camera moves belong to no group. A phone lets go of them too.
+  if (globalThis.ArcadeDisplay?.phone) {
+    const panels=i=>loopPanels(i).map(([file])=>'art/'+file), near=new Set(keep.flatMap(panels));
+    for (let i=0;i<LEVELS.length;i++) for (const path of panels(i)) if (!near.has(path) && !kept.has(pictures.get(path))) pictures.delete(path);
+  }
   // The scaled copies sceneryTile() made of those pictures (up to 9 MB each) go with them.
   for (const key of tileCache.keys()) if (!pictures.has('art/'+key.slice(key.indexOf(':')+1))) tileCache.delete(key);
   globalThis.ArcadeBossSheets?.releaseStages?.(keep.map(i=>LEVELS[i].id));
@@ -4161,7 +4176,8 @@ levelSelect.addEventListener('change',()=>{
   showLevelControls();
   camera=0;
   ui.title.textContent=LEVELS[levelIndex].title;
-  drawBackground();
+  // Drawing asks for the level's scenery, so a phone draws only what is here (refreshTitleReadiness loads the rest).
+  if (!globalThis.ArcadeDisplay?.phone || isReady(levelIndex)) drawBackground();
   refreshTitleReadiness();
 });
 let initialLoad=null;
@@ -4192,11 +4208,11 @@ function loadInitialLevel(){
 }
 // Rank and best time beside each level, repainted whenever the save changes (hub sign-in, a clear).
 if (window.ArcadeHub?.onChange) window.ArcadeHub.onChange(()=>{ paintLevelSelect();adoptSavedStart(); }); else paintLevelSelect();
-loadInitialLevel();
 // The clear screen is where a phone decodes the next level (prefetchLevel).
 if (globalThis.ArcadeDisplay?.phone) new MutationObserver(()=>{
   const next=mode==='clear'?nextCampaignLevel(levelIndex):-1;
   if (next>=0) prefetchLevel(next);
 }).observe(overlay,{attributes:true,attributeFilter:['data-mode']});
+loadInitialLevel();
 // Startup reached the loop (it starts once the first level's art is in): an earlier uncaught error is not a boot failure.
 globalThis.ArcadeCrash?.markStarted();
