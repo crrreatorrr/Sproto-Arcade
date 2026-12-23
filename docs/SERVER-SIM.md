@@ -409,34 +409,62 @@ no `replay`.
 
 ## Performance
 
-These figures are from the original 12-level checkpoint: full clears of 7,000 to 8,000 ticks each. They have not been re-measured; the current goldens are 6,665 to 9,379 ticks, so expect somewhat longer replays.
+Measured on 2026-12-23 on a heavily loaded Mac (load average above 90): CPU time, the lower of two runs,
+before and after taken back to back. Trust the ratios, instructions and allocations. The milliseconds are too
+high for an idle machine, by an unknown amount. No idle figure exists for the current simulation.
 
-| Engine | Per full clear | Notes |
-|---|---|---|
-| Node 22, bundle | ~10 ms warm, 10 to 42 ms cold (mean 19 ms) | |
-| goja (dop251/goja, June 2025) | **500 to 830 ms, mean 640 ms** (about 85 µs per tick) | Loading the bundle takes 13 to 22 ms |
+**A whole replay**, mean of the 14 goldens (6,079 to 9,379 ticks). Goja is dop251/goja of June 2025.
 
-**Blocker: the 100 ms target is not met in goja; it is missed by 5 to 8 times.** Profiling shows
-the cost spread across the simulation's ordinary per-tick work:
+| | Before (`a42dffe065adcf50`) | After (`0a5eecd1cd944362`) | Ratio |
+|---|---|---|---|
+| goja, CPU time | 2,540 ms | 1,860 ms (about 0.24 ms per tick) | 0.73 |
+| goja, instructions | 24.8 billion | 17.6 billion | 0.71 |
+| goja, allocations | 18.9 million | 13.5 million | 0.72 |
+| goja, memory allocated | 936 MB | 639 MB | 0.68 |
+| Node 22, CPU time (warm) | 30.3 ms | 21.4 ms | 0.71 |
 
-- player and boss movement, bullets, hazards;
-- goja boxes every float and looks up properties through Go maps.
+The same goldens on GitHub's Linux runners (`replayMs` in the goja job, one replay each, wall time): 2,063 ms
+and 3,134 ms on average in two runs of the old version, 1,678 ms in one run of the new one (944 to 2,415 ms by
+stage). Runners differ that much between runs, so take the gain from the table above.
 
-There is no single hot spot. Things already ruled out or measured:
+Stages 8 to 14 and the Node row were measured on `0036f2d76f6a08fa`, which differs from the final version only
+in how `replaySlice` writes and checks a cursor. On stages 1 to 7 both versions allocate the same.
+
+**One step of `replaySlice` in goja**, stages 1, 7, 10, 11, 12 and 14, measured on `0036f2d76f6a08fa` at about
+0.21 ms per tick. The final version also checks that every number in the cursor reads back, which these rows
+do not include.
+
+| `maxTicks` | Steps for 7,500 ticks | Mean step | Worst step | Worst step in average ticks | All steps, compared with one whole replay |
+|---|---|---|---|---|---|
+| 120 | 63 | 24 ms | 67 ms | 320 | 1.03 times the instructions |
+| 300 | 25 | 62 ms | 149 ms | 710 | 1.03 |
+| 600 | 13 | 123 ms | 215 ms | 1,020 | 1.02 |
+
+A separate review on the same busy Mac measured 60 ticks (125 steps): mean 11 and worst 25 ms on stage 1, 18 and
+46 ms on stage 10, 13 and 35 ms on stage 12. A step also pays for reading and writing the cursor, however few
+ticks it plays: a 1-tick step at stage 12's largest cursor cost 21 ms. Very small steps therefore waste time.
+Cursors average about 13 KB; the largest seen is 66 KB.
+
+**Recommended: `maxTicks` 60, one replay per match step.** The worst step is a missile barrage and costs two to
+three times the mean, so size the budget by the worst one. A 7,500-tick replay then takes about 6 seconds in a
+20 Hz match loop and 13 seconds at 10 Hz. A worst step of 46 ms only just fits the 50 ms of a 20 Hz loop, so
+measure on the hub's own server before raising the number. 120 did not fit a 20 Hz loop on the Mac; it may suit
+a 10 Hz one.
+
+A whole replay in one call still misses the 100 ms target in goja by far. `verifyClear` belongs off the request path:
+use `replaySlice`, a queue, or the same bundle in a Node or V8 process.
+
+What the profile showed before the change, as shares of a goja replay including callees: `combatHitbox` 34%,
+`enemyShotContact` 27%, the barrage loop 21%, pickups 17%. The fixes are listed in the re-pin log above. What is left is spread
+over ordinary per-tick work; the checks in `sprite-hitboxes.js` are the next candidate.
+
+Already ruled out or measured:
 
 - iterator helpers (removed, no change);
 - strict mode (no change);
 - a correctly rounded double-double sin, 75 µs a call in goja (replaced by the musl kernels);
 - skipping cosmetic sparks on the server, about 20% faster (not done, because it would split the
   client and server hash).
-
-Options for the hub:
-
-- verify off the request path, in a queue or deferred job, since there is one replay per clear;
-- run the same bundle in a Node or V8 sidecar, where it takes about 10 ms;
-- treat the replay as a later audit rather than a gate;
-- a follow-up that optimises the hot paths in `game.js` itself. Behaviour-preserving
-  refactors such as caching `isFlying()`/`hasMecha()` per tick might gain 1.5 to 2 times, not 7.
 
 ## Determinism
 
