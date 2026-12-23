@@ -48,8 +48,8 @@ ArcadeSim.replaySlice(log, cursor, maxTicks) -> { done: false, cursor, ticks }  
 
 ## Replaying a few ticks at a time (`replaySlice`)
 
-`verifyClear` replays a whole run in one call, which holds a goja match loop for hundreds of
-milliseconds. `replaySlice` does the same work in steps:
+`verifyClear` replays a whole run in one call, which holds a goja match loop for one to three
+seconds. `replaySlice` does the same work in steps:
 
 ```js
 // Keep `log`, `cursor` and `restarts` in the match state; start with cursor = null, restarts = 0.
@@ -291,8 +291,9 @@ node tools/check-server-bundle.mjs       # header = sha256(body)[0:16], equals a
 node qa/server-sim-goldens.mjs .         # goldens on the ES2020 source sim and on the bundle (also run by qa/run-all.mjs)
 (cd tools/goja-verify && go run . ../..) # the same cases in goja (github.com/dop251/goja, June 2025 commit)
 node runtime/fixtures/replay-slices.test.js  # replaySlice at length: every golden and fuzz log in slices of 1, 7, 60, 1000, random
-                                         # and all ticks, taking turns, in fresh runtimes, with damaged cursors (also run by
-                                         # qa/run-all.mjs; --exhaustive adds a fresh runtime for every 60 ticks)
+                                         # and all ticks, taking turns, in fresh runtimes, with damaged cursors. Name groups
+                                         # to run only those: qa/run-all.mjs runs all nine, one at a time (they are listed
+                                         # at the top of the file). --exhaustive adds a fresh runtime for every 60 ticks
 (cd tools/goja-verify && go run . -slices ../..) # what a slice costs in goja (see Performance)
 node qa/replay-golden-browser.mjs .      # Chromium: legacy.html records the same log and endHash as the bundle
 node tools/story-bot.mjs [level…]        # regenerate goldens (about 1 minute per level)
@@ -449,7 +450,8 @@ Cursors average about 13 KB; the largest seen is 66 KB.
 three times the mean, so size the budget by the worst one. A 7,500-tick replay then takes about 6 seconds in a
 20 Hz match loop and 13 seconds at 10 Hz. A worst step of 46 ms only just fits the 50 ms of a 20 Hz loop, so
 measure on the hub's own server before raising the number. 120 did not fit a 20 Hz loop on the Mac; it may suit
-a 10 Hz one.
+a 10 Hz one. Budget ticks per step and put no time limit on the whole check: a slow server then takes longer to
+confirm a win, and never refuses a real one.
 
 A whole replay in one call still misses the 100 ms target in goja by far. `verifyClear` belongs off the request path:
 use `replaySlice`, a queue, or the same bundle in a Node or V8 process.
