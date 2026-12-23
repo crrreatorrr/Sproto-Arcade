@@ -13,6 +13,8 @@ covered.
 ```js
 var ARCADE_SIM_VERSION = '<sha256(body)[0:16]>';   // line 1 of the file
 ArcadeSim.verifyClear(log) -> { ok, error?, simVersion, kind, stage?, bossId?, godMode, ticks, endHash }
+ArcadeSim.replaySlice(log, cursor, maxTicks) -> { done: false, cursor, ticks }           // call again with this cursor
+                                             or { done: true, winner, …verifyClear's result }
 ```
 
 - **One file, goja-safe ES5, top-level globals.** It is a plain script: load it the way
@@ -43,6 +45,82 @@ ArcadeSim.verifyClear(log) -> { ok, error?, simVersion, kind, stage?, bossId?, g
   - `godMode`: echoed from the log in every result.
   - `ticks`: the simulation ticks replayed (60 per second). On success this is the clear tick.
   - `endHash`: 16 hex digits.
+
+## Replaying a few ticks at a time (`replaySlice`)
+
+`verifyClear` replays a whole run in one call, which holds a goja match loop for one to three
+seconds. `replaySlice` does the same work in steps:
+
+```js
+// In matchLoop. Keep `log`, `cursor` and `restarts` in the match state; start with cursor = null, restarts = 0.
+var step = ArcadeSim.replaySlice(state.log, state.cursor, 60);
+if (!step.done) { state.cursor = step.cursor; return { state: state }; }   // go on in the next match step
+if (step.refused) {                                       // a server fault, not a verdict on the player
+  logger.error('replay refused: ' + step.error);
+  if (state.restarts++ < 1) { state.cursor = null; return { state: state }; }   // once: the same fault can come back every time
+  /* give up: pay nothing, keep the log for a person or a later job */
+} else if (step.ok) { /* the same checks as for verifyClear, then pay */ }
+else { /* not verified: keep step.error */ }
+return null;   // the replay is over and dealt with: this ends the match. To keep it, return { state: state } and stop calling
+```
+
+**Every unfinished step must return `{ state: state }`.** A bare `return;` gives Nakama `undefined`, which ends
+the match like `null` does, and a real win would then never be confirmed.
+
+- **One implementation.** `verifyClear` is the same code run without a limit, so the finished result
+  has the same fields and values for every slice size: clears, defeats, runs without a clear, wrong
+  claims and bad logs.
+- **Pure.** The answer depends on the arguments alone. Any number of replays can take turns in one
+  runtime, a step can be repeated, and a replay can continue in another runtime that has the same
+  bundle loaded.
+- **`cursor`** is `null` for the first step and then exactly the string the last step returned. Nothing
+  else starts a replay, so a cursor lost on the way (`undefined`, `''`) is refused instead of quietly
+  starting over. Treat it as opaque. It is a string because Nakama turns objects kept in match state
+  into Go values between steps and loses their property order. It is ASCII and survives JSON.
+- **`maxTicks`** is an integer from 1 to 108,000 (30 minutes). A step runs at most that many ticks.
+- **`ticks`** is the number of ticks replayed so far, for progress (`ticks / log.ticks`).
+- **`winner`** says who won the fight that was replayed: `'player'` when the boss was beaten, `'boss'`
+  when the player was knocked out, `null` when neither happened within the log or nothing ran.
+  **Pay on `ok`, not on `winner`.** `ok: true` always means `winner: 'player'`, but a real win with a
+  false claim (another boss, wrong ticks, inputs after the clear) is `ok: false, winner: 'player'`.
+- **`refused: true`** marks a call that could not be served: a bad `maxTicks`, or a cursor that is
+  damaged, belongs to a different log or comes from another bundle version. Such a result also has
+  `done: true, ok: false, winner: null` and an `error` that starts with `maxTicks` or `cursor`. It says
+  nothing about the run. Restart from `null` a fixed number of times at most, as in the example. Like
+  `verifyClear`, `replaySlice` never throws.
+- **The claim is read by the last step only.** `log.claimed` does not affect the fight and nothing
+  bounds its size, so the cursor does not cover it: it cannot slow a step down or get one refused, and the
+  claim that counts is the one in the log passed with the last step. Every other field a replay reads
+  must stay the same from step to step.
+- **A cursor must never leave the server.** Its checksum notices accidents, not forgery: whoever can
+  write a cursor can write the end of the fight.
+- **A bundle update ends open replays.** A cursor only continues in the version that made it. Keep the
+  old bundle until its replays are finished, or start them again from `null` if the log's version is
+  still loaded.
+- Only the one-seat logs that `legacy.html` records can be replayed. Two-seat co-op runs are not
+  recorded as logs today, so neither call covers them (docs/COOP.md).
+
+What a cursor contains: a header (sim version, checksum, seed, level, carried shield wait, pilot, ticks,
+the place in the inputs), the log's `inputs`, and the simulation state as the co-op snapshot writes it
+(`serializeSimState` in `game.js`).
+
+**Numbers.** The goja of June 2025 misprints about one fraction in 10,000 by its last bit
+(`String(0.7016570306969449) !== '0.7016570306969449'`), and one such number in the state gives a genuine
+clear another end hash. The goja in the hub's server (Nakama 3.41.0, September 2026) prints them right: 0 of
+300,000 random fractions were wrong. A cursor is safe in both, because it checks that each number reads back
+and writes the others with more digits. `ArcadeSim.coop.snapshot()` does not: it is written for browsers, so do
+not carry a run through it inside an affected goja.
+
+**What is checked about the state.** Three checks look for a simulation variable that a cursor would lose:
+
+- The build (`uncarriedState` in `tools/build-server-sim.mjs`) fails on a variable that a function
+  visibly writes to, unless `simState()` or `serializeSimState()` saves it and `restoreSimState()` puts it
+  back, or `NOT_CARRIED` lists it with a reason. It does not follow a write made through another name.
+- `runtime/fixtures/replay-slices.test.js` compares the value of every other variable, inside modules too,
+  before and after replaying all goldens and fuzz logs. That finds such writes when one of these runs makes
+  them. A function that came out of a call can keep variables nobody else can read, so the test also fails on
+  a new one. The simulation has one, `cosmeticRandom`, and the state carries its position.
+- The same test resumes every golden in new runtimes and requires the cursors of a run that never stopped.
 
 Other helpers on `ArcadeSim`: `chunkLog`, `joinChunks`, `encodeInputs`, `decodeInputs`,
 `maskOf`, `EMPTY_HASH`, `levels` (stage, bossId, title for each level).
@@ -112,6 +190,9 @@ Other helpers on `ArcadeSim`: `chunkLog`, `joinChunks`, `encodeInputs`, `decodeI
    - the log has not been used before. Key it on the report's idempotency key, or on `r.endHash`
      together with the player.
 4. Treat `ok:false` as "not verified" and keep `r.error` for diagnostics.
+
+Inside a match loop, use `replaySlice` instead of step 3's single call and apply the same checks to its
+finished result. See "Performance" for how many ticks to give it.
 
 ## How logs reach the hub today
 
@@ -213,7 +294,13 @@ node tools/build-server-sim.mjs          # writes dist/arcade-sim.server.js and 
 node tools/check-server-bundle.mjs       # header = sha256(body)[0:16], equals a fresh build, ES5 (acorn ecmaVersion 5),
                                          # only the two globals, no forbidden APIs, garbage -> ok:false
 node qa/server-sim-goldens.mjs .         # goldens on the ES2020 source sim and on the bundle (also run by qa/run-all.mjs)
-(cd tools/goja-verify && go run . ../..) # the same cases in goja (github.com/dop251/goja, June 2025 commit)
+(cd tools/goja-verify && go run . ../..) # the same cases in the goja of the hub's Nakama 3.41.0, loaded as that server
+                                         # does it: strict code, then its globals frozen. Update go.mod with the server
+node runtime/fixtures/replay-slices.test.js  # replaySlice at length: every golden and fuzz log in slices of 1, 7, 60, 1000, random
+                                         # and all ticks, taking turns, in fresh runtimes, with damaged cursors. Name groups
+                                         # to run only those: qa/run-all.mjs runs all nine, one at a time (they are listed
+                                         # at the top of the file). --exhaustive adds a fresh runtime for every 60 ticks
+(cd tools/goja-verify && go run . -slices ../..) # what a slice costs in goja (see Performance)
 node qa/replay-golden-browser.mjs .      # Chromium: legacy.html records the same log and endHash as the bundle
 node tools/story-bot.mjs [level…]        # regenerate goldens (about 1 minute per level)
 ```
@@ -267,6 +354,7 @@ machine and far longer on a shared one; one process per level runs them side by 
 | 2026-12-08 | `73e537e53045abaa` | Sprotel Bitcoin's sound-wave speaker missiles live 330 ticks instead of the ordinary 145, so they cross the arena and leave the screen instead of vanishing about 520 px from the speaker (ARC-006). All fourteen clear inputs replay with the same tick counts and end hashes, restamped; fuzz hashes and `story-par.js` are unchanged. The old life stays behind `HISTORICAL_SPEAKER_MISSILE_LIFE` for the archived replays. |
 | 2026-12-21 | `01ccb08a687d24e2` | QA fixes: screen shake counts down during the phase change (B-05); during a barrage Goldie holds the runner just outside her reach instead of ending the run on the tick after it (B-06); the phase-2 boss only pushes on its first tick (B-10). `codebreak.js` also changed, in drawing only (A-01). All fourteen clear inputs replay with the same tick counts and end hashes, restamped; fuzz hashes and `story-par.js` are unchanged. |
 | 2026-12-22 | `a42dffe065adcf50` | The rooftop chase opens on a 592 px roof instead of 430 px, so the last useful first jump moves from tick 54 to tick 84 (S-08). Later roofs keep their sizes and gaps, and the finish stays at the same distance. Golden 11 was recorded again (7,712 ticks, was 7,720); the other 13 keep their ticks and end hashes. |
+| 2026-12-23 | `0a5eecd1cd944362` | No simulation change: every tick count and end hash, the fuzz hashes and `story-par.js` are the same. New: `ArcadeSim.replaySlice` (a replay in steps), on the code `verifyClear` now shares with it. Faster, with the same results: the pickup surfaces are listed only when an item is due (`game.js`, `phase-powerups.js`), a shot's hitbox profile is looked up once instead of twice (`game.js`, `codebreak.js`), a barrage missile's solid core is worked out only when its box reaches the pilot (`game.js`), and base64 is decoded through a table (`replay.js`). All fourteen goldens are restamped. |
 
 Moonkeep (level 7) now uses user-authorized UFO flight and vertical dragon patrols.
 Its production clear is earned again with the flight controller. Historical
@@ -300,6 +388,8 @@ Shared cases:
 - 32 malformed logs;
 - 300 random garbage logs;
 - corrupted chunks;
+- every golden, malformed log and fuzz log again in slices, equal to `verifyClear` to the last field,
+  and cursors and budgets that must be refused;
 - a determinism fuzz of 24 random input logs, each replayed twice. Their hashes must match the
   Node-recorded `qa/golden/fuzz.json`, so goja is held to the same bits.
 
@@ -326,34 +416,65 @@ no `replay`.
 
 ## Performance
 
-These figures are from the original 12-level checkpoint: full clears of 7,000 to 8,000 ticks each. They have not been re-measured; the current goldens are 6,665 to 9,379 ticks, so expect somewhat longer replays.
+Measured on 2026-12-23 on a heavily loaded Mac (load average above 90): CPU time, the lower of two runs,
+before and after taken back to back. Trust the ratios, instructions and allocations. The milliseconds are too
+high for an idle machine, by an unknown amount. No idle figure exists for the current simulation.
 
-| Engine | Per full clear | Notes |
-|---|---|---|
-| Node 22, bundle | ~10 ms warm, 10 to 42 ms cold (mean 19 ms) | |
-| goja (dop251/goja, June 2025) | **500 to 830 ms, mean 640 ms** (about 85 µs per tick) | Loading the bundle takes 13 to 22 ms |
+**A whole replay**, mean of the 14 goldens (6,079 to 9,379 ticks). Goja is dop251/goja of June 2025. The one in
+the hub's server (September 2026) is as fast: 1,229 ms against 1,231 ms with both running side by side.
 
-**Blocker: the 100 ms target is not met in goja; it is missed by 5 to 8 times.** Profiling shows
-the cost spread across the simulation's ordinary per-tick work:
+| | Before (`a42dffe065adcf50`) | After (`0a5eecd1cd944362`) | Ratio |
+|---|---|---|---|
+| goja, CPU time | 2,540 ms | 1,860 ms (about 0.24 ms per tick) | 0.73 |
+| goja, instructions | 24.8 billion | 17.6 billion | 0.71 |
+| goja, allocations | 18.9 million | 13.5 million | 0.72 |
+| goja, memory allocated | 936 MB | 639 MB | 0.68 |
+| Node 22, CPU time (warm) | 30.3 ms | 21.4 ms | 0.71 |
 
-- player and boss movement, bullets, hazards;
-- goja boxes every float and looks up properties through Go maps.
+The same goldens on GitHub's Linux runners (`replayMs` in the goja job, one replay each, wall time): 2,063 ms
+and 3,134 ms on average in two runs of the old version, 1,678 ms in one run of the new one (944 to 2,415 ms by
+stage). Runners differ that much between runs, so take the gain from the table above.
 
-There is no single hot spot. Things already ruled out or measured:
+Stages 8 to 14 and the Node row were measured on `0036f2d76f6a08fa`, which differs from the final version only
+in how `replaySlice` writes and checks a cursor. On stages 1 to 7 both versions allocate the same.
+
+**One step of `replaySlice` in goja**, on the final version, stages 1, 7, 10, 11, 12 and 14, CPU time, the lower
+of two runs of every step. The Mac ran at about 0.27 ms per tick here; GitHub's runner above needed about 0.22.
+
+| `maxTicks` | Steps for 7,500 ticks | Mean step | Worst step | All steps, compared with one whole replay |
+|---|---|---|---|---|
+| 15 | 500 | 7 ms | 53 ms | 2.03 times the instructions |
+| 30 | 250 | 10 ms | 48 ms | 1.38 |
+| 60 | 125 | 18 ms | 64 ms | 1.11 |
+| 120 | 63 | 34 ms | 106 ms | 1.04 |
+
+The worst step hardly shrinks with `maxTicks`, because much of it is reading and writing the state in the cursor.
+A step of a single tick costs 1 ms while little is on screen, and 39 ms at the largest cursor seen (stage 12 with
+a barrage of 126 missiles in the air, 65 KB). Cursors average about 13 KB.
+
+The same steps in the goja of the hub's server, with the Mac less busy (load average about 30 to 40): 7 ms on
+average and 40 ms at worst for 30 ticks, 9 and 36 for 60, 19 and 51 for 120, 57 and 144 for 300.
+
+**Recommended: `maxTicks` 60, one replay per match step, in a loop of 10 Hz or slower.** A 7,500-tick replay then
+takes about 13 seconds. In a 20 Hz loop, which has 50 ms, a few steps can run over at any setting; 30 ticks keeps
+that rare and also takes about 13 seconds. Measure on the hub's own server before raising the number.
+Budget ticks per step and put no time limit on the whole check: a slow server then takes longer to confirm a win,
+and never refuses a real one.
+
+A whole replay in one call still misses the 100 ms target in goja by far. `verifyClear` belongs off the request path:
+use `replaySlice`, a queue, or the same bundle in a Node or V8 process.
+
+What the profile showed before the change, as shares of a goja replay including callees: `combatHitbox` 34%,
+`enemyShotContact` 27%, the barrage loop 21%, pickups 17%. The fixes are listed in the re-pin log above. What is left is spread
+over ordinary per-tick work; the checks in `sprite-hitboxes.js` are the next candidate.
+
+Already ruled out or measured:
 
 - iterator helpers (removed, no change);
 - strict mode (no change);
 - a correctly rounded double-double sin, 75 µs a call in goja (replaced by the musl kernels);
 - skipping cosmetic sparks on the server, about 20% faster (not done, because it would split the
   client and server hash).
-
-Options for the hub:
-
-- verify off the request path, in a queue or deferred job, since there is one replay per clear;
-- run the same bundle in a Node or V8 sidecar, where it takes about 10 ms;
-- treat the replay as a later audit rather than a gate;
-- a follow-up that optimises the hot paths in `game.js` itself. Behaviour-preserving
-  refactors such as caching `isFlying()`/`hasMecha()` per tick might gain 1.5 to 2 times, not 7.
 
 ## Determinism
 

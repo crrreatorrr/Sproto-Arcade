@@ -172,8 +172,54 @@
   // is snapped to OUTLINE_ANGLE_STEPS per turn (under 1px at a projectile's edge) so a shot that
   // turns in flight reuses neighbouring entries.
   const OUTLINE_ANGLE_STEPS=180;
+  // Safari (every browser on an iPhone) has no canvas filter, and setting one fails silently: shots
+  // would lose their keyline. There the filter's drop shadows are drawn as canvas shadows, outermost
+  // first, with the sprite on top. Only its colour boost is missing. A filter set there is just a
+  // property that restore() never clears, so it is not read either.
+  const NO_CANVAS_FILTER=typeof CanvasRenderingContext2D!=='undefined'&&!('filter' in CanvasRenderingContext2D.prototype);
+  const DROP_SHADOW=/drop-shadow\((-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (#\w+)\)/g;
+  function shadowKeyline(pen,filterText,paint){
+    for(const [,x,y,blur,color] of [...filterText.matchAll(DROP_SHADOW)].reverse()){
+      pen.shadowOffsetX=Number(x);pen.shadowOffsetY=Number(y);pen.shadowBlur=2*blur;pen.shadowColor=color;paint();
+    }
+    pen.shadowColor='transparent';paint();
+  }
+  // A sprite too large to bake, on Low graphics (display.js) and where there is no filter: one filtered
+  // draw of the shield pulse was 1.36 s of a 1.38 s frame on a slowed-down CPU. Each drop shadow is a
+  // flat copy of the sprite's shape instead. Every one covers what is under it a little more, which is
+  // what makes a half-transparent pulse look solid, so the copies build up the same way.
+  const flatLarge=()=>NO_CANVAS_FILTER||Boolean(root.ArcadeDisplay?.low);
+  function flatShape(img,sx,sy,sw,sh,color){
+    const key='flat|'+(img.currentSrc||img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+color;
+    let shape=outlineCache.get(key);
+    if(shape)outlineCache.delete(key);
+    else{
+      shape=outlineSurface(Math.ceil(sw),Math.ceil(sh));const pen=shape?.getContext?.('2d');
+      if(!pen)return null;
+      pen.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+      pen.globalCompositeOperation='source-in';pen.fillStyle=color;pen.fillRect(0,0,shape.width,shape.height);
+      outlineBytes+=shape.width*shape.height*4;
+      while(outlineCache.size&&(outlineCache.size>=OUTLINE_MAX_ENTRIES||outlineBytes>OUTLINE_MAX_BYTES))outlineEvict();
+    }
+    outlineCache.set(key,shape);return shape;
+  }
+  function flatKeyline(ctx,img,sx,sy,sw,sh,dx,dy,dw,dh,filterText){
+    let cover=ctx.globalAlpha;const layers=[];
+    for(const [,x,y,blur,color] of filterText.matchAll(DROP_SHADOW)){
+      layers.push([Number(x),Number(y),Number(blur),color,cover]);cover=1-(1-cover)*(1-cover);
+    }
+    ctx.save();
+    for(const [x,y,blur,color,alpha] of layers.reverse()){
+      const shape=flatShape(img,sx,sy,sw,sh,color);if(!shape)break;
+      if(blur){ctx.globalAlpha=alpha*.4;for(const [ox,oy] of [[blur,0],[-blur,0],[0,blur],[0,-blur]])ctx.drawImage(shape,dx+x+ox,dy+y+oy,dw,dh);}
+      ctx.globalAlpha=alpha;ctx.drawImage(shape,dx+x,dy+y,dw,dh);
+    }
+    ctx.restore();
+    // The filter also deepened the colours: a see-through sprite is painted twice to keep them.
+    if(ctx.globalAlpha<1)ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
+  }
   function drawOutlined(ctx,img,sx,sy,sw,sh,dx,dy,dw,dh,filterText,stage){
-    if(typeof ctx.getTransform!=='function'||typeof ctx.setTransform!=='function'||ctx.filter&&ctx.filter!=='none')return false;
+    if(typeof ctx.getTransform!=='function'||typeof ctx.setTransform!=='function'||!NO_CANVAS_FILTER&&ctx.filter&&ctx.filter!=='none')return false;
     const m=ctx.getTransform(),kx=Math.hypot(m.a,m.b),ky=Math.hypot(m.c,m.d);
     if(!(kx>0&&ky>0)||!(dw>0&&dh>0))return false;
     const pw=dw*kx,ph=dh*ky,skew=(m.a*m.c+m.b*m.d)/(kx*ky);
@@ -191,9 +237,11 @@
       const width=Math.ceil(Math.abs(pw*cos)+Math.abs(ph*sin))+2*OUTLINE_PAD,height=Math.ceil(Math.abs(pw*sin)+Math.abs(ph*cos))+2*OUTLINE_PAD;
       const surface=outlineSurface(width,height),pen=surface?.getContext?.('2d');
       if(!pen)return false;
-      pen.imageSmoothingEnabled=false;pen.filter=filterText;
+      pen.imageSmoothingEnabled=false;
       pen.setTransform(cos,sin,-sin*mirror,cos*mirror,width/2,height/2);
-      pen.drawImage(img,sx,sy,sw,sh,-pw/2,-ph/2,pw,ph);
+      const paint=()=>pen.drawImage(img,sx,sy,sw,sh,-pw/2,-ph/2,pw,ph);
+      if(NO_CANVAS_FILTER)shadowKeyline(pen,filterText,paint);
+      else{pen.filter=filterText;paint();}
       baked=surface;outlineStats.builds++;
       outlineBytes+=width*height*4;
       while(outlineCache.size&&(outlineCache.size>=OUTLINE_MAX_ENTRIES||outlineBytes>OUTLINE_MAX_BYTES))outlineEvict();
@@ -473,7 +521,8 @@
       },waterline.drawSurface);
     }else if(!flight||!crop||!drawDragonFlight(ctx,img,crop,destination,flight,row,column,1280-box.x-box.w/2)){
       if(!outline||!drawOutlined(ctx,img,sx,sy,width,height,destination.x,destination.y,destination.w,destination.h,outline.filter,outline.stage)){
-        if(outline){ctx.filter=ctx.filter&&ctx.filter!=='none'?ctx.filter+' '+outline.filter:outline.filter;outlineStats.direct++;}
+        if(outline&&flatLarge())flatKeyline(ctx,img,sx,sy,width,height,destination.x,destination.y,destination.w,destination.h,outline.filter);
+        else if(outline){ctx.filter=ctx.filter&&ctx.filter!=='none'?ctx.filter+' '+outline.filter:outline.filter;outlineStats.direct++;}
         ctx.drawImage(img,sx,sy,width,height,destination.x,destination.y,destination.w,destination.h);
       }
     }
@@ -1026,7 +1075,8 @@
     const glow=vivid+' drop-shadow(0px 0px 1px #ffffff) drop-shadow(0px 0px 2px #111522)';
     if(transform.rotation){ctx.translate(-transform.offsetX*size,-transform.offsetY*size);ctx.rotate(transform.rotation);}
     if(!drawOutlined(ctx,img,column*(img.naturalWidth/4)+sx,sy,sw,sh,-w/2,-h/2,w,h,glow,id)){
-      ctx.filter=glow;outlineStats.direct++;
+      if(flatLarge())flatKeyline(ctx,img,column*(img.naturalWidth/4)+sx,sy,sw,sh,-w/2,-h/2,w,h,glow);
+      else{ctx.filter=glow;outlineStats.direct++;}
       ctx.drawImage(img,column*(img.naturalWidth/4)+sx,sy,sw,sh,-w/2,-h/2,w,h);
     }
     ctx.restore();return true;
@@ -1112,7 +1162,9 @@
     const assets=[presentationPhase(id,0),presentationPhase(id,1),...config.projectiles.map((_,phase)=>presentationProjectile(id,phase)),...animated,Number.parseInt(id,10)===13?galleryBarrage:missileAssets[Number.parseInt(id,10)],pickupPresentation].filter(asset=>asset?.ready);
     return [...new Map(assets.map(asset=>[asset.path,asset])).values()];
   }
-  function decoded(img,asset){return !!img&&img.complete&&img.naturalWidth===(asset?.width||2048)&&img.naturalHeight===(asset?.height||(asset?.rows===1?512:2048));}
+  // Files a phone has downloaded ahead of their fight but not decoded (warmStage): not ready yet.
+  const warm=new Set();
+  function decoded(img,asset){return !!img&&!warm.has(asset?.path)&&img.complete&&img.naturalWidth===(asset?.width||2048)&&img.naturalHeight===(asset?.height||(asset?.rows===1?512:2048));}
   function stageReady(id){if(Number.parseInt(id,10)===14&&!entry(id)?.artComplete)return false;return stageAssets(id).every(asset=>decoded(images.get(asset.path),asset));}
   function decodeStageAsset(asset){
     image(asset);
@@ -1121,7 +1173,7 @@
     const ready=typeof img.decode==='function'?img.decode():new Promise((resolve,reject)=>{
       img.addEventListener('load',resolve,{once:true});img.addEventListener('error',()=>reject(Error('Boss art could not load')),{once:true});
     });
-    return ready.then(()=>{if(!decoded(img,asset))throw Error('Game art must be a complete '+(asset?.width||2048)+'px sprite sheet');});
+    return ready.finally(()=>warm.delete(asset.path)).then(()=>{if(!decoded(img,asset))throw Error('Game art must be a complete '+(asset?.width||2048)+'px sprite sheet');});
   }
   function preloadStage(id){
     const assets=stageAssets(id),key=Number.parseInt(id,10);
@@ -1139,6 +1191,20 @@
     const loading=pending.then(()=>{stageLoads.delete(key);},error=>{stageLoads.delete(key);for(const asset of stageAssets(id))if(!decoded(images.get(asset.path),asset))images.delete(asset.path);throw error;});
     stageLoads.set(key,loading);return loading;
   }
+  // Downloads a stage without decoding it; preloadStage() still decodes it before its fight.
+  function warmStage(id){
+    if(stageLoads.has(Number.parseInt(id,10)))return;
+    for(const asset of stageAssets(id)){
+      if(images.has(asset.path))continue;
+      warm.add(asset.path);image(asset);
+      const img=images.get(asset.path);
+      img.addEventListener('error',()=>{if(warm.delete(asset.path)&&images.get(asset.path)===img)images.delete(asset.path);},{once:true});
+    }
+  }
+  function stageProgress(id){
+    const assets=stageAssets(id);
+    return{done:assets.filter(asset=>{const img=images.get(asset.path);return img?.complete&&img.naturalWidth>0;}).length,total:assets.length};
+  }
   function loadEverything(){return Promise.all(Object.keys(manifest).map(preloadStage));}
   // ARC-011: the sheets of every stage played stayed decoded for the whole session (16 MB per
   // 2048 px sheet). Releasing drops the cached images of every stage outside keepIds that is not
@@ -1150,9 +1216,9 @@
     let released=0;
     for(const id of Object.keys(manifest)){
       const key=Number.parseInt(id,10);if(keep.has(key)||stageLoads.has(key))continue;
-      for(const asset of stageAssets(id))for(const path of [asset.path,asset.canonical?.path])if(path&&!kept.has(path)&&images.delete(path))released++;
+      for(const asset of stageAssets(id))for(const path of [asset.path,asset.canonical?.path])if(path&&!kept.has(path)&&images.delete(path)){warm.delete(path);released++;}
     }
     return released;
   }
-  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,dragonMountPoint,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawGalleryBrush,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,preloadStage,loadEverything,releaseStages,imageCacheSize:()=>images.size};
+  root.ArcadeBossSheets={manifest,presentationPaths,missileAssets,pickupAsset,pickupPresentation,entry,phaseImage,attackPose,barragePose,weaponVariant,eventCycle,legacyVariant,legacyPose,releasePose,bindShot,shotBinding,projectileSelection,machineBox,drawMachine,legacyBox,drawBoss,dragonMountPoint,drawWaterline,marinaWaterlineDepth,projectileKind,projectilePresentation,drawProjectile,drawDensityMissile,drawGalleryBrush,drawPhasePowerups,addProjectileHit,recordProjectileLaunch,projectileHitsTrial,drawProjectileHits,outlineStats,outlineCacheSize:()=>outlineCache.size,outlineCacheBytes:()=>outlineBytes,stageReady,stageProgress,preloadStage,warmStage,loadEverything,releaseStages,imageCacheSize:()=>images.size};
 })(globalThis);

@@ -249,7 +249,15 @@
     return { type: 'move', direction };
   }
 
-  const api = { BUTTON, TUNING, PROFILES, MENU_KEYS, keyName, radialDeadzone, readButtons, choosePad, createTracker,
+  // The device behind an input event, for data-input on <html>. A mouse counts as the keyboard: the
+  // prompts name keys for both. Browsers also send mouse events after a touch, so where pointer
+  // events exist only those are asked.
+  function deviceOf(event) {
+    const touch = event.type === 'touchstart' || (event.type === 'pointerdown' && (event.pointerType === 'touch' || event.pointerType === 'pen'));
+    return touch ? 'touch' : 'keyboard';
+  }
+
+  const api = { BUTTON, TUNING, PROFILES, MENU_KEYS, deviceOf, keyName, radialDeadzone, readButtons, choosePad, createTracker,
     stickDirections, gameplayCodes, diffCodes, pressedEdges, menuDirection, createRepeater, pickSpatial, menuKeyAction };
   root.SprotoGamepad = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -335,9 +343,11 @@
   function setDevice(device) {
     if (document.documentElement.dataset.input !== device) document.documentElement.dataset.input = device;
   }
-  for (const type of ['keydown', 'mousedown', 'pointerdown', 'touchstart']) {
-    window.addEventListener(type, e => { if (e.isTrusted) setDevice('keyboard'); }, { capture: true, passive: true });
+  for (const type of ['keydown', ...(window.PointerEvent ? ['pointerdown'] : ['mousedown', 'touchstart'])]) {
+    window.addEventListener(type, e => { if (e.isTrusted) setDevice(deviceOf(e)); }, { capture: true, passive: true });
   }
+  // touch.js, the on-screen controls, shares this page's idea of play and flight.
+  root.ArcadeGamepad = { playing: () => page.playing() && !feedbackOpen(), flying: page.flying };
 
   function menuItems() { return page.candidates().filter(visible); }
   function focusItem(el) {

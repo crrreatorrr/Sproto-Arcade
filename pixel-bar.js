@@ -43,6 +43,8 @@
     return '<section class="pb-cabinet" aria-label="' + title + '"><div class="pb-heading"><img alt="" src="art/pixel-bar/' + art + '.png">' +
       '<div><small>' + context + '</small><h2>' + title + '</h2></div></div>' + contents + '</section>';
   }
+  // N N has no key on a touch screen, so Send feedback is on the bar's first page there too.
+  const touchScreen = () => window.matchMedia('(pointer: coarse)').matches;
   const brand = '<div class="pb-sign" aria-label="Sproto Arcade">SPROTO <b>ARCADE</b></div>';
   function coaster(id, title, detail) {
     return button(id, '<img alt="" src="art/pixel-bar/' + id + '.png"><span><strong>' + title + '</strong><small>' + detail + '</small></span>', 'class="pb-coaster"');
@@ -51,7 +53,8 @@
     return '<div class="pb-shelf"><div class="pb-coasters">' +
       coaster('story','Story Campaign','The Long Way Home') + coaster('trials','Machine Trials','Boss runs &amp; phase practice') +
       '</div><nav class="pb-links" aria-label="Bar menu">' + button('settings','Settings') +
-      button('controls','Controls','data-menu="controls"') + button('hub','Return to Hub','data-menu="hub"') + '</nav></div>' +
+      button('controls','Controls','data-menu="controls"') + button('hub','Return to Hub','data-menu="hub"') +
+      (touchScreen() ? slot('feedback') : '') + '</nav></div>' +
       (story ? slot('attract') : '');
   }
   function selector() {
@@ -63,7 +66,7 @@
       '<div><small id="pb-position"></small><h3 id="pb-title"></h3></div>' +
       button('next','▶','aria-label="Next encounter"') + '</div><div class="pb-chips" aria-label="Nearby encounters"></div>' +
       '<div class="pb-fields">' + (story ? slot('stages') : field('All encounters','stages')) + fields + '</div><div class="pb-status">' +
-      slot('records') + (story ? '' : slot('trial-note') + '<span id="pb-seed-error" role="alert"></span>') + '</div><div class="pb-actions">' + button('back','Back') + slot('launch') + '</div>');
+      slot('records') + (story ? '' : slot('trial-note') + '<span id="pb-seed-error" role="alert"></span>') + '</div><div class="pb-actions">' + button('back','Back') + slot('load') + slot('launch') + '</div>');
   }
   function digestStage(o) {
     return (o?.textContent || '').split(/\s+[—–]\s+/)[0].replace(/^\s*\d+\s*[.·:–—-]\s*/, '');
@@ -109,10 +112,32 @@
       button('louder','+','aria-label="Master volume up" aria-describedby="pb-level"') + '</div>' +
       (mixer() ? mixRow('music','Music') + mixRow('sfx','Effects') : '') + button('mute','Mute audio','id="pb-mute"') +
       '<p id="pb-announce" class="pb-sr" role="status" aria-live="polite" aria-atomic="true"></p>';
-    if (section==='Controls') content = button('controls','Configure controls','data-menu="controls"') + (story ? '' : slot('dash'));
-    if (section==='Display') content = button('fullscreen',document.fullscreenElement ? 'Full screen: On' : 'Full screen: Off','data-menu="fullscreen" aria-pressed="' + !!document.fullscreenElement + '"');
+    if (section==='Controls') content = '<div id="pb-touch-settings" class="pb-rows"></div>' + button('controls','Configure controls','data-menu="controls"') + (story ? '' : slot('dash'));
+    if (section==='Display') content = (display() ? graphicsRow() : '') +
+      (window.ArcadeMenus?.canFullscreen?.() === false ? '<p>This browser has no full screen. Turn the phone sideways for the largest picture.</p>' :
+        button('fullscreen',document.fullscreenElement ? 'Full screen: On' : 'Full screen: Off','data-menu="fullscreen" aria-pressed="' + !!document.fullscreenElement + '"')) +
+      '<p id="pb-announce" class="pb-sr" role="status" aria-live="polite" aria-atomic="true"></p>';
     return card('Settings','<div class="pb-tabs" aria-label="Settings sections">' + tabs + '</div><div class="pb-detail">' + content + '</div>' + button('back','Back'));
   }
+  // Graphics (display.js): Auto, High or Low, applied at once.
+  const display = () => window.ArcadeDisplay || null;
+  function graphicsRow() {
+    return '<div class="pb-tabs pb-graphics" role="group" aria-labelledby="pb-graphics-label"><span id="pb-graphics-label">Graphics</span>' +
+      ['auto','high','low'].map(v => button('graphics',v[0].toUpperCase() + v.slice(1),'data-graphics-set="' + v + '" aria-describedby="pb-graphics-note"')).join('') +
+      '</div><p id="pb-graphics-note"></p>';
+  }
+  function graphicsText() {
+    const d = display();
+    if (d.setting === 'high') return 'High: the full look.';
+    if (d.setting === 'low') return 'Low: the scenery stands still, for a smoother game. Every enemy, shot and warning is still drawn.';
+    return 'Auto: ' + (d.quality === 'low' ? 'Low here' + (d.stepped ? ', because High was too slow.' : ', to suit this phone.') : 'High here.');
+  }
+  function graphicsReadout() {
+    if (!$('pb-graphics-note')) return;
+    for (const b of bar.querySelectorAll('[data-graphics-set]')) b.setAttribute('aria-pressed',String(b.dataset.graphicsSet===display().setting));
+    $('pb-graphics-note').textContent = graphicsText();
+  }
+  display()?.onChange(() => graphicsReadout());
   // Music and Effects levels (0–1, steps of 0.05) live in the sound engine (ArcadeSound.mix, stored
   // apart from the master volume); without the engine the rows are not drawn.
   const mixer = () => { try { return window.ArcadeSound?.mix || null; } catch { return null; } };
@@ -134,7 +159,8 @@
     if (!el) return;
     const a = window.ArcadeAudio;
     let text;
-    if (key === 'mute') text = a.muted ? 'Audio muted' : 'Audio on, master volume ' + Math.round(a.volume * 100) + '%';
+    if (key === 'graphics') text = graphicsText();
+    else if (key === 'mute') text = a.muted ? 'Audio muted' : 'Audio on, master volume ' + Math.round(a.volume * 100) + '%';
     else text = LABELS[key] + ' ' + Math.round((key === 'master' ? a.volume : mixLevel(key)) * 100) + '%' + (a.muted ? ', audio muted' : '');
     // The same text twice in a row is still announced: clear first, then set a moment later.
     el.textContent = '';
@@ -162,6 +188,12 @@
       $('pb-' + key).value = Math.round(mixLevel(key) * 100) + '%';
     }
   }
+  // The on-screen buttons describe themselves (touch.js) while they are what the player uses.
+  function helpText() {
+    const touch = window.ArcadeTouch;
+    return touch?.prompts?.() && touch.help?.() ||
+      'Move with the arrow keys or WASD. Jump twice to reach high platforms. Dash through marked openings and shield incoming attacks.';
+  }
   function show(next, focus) {
     restore();
     view = next;
@@ -172,14 +204,15 @@
     if (view === 'select') html = selector();
     if (view === 'pause') html = pauseCard();
     if (view === 'settings') html = settings();
-    if (view === 'help') html = card('How to play','<div class="pb-detail"><p>Move with the arrow keys or WASD. Jump twice to reach high platforms. Dash through marked openings and shield incoming attacks.</p>' +
+    if (view === 'help') html = card('How to play','<div class="pb-detail"><p id="pb-help"></p>' +
       button('controls','View active bindings','data-menu="controls"') + '</div>' + button('back','Back'));
     bar.innerHTML = brand + html;
+    if (view === 'help') $('pb-help').textContent = helpText();
     if (story && (view === 'home' || view === 'select')) mount('attract','attract');
     if (!story && view === 'select') mount('trial-note','trial-note');
     if (view === 'select') {
       mount(story ? 'story-level-field' : stage.id,'stages');
-      mount('start','launch');
+      mount('start','launch'); mount('load-status','load');
       if (story) {
         mount('coop-choice','players'); mount('cleared-count','records');
         $('pb-fighter').onchange = e => [...document.querySelectorAll('#sproto-portraits [data-fighter]')].find(p => p.dataset.fighter===e.target.value)?.click();
@@ -193,8 +226,9 @@
       context.className='pb-context'; context.textContent=digestStage(stage.selectedOptions[0]);
       bar.querySelector('.pb-heading').after(context);
     }
-    if (view==='pause') { mount(story ? 'start' : 'resume','resume'); mount('feedback-open','feedback'); }
-    if (view==='settings') { if (section==='Controls') mount('dash-key','dash'); audioReadout(); }
+    if (view==='pause') mount(story ? 'start' : 'resume','resume');
+    if (view==='pause' || view==='home') mount('feedback-open','feedback');
+    if (view==='settings') { if (section==='Controls') { mount('dash-key','dash'); window.ArcadeTouch?.mountSettings?.($('pb-touch-settings')); } audioReadout(); graphicsReadout(); }
     (focus ? bar.querySelector(focus) : null)?.focus({preventScroll:true});
   }
   function back() {
@@ -225,6 +259,7 @@
       case 'settings': case 'help': returnView=view; opener=b.dataset.action; section='Audio'; show(opener,'button'); break;
       case 'tab': section=b.dataset.tab; show('settings','[data-tab="' + section + '"]'); break;
       case 'quieter': case 'louder': window.ArcadeAudio.setVolume(window.ArcadeAudio.volume + (b.dataset.action==='louder' ? .05 : -.05)); audioReadout(); announce('master'); break;
+      case 'graphics': display().set(b.dataset.graphicsSet); graphicsReadout(); announce('graphics'); break;
       case 'mute': window.ArcadeAudio.setMuted(!window.ArcadeAudio.muted); audioReadout(); announce('mute'); break;
       case 'music-down': case 'music-up': case 'sfx-down': case 'sfx-up': stepMix(b.dataset.action); audioReadout(); announce(b.dataset.action.split('-')[0]); break;
       case 'back': back(); break;

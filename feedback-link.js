@@ -189,7 +189,7 @@
   const api = {
     profile,
     get handle() { return handle; },
-    /** True once the hub says this player may send feedback; the pause screen's button follows it. */
+    /** True once the hub says this player may send feedback; the Send feedback button follows it. */
     get allowed() { return allowed; },
     isOpen: () => Boolean(handle && handle.isOpen()),
     open: () => { if (handle) handle.open(); },
@@ -200,13 +200,9 @@
   };
   root.ArcadeFeedback = api;
 
+  // Each page's stylesheet picks the screens: Paused, and on a touch screen every menu (phone.css).
   function showButton() {
-    if (!button) return;
-    // Story mode: the stylesheet shows the button only on the Paused screen. Machine Trials:
-    // rework.js sets it each time a curtain opens; this covers a curtain that is already up.
-    if (profile === 'story') button.hidden = !allowed;
-    else if (!allowed) button.hidden = true;
-    else if (attempt(() => app().paused && !$('curtain').hidden && /^(playing|transition)$/.test(app().world.state), false)) button.hidden = false;
+    if (button) button.hidden = !allowed;
   }
   async function refreshAccess() {
     if (!transport) return;

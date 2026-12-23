@@ -1,7 +1,7 @@
 /* Golden, negative, chunking and fuzz cases for the story replay verifier. ES5 with no host
  * APIs, so the same file runs in Node (qa/server-sim-goldens.mjs, against the ES2020 source
  * simulation and against dist/arcade-sim.server.js) and in goja (tools/goja-verify).
- *   runServerSimCases(ArcadeSim, goldens, fuzzExpect, now) -> {passed, failed, results}
+ *   runServerSimCases(ArcadeSim, goldens, fuzzExpect, now) -> {passed, failed, results, fuzzLogs}
  * goldens: the parsed qa/golden/story-*.json files; fuzzExpect: qa/golden/fuzz.json (or null to
  * only check self-consistency); now(): milliseconds, for timing. */
 function runServerSimCases(A, goldens, fuzzExpect, now, options) {
@@ -33,6 +33,23 @@ function runServerSimCases(A, goldens, fuzzExpect, now, options) {
     return function () { s = (s + 0x6d2b79f5) >>> 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   })(FUZZ_SEED);
 
+  // replaySlice must end in verifyClear's result to the last field, whatever the slices are. The
+  // cursor goes through JSON between them. runtime/fixtures/replay-slices.test.js does this at length.
+  function sameSliced(log, whole, sizes) {
+    var cursor = null, calls = 0, r;
+    try {
+      do {
+        r = A.replaySlice(log, cursor, sizes[calls++ % sizes.length]);
+        if (!r.done) cursor = JSON.parse(JSON.stringify(r)).cursor;
+      } while (!r.done);
+    } catch (e) { return { threw: String(e) }; }
+    var won = whole.ok || /^cleared at tick|^claimed (stage|bossId|ticks|endHash) /.test(whole.error);
+    var want = clone(whole);
+    want.done = true;
+    want.winner = won ? 'player' : /^player lost/.test(whole.error) ? 'boss' : null;
+    return JSON.stringify(r) === JSON.stringify(want) ? null : { got: r, want: want, calls: calls };
+  }
+
   // ---- Goldens: every level's recorded clear reproduces exactly, as both report kinds.
   var largest = 0;
   for (var g = 0; g < goldens.length; g++) {
@@ -41,6 +58,8 @@ function runServerSimCases(A, goldens, fuzzExpect, now, options) {
     var match = shapeOk(r) && r.ok === e.ok && r.kind === e.kind && r.stage === e.stage && r.bossId === e.bossId &&
       r.godMode === false && r.ticks === e.ticks && r.endHash === e.endHash;
     record('golden ' + gold.level + ' ' + gold.bossId, match, match ? { ticks: r.ticks, endHash: r.endHash } : r, ms);
+    var uneven = sameSliced(log, r, [1, 600, 7, 350, 60, 1000, 121 + 13 * g]);
+    record('golden ' + gold.level + ' in slices', uneven === null, uneven || undefined);
     var asClear = clone(log); asClear.claimed = { kind: 'clear', stage: e.stage, ticks: e.ticks };
     var c = verify(asClear);
     record('golden ' + gold.level + ' as clear report', shapeOk(c) && c.ok && c.kind === 'clear' && c.bossId === undefined && c.endHash === e.endHash, c.error);
@@ -118,7 +137,7 @@ function runServerSimCases(A, goldens, fuzzExpect, now, options) {
     var allSafe = true, unsafe = [];
     for (i = 0; i < bad.length; i++) {
       var rb = verify(bad[i]);
-      if (!shapeOk(rb) || rb.ok !== false) { allSafe = false; unsafe.push({ index: i, result: rb }); }
+      if (!shapeOk(rb) || rb.ok !== false || sameSliced(bad[i], rb, [60])) { allSafe = false; unsafe.push({ index: i, result: rb }); }
     }
     record('malformed logs return ok:false with error and endHash', allSafe, unsafe.length ? unsafe : bad.length + ' cases');
     // Random garbage: structurally random values in every field.
@@ -140,9 +159,26 @@ function runServerSimCases(A, goldens, fuzzExpect, now, options) {
         if (rng() < 0.5) j.inputs = j.inputs && typeof j.inputs === 'string' ? j.inputs.slice(0, Math.floor(rng() * j.inputs.length)) : j.inputs;
       }
       var rj = verify(j);
-      if (!shapeOk(rj)) { garbageSafe = false; record('garbage case ' + i, false, rj); break; }
+      if (!shapeOk(rj) || (!rj.ticks && sameSliced(j, rj, [60]))) { garbageSafe = false; record('garbage case ' + i, false, rj); break; }
     }
     record('random garbage never throws', garbageSafe, GARBAGE_RUNS + ' logs');
+    // ---- Slices that must be refused: no verdict on the log, and no throw.
+    var step = A.replaySlice(first, null, 60), other = clone(first), refused = true;
+    other.seed++;
+    var calls = [[first, undefined, 60], [first, '', 60], [first, {}, 60], [first, step.cursor.slice(0, -1), 60], [first, step.cursor.replace(/.$/, ' '), 60],
+      [first, step.cursor.replace(A.ARCADE_SIM_VERSION, 'ffffffffffffffff'), 60], [other, step.cursor, 60], [null, step.cursor, 60],
+      [first, null, 0], [first, null, 0.5], [first, null, NaN], [first, step.cursor, '60'], [first, step.cursor, Infinity]];
+    for (i = 0; i < calls.length; i++) {
+      try { var no = A.replaySlice(calls[i][0], calls[i][1], calls[i][2]); } catch (e) { no = { threw: String(e) }; }
+      if (!shapeOk(no) || no.ok || !no.done || !no.refused || no.winner !== null) { refused = false; record('refused slice ' + i, false, no); }
+    }
+    // A claim of any size or depth gets verifyClear's verdict, never a refusal.
+    var deep = [], vast = clone(first);
+    for (i = 0; i < 8000; i++) deep = [deep];
+    vast.claimed.stage = deep; vast.claimed.endHash = new Array(200001).join('x');
+    var vastResult = A.verifyClear(vast);
+    record('a huge claim changes only the verdict', vastResult.error === 'claimed stage disagrees with the replay' && sameSliced(vast, vastResult, [2000]) === null, vastResult);
+    record('bad cursors and budgets are refused', step.done === false && step.ticks === 60 && refused, calls.length + ' calls');
     var cj = A.chunkLog(first);
     var brokenChunk = cj.slice(); brokenChunk[0] = brokenChunk[0].slice(0, -1) + (brokenChunk[0].slice(-1) === 'A' ? 'B' : 'A');
     record('corrupted chunk rejected', !!A.joinChunks(brokenChunk).error && !!A.joinChunks(cj.slice(1)).error && !!A.joinChunks('x').error);
@@ -150,7 +186,7 @@ function runServerSimCases(A, goldens, fuzzExpect, now, options) {
 
     // ---- Determinism fuzz: random valid input logs replay to the same hash twice, and to the
     // stored hashes (recorded under Node), so goja must agree bit for bit.
-    var hashes = [], stable = true;
+    var hashes = [], fuzzLogs = [], stable = true, unlike = null;
     for (i = 0; i < FUZZ_RUNS; i++) {
       var level = goldens[i % goldens.length], fm = [], n = 300 + Math.floor(rng() * 900), mask = 0;
       while (fm.length < n) {
@@ -160,9 +196,12 @@ function runServerSimCases(A, goldens, fuzzExpect, now, options) {
       }
       var fl = withMasks(current(level.log), fm), a1 = verify(fl), a2 = verify(fl);
       if (!shapeOk(a1) || a1.endHash !== a2.endHash || a1.ticks !== a2.ticks) stable = false;
+      unlike = unlike || sameSliced(fl, a1, i % 6 ? [60] : [7, 1, 1]);
       hashes.push(a1.endHash + ':' + a1.ticks);
+      fuzzLogs.push(fl);
     }
     record('fuzz: random logs replay identically twice', stable, FUZZ_RUNS + ' logs');
+    record('fuzz: random logs replay identically in slices', unlike === null, unlike || FUZZ_RUNS + ' logs');
     if (fuzzExpect) {
       var same = fuzzExpect.hashes && fuzzExpect.hashes.length === hashes.length;
       // Keep the original fixture order and RNG stream: only the intentionally changed
@@ -171,9 +210,10 @@ function runServerSimCases(A, goldens, fuzzExpect, now, options) {
       record('fuzz: hashes match the stored Node results', same, same ? undefined : { expected: fuzzExpect.hashes, got: hashes });
     }
     results.fuzzHashes = hashes;
+    results.fuzzLogs = fuzzLogs;
   }
   var failed = 0;
   for (var f = 0; f < results.length; f++) if (!results[f].pass) failed++;
-  return { passed: results.length - failed, failed: failed, results: results, fuzzHashes: results.fuzzHashes || [] };
+  return { passed: results.length - failed, failed: failed, results: results, fuzzHashes: results.fuzzHashes || [], fuzzLogs: results.fuzzLogs || [] };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = runServerSimCases;

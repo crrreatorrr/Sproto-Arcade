@@ -465,6 +465,13 @@ function readSeatFrame(seat){
   const was=padHeld[seat],now=new Set(pad?Object.keys(pad).filter(key=>pad[key]):[]);
   const padTap=key=>now.has(key)&&!was.has(key);
   padHeld[seat]=now;
+  // The on-screen buttons (touch.js) play seat 1; their key events are not trusted, so they are read here.
+  const touch=seat===0?window.ArcadeTouch?.seatFrame():null;
+  if(touch)return {
+    left:held(k.left)||now.has('left')||touch.left,right:held(k.right)||now.has('right')||touch.right,up:held(k.up)||now.has('up')||touch.up,down:held(k.down)||now.has('down')||touch.down,
+    jump:tap(k.jump)||padTap('jump')||touch.jump,jumpHeld:held(k.jump)||now.has('jump')||touch.jumpHeld,dash:tap(k.dash)||padTap('dash')||touch.dash,
+    shield:tap(k.shield)||padTap('shield')||touch.shield,missile:tap(k.missile)||padTap('missile')||touch.missile,bomb:tap(k.bomb)||padTap('bomb')||touch.bomb
+  };
   return {
     left:held(k.left)||now.has('left'),right:held(k.right)||now.has('right'),up:held(k.up)||now.has('up'),down:held(k.down)||now.has('down'),
     jump:tap(k.jump)||padTap('jump'),jumpHeld:held(k.jump)||now.has('jump'),dash:tap(k.dash)||padTap('dash'),
@@ -616,8 +623,11 @@ function drawBackground(phaseTwo=boss?.phase===2) {
   ctx.restore();
 }
 
+// Low graphics (display.js) keeps the painted scenery still. On a slowed-down CPU this motion was a
+// third to nine tenths of a phase-two frame (its canvas filters most of all), and it tells the player
+// nothing: warnings and hazards are drawn elsewhere, always.
 function drawArenaMotion(phaseTwo) {
-  if (isNaval() || LEVELS[levelIndex].id===13) return;
+  if (globalThis.ArcadeDisplay?.low || isNaval() || LEVELS[levelIndex].id===13) return;
   if (phaseTwo) {
     drawPhaseTwoAtmosphere(ctx,mechanicsIndex(levelIndex),time);
   } else if (mechanicsIndex(levelIndex)===0) {
@@ -629,6 +639,7 @@ function drawArenaMotion(phaseTwo) {
 }
 
 function drawShade() {
+  if (globalThis.ArcadeDisplay?.low) return;
   const shade = ctx.createLinearGradient(0, H - 108, 0, H);
   shade.addColorStop(0, '#100b1600');
   shade.addColorStop(1, '#100b16aa');
@@ -702,7 +713,7 @@ const sweepName=()=>sweepNames[LEVELS[levelIndex]?.id]??'ceiling sweep';
 const FAIL_TIPS={
   barrage:{gap:'Barrage tip: every wall has one gap. Fly to it early; the gap shifts between walls.',
     ground:'Barrage tip: read the row. Chest-high rows: crouch. Floor rows: jump. Floor rows with missiles overhead: tap jump for a short hop. A dash also passes through.'},
-  ceilingSweep:()=>'Tip: the '+sweepName()+' cannot be dashed or out-jumped. Hold crouch ('+crouchPrompt()+') until it passes, or raise the shield ('+shieldPrompt()+').',
+  ceilingSweep:()=>'Tip: the '+sweepName()+' cannot be dashed or out-jumped. Hold crouch ('+crouchPrompt()+') until it passes, or raise the '+named('shield',shieldPrompt())+'.',
   shieldPulse:()=>'Tip: only the shield stops a pulse. Press '+shieldPrompt()+' when the cue line says SHIELD NOW; the boss waits until your shield is ready.',
   shot:'Tip: a dash passes through shots and columns. Dash through what you cannot jump.'
 };
@@ -732,7 +743,7 @@ function failReport(reason) {
   else lines.push('Phase '+boss.phase+' · section '+(healthSection(boss)+1)+' of 4 · '+boss.name+' at '+Math.ceil(boss.hp/boss.max*100)+'%');
   if (barrage) lines.push(isFlying()||densityShots[0].vertical?FAIL_TIPS.barrage.gap:FAIL_TIPS.barrage.ground);
   else if (fell) lines.push('Tip: land on the wide platforms and save the air jump for a missed ledge.');
-  else if (!isCodebreak() && boss.move==='ceilingSweep') lines.push(isFlying()?'Tip: steer below the sweep or raise the shield ('+shieldPrompt()+').':FAIL_TIPS.ceilingSweep());
+  else if (!isCodebreak() && boss.move==='ceilingSweep') lines.push(isFlying()?'Tip: steer below the sweep or raise the '+named('shield',shieldPrompt())+'.':FAIL_TIPS.ceilingSweep());
   else if (!isCodebreak() && boss.move==='shieldPulse') lines.push(FAIL_TIPS.shieldPulse());
   else lines.push(FAIL_TIPS.shot);
   // Reward wording follows reportHubClear() in hub-link.js.
@@ -758,24 +769,24 @@ const COACH_KEY='sproto-arcade-coach-v1';
 function coachSeen() { try { return localStorage.getItem(COACH_KEY)==='1'; } catch { return true; } }
 function coachDone() { try { localStorage.setItem(COACH_KEY,'1'); } catch {} }
 function coachText() {
-  const pad=padPrompts();
+  const pad=padPrompts(),touch=touchPrompts();
   if(isNaval())return [
-    (pad?'Steer: left stick or D-pad':'Steer: WASD or arrow keys')+' · Dash: '+controlPrompt('dash','Shift','B / RT'),
+    (touch?'Steer: drag anywhere on the '+window.ArcadeTouch.side+' side':pad?'Steer: left stick or D-pad':'Steer: WASD or arrow keys')+' · Dash: '+controlPrompt('dash','Shift','B / RT'),
     controlPrompt('missile','C','Y')+' deploys three straight torpedoes. '+controlPrompt('bomb','V','RB')+' launches a bouncing water mine.',
     'Steer through gaps in missile walls. For a sweep, steer low or shield. Use '+shieldPrompt()+' when the cue says SHIELD NOW.',
     'When the cue says EXPOSED, line up with the ring for triple damage.'
   ].join('\n');
   if(LEVELS[levelIndex]?.id===7)return [
-    pad?'Fly the jet with the left stick or D-pad.':'Fly the jet with WASD or the arrow keys.',
-    'Change altitude to dodge the dragon. Dash ('+controlPrompt('dash','Shift','B / RT')+') through incoming shots.',
-    'Use your shield ('+shieldPrompt()+') when the cue says SHIELD NOW.',
+    touch?'Fly the jet by dragging anywhere on the '+window.ArcadeTouch.side+' side.':pad?'Fly the jet with the left stick or D-pad.':'Fly the jet with WASD or the arrow keys.',
+    'Change altitude to dodge the dragon. '+named('Dash',controlPrompt('dash','Shift','B / RT'))+' through incoming shots.',
+    'Use your '+named('shield',shieldPrompt())+' when the cue says SHIELD NOW.',
     controlPrompt('missile','C','Y')+' launches a missile. '+controlPrompt('bomb','V','RB')+' fires a bouncing heavy charge.',
     'When the dragon is EXPOSED, line up with the ring for triple damage.'
   ].join('\n');
   return [
-    (pad?'Move: left stick or D-pad  ·  Jump: ':'Move: ← →  ·  Jump: ')+controlPrompt('jump','Space','A')+', and again in the air  ·  Crouch: '+(pad?'stick down':crouchPrompt()),
-    'Dash ('+controlPrompt('dash','Shift','B / RT')+') passes through shots, columns and missiles.',
-    'Shield ('+shieldPrompt()+') is the only answer to a SHIELD PULSE. Crouch or shield under the '+sweepName().toUpperCase()+'.',
+    (touch?'Move: drag anywhere on the '+window.ArcadeTouch.side+' side  ·  Jump: ':pad?'Move: left stick or D-pad  ·  Jump: ':'Move: ← →  ·  Jump: ')+controlPrompt('jump','Space','A')+', and again in the air  ·  Crouch: '+(touch?'drag down':pad?'stick down':crouchPrompt()),
+    named('Dash',controlPrompt('dash','Shift','B / RT'))+' passes through shots, columns and missiles.',
+    named('Shield',shieldPrompt())+' is the only answer to a SHIELD PULSE. Crouch or shield under the '+sweepName().toUpperCase()+'.',
     'When the cue line says EXPOSED, jump into the ring for triple damage.',
     controlPrompt('missile','C','Y')+' and '+controlPrompt('bomb','V','RB')+' fire your two specials. In flight levels you fly in all four directions.',
     'Read the cue line under the boss bar: it names each attack and tells you when to act.'
@@ -1214,7 +1225,10 @@ const MOVE_LABELS={
   dragonWingShot:'DRAGON CANNON · HIGH THEN LOW · BACK OFF'
 };
 const moveLabel=move=>MOVE_LABELS[move]??String(move).replace(/([a-z])([A-Z])/g,'$1 $2').toUpperCase();
-const padPrompts=()=>document.documentElement?.dataset?.input==='gamepad';
+const touchPrompts=()=>Boolean(window.ArcadeTouch?.prompts());
+const padPrompts=()=>!touchPrompts()&&document.documentElement?.dataset?.input==='gamepad';
+// "shield (X)", or just "shield" on touch, where the button carries that very word.
+const named=(word,prompt)=>touchPrompts()?word:word+' ('+prompt+')';
 // Key names in game text follow controller settings (controls.js); with the default bindings they are these literals.
 const controlPrompt=(action,key,pad)=>{const c=window.ArcadeControls;if(padPrompts())return c?c.padPrompt(action,pad):pad;return c?c.prompt(action,key):key;};
 const crouchPrompt=()=>controlPrompt('down','↓','STICK ↓');
@@ -1298,8 +1312,8 @@ function refreshHud() {
     setCue('');
     return;
   }
-  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isFlying()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR SHIELD ('+shieldPrompt()+')':
-    charging?(shieldNow?'SHIELD NOW · '+shieldPrompt():'SHIELD PULSE CHARGING · GET READY TO SHIELD ('+shieldPrompt()+')'):
+  const message=ceilingSweepInProgress()?sweepName().toUpperCase()+' · '+(isFlying()?'STEER LOW':'CROUCH ('+crouchPrompt()+')')+' OR '+named('SHIELD',shieldPrompt()):
+    charging?(shieldNow?'SHIELD NOW'+(touchPrompts()?'':' · '+shieldPrompt()):'SHIELD PULSE CHARGING · GET READY TO '+named('SHIELD',shieldPrompt())):
     arenaTell&&LEVELS[levelIndex].id===13?'BRUSHSTROKE · WATCH THE MARKED LANE':
     arenaTell?(PHASE_TWO_HAZARDS[mechanicsIndex(levelIndex)]?.name??'Yacht cannon charging'):
     barrage?barrage:telling?moveLabel(boss.move):
@@ -1328,10 +1342,13 @@ function updatePhasePowerups(){
   const tick=++phasePowerupsState.tick,flying=isFlying(),bounds={x:80,y:200,w:650,h:350},delta=camera-(phasePowerupsState.camera??camera);
   phasePowerupsState.camera=camera;
   for(const item of phasePowerupsState.items.pickups){if(isChase())item.x-=delta;else if(isCodebreakClimb())item.y+=delta;}
-  let surfaces=flying?null:[{x:80,y:FLOOR,w:650}];
-  if(isChase())surfaces=chasePlatforms.map(p=>({x:p.x-camera,y:p.y,w:p.width}));
-  else if(isCodebreakClimb())surfaces=Array.from({length:Math.ceil(CODE_LOOP/CODE_SPACING)+5},(_,i)=>codePlatform(i)).filter(Boolean).map(p=>({x:p.x,y:p.y,w:p.width}));
-  if(surfaces)surfaces=surfaces.filter(p=>Math.abs(p.y-player.y)<=150&&p.x+p.w>60&&p.x<820).map(p=>({x:Math.max(60,p.x),y:p.y,w:Math.min(820,p.x+p.w)-Math.max(60,p.x)})).filter(p=>p.w>=64);
+  // Built only when an item is due: the climb would list its platforms every tick for nothing.
+  const surfaces=flying?null:()=>{
+    let list=[{x:80,y:FLOOR,w:650}];
+    if(isChase())list=chasePlatforms.map(p=>({x:p.x-camera,y:p.y,w:p.width}));
+    else if(isCodebreakClimb())list=Array.from({length:Math.ceil(CODE_LOOP/CODE_SPACING)+5},(_,i)=>codePlatform(i)).filter(Boolean).map(p=>({x:p.x,y:p.y,w:p.width}));
+    return list.filter(p=>Math.abs(p.y-player.y)<=150&&p.x+p.w>60&&p.x<820).map(p=>({x:Math.max(60,p.x),y:p.y,w:Math.min(820,p.x+p.w)-Math.max(60,p.x)})).filter(p=>p.w>=64);
+  };
   // Nothing appears during a barrage or in the blink after a hit, and a heart waits for a hurt player.
   const events=ArcadePhasePowerups.step(phasePowerupsState.items,{tick,ready:!densityShots.length&&!player.inv,hold:{life:player.hp>=MAX_HP},player:{x:player.x-18,y:player.y-(flying?31:playerHeight()),w:36,h:flying?62:playerHeight()},bounds,surfaces});
   for(const e of events)if(e.type==='collect'&&e.kind==='life'&&player.hp<MAX_HP)player.hp++;
@@ -1491,10 +1508,10 @@ function combatHitboxProfile(kind,key,shot) {
   const c=combatHitboxContext(kind,shot);
   return typeof spriteHitboxProfile==='function'?spriteHitboxProfile(LEVELS[levelIndex].id,c.phase,kind,key,c.row):null;
 }
-function combatHitbox(base,kind,key,shot) {
-  const c=combatHitboxContext(kind,shot);
+// `known` is combatHitboxProfile's answer for the same arguments, if the caller already has it.
+function combatHitbox(base,kind,key,shot,known) {
   if((kind==='projectiles'||kind==='beams'&&key==='vault')&&shot&&typeof spriteProjectileCoreRect==='function'){
-    const profile=combatHitboxProfile(kind,key,shot);
+    const profile=known||combatHitboxProfile(kind,key,shot);
     if(typeof spriteProjectileProfileValid==='function'&&spriteProjectileProfileValid(profile)){
       const code=shot.attack&&typeof shot.angle==='number',column=key==='floor-column',vault=kind==='beams'&&key==='vault';
       let center={x:code?shot.x:Math.round(shot.x),y:code?shot.y:Math.round(shot.y)},angle=code?shot.angle:SimMath.atan2(shot.vy,shot.vx),visualBox,layout;
@@ -1503,6 +1520,7 @@ function combatHitbox(base,kind,key,shot) {
       const projected=spriteProjectileCoreRect(profile,center,angle,visualBox,{kind:layout,shot});if(projected)return projected;
     }
   }
+  const c=combatHitboxContext(kind,shot);
   return typeof spriteHitboxRect==='function'?spriteHitboxRect(base,LEVELS[levelIndex].id,c.phase,kind,key,c.row):base;
 }
 function combatHitboxValue(base,kind,key,property,shot) {
@@ -1510,9 +1528,9 @@ function combatHitboxValue(base,kind,key,property,shot) {
   return typeof spriteHitboxValue==='function'?spriteHitboxValue(base,LEVELS[levelIndex].id,c.phase,kind,key,property,c.row):base;
 }
 function enemyShotContact(shot,halfWidth,top,bottom) {
-  const box=boxes[shot.shape],keys=[shot.laser?'laser':shot.shape,shot.shape];
-  if(!combatHitboxProfile('projectiles',keys,shot))return Math.abs(shot.x-player.x)<halfWidth+box.w/2&&shot.y+box.h/2>top&&shot.y-box.h/2<bottom;
-  const b=combatHitbox({x:shot.x-box.w/2,y:shot.y-box.h/2,w:box.w,h:box.h},'projectiles',keys,shot);
+  const box=boxes[shot.shape],keys=[shot.laser?'laser':shot.shape,shot.shape],profile=combatHitboxProfile('projectiles',keys,shot);
+  if(!profile)return Math.abs(shot.x-player.x)<halfWidth+box.w/2&&shot.y+box.h/2>top&&shot.y-box.h/2<bottom;
+  const b=combatHitbox({x:shot.x-box.w/2,y:shot.y-box.h/2,w:box.w,h:box.h},'projectiles',keys,shot,profile);
   return player.x+halfWidth>b.x&&player.x-halfWidth<b.x+b.w&&b.y+b.h>top&&b.y<bottom;
 }
 
@@ -2573,9 +2591,11 @@ function updateLegacyDensity(){
     if(shot.age>=shot.delay){
       shot.x+=shot.vx;
       shot.y+=shot.vy;
-      const core=ArcadeDensityAttacks.damageRect(shot);
+      let core;
       eachSeat(()=>{
-      if(shot.dead)return;
+      // The solid core always lies inside the missile's box, so a missile beside the pilot needs none.
+      if(shot.dead||player.x+halfWidth<=shot.x||player.x-halfWidth>=shot.x+shot.w)return;
+      core??=ArcadeDensityAttacks.damageRect(shot);
       const top=player.y-(isFlying()?31:playerHeight()),bottom=player.y+(isFlying()?31:0);
       if(player.x+halfWidth>core.x&&player.x-halfWidth<core.x+core.w&&bottom>core.y&&top<core.y+core.h){
         shot.dead=true;
@@ -3024,7 +3044,7 @@ function drawVerseGemLaser() {
     const height=22+6*SimMath.sin(ageOn*.55);
     const beam=attackArt('boss/higgsfield/vault-laser/beam');
     ctx.rotate(boss.gemAim);
-    ctx.filter='hue-rotate(68deg) saturate(1.35)';
+    if (!globalThis.ArcadeDisplay?.low) ctx.filter='hue-rotate(68deg) saturate(1.35)';
     if(!globalThis.ArcadeBossSheets?.drawProjectile(ctx,10,{laser:true,age,source:'verse-gem'},{x:0,y:-height/2,w:W,h:height},{phaseIndex:boss.phase-1,variant:globalThis.ArcadeBossSheets.legacyVariant(boss),tick:time}))ctx.drawImage(beam,0,-height/2,W,height);
   }
   ctx.restore();
@@ -3774,6 +3794,11 @@ function syncCoopChoice(){
   if(choice==='online')window.ArcadeCoopNet?.openLobby?.(document.getElementById('coop-lobby'),{level:()=>coopLevel(Number(levelSelect.value))?LEVELS[Number(levelSelect.value)].id:null,pilot:()=>selectedSproto.id,start:startOnlineCoop});
 }
 playersSelect?.addEventListener('change',()=>{paintP2Choices();syncCoopChoice();});
+// The Local 2P note lists the two key sets; with the on-screen buttons only player 2 needs a device.
+const coopNote=document.getElementById('coop-note'),coopNoteKeys=coopNote?.textContent;
+window.ArcadeControls?.onChange?.(()=>{
+  if(coopNote)coopNote.textContent=touchPrompts()?'Local 2P: P1 plays with the on-screen buttons. P2 needs a controller, or a keyboard (arrows · Right Shift · M , .), connected to this device; to play on two phones, choose Online 2P. Boss levels only; the rooftop chase and the code climb stay solo.':coopNoteKeys;
+});
 // Online 2P chosen but no match yet: the lobby starts the run, not Start, Rematch, Next level or R.
 // Says so and returns true. A result screen keeps its report above the message.
 const ONLINE_LOBBY_NOTE='Online 2P: create or join a room below; the match starts when both players are in.';
@@ -3992,10 +4017,12 @@ function levelAssets(index) {
   return images;
 }
 
-const assetGroups=new Map(), readyGroups=new Set(), groupImages=new Map();
+// warmGroups: levels whose files a phone has only downloaded so far (warmLevel).
+const assetGroups=new Map(), readyGroups=new Set(), groupImages=new Map(), warmGroups=new Set();
 function loadGroup(key,make) {
   if (!assetGroups.has(key)) {
     const images=make();
+    warmGroups.delete(key);
     groupImages.set(key,images);
     const loading=Promise.all(images.map(img=>img.decode())).then(()=>{readyGroups.add(key);});
     // A failed image stays broken in the picture() cache, so drop it and let a retry fetch it again.
@@ -4019,9 +4046,36 @@ const loadTransition=index=>LEVELS[index].chase?null:globalThis.ArcadeBossTransi
 // The timeout lets Start enable first, so the clip never competes with the boot's own requests.
 const prefetchTransition=index=>{const run=()=>{const pending=loadTransition(index);if(pending)pending.catch(()=>{});};if(typeof setTimeout==='function')setTimeout(run,0);else run();};
 const isReady=(index,id=selectedSproto.id)=>readyGroups.has('core') && readyGroups.has('level:'+index) && readyGroups.has('sproto:'+id) && bossArtReady(index);
-const loadFor=(index,id=selectedSproto.id)=>Promise.all([loadCore(),loadLevel(index),loadSproto(id),loadBossArt(index)]).then(result=>{prefetchTransition(index);return result;});
+const loadFor=(index,id=selectedSproto.id)=>{
+  const work=Promise.all([loadCore(),loadLevel(index),loadSproto(id),loadBossArt(index)]).then(result=>{prefetchTransition(index);return result;});
+  globalThis.ArcadeDisplay?.loading(()=>loadProgress(index,id),work);
+  return work;
+};
 function prefetchLevel(index) {
-  if (index<LEVELS.length) Promise.all([loadLevel(index),loadBossArt(index)]).catch(()=>{});
+  if (index>=LEVELS.length) return;
+  // A phone keeps one level decoded. The next one is downloaded during the fight, without decoding,
+  // and decodes on the clear screen; the title loads only the level that is chosen.
+  if (globalThis.ArcadeDisplay?.phone && index!==levelIndex && mode!=='clear') {
+    if (mode==='play') warmLevel(index);
+    return;
+  }
+  Promise.all([loadLevel(index),loadBossArt(index)]).catch(()=>{});
+}
+function warmLevel(index) {
+  const key='level:'+index;
+  if (assetGroups.has(key) || warmGroups.has(key)) return;
+  const images=levelAssets(index);
+  warmGroups.add(key);
+  groupImages.set(key,images);
+  // A download that fails here is forgotten, so the real load asks for it again.
+  for (const [path,img] of pictures) if (images.includes(img) && !img.complete) img.addEventListener('error',()=>{ if (pictures.get(path)===img) pictures.delete(path); },{once:true});
+  globalThis.ArcadeBossSheets?.warmStage?.(LEVELS[index].id);
+}
+// Files here so far, of all that loadFor() waits for.
+function loadProgress(index,id) {
+  const images=new Set(['core','level:'+index,'sproto:'+id].flatMap(key=>groupImages.get(key)??[]));
+  const sheets=globalThis.ArcadeBossSheets?.stageProgress?.(LEVELS[index].id)??{done:0,total:0};
+  return {done:sheets.done+[...images].filter(img=>img.complete&&img.naturalWidth).length,total:sheets.total+images.size};
 }
 // ARC-011: a long session used to keep every level's backgrounds and boss sheets decoded (about
 // 550 MB of pictures after the whole campaign). Starting a level releases the art of the levels
@@ -4029,11 +4083,18 @@ function prefetchLevel(index) {
 // pilots stays. A released level loads again when it is chosen (isReady turns false).
 function releaseLevelArt(keep) {
   // A level still loading is left alone, like every non-level group.
-  const release=[...groupImages.keys()].filter(key=>key.startsWith('level:') && !keep.includes(Number(key.slice(6))) && readyGroups.has(key));
+  const release=[...groupImages.keys()].filter(key=>key.startsWith('level:') && !keep.includes(Number(key.slice(6))) && (readyGroups.has(key) || warmGroups.has(key)));
   const kept=new Set(), drop=new Set();
   for (const [key,images] of groupImages) for (const img of images) (release.includes(key)?drop:kept).add(img);
-  for (const key of release) { groupImages.delete(key); assetGroups.delete(key); readyGroups.delete(key); }
+  for (const key of release) { groupImages.delete(key); assetGroups.delete(key); readyGroups.delete(key); warmGroups.delete(key); }
   for (const [path,cached] of pictures) if (drop.has(cached) && !kept.has(cached)) pictures.delete(path);
+  // Panels that drawBackground() asks for as the camera moves belong to no group. A phone lets go of them too.
+  if (globalThis.ArcadeDisplay?.phone) {
+    const panels=i=>loopPanels(i).map(([file])=>'art/'+file), near=new Set(keep.flatMap(panels));
+    for (let i=0;i<LEVELS.length;i++) for (const path of panels(i)) if (!near.has(path) && !kept.has(pictures.get(path))) pictures.delete(path);
+  }
+  // The scaled copies sceneryTile() made of those pictures (up to 9 MB each) go with them.
+  for (const key of tileCache.keys()) if (!pictures.has('art/'+key.slice(key.indexOf(':')+1))) tileCache.delete(key);
   globalThis.ArcadeBossSheets?.releaseStages?.(keep.map(i=>LEVELS[i].id));
 }
 
@@ -4063,11 +4124,12 @@ function refreshTitleReadiness() {
   if (isReady(index)) {
     ui.start.disabled=false;
     ui.start.textContent=label;
+    globalThis.ArcadeDisplay?.loaded(); // a level passed on the way here may still be loading
     return;
   }
   ui.start.disabled=true;
   ui.start.textContent='Loading…';
-  loadFor(index).then(()=>{
+  const load=()=>loadFor(index).then(()=>{
     if (ticket!==pendingStart) return;
     ui.start.disabled=false;
     ui.start.textContent=label;
@@ -4077,6 +4139,9 @@ function refreshTitleReadiness() {
     ui.start.disabled=false;
     ui.start.textContent='Retry loading';
   });
+  // Paging through the levels on a phone loads only the one it stops at, and keeps only that one.
+  if (globalThis.ArcadeDisplay?.phone) setTimeout(()=>{ if (ticket===pendingStart) { releaseLevelArt([index]);load(); } },300);
+  else load();
 }
 
 if (new URLSearchParams(location.search).has('assetAudit')) {
@@ -4111,7 +4176,8 @@ levelSelect.addEventListener('change',()=>{
   showLevelControls();
   camera=0;
   ui.title.textContent=LEVELS[levelIndex].title;
-  drawBackground();
+  // Drawing asks for the level's scenery, so a phone draws only what is here (refreshTitleReadiness loads the rest).
+  if (!globalThis.ArcadeDisplay?.phone || isReady(levelIndex)) drawBackground();
   refreshTitleReadiness();
 });
 let initialLoad=null;
@@ -4142,6 +4208,11 @@ function loadInitialLevel(){
 }
 // Rank and best time beside each level, repainted whenever the save changes (hub sign-in, a clear).
 if (window.ArcadeHub?.onChange) window.ArcadeHub.onChange(()=>{ paintLevelSelect();adoptSavedStart(); }); else paintLevelSelect();
+// The clear screen is where a phone decodes the next level (prefetchLevel).
+if (globalThis.ArcadeDisplay?.phone) new MutationObserver(()=>{
+  const next=mode==='clear'?nextCampaignLevel(levelIndex):-1;
+  if (next>=0) prefetchLevel(next);
+}).observe(overlay,{attributes:true,attributeFilter:['data-mode']});
 loadInitialLevel();
 // Startup reached the loop (it starts once the first level's art is in): an earlier uncaught error is not a boot failure.
 globalThis.ArcadeCrash?.markStarted();

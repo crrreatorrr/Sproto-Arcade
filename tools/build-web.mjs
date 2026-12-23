@@ -3,7 +3,7 @@
 //   node tools/build-web.mjs [outDir]
 // The repo is ~200 MB, mostly archived authoring art and QA evidence. dist/ holds only what the two
 // game pages use:
-//   1. every local <script src> of index.html and legacy.html;
+//   1. every local <script src> and stylesheet of index.html and legacy.html;
 //   2. every literal asset path (png/jpg/webp/svg) that exists, found in those scripts and pages,
 //      which covers Machine Trials' lazily drawn manifests and fighter frames;
 //   3. every request story mode makes when its asset audit loads every level and Sproto, and every
@@ -24,7 +24,7 @@ const {chromium}=require('playwright');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.resolve(process.argv[2]||path.join(root,'dist'));
 const PAGES=['index.html','legacy.html'];
-const EXTRA=['favicon.ico','art/catalog-bar.jpg','pixel-bar.css',...fs.readdirSync(path.join(root,'art/pixel-bar')).map(name=>'art/pixel-bar/'+name)];
+const EXTRA=['favicon.ico','art/catalog-bar.jpg',...fs.readdirSync(path.join(root,'art/pixel-bar')).map(name=>'art/pixel-bar/'+name)];
 // Archived authoring and reference art stays in the repo (AGENTS.md) but never ships in dist/.
 const ARCHIVED=/^art\/reference\//;
 const TYPES={'.css':'text/css','.woff2':'font/woff2','.ttf':'font/ttf','.html':'text/html','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.json':'application/json'};
@@ -105,6 +105,7 @@ function staticFiles(){
   }
   for(const page of PAGES){
     for(const [,src] of fs.readFileSync(path.join(root,page),'utf8').matchAll(/<script[^>]*\bsrc="([^"]+)"/g))files.add(src.split('?')[0]);
+    for(const [,href] of fs.readFileSync(path.join(root,page),'utf8').matchAll(/<link rel="stylesheet" href="([^"]+)"/g))files.add(href.split('?')[0]);
   }
   for(const file of [...files].filter(f=>/\.(js|html)$/.test(f))){
     for(const [,ref] of fs.readFileSync(path.join(root,file),'utf8').matchAll(literal)){

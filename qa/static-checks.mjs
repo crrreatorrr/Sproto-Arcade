@@ -16,6 +16,7 @@ for(const entry of ['index.html','legacy.html']){
   assert(!/^(https?:)?\/\//.test(src),`${entry} has network script ${src}`);
   assert(fs.existsSync(path.join(root,src.split('?')[0])),`${entry} missing ${src}`);scriptCount++;
  }
+ for(const [,href] of text.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))assert(fs.existsSync(path.join(root,href.split('?')[0])),`${entry} missing ${href}`);
 }
 // A page link must name a page tools/build-web.mjs ships in dist/, or it 404s on the web (ARC-014).
 const shipped=JSON.parse(fs.readFileSync(path.join(root,'tools/build-web.mjs'),'utf8').match(/const PAGES=(\[[^\]]*\])/)[1].replace(/'/g,'"'));

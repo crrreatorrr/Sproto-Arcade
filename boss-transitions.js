@@ -47,7 +47,7 @@ globalThis.ArcadeBossTransitions = (() => {
     const entry={done:false,pending:null,image:null};
     cache.delete(id);
     cache.set(id,entry);
-    if (cache.size>2) cache.delete(cache.keys().next().value);
+    if (cache.size>(globalThis.ArcadeDisplay?.phone?1:2)) cache.delete(cache.keys().next().value);
     const image=new Image();
     image.src=asset.path+'?v='+asset.version;
     entry.pending=image.decode().then(()=>{

@@ -258,7 +258,7 @@ function updateCodeShots() {
     const radiusX=(Math.abs(SimMath.cos(shot.angle))*length+Math.abs(SimMath.sin(shot.angle))*width)*.34;
     const radiusY=(Math.abs(SimMath.sin(shot.angle))*length+Math.abs(SimMath.cos(shot.angle))*width)*.34;
     const key='code:'+shot.attack.sprite,profile=combatHitboxProfile('projectiles',key,shot);
-    const r=profile?combatHitbox({x:shot.x-radiusX,y:shot.y-radiusY,w:radiusX*2,h:radiusY*2},'projectiles',key,shot):null;
+    const r=profile?combatHitbox({x:shot.x-radiusX,y:shot.y-radiusY,w:radiusX*2,h:radiusY*2},'projectiles',key,shot,profile):null;
     const contact=r?player.x+18*CODE_CHARACTER_SCALE>r.x&&player.x-18*CODE_CHARACTER_SCALE<r.x+r.w&&r.y+r.h>player.y-playerHeight()&&r.y<player.y:
       Math.abs(shot.x-player.x)<18*CODE_CHARACTER_SCALE+radiusX&&shot.y+radiusY>player.y-playerHeight()&&shot.y-radiusY<player.y;
     if (contact && !player.dash) {
@@ -389,7 +389,7 @@ function drawCodebreakBackground(phaseTwo=boss?.phase===2) {
     const arena=sceneryTile(['codebreak/arena.webp',.84],W);
     if (arena) {
       ctx.drawImage(arena,0,0);
-      drawCodeServerMotion(arena);
+      if (!globalThis.ArcadeDisplay?.low) drawCodeServerMotion(arena);
     }
     return;
   }

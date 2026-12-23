@@ -15,6 +15,12 @@ var ArcadeReplay = (function () {
   var MAX_LOG_BYTES = 32768, CHUNK_BYTES = 4096, CHUNK_TAG = 'ARC1';
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
+  // Character -> its code (ASCII), its six bits (base64). Goja, the server's engine, reads a split
+  // text through a table in half the time that charAt and indexOf take.
+  var CODES = {}, SIXES = {};
+  for (var code = 0; code < 128; code++) CODES[String.fromCharCode(code)] = code;
+  for (code = 0; code < 64; code++) SIXES[B64.charAt(code)] = code;
+
   function maskOf(frame) {
     var mask = 0;
     for (var i = 0; i < INPUT_KEYS.length; i++) if (frame && frame[INPUT_KEYS[i]]) mask |= 1 << i;
@@ -43,15 +49,16 @@ var ArcadeReplay = (function () {
   /** Strict decoder: returns a byte array, or null for anything that is not canonical base64. */
   function unbase64(text) {
     if (typeof text !== 'string' || text.length % 4 !== 0) return null;
-    var bytes = [], i, j, v, quad = [0, 0, 0, 0], pad;
-    for (i = 0; i < text.length; i += 4) {
+    var bytes = [], chars = text.split(''), n = chars.length, i, j, v, quad = [0, 0, 0, 0], pad;
+    for (i = 0; i < n; i += 4) {
       pad = 0;
       for (j = 0; j < 4; j++) {
-        var ch = text.charAt(i + j);
-        if (ch === '=' && i + 4 === text.length && j >= 2) { pad++; quad[j] = 0; continue; }
-        if (pad) return null;
-        v = B64.indexOf(ch);
-        if (v < 0) return null;
+        v = SIXES[chars[i + j]];
+        if (v === undefined) {
+          if (chars[i + j] !== '=' || i + 4 !== n || j < 2) return null;
+          pad++;
+          v = 0;
+        } else if (pad) return null;
         quad[j] = v;
       }
       bytes.push((quad[0] << 2) | (quad[1] >> 4));
@@ -113,6 +120,41 @@ var ArcadeReplay = (function () {
     }
     if (pos !== bytes.length) return { error: 'trailing bytes after inputs' };
     return { masks: masks };
+  }
+
+  /** Reads the masks of `inputs` one tick at a time, from the start or from an earlier reader's
+   * place(): [next byte, mask, ticks left in its run]. decodeInputs must have accepted the text. */
+  function inputReader(text, place) {
+    var at = 2, mask = 0, left = 0;
+    function byte() {
+      var quad = Math.floor(at / 3) * 4 + at % 3, shift = at % 3 * 2;
+      at++;
+      return ((SIXES[text.charAt(quad)] << (2 + shift)) | (SIXES[text.charAt(quad + 1)] >> (4 - shift))) & 255;
+    }
+    function varint() {
+      var value = 0, scale = 1, b;
+      do { b = byte(); value += (b & 127) * scale; scale *= 128; } while (b > 127);
+      return value;
+    }
+    if (place) { at = place[0]; mask = place[1]; left = place[2]; } else varint(); // the tick count
+    return {
+      next: function () {
+        if (!left) { mask = varint(); left = varint(); }
+        left--;
+        return mask;
+      },
+      place: function () { return [at, mask, left]; }
+    };
+  }
+
+  /** Eight hex digits that change with any one character of an ASCII text: a remainder modulo a
+   * prime, four characters a step. It notices damage; it is not a signature. */
+  function sealText(text) {
+    var n = text.length, chars = (text + '   ').split(''), sum = n;
+    for (var i = 0; i < n; i += 4) {
+      sum = (sum * 31 + CODES[chars[i]] + CODES[chars[i + 1]] * 128 + CODES[chars[i + 2]] * 16384 + CODES[chars[i + 3]] * 2097152) % 4294967291;
+    }
+    return hex8(sum);
   }
 
   // ---- End-state hash: canonical serialization fed to two 32-bit lanes (FNV-1a and a
@@ -255,6 +297,7 @@ var ArcadeReplay = (function () {
     EMPTY_HASH: EMPTY_HASH,
     maskOf: maskOf, frameOf: frameOf, base64: base64, unbase64: unbase64,
     encodeInputs: encodeInputs, decodeInputs: decodeInputs,
+    inputReader: inputReader, sealText: sealText,
     hashState: hashState, hashText: hashText, asciiJson: asciiJson,
     chunkLog: chunkLog, joinChunks: joinChunks, recorder: recorder
   };
