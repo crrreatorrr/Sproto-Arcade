@@ -9,15 +9,15 @@ let incomingWorld=null;
 let world=null,paused=false,last=0,acc=0,visibleState='',pilot='rivet',soundTick=-1,pickupAttempt=0;
 // Key prompts follow the last device used (gamepad.js sets data-input); the controller layout is README "Controls".
 // Bindings come from controls.js (controller settings); with the defaults these are the labels below.
-const PAD_LABEL={dash:'B',C:'Y',V:'RB',F:'LB'};const padPrompts=()=>document.documentElement.dataset.input==='gamepad';const controls=()=>globalThis.ArcadeControls;
+const PAD_LABEL={dash:'B',C:'Y',V:'RB',F:'LB'};const touchPrompts=()=>Boolean(globalThis.ArcadeTouch?.prompts());const padPrompts=()=>!touchPrompts()&&document.documentElement.dataset.input==='gamepad';const controls=()=>globalThis.ArcadeControls;
 const PROMPT_ACTION={dash:'dash',C:'beam',V:'bomb',F:'power',X:'shield'};const keyLabel=k=>{const c=controls(),a=PROMPT_ACTION[k];if(padPrompts())return (c&&a?c.padPrompt(a,PAD_LABEL[k]||k):PAD_LABEL[k])||k;return c&&a?c.prompt(a,k):k;};
 const dashKeyCode=()=>controls()?.keysFor('dash')[0]||'ShiftLeft';
-const nativeFillText=ctx.fillText.bind(ctx);ctx.fillText=(value,...args)=>nativeFillText(String(value).replace(/\bSHIFT\b/gi,padPrompts()?keyLabel('dash'):(controls()?.prompt('dash','Shift')??'Shift')),...args);
+const nativeFillText=ctx.fillText.bind(ctx);ctx.fillText=(value,...args)=>nativeFillText(String(value).replace(/\bSHIFT\b/gi,padPrompts()||touchPrompts()?keyLabel('dash'):(controls()?.prompt('dash','Shift')??'Shift')),...args);
 const trialPhaseNoted=new Map();let seedNoted=false;let seedLine='';const trialCurtain=$('message')?.textContent||'';
 function trialFlavor(id){if(id==='13-redkev')return 'REDKEV. SAME WATER. DIFFERENT OPENING.';if(id==='12-codebreak')return "LEARN THE WARRANT'S PATTERN. PAPER COMES LATER.";return '';}
 function paintTrialNote(){const extra=trialFlavor($('stage')?.value||'');if($('message'))$('message').textContent=trialCurtain+(extra?' '+extra:'');const note=$('trial-note');if(!note)return;const text=[extra,seedLine].filter(Boolean).join('  ');note.hidden=!text;note.textContent=text;}
 function tone(hz=420){try{if(window.ArcadeSound?.emit(hz===580?'hud.cue.change':'ui.trials.start'))return;}catch{}const prefs=window.ArcadeAudio;if(prefs?.muted || prefs?.volume===0)return;try{prefs?.beep?.(hz);}catch{}}
-function image(path){if(!images.has(path)){const i=new Image();i.src=path;images.set(path,i);}return images.get(path);}
+function image(path){askedBy.set(path,artStage);if(!images.has(path)){const i=new Image();i.src=path;images.set(path,i);}return images.get(path);}
 function img(path){if(!path)return null;const i=image(path);return i.complete&&i.naturalWidth?i:null;}
 const pilots=[['rivet','Golden Sproto'],['sproto3106','Sproto Sheriff'],['sproto3152','Pissing Sproto'],['morelight','Morelight'],['sproto763','rog'],['sproto831','The Villain'],['sproto943','Artchick'],['sproto1477','Stalker'],['sproto1668','Goldie'],['sproto1815','Jessica'],['sproto2101','The Jay'],['sproto2177','Spronic'],['sproto2569','Clownie'],['sproto2884','Sprite']];
 for(const [order,s] of stages.entries())$('stage').add(new Option(String(order+1).padStart(2,'0')+' · '+s.title,s.id));
@@ -29,12 +29,21 @@ function readRecords(){try{const r=JSON.parse(localStorage.getItem('arcade-v1-re
 function recordKey(w){const start=w.practice?`practice:phase${w.options.phase}:sector${w.options.sector}`:'';return w.stage.id+':'+(w.checkpointRetry?(start&&start+':')+'checkpoint:phase1':start||'full');}
 function records(){const r=readRecords(),id=$('stage').value,o=$('entry').selectedOptions[0],phase=Number(o?.dataset.phase??o?.value)||0,sector=Number(o?.dataset.sector)||0;const f=r[id+':full'],p=r[id+`:practice:phase${phase}:sector${sector}`];$('records').textContent=`Best full run: ${f?(f/60).toFixed(1)+'s':'—'} · Best selected practice: ${p?(p/60).toFixed(1)+'s':'—'}`;}
 function refreshEntries(){const s=Arcade.stages.get($('stage').value);$('entry').replaceChildren(new Option('Full run · Phase 1','0'),...(s?.phases.length>1?[new Option('Practice · Phase 2','1')]:[]));for(const sec of s?.practiceSectors||[]){const o=new Option('Practice · '+sec.label,'sector-'+sec.id);o.dataset.phase=sec.phase??0;o.dataset.sector=sec.id;$('entry').add(o);}records();}
-function startNow(){trialTransition?.reset();incomingWorld=null;const s=Arcade.stages.get($('stage').value);if(!s)return;pilot=$('pilot').value;world=new Arcade.World(s,{pickupAttempt:pickupAttempt++,seed:Number($('seed').value)||777,phase:Number($('entry').selectedOptions[0]?.dataset.phase??$('entry').value)||0,sector:Number($('entry').selectedOptions[0]?.dataset.sector)||0,practice:$('entry').value!=='0'});paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;$('next').hidden=true;records();tone();}
+function startNow(){trialTransition?.reset();incomingWorld=null;const s=Arcade.stages.get($('stage').value);if(!s)return;releaseOldArt(s.id);pilot=$('pilot').value;world=new Arcade.World(s,{pickupAttempt:pickupAttempt++,seed:Number($('seed').value)||777,phase:Number($('entry').selectedOptions[0]?.dataset.phase??$('entry').value)||0,sector:Number($('entry').selectedOptions[0]?.dataset.sector)||0,practice:$('entry').value!=='0'});paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;$('next').hidden=true;records();tone();}
+// Sheets and pictures of the stages played before are let go, as in story mode; a retry and phase 2
+// keep theirs. A picture belongs to the last stage that asked for it.
+const askedBy=new Map();let artStage='';
+function releaseOldArt(id){
+ if(id===artStage)return;
+ for(const [path,stage] of askedBy)if(stage!==artStage){askedBy.delete(path);images.delete(path);}
+ artStage=id;
+ globalThis.ArcadeBossSheets?.releaseStages?.([id]);
+}
 // Loading is not a pause: a finished run stays on its result screen while the next one's art loads.
 let startRequest=0,loading=false,nextFrom=null;const startLabel=$('start').textContent;
 function loadEnded(){loading=false;$('start').disabled=false;$('start').textContent=startLabel;$('next').textContent='Next encounter →';}
 // Drops a load still in progress; its result is ignored when it arrives.
-function cancelLoad(){startRequest++;nextFrom=null;loadEnded();}
+function cancelLoad(){startRequest++;nextFrom=null;loadEnded();globalThis.ArcadeDisplay?.loaded();}
 function clearSeedError(){
  const field=$('seed'),error=$('pb-seed-error');
  field.removeAttribute('aria-invalid');
@@ -67,7 +76,12 @@ function start(){
  // A run in progress (ArcadeApp.start) still stops until the new one starts.
  if(['playing','transition'].includes(world?.state))paused=true;
  loading=true;$('start').disabled=true;$('start').textContent='Loading…';$('status').textContent='Loading boss art…';
- return Promise.all([adapterReady?art.preloadStage(id):null,transitions?.preload(id),...sceneAssets.map(path=>image(path).decode().catch(error=>{images.delete(path);throw error;})),...pilotPoses.map(path=>image(path).decode().catch(()=>images.delete(path)))]).then(()=>{
+ const work=Promise.all([adapterReady?art.preloadStage(id):null,transitions?.preload(id),...sceneAssets.map(path=>image(path).decode().catch(error=>{images.delete(path);throw error;})),...pilotPoses.map(path=>image(path).decode().catch(()=>images.delete(path)))]);
+ globalThis.ArcadeDisplay?.loading(()=>{
+  const sheets=art?.stageProgress?.(id)??{done:0,total:0},pictures=[...sceneAssets,...pilotPoses];
+  return{done:sheets.done+pictures.filter(path=>img(path)).length+Number(transitions?.settled(id)!==false),total:sheets.total+pictures.length+1};
+ },work);
+ return work.then(()=>{
   if(ticket!==startRequest)return;
   loadEnded();
   if($('stage').value===id){if((vehicleAssets.length||pilotPoses.length)&&$('pilot').value!==selectedPilot)return start();nextFrom=null;return startNow();}
@@ -104,7 +118,9 @@ function togglePause(){
 window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.code==='KeyR'&&(e.metaKey||e.ctrlKey))return;if(e.code==='KeyR'&&loading){e.preventDefault();return;}if(e.code==='Escape'&&!e.repeat&&['playing','transition'].includes(world?.state)){togglePause();e.preventDefault();return;}if(!held.has(e.code)&&!e.repeat)press.add(e.code);held.add(e.code);if(['Space',...Object.keys(actions).flatMap(k=>actions[k]),'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();});
 window.addEventListener('keyup',e=>held.delete(e.code));window.addEventListener('blur',()=>{held.clear();press.clear();if(['playing','transition'].includes(world?.state)&&!paused){paused=true;overlay('Paused','The game paused when this window lost focus.','Resume');}});
 function input(){const i={left:held.has('ArrowLeft')||held.has('KeyA'),right:held.has('ArrowRight')||held.has('KeyD'),up:held.has('ArrowUp')||held.has('KeyW'),down:held.has('ArrowDown')||held.has('KeyS'),dash:press.has('ShiftLeft')||press.has('ShiftRight')};for(const [a,codes]of Object.entries(actions))i[a]=codes.some(c=>press.has(c));press.clear();return i;}
-function text(s,x,y,size=18,color='#fff1d0',align='left'){ctx.font=`700 ${size}px system-ui`;ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(String(s),x,y);}
+// On a phone the 1280 px picture is about 650 px wide: 22 px is the smallest that still reads there.
+const MIN_TEXT=globalThis.ArcadeDisplay?.phone?22:0;
+function text(s,x,y,size=18,color='#fff1d0',align='left'){size=Math.max(size,MIN_TEXT);ctx.font=`700 ${size}px system-ui`;ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(String(s),x,y);}
 function sprite(id,x,y,height=76,pose=0,facing=1){const a=ART.sprites[id];let p=a?.poses?.[pose]||a?.poses?.[0],i=img(p?.[0]);
  // A pose still loading shows the standing one; the block is only for a pilot with no picture at all.
  if(!i&&pose&&a?.poses?.[0]){p=a.poses[0];i=img(p[0]);}
@@ -191,7 +207,7 @@ for(const h of w.hazards){
   ctx.strokeStyle='#fff3c6';ctx.lineWidth=2;ctx.setLineDash([5,7]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*100,cy+dy*100);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(cx+dx*88-dy*7,cy+dy*88+dx*7);ctx.lineTo(cx+dx*100,cy+dy*100);ctx.lineTo(cx+dx*88+dy*7,cy+dy*88-dx*7);ctx.stroke();
  }
  if(warning&&h.missile)text('SLOW MISSILE',h.x+h.w/2,h.y-10,12,'#fff2bc','center');
- if(h.rule==='dash')chevrons(h.x+h.w/2,h.y,h.h);if(h.rule==='shield')text('◇ X',h.x+h.w/2,h.y+30,24,'#e1fffb','center');
+ if(h.rule==='dash')chevrons(h.x+h.w/2,h.y,h.h);if(h.rule==='shield')text(touchPrompts()?'◇':'◇ X',h.x+h.w/2,h.y+30,24,'#e1fffb','center');
 }
 if(jet)drawTrialsJet(w,p);
 for(const s of w.densityBarrage?[]:w.shots){if(s.removed)continue;
@@ -225,9 +241,9 @@ if(p.dash&&!jet)drawTrialDash(p,ph.naval||ph.mode==='flight'||ph.mode==='orbit')
 if(p.shield){ctx.strokeStyle='#83f9df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y-28,47,0,Math.PI*2);ctx.stroke();}
 if(w.state!=='transition')globalThis.ArcadeBossSheets?.drawProjectileHits?.(ctx,w,w.tick);
 ctx.restore();
-ctx.fillStyle='#09131ee8';ctx.fillRect(0,0,1280,115);text(w.stage.title,24,32,23);text(`${w.checkpointRetry?'PHASE CHECKPOINT':w.practice?'PRACTICE':'FULL RUN'} · ${ph.name} · ${ph.machine||''}`,24,57,14,'#9fbdc8');text(w.stage.number===13&&w.densityBarrage?RedkevGallery.specialName(w.phaseIndex).toUpperCase()+' · GUNS OFFLINE':w.objective||ph.objective,24,85,18,'#ffe3a4');text('♥'.repeat(Math.max(0,p.hp)),1255,32,23,'#ffce7a','right');text(p.dashWait?'DASH '+(p.dashWait/60).toFixed(1)+'s':'DASH READY  »',1255,57,16,p.dashWait?'#aebcc6':'#d1b5ff','right');const slot=w.weapons?.snapshot();text(slot?`${slot.weapon} · ${slot.charges} charges · ${keyLabel('F')}`:'PICKUP SLOT EMPTY',1255,83,14,'#a1ead5','right');ctx.fillStyle='#49616a';ctx.fillRect(24,100,1232,4);ctx.fillStyle='#ffd98a';ctx.fillRect(24,100,1232*Arcade.clamp(w.progress||0,0,1),4);
+ctx.fillStyle='#09131ee8';ctx.fillRect(0,0,1280,115);text(w.stage.title,24,32,23);text(`${w.checkpointRetry?'PHASE CHECKPOINT':w.practice?'PRACTICE':'FULL RUN'} · ${ph.name} · ${ph.machine||''}`,24,57,14,'#9fbdc8');text(w.stage.number===13&&w.densityBarrage?RedkevGallery.specialName(w.phaseIndex).toUpperCase()+' · GUNS OFFLINE':w.objective||ph.objective,24,85,18,'#ffe3a4');const hudRight=1255-(globalThis.ArcadeTouch?.hudInset()||0);text('♥'.repeat(Math.max(0,p.hp)),hudRight,32,23,'#ffce7a','right');text(p.dashWait?'DASH '+(p.dashWait/60).toFixed(1)+'s':'DASH READY  »',hudRight,57,16,p.dashWait?'#aebcc6':'#d1b5ff','right');const slot=w.weapons?.snapshot();text(slot?`${slot.weapon} · ${slot.charges} charges · ${keyLabel('F')}`:'PICKUP SLOT EMPTY',hudRight,83,14,'#a1ead5','right');ctx.fillStyle='#49616a';ctx.fillRect(24,100,1232,4);ctx.fillStyle='#ffd98a';ctx.fillRect(24,100,1232*Arcade.clamp(w.progress||0,0,1),4);
 if(w.cueText&&!w.densityBarrage){ctx.fillStyle='#101b2be8';ctx.fillRect(180,125,920,45);text(w.cueText,640,155,18,'#fff3d5','center');if(soundTick!==w.tick&&w.cueText!==render.lastCue){tone(580);soundTick=w.tick;}render.lastCue=w.cueText;}
-ctx.fillStyle='#0b1824db';ctx.fillRect(0,680,1280,40);text(`${ph.hudLabel||'PROGRESS'} · ${Math.round((w.progress||0)*100)}%`,24,706,14,'#d2e1df');text(`${keyLabel('X')} SHIELD ${p.shieldWait?(p.shieldWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('C')}${jet?' MISSILE':''} ${p.beamWait?(p.beamWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('V')}${jet?' HEAVY':''} ${p.bombWait?(p.bombWait/60).toFixed(1)+'s':'READY'}`,1255,706,14,'#a4d9db','right');
+ctx.fillStyle='#0b1824db';ctx.fillRect(0,680,1280,40);text(`${ph.hudLabel||'PROGRESS'} · ${Math.round((w.progress||0)*100)}%`,24,706,14,'#d2e1df');text(touchPrompts()?'':`${keyLabel('X')} SHIELD ${p.shieldWait?(p.shieldWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('C')}${jet?' MISSILE':''} ${p.beamWait?(p.beamWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('V')}${jet?' HEAVY':''} ${p.bombWait?(p.bombWait/60).toFixed(1)+'s':'READY'}`,1255,706,14,'#a4d9db','right');
 if(w.state==='transition'){
  const next=w.stage.phases[1];
  ctx.fillStyle='#09131ee8';ctx.fillRect(280,127,720,63);
@@ -272,7 +288,7 @@ function stepTrials(inputFrame){
  if(world.tick!==tick)globalThis.ArcadeBossSheets?.projectileHitsTrial?.(world);
 }
 // A result screen keeps the line it opened with, so a load's progress or failure can be read there.
-function trialsFrame(now){const dt=Math.min(250,now-last||0);last=now;acc+=dt;let steps=0;const running=!!(world&&!paused),shown=world?.state;if(running){while(acc>=1000/60){const i=input();if(i.retry){trialTransition?.reset();incomingWorld=null;world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();}else stepTrials(i);acc-=1000/60;steps++;}const settled=shown===world.state&&shown===visibleState&&['lost','clear'].includes(shown);if(world.state!==visibleState){visibleState=world.state;if(world.state==='lost')overlay('Try the next opening',`Cause: ${failureName(world.failure)}. Press ${controls()?.prompt('retry','R')??'R'} or retry. Phase ${world.phaseIndex+1} restarts with the standard kit.`,'Retry');if(world.state==='clear'){const key=recordKey(world),r=readRecords();const prev=r[key];r[key]=Math.min(prev||Infinity,world.tick);const beat=Number.isFinite(prev)&&r[key]<prev;try{localStorage.setItem('arcade-v1-records',JSON.stringify(r));}catch{}records();overlay('Encounter cleared',`${world.stage.operator}'s machine is down. ${world.checkpointRetry?'Phase checkpoint result':world.practice?'Practice result':'Full-run result'} · ${(world.tick/60).toFixed(1)} seconds.${beat?' NEW BEST. YOU\'VE RUN THIS INPUT BEFORE.':''}`,'Play again');}}if(!settled)$('status').textContent=`${world.state.toUpperCase()} · Seed ${world.seed??$('seed').value} · Tick ${world.tick} · ${world.failure?'Last hit: '+failureName(world.failure):'Read the cue, then commit.'}`;}else{acc=0;press.clear();}render();return !running||steps>0;}
+function trialsFrame(now){const dt=Math.min(250,now-last||0);last=now;acc+=dt;let steps=0;const running=!!(world&&!paused),shown=world?.state;if(running){while(acc>=1000/60){const i=input();if(i.retry){trialTransition?.reset();incomingWorld=null;world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();}else stepTrials(i);acc-=1000/60;steps++;}const settled=shown===world.state&&shown===visibleState&&['lost','clear'].includes(shown);if(world.state!==visibleState){visibleState=world.state;if(world.state==='lost')overlay('Try the next opening',`Cause: ${failureName(world.failure)}. ${touchPrompts()?'Tap Retry.':`Press ${controls()?.prompt('retry','R')??'R'} or retry.`} Phase ${world.phaseIndex+1} restarts with the standard kit.`,'Retry');if(world.state==='clear'){const key=recordKey(world),r=readRecords();const prev=r[key];r[key]=Math.min(prev||Infinity,world.tick);const beat=Number.isFinite(prev)&&r[key]<prev;try{localStorage.setItem('arcade-v1-records',JSON.stringify(r));}catch{}records();overlay('Encounter cleared',`${world.stage.operator}'s machine is down. ${world.checkpointRetry?'Phase checkpoint result':world.practice?'Practice result':'Full-run result'} · ${(world.tick/60).toFixed(1)} seconds.${beat?' NEW BEST. YOU\'VE RUN THIS INPUT BEFORE.':''}`,'Play again');}}if(!settled)$('status').textContent=`${world.state.toUpperCase()} · Seed ${world.seed??$('seed').value} · Tick ${world.tick} · ${world.failure?'Last hit: '+failureName(world.failure):'Read the cue, then commit.'}`;}else{acc=0;press.clear();}render();return !running||steps>0;}
 function applyEntryQuery(query){
  const id=query.get('stage');
  if(stages.some(s=>s.id===id))$('stage').value=id;

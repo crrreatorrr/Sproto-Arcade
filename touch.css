@@ -1,1 +1,57 @@
-/* On-screen touch controls for both pages. */
+/* On-screen touch controls for both pages (touch.js places them and sets the attributes on <html>:
+ * data-touch-ui while the controls are in use, data-touch-play while they are on screen). */
+.touch-layer{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none;color:#fff1ce;font:500 13px/1 BarPixel,ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch-layer[hidden],.touch-hint[hidden]{display:none}
+/* Read by touch.js: the safe area in px. */
+.touch-probe{position:absolute;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+
+.touch-button{--tone:#ffd98a;--part:0;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:50%;border:2px solid var(--tone);background:#0d1f24a6;box-shadow:0 0 0 2px #0a0f1366;text-shadow:0 1px 2px #000;opacity:.86}
+.touch-button svg{width:42%;height:auto;fill:var(--tone);filter:drop-shadow(0 1px 1px #000a)}
+.touch-button b{font-weight:500;font-size:12px;letter-spacing:.02em;white-space:nowrap}
+.touch-button[data-control=jump]{--tone:#ffd98a}.touch-button[data-control=jump] b{font-size:15px}
+.touch-button[data-control=dash]{--tone:#d6b4ff}
+.touch-button[data-control=shield]{--tone:#84efe6}
+.touch-button[data-control=c]{--tone:#6aebff}
+.touch-button[data-control=v]{--tone:#99fb92}
+.touch-button[data-control=power]{--tone:#7ae7ce}
+.touch-button[data-control=replace]{--tone:#ffb482}
+.touch-button[data-control=retry]{--tone:#e8dcc0;opacity:.6}
+.touch-button[data-control=retry] b{font-size:11px}
+.touch-button[data-state=hidden]{display:none}
+/* Recharging: a dark wedge that shrinks as the time runs out. */
+.touch-button::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#050b0ed0 calc(var(--part)*360deg),#0000 0);pointer-events:none}
+.touch-button svg,.touch-button b{position:relative}
+.touch-button[data-state=wait]{border-color:color-mix(in srgb,var(--tone) 45%,#26363a)}
+.touch-button[data-state=wait] svg{opacity:.5}
+.touch-button[data-state=off]{opacity:.38;border-style:dashed}
+.touch-button[data-state=on]{background:color-mix(in srgb,var(--tone) 42%,#0d1f24);opacity:1}
+.touch-button[data-state=call]{opacity:1;background:color-mix(in srgb,var(--tone) 34%,#0d1f24);animation:touch-call .5s steps(2,jump-none) infinite}
+@keyframes touch-call{to{box-shadow:0 0 0 7px color-mix(in srgb,var(--tone) 55%,#0000)}}
+.touch-button.down{opacity:1;transform:scale(.93);background:color-mix(in srgb,var(--tone) 48%,#0d1f24)}
+.touch-button[data-control=retry]::before{background:conic-gradient(#ff977acc calc(var(--part)*360deg),#0000 0)}
+
+.touch-stick{position:absolute;border-radius:50%;border:2px solid #ffe1ae80;background:#0d1f2457;opacity:.62}
+.touch-stick::before{content:"";position:absolute;inset:7px;border-radius:50%;background:
+  linear-gradient(#ffe1ae,#ffe1ae) 50% 0/2px 7px no-repeat,linear-gradient(#ffe1ae,#ffe1ae) 50% 100%/2px 7px no-repeat,
+  linear-gradient(#ffe1ae,#ffe1ae) 0 50%/7px 2px no-repeat,linear-gradient(#ffe1ae,#ffe1ae) 100% 50%/7px 2px no-repeat;opacity:.8}
+.touch-stick.down{opacity:.9}
+.touch-thumb{position:absolute;inset:27%;border-radius:50%;border:2px solid #ffe1ae;background:#c9955a8c}
+
+.touch-hint{position:absolute;left:max(10px,env(safe-area-inset-left,0px));margin:0;font-size:15px;line-height:1.15;color:#ffe1ae;opacity:.9}
+
+/* Pause is pixel-bar.js's own button; touch.js keeps it clear of the controls and the notch. */
+html[data-touch-ui] .pb-touch-pause:not([hidden]){display:block;position:fixed;z-index:6;left:var(--touch-pause-x,auto);top:var(--touch-pause-y,8px);right:auto;width:48px;height:48px;padding:0;border-radius:50%;box-shadow:none;letter-spacing:0;background:#183a3bd9;touch-action:none}
+/* The picture sits high in portrait, so both thumbs have room under it. */
+@media(orientation:portrait){html[data-touch-ui]:not(:has([data-bar-view])) main{align-content:start;align-items:start;padding-top:max(14dvh,calc(env(safe-area-inset-top,0px) + 64px))}}
+
+/* The buttons carry what the keyboard hint bars say. */
+html[data-touch-ui] .weapons,html[data-input=touch] .menu-bottom>footer,html[data-input=touch] .curtain-inner>footer{display:none}
+html[data-touch-ui] .hud{padding-right:max(clamp(5px,1.8cqw,20px),var(--touch-hud-inset,0px))}
+
+/* During play a touch belongs to the game: no scroll, zoom, selection or callout. Menus keep theirs. */
+html[data-touch-play],html[data-touch-play] :is(body,main,.screen,canvas){touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+html[data-touch-ui] :is(button,select){touch-action:manipulation}
+
+/* Settings > Controls rows (mountSettings). */
+.touch-setting{margin:2px 0}.touch-setting span{flex:1 1 9em}.touch-setting button{min-height:44px;min-width:64px}
+@media(prefers-reduced-motion:reduce){.touch-button[data-state=call]{animation:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--tone) 55%,#0000)}}

@@ -37,25 +37,25 @@ Rule changes of 2026-11-24 (owner request; details in `docs/PHASE-POWERUPS.md` a
 
 In Tidebreak Marina, steer an open-cockpit speedboat with any playable Sproto. C fires three horizontal torpedoes and V launches a bouncing water mine. Five ocean settings scroll past in Phase 1, and the storm arena marks Phase 2.
 
-Both pages share one layout (the defaults below; players can change them in Controller settings). Keyboard, mouse and a controller all work at the same time; the on-screen prompts (the help line on the menus, story mode's weapon bar and Machine Trials' HUD and cues) follow whichever was used last.
+Both pages share one layout (the defaults below; players can change them in Controller settings). Keyboard, mouse, a controller and a touch screen all work at the same time; the on-screen prompts (the help line on the menus, story mode's weapon bar and Machine Trials' HUD and cues) follow whichever was used last.
 
-| Action | Keyboard | Controller |
-| --- | --- | --- |
-| Move; fly in all directions in flight levels | Arrow keys or WASD | Left stick or D-pad |
-| Jump, then air jump | Space (story mode: also ↑ / W) | A (story mode: also D-pad up) |
-| Crouch (story mode, on foot) | ↓ / S | D-pad down, or the stick held straight down |
-| Dash (11 simulation ticks) | Shift (Machine Trials: also the quick remap button on the menus) | B or RT |
-| Shield | X | X or LT |
-| C special: tracking missile / red laser (story), piercing beam (Trials) | C | Y |
-| V special: tracking bomb / beach ball (story), bouncing ball (Trials) | V | RB |
-| Pickup power (Machine Trials) | F | LB |
-| Replace the held pickup while touching one (Machine Trials) | E | View |
-| Retry | R: Machine Trials retries at once; story mode after a knockout | A on the game-over Retry button |
-| Pause / resume | Escape | Start (B also resumes) |
-| Send feedback (signed-in hub players; the game pauses and resumes where it was) | N twice, or Send feedback on the pause screen | Send feedback on the pause screen |
-| Menus and overlays | Arrows or W/S move; A/D or ←/→ change a selector; Enter or Space confirms; Escape closes pause; Tab still works | D-pad or left stick moves; A confirms; B closes pause; Start presses the main button |
-| Return to hub (story mode in a hub session) | Click Return to hub, or Tab to it | Start, D-pad down, A |
-| Main menu · Hub · Controller settings · Full screen | The buttons at the top of every menu screen | D-pad up to them, A |
+| Action | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Move; fly in all directions in flight levels | Arrow keys or WASD | Left stick or D-pad | Drag anywhere on the left side; the stick starts under the thumb |
+| Jump, then air jump | Space (story mode: also ↑ / W) | A (story mode: also D-pad up) | JUMP, then JUMP again; hold it to jump higher |
+| Crouch (story mode, on foot) | ↓ / S | D-pad down, or the stick held straight down | Drag straight down |
+| Dash (11 simulation ticks) | Shift (Machine Trials: also the quick remap button on the menus) | B or RT | DASH |
+| Shield | X | X or LT | SHIELD |
+| C special: tracking missile / red laser (story), piercing beam (Trials) | C | Y | MISSILE, LASER, TORPEDO or BEAM (the button names the current one) |
+| V special: tracking bomb / beach ball (story), bouncing ball (Trials) | V | RB | BOMB, BALL, MINE, CHARGE or HEAVY |
+| Pickup power (Machine Trials) | F | LB | The ★ button, shown while the slot is loaded (PRISM 2, MINE 1, …) |
+| Replace the held pickup while touching one (Machine Trials) | E | View | SWAP, shown while the slot is loaded and a pickup is out; it flashes when it will work |
+| Retry | R: Machine Trials retries at once; story mode after a knockout | A on the game-over Retry button | Machine Trials: hold RETRY for 0.4 s. After a knockout: the Retry button |
+| Pause / resume | Escape | Start (B also resumes) | Ⅱ at the top right / the Resume button |
+| Send feedback (signed-in hub players; the game pauses and resumes where it was) | N twice, or Send feedback on the pause screen | Send feedback on the pause screen | Send feedback on the pause screen |
+| Menus and overlays | Arrows or W/S move; A/D or ←/→ change a selector; Enter or Space confirms; Escape closes pause; Tab still works | D-pad or left stick moves; A confirms; B closes pause; Start presses the main button | Tap; selectors open the phone's own picker |
+| Return to hub (story mode in a hub session) | Click Return to hub, or Tab to it | Start, D-pad down, A | Tap Return to hub |
+| Main menu · Hub · Controller settings · Full screen | The buttons at the top of every menu screen | D-pad up to them, A | Tap them |
 
 Mechanics: six simulation ticks of ledge grace preserve the air jump. Shield-symbol pulses require shield; broken-chevron fronts require an active dash. C and V recharge and remain part of the base kit. Losing window focus pauses the game, including during a transformation.
 
@@ -77,6 +77,21 @@ Plug in any standard-mapping controller (Xbox, PlayStation, Switch Pro and most 
 Why this layout: the right thumb lives on A for jumping, so the two reactive counters are also on the triggers (RT dash, LT shield) and can be pressed while jumping. Shield is X on both devices, so Machine Trials' "◇ X" shield cue is right for either. B as dash suits players who roll the thumb from A. Specials recharge and are fired when ready, so they go on Y and RB; the rarer pickup actions sit on LB and View. On foot in story mode the stick ignores up (A jumps) and crouch needs a near-vertical push, so running diagonally never jumps or crouches by accident; flight is full 8-way. Instant retry (R) stays off the controller during play because one stray press would restart the run; the game-over screen's Retry button is one A press.
 
 Following the hub's controller convention: the pad is read every frame, it may be plugged in or out at any time, and buttons already held when it appears (such as the A that chose this game in the hub) or held across a screen change are ignored until released. Stick deadzone is 0.2 by default (Controller settings changes it), radial and rescaled; menu repeat is 350 ms then 120 ms. Home is never bound.
+
+### Touch
+
+On a phone or tablet the on-screen controls appear by themselves: a stick on the left, the actions under the right thumb and Pause at the top right. `touch.js` is only another input source. It sends the same key events the keyboard sends, so timing, damage and replays are identical, and the browser's own pointer events (one id per finger) let any number of fingers work at once.
+
+- The stick starts where the thumb lands, anywhere on its side of the screen, and follows a thumb that slides past its rim. Its directions are the controller's (`SprotoGamepad.stickDirections`): on foot in story mode up does nothing and crouch needs a near-vertical pull, in flight it is full 8-way.
+- A thumb can slide from one button to the next. Leaving a button lets go of it, except that JUMP stays held while the thumb rolls to another action, so a full-height jump can include a special or the shield. Two fingers on one button, or a finger and a key, do not release each other.
+- The buttons show what the weapon bar shows on a keyboard: a wedge while recharging, seconds for a long wait, dashed while the guns are offline, and SHIELD flashes with the SHIELD NOW cue. The weapon bar itself is hidden while they are up.
+- Everything is released when a finger is cancelled, the window loses focus, the page is hidden, the window changes size, or a menu, panel or result screen opens. Fingers still down then do nothing until they lift. Turning the phone during a fight also pauses, except online, where a match cannot pause.
+- The controls use the bars beside the 16:9 picture first and stay inside the safe area. In portrait the picture moves up and nothing covers it.
+- Settings: Touch buttons (Auto, On, Off), Button size (Small, Medium, Large) and Stick side (Left, Right), saved in `localStorage` as `sproto-arcade-touch-v1`. Auto hides the controls when a keyboard, mouse or controller is used and brings them back on the next touch, which presses nothing itself.
+- Local 2P: the buttons play seat 1 (`ArcadeTouch.seatFrame()`, read by `readSeatFrame` in game.js) and seat 2 needs a controller or a keyboard connected to the same device. Online 2P uses the normal path.
+- Not on touch, on purpose: the hidden god-mode test keys (9 9, I and Z). Binding a key in Controller settings needs a keyboard or a controller.
+
+Tests: `runtime/fixtures/touch.test.js` (stick, fingers, release, layout on every supported screen) in `node qa/run-all.mjs .`; `node qa/touch-browser.mjs [root] [part ...]` plays both pages in Chromium with real multi-touch. Not yet tried on a real phone.
 
 ### Keyboard
 

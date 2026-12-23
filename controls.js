@@ -414,7 +414,10 @@
   root.addEventListener('blur', () => { holders.clear(); downAs.clear(); swallowUp.clear(); });
 
   // Prompts in game text: the fallback while the player kept the default, else the bound keys.
+  // While the on-screen buttons are in use (touch.js) the text names those instead.
   function prompt(actionId, fallback, kind) {
+    const button = kind === 'keys' && root.ArcadeTouch && root.ArcadeTouch.promptLabel(actionId);
+    if (button) return button;
     if (localSeats()) return fallback;
     if (kind === 'pad') return isDefault(state, profileName, actionId, 'pad') ? fallback : (actionPad(state, actionId).map(padLabel).join(' / ') || 'unbound');
     return isDefault(state, profileName, actionId, 'keys') ? fallback : (actionKeys(state, actionId).map(keyLabel).join(' / ') || 'unbound');

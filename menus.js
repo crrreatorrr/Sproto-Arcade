@@ -270,17 +270,19 @@
 
   // ------------------------------------------------------------------ full screen
   let toastTimer = 0;
-  function toast(text) {
+  function toast(text, ms) {
     let el = $('menu-toast');
     if (!el) { el = cell('div', '', { id: 'menu-toast', role: 'status', 'aria-live': 'polite' }); (screen() || doc.body).appendChild(el); }
     el.textContent = text;
     el.hidden = false;
     root.clearTimeout(toastTimer);
-    toastTimer = root.setTimeout(() => { el.hidden = true; }, 3200);
+    toastTimer = root.setTimeout(() => { el.hidden = true; }, ms || 3200);
   }
+  // Safari on iPhone has no full screen for a page: the option hides, and Settings > Display says so.
+  const canFullscreen = () => Boolean(doc.fullscreenEnabled && doc.documentElement.requestFullscreen);
   const fullscreenButtons = () => [...doc.querySelectorAll('[data-menu="fullscreen"]')];
   function paintFullscreen() {
-    const on = Boolean(doc.fullscreenElement), enabled = Boolean(doc.fullscreenEnabled);
+    const on = Boolean(doc.fullscreenElement), enabled = canFullscreen();
     for (const b of fullscreenButtons()) {
       b.hidden = !enabled;
       b.textContent = 'Full screen: ' + (on ? 'On' : 'Off');
@@ -291,11 +293,13 @@
   // browser sees the user gesture it requires. A refusal (no gesture, or a locked-down frame) is
   // caught and explained instead of becoming an unhandled rejection.
   function toggleFullscreen() {
+    if (!canFullscreen()) { toast('This browser has no full screen for games.'); return; }
     api.fullscreenRequests++;
+    const again = doc.documentElement.dataset.input === 'touch' ? 'Tap the option again.' : '';
     try {
       const pending = doc.fullscreenElement ? doc.exitFullscreen() : doc.documentElement.requestFullscreen({ navigationUI: 'hide' });
-      if (pending && typeof pending.catch === 'function') pending.catch(() => toast('The browser refused full screen. Click the option again, or press F11.'));
-    } catch { toast('The browser refused full screen. Press F11 instead.'); }
+      if (pending && typeof pending.catch === 'function') pending.catch(() => toast('The browser refused full screen. ' + (again || 'Click the option again, or press F11.')));
+    } catch { toast('The browser refused full screen. ' + (again || 'Press F11 instead.')); }
   }
   doc.addEventListener('fullscreenchange', paintFullscreen);
 
@@ -359,7 +363,9 @@
     activePanel: () => (active ? { items: () => active.items().filter(visible), primary: active.primary, back: active.back, start: null } : null),
     openControls,
     closePanel: () => closePanel(),
-    toggleFullscreen
+    toggleFullscreen,
+    canFullscreen,
+    toast
   };
   root.ArcadeMenus = api;
   paintFullscreen();
