@@ -431,27 +431,25 @@ stage). Runners differ that much between runs, so take the gain from the table a
 Stages 8 to 14 and the Node row were measured on `0036f2d76f6a08fa`, which differs from the final version only
 in how `replaySlice` writes and checks a cursor. On stages 1 to 7 both versions allocate the same.
 
-**One step of `replaySlice` in goja**, stages 1, 7, 10, 11, 12 and 14, measured on `0036f2d76f6a08fa` at about
-0.21 ms per tick. The final version also checks that every number in the cursor reads back, which these rows
-do not include.
+**One step of `replaySlice` in goja**, on the final version, stages 1, 7, 10, 11, 12 and 14, CPU time, the lower
+of two runs of every step. The Mac ran at about 0.27 ms per tick here; GitHub's runner above needed about 0.22.
 
-| `maxTicks` | Steps for 7,500 ticks | Mean step | Worst step | Worst step in average ticks | All steps, compared with one whole replay |
-|---|---|---|---|---|---|
-| 120 | 63 | 24 ms | 67 ms | 320 | 1.03 times the instructions |
-| 300 | 25 | 62 ms | 149 ms | 710 | 1.03 |
-| 600 | 13 | 123 ms | 215 ms | 1,020 | 1.02 |
+| `maxTicks` | Steps for 7,500 ticks | Mean step | Worst step | All steps, compared with one whole replay |
+|---|---|---|---|---|
+| 15 | 500 | 7 ms | 53 ms | 2.03 times the instructions |
+| 30 | 250 | 10 ms | 48 ms | 1.38 |
+| 60 | 125 | 18 ms | 64 ms | 1.11 |
+| 120 | 63 | 34 ms | 106 ms | 1.04 |
 
-A separate review on the same busy Mac measured 60 ticks (125 steps): mean 11 and worst 25 ms on stage 1, 18 and
-46 ms on stage 10, 13 and 35 ms on stage 12. A step also pays for reading and writing the cursor, however few
-ticks it plays: a 1-tick step at stage 12's largest cursor cost 21 ms. Very small steps therefore waste time.
-Cursors average about 13 KB; the largest seen is 66 KB.
+The worst step hardly shrinks with `maxTicks`, because much of it is reading and writing the state in the cursor.
+A step of a single tick costs 1 ms while little is on screen, and 39 ms at the largest cursor seen (stage 12 with
+a barrage of 126 missiles in the air, 65 KB). Cursors average about 13 KB.
 
-**Recommended: `maxTicks` 60, one replay per match step.** The worst step is a missile barrage and costs two to
-three times the mean, so size the budget by the worst one. A 7,500-tick replay then takes about 6 seconds in a
-20 Hz match loop and 13 seconds at 10 Hz. A worst step of 46 ms only just fits the 50 ms of a 20 Hz loop, so
-measure on the hub's own server before raising the number. 120 did not fit a 20 Hz loop on the Mac; it may suit
-a 10 Hz one. Budget ticks per step and put no time limit on the whole check: a slow server then takes longer to
-confirm a win, and never refuses a real one.
+**Recommended: `maxTicks` 60, one replay per match step, in a loop of 10 Hz or slower.** A 7,500-tick replay then
+takes about 13 seconds. In a 20 Hz loop, which has 50 ms, a few steps can run over at any setting; 30 ticks keeps
+that rare and also takes about 13 seconds. Measure on the hub's own server before raising the number.
+Budget ticks per step and put no time limit on the whole check: a slow server then takes longer to confirm a win,
+and never refuses a real one.
 
 A whole replay in one call still misses the 100 ms target in goja by far. `verifyClear` belongs off the request path:
 use `replaySlice`, a queue, or the same bundle in a Node or V8 process.
