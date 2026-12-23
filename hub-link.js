@@ -10,7 +10,10 @@
  *    store. It belongs to whoever earned it: the hub account during a hub visit (kept in this
  *    browser under the player's own key and synced to their cloud save, so it loads on any
  *    device), or this browser for play outside the hub. Browser progress never moves into an
- *    account, and one account's progress never shows for another. */
+ *    account, and one account's progress never shows for another.
+ *  - A hub session can end mid-visit (refused token refresh, or the server closed the game
+ *    session). Clears made after that are kept in the same per-account outbox and sent, under the
+ *    same keys, on that account's next visit. Nothing is paid on an ended session. */
 (function (root) {
   'use strict';
   const GAME_ID = 'sproto-arcade';
@@ -90,7 +93,10 @@
         key: P.STORAGE_KEY,
         model: P.MODEL,
         storage,
-        onError: (e) => console.warn('cloud save failed', e),
+        onError: (e) => {
+          console.warn('cloud save failed', e);
+          noticeEnd(e);
+        },
       })
     : deviceOnlyStore(P.STORAGE_KEY, P.MODEL, storage);
   // A portal ticket or a live session from earlier in this tab: until init says whose visit this
@@ -108,7 +114,7 @@
     if (!exitFlushed) progress.flushKeepalive?.();
   });
   const state = {
-    status: 'offline', // offline | connecting | online | error
+    status: 'offline', // offline | connecting | online | ended | error
     relics: [],
     tickets: null,
     /** The current progress (read-only): the account's during a hub visit, this browser's otherwise. */
@@ -132,6 +138,8 @@
   let lastSdk = null;
   // Every flush and cloud write runs on this chain, one at a time.
   let syncing = Promise.resolve();
+  // Set by exit(): the SDK drops the session on the way out, which is not a session that ended.
+  let leaving = false;
   const queue = (job) => (syncing = syncing.then(job).catch((e) => console.warn('hub sync failed', e)));
 
   /** Stand-in for when the SDK script did not load: this browser's progress only, never synced. */
@@ -209,6 +217,25 @@
   }
   const connected = () => state.status === 'online' && Boolean(player) && Boolean(sdk?.getSession?.());
 
+  // SDK codes for a game session the hub will not take writes on any more.
+  const ENDED_CODES = new Set(['session_closed', 'not_game_session']);
+  /**
+   * Marks this visit ended when the SDK says so: it reports no session any more (a refused
+   * refresh), or `error` is the hub refusing a closed one. A network failure is neither.
+   */
+  function noticeEnd(error) {
+    if (state.status !== 'online' || !player || leaving) return;
+    if (!ENDED_CODES.has(error?.code) && sdk?.getSession?.()) return;
+    state.status = 'ended';
+    if (state.lastClear?.status === 'sending') clearStatus({ type: 'tickets', ...state.lastClear, key: state.lastClear.key }, 'queued');
+    emit();
+  }
+  /** True once the hub session of this visit has ended. */
+  function sessionEnded() {
+    noticeEnd();
+    return state.status === 'ended';
+  }
+
   /** Writes that must reach the server survive reloads until acked (the SDK's own outbox covers a live session). */
   function pending() {
     if (!player) return [];
@@ -266,6 +293,7 @@
         const final = !e?.unsent && /cap|unknown_reason|amount_over_rule|bad_|duplicate|idem/.test(String(code));
         if (final) done.add(row.key);
         clearStatus(row, final ? 'refused' : 'queued', final ? String(code) : '');
+        noticeEnd(e);
         // The hub refuses a whole clear at a cap (it never credits part of one): say so, since the
         // clear screen already listed the Tickets as pending "within the hub's caps".
         if (row.type === 'tickets' && code === 'session_ticket_cap') state.message = 'Ticket cap reached for this hub visit: that clear earned no Tickets.';
@@ -361,8 +389,9 @@
     try {
       const { balance } = await sdk.getTicketBalance();
       if (typeof balance === 'number') state.tickets = balance;
-    } catch {
+    } catch (e) {
       /* keep the last balance the hub gave */
+      noticeEnd(e);
     }
     emit();
   }
@@ -437,8 +466,9 @@
     const firstBoss = level === FIRST_BOSS.level;
     if (checkpoint && !firstBoss) return;
     state.lastReplay = claimed(replay, 'clear');
-    // Only clears made during a hub session are sent. Offline clears still count for local progress.
-    if (connected()) {
+    // Only clears made during a hub visit are sent, an ended one's on the account's next visit.
+    // Offline clears still count for local progress.
+    if (sessionEnded() || connected()) {
       // Level indexes 0-13 (levels 1-14, Redkev and Sprotel Bitcoin included) earn the same
       // arcade_clear Tickets. Anything outside the campaign stays save-only.
       if (!Number.isInteger(level) || level < 0 || level >= LEVEL_COUNT) {
@@ -454,7 +484,8 @@
       // It stays in state.lastReplay (not on the stored row, to keep the outbox small).
       if (!checkpoint && !god) rows.push({ type: 'tickets', amount: TICKETS_PER_CLEAR, level, key: `arcade:clear:${level}:${uuid()}` });
       const tickets = rows.find((r) => r.type === 'tickets');
-      state.lastClear = tickets ? Object.defineProperty({ status: 'sending', amount: tickets.amount }, 'key', { value: tickets.key }) : { status: 'none' };
+      const status = state.status === 'ended' ? 'queued' : 'sending';
+      state.lastClear = tickets ? Object.defineProperty({ status, amount: tickets.amount }, 'key', { value: tickets.key }) : { status: 'none' };
       addPending(rows);
       queue(flush);
     }
@@ -469,6 +500,7 @@
       return state;
     },
     connected,
+    sessionEnded,
     get sdk() {
       return lastSdk;
     },
@@ -490,9 +522,12 @@
       return () => listeners.delete(fn);
     },
     exit() {
-      if (!sdk || !connected()) return;
+      const ended = sessionEnded();
+      if (!sdk || !(ended || connected())) return;
+      leaving = true;
       // SDK 0.9.0: send unsynced account progress as a keepalive save.put, so it outlives the page.
-      exitFlushed = progress.flushKeepalive?.() === true;
+      // An ended session cannot save: the account's copy stays here, marked unsynced.
+      exitFlushed = !ended && progress.flushKeepalive?.() === true;
       sdk.exit('return');
     },
     hubUrl: config.hubUrl,

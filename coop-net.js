@@ -372,6 +372,8 @@
           if (data && Number.isFinite(data.c)) { rtt = Math.max(0, now() - data.c); update({ rtt }); }
           break;
         case OP.OUTCOME: {
+          // The hub settles a match once: a repeat changes nothing.
+          if (state.phase === 'done') break;
           // Settled while this seat still plays (three failed checks): no more frames will come.
           const cut = state.phase === 'play' && !lockstep.finished;
           update({ phase: 'done', outcome: data, message: '', waiting: 0 });
@@ -507,7 +509,7 @@
       mode: () => root.ArcadeStoryCoop?.state()?.mode,
       // The hub match credited the rewards itself. The hub bar shows them: the Relics are named in the
       // outcome (they can come without Tickets, at a cap), the Ticket balance is read again.
-      outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); root.ArcadeHub?.noteRelics?.(o?.rewards?.relics); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
+      outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); root.ArcadeStoryCoop?.settle?.(o); root.ArcadeHub?.noteRelics?.(o?.rewards?.relics); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
       cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
       lost: (text) => root.ArcadeStoryCoop?.lost?.(text),
     };

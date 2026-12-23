@@ -5,6 +5,8 @@
 //     progress store is the real one). Checks the cloud-save merge,
 //     Relic unlocks, first-boss Relic reports for repeat wins and phase-2 retries, Tickets only
 //     on full clears outside god mode, and Return to hub.
+//  2c. The hub session ends mid-visit: the bar and clear screen say so, the clear is kept for that
+//     account, Return to hub works, and the account's next visit sends it.
 //  3. index.html forwards a hub ticket (#t=) to story mode.
 // No real Nakama: the live wire format is covered by metaverse-hub's SDK and server tests.
 //   node qa/hub-link-browser.mjs [root]
@@ -30,7 +32,7 @@ const STUB=`HubSDK=Object.assign({},HubSDK,{createHubSdk:function(options){windo
   var cloud=me==='p1'?{data:{v:1,cleared:[4],unlocked:['sproto831'],updatedAt:1},updatedAt:1}:{data:null,updatedAt:0};
   return {
     init:async function(g){calls.push(['init',g]);return {playerId:me,ranked:false,relics:relics.slice(),effects:{},ticketsCapLeft:200,serverTime:0};},
-    getSession:function(){return {token:'t',playerId:me,game:'sproto-arcade',ranked:false,expiresAt:Date.now()+1e6};},
+    getSession:function(){return window.__ended?null:{token:'t',playerId:me,game:'sproto-arcade',ranked:false,expiresAt:Date.now()+1e6};},
     loadSave:async function(){calls.push(['loadSave']);return cloud;},
     writeSave:async function(d){calls.push(['writeSave',JSON.parse(JSON.stringify(d))]);cloud={data:d,updatedAt:2};return cloud;},
     getTicketBalance:async function(){return {balance:40,sessionCapLeft:200,dailyCapLeft:1000,serverTime:0};},
@@ -158,6 +160,33 @@ try{
     assert.equal(await page.evaluate(()=>window.ArcadeHub.hubUrlFor({hostname:'play.example.com',protocol:'https:',port:''})),'https://example.com/hub/');
     assert.equal(await page.evaluate(()=>window.ArcadeHub.hubUrlFor({hostname:'127.0.0.1',protocol:'http:',port:'5173'})),'/hub/');
     results.accounts='passed';
+    await context.close();
+  }
+  for(const size of [{width:960,height:540},{width:1280,height:800}]){ // 2c. The session ends mid-visit.
+    const context=await browser.newContext({viewport:size}),page=await context.newPage(),at=size.width+'x'+size.height;
+    await page.addInitScript(()=>{try{localStorage.setItem('sproto-arcade-coach-v1','1');}catch{}});
+    await page.route(sdkScript,r=>r.fulfill({contentType:'text/javascript',body:SDK_STUB}));
+    await page.route(/\/hub-config\.js(?:\?[^#]*)?$/,r=>r.fulfill({contentType:'text/javascript',body:'window.SPROTO_ARCADE_HUB={serverUrl:"",serverKey:"",hubUrl:""};'}));
+    const errors=await open(page);
+    await page.waitForFunction(()=>window.ArcadeHub.state.status==='online'&&window.ArcadeHub.state.tickets===40);
+    await page.evaluate(()=>{window.__ended=true;});
+    await clear(page,2,false);
+    assert.equal(await page.evaluate(()=>window.ArcadeHub.state.status),'ended');
+    assert.match(await page.textContent('#hub-status'),/Hub session ended .* Return to hub and open Sproto Arcade again/);
+    assert.doesNotMatch(await page.textContent('#hub-status'),/signed in/);
+    assert.match(await page.textContent('#description'),/Hub session ended: this clear's 20 Tickets are not paid yet/);
+    assert.ok(await page.isVisible('#hub-return'),'the way back to the hub shows');
+    assert.equal(await page.evaluate(()=>window.__hubCalls.filter(c=>c[0]==='earnTickets').length),0);
+    const queued=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sproto-arcade-hub-pending-v1:p1')).map(r=>r.type));
+    assert.deepEqual(await queued(),['tickets']);
+    if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,'session-ended-'+at+'.png')});
+    await page.click('#hub-return');
+    assert.deepEqual((await page.evaluate(()=>window.__hubCalls)).at(-1),['exit','return']);
+    await page.reload();await page.waitForFunction(()=>window.ArcadeHub?.state.status==='online',null,{timeout:120000});
+    await page.waitForFunction(()=>window.__hubCalls.some(c=>c[0]==='earnTickets'));
+    await page.waitForFunction(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')==='[]');
+    assert.deepEqual(errors,[]);
+    results['sessionEnded'+at]='passed';
     await context.close();
   }
   { // 3. index.html forwards a ticket.
