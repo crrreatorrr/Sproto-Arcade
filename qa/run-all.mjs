@@ -37,6 +37,10 @@ commands.push({file:path.join(qaDir,'server-sim-goldens.mjs'),relative:'qa/serve
 // Historical animation inventory remains archived pre-production evidence; active phase sheets have dedicated checks above.
 if(fs.existsSync(path.join(qaDir,'pacing-checks.mjs')))commands.push({file:path.join(qaDir,'pacing-checks.mjs'),relative:'qa/pacing-checks.mjs',args:[root]});
 if(fs.existsSync(path.join(qaDir,'missile-checks.mjs')))commands.push({file:path.join(qaDir,'missile-checks.mjs'),relative:'qa/missile-checks.mjs',args:[root]});
+// --part=2/4 runs every fourth check from the second on, so parts can run side by side; together they run everything.
+const part=process.argv.find(a=>a.startsWith('--part='))?.match(/^--part=(\d+)\/(\d+)$/)?.slice(1).map(Number);
+if(process.argv.some(a=>a.startsWith('--part='))&&!(part&&part[0]>=1&&part[0]<=part[1]))throw Error('Use --part=<n>/<of>, for example --part=1/4');
+if(part)commands.splice(0,commands.length,...commands.filter((_,i)=>i%part[1]===part[0]-1));
 const results=[];
 for(const command of commands){
  // prepare-redkev-atlas builds several 2048² sheets in pure Python and can pass 60s on a busy runner.
@@ -47,5 +51,5 @@ for(const command of commands){
 const build=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const dirty=execFileSync('git',['status','--short'],{cwd:root,encoding:'utf8'}).trim();
 const failed=results.filter(r=>r.status!=='passed').length;
-console.log(JSON.stringify({build,workingTree:dirty,kind:'deterministic-regression',status:failed?'failed':'passed',commands:results.length,failed,results,limitations:['Scripted fixture controllers are not human playtests.','Run qa/ui-browser.mjs and qa/baseline-browser.mjs separately for actual file:// browser checks.','Full gameplay balance and readability require human playtesting. Controlled visual review is not an earned clear.']},null,2));
+console.log(JSON.stringify({build,workingTree:dirty,kind:'deterministic-regression',status:failed?'failed':'passed',...(part?{part:part.join('/')}:{}),commands:results.length,failed,results,limitations:['Scripted fixture controllers are not human playtests.','Run qa/ui-browser.mjs and qa/baseline-browser.mjs separately for actual file:// browser checks.','Full gameplay balance and readability require human playtesting. Controlled visual review is not an earned clear.']},null,2));
 if(failed)process.exitCode=1;
