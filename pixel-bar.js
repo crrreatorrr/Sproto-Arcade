@@ -43,6 +43,8 @@
     return '<section class="pb-cabinet" aria-label="' + title + '"><div class="pb-heading"><img alt="" src="art/pixel-bar/' + art + '.png">' +
       '<div><small>' + context + '</small><h2>' + title + '</h2></div></div>' + contents + '</section>';
   }
+  // N N has no key on a touch screen, so Send feedback is on the bar's first page there too.
+  const touchScreen = () => window.matchMedia('(pointer: coarse)').matches;
   const brand = '<div class="pb-sign" aria-label="Sproto Arcade">SPROTO <b>ARCADE</b></div>';
   function coaster(id, title, detail) {
     return button(id, '<img alt="" src="art/pixel-bar/' + id + '.png"><span><strong>' + title + '</strong><small>' + detail + '</small></span>', 'class="pb-coaster"');
@@ -51,7 +53,8 @@
     return '<div class="pb-shelf"><div class="pb-coasters">' +
       coaster('story','Story Campaign','The Long Way Home') + coaster('trials','Machine Trials','Boss runs &amp; phase practice') +
       '</div><nav class="pb-links" aria-label="Bar menu">' + button('settings','Settings') +
-      button('controls','Controls','data-menu="controls"') + button('hub','Return to Hub','data-menu="hub"') + '</nav></div>' +
+      button('controls','Controls','data-menu="controls"') + button('hub','Return to Hub','data-menu="hub"') +
+      (touchScreen() ? slot('feedback') : '') + '</nav></div>' +
       (story ? slot('attract') : '');
   }
   function selector() {
@@ -126,7 +129,7 @@
   function graphicsText() {
     const d = display();
     if (d.setting === 'high') return 'High: the full look.';
-    if (d.setting === 'low') return 'Low: calmer backgrounds and fewer effects, for a smoother game. Everything you need to dodge stays.';
+    if (d.setting === 'low') return 'Low: the scenery stands still, for a smoother game. Every enemy, shot and warning is still drawn.';
     return 'Auto: ' + (d.quality === 'low' ? 'Low here' + (d.stepped ? ', because High was too slow.' : ', to suit this phone.') : 'High here.');
   }
   function graphicsReadout() {
@@ -223,7 +226,8 @@
       context.className='pb-context'; context.textContent=digestStage(stage.selectedOptions[0]);
       bar.querySelector('.pb-heading').after(context);
     }
-    if (view==='pause') { mount(story ? 'start' : 'resume','resume'); mount('feedback-open','feedback'); }
+    if (view==='pause') mount(story ? 'start' : 'resume','resume');
+    if (view==='pause' || view==='home') mount('feedback-open','feedback');
     if (view==='settings') { if (section==='Controls') { mount('dash-key','dash'); window.ArcadeTouch?.mountSettings?.($('pb-touch-settings')); } audioReadout(); graphicsReadout(); }
     (focus ? bar.querySelector(focus) : null)?.focus({preventScroll:true});
   }

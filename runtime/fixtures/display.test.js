@@ -50,6 +50,14 @@ check('a pause settles again before anything is judged',()=>{
  for(let round=0;round<30;round++){fired+=run(m,40,D.METER.settle+D.METER.window-500).fired;m.rest();}
  assert.equal(fired,0);
 });
+check('slow windows on either side of a pause are not in a row',()=>{
+ const m=D.createMeter();let fired=0;
+ for(let round=0;round<10;round++){fired+=run(m,40,D.METER.settle+D.METER.window+200).fired;m.rest();}
+ assert.equal(fired,0,'one slow window in each stretch');
+ assert.equal(run(m,40,D.METER.settle+D.METER.needed*D.METER.window+200).fired,1,'two in one stretch');
+ const h=D.createMeter();run(h,40,D.METER.settle+D.METER.window+200);h.push(900);
+ assert.equal(run(h,40,D.METER.settle+D.METER.window+200).fired,1,'a stall inside a stretch does not start the count again');
+});
 
 // The driver on a small stand-in page: saved, applied at once, and announced only off the fight.
 function page({hints=desktop,local={},session={}}={}){

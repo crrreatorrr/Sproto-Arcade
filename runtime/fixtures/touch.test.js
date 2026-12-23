@@ -319,4 +319,93 @@ check('the device behind an event (gamepad.js): touch and pen are touch, a mouse
   assert.equal(D({ type: 'touchstart' }), 'touch');
   assert.equal(D({ type: 'keydown' }), 'keyboard');
 });
+// The browser driver of touch.js on a stand-in page: just enough DOM for one story screen.
+function driverPage({ coarse = true, input = 'touch' } = {}) {
+  const observers = [], listeners = [], sent = [], frames = [];
+  const element = name => {
+    const at = {}, el = { name, dataset: {}, children: [], classList: { toggle() {} }, lastChild: { textContent: '' },
+      style: { setProperty(k, v) { this[k] = v; } }, append() {}, setAttribute() {}, addEventListener() {}, contains: () => false, closest: () => null,
+      getBoundingClientRect: () => ({ left: 75, top: 0, right: 769, bottom: 390, width: 694 }),
+      toggleAttribute(k, on) { at[k] = on; }, has: k => Boolean(at[k]) };
+    let hidden = false;
+    Object.defineProperty(el, 'hidden', { get: () => hidden, set(v) { if (v !== hidden) { hidden = v; changed(el, 'hidden'); } } });
+    return el;
+  };
+  const changed = (el, attribute) => { for (const o of observers) if (o.el === el && o.filter.includes(attribute)) o.fn(); };
+  const html = element('html'), overlay = element('overlay'), screen = element('screen'), pause = element('pause');
+  const page = vm.createContext({
+    PointerEvent: class {}, innerWidth: 844, innerHeight: 390, performance: { now: () => page.now }, now: 1000, setTimeout() {},
+    KeyboardEvent: class { constructor(type, o) { Object.assign(this, o, { type }); } },
+    MutationObserver: class { constructor(fn) { this.fn = fn; } observe(el, o) { observers.push({ el, filter: o.attributeFilter || [], fn: this.fn }); } },
+    matchMedia: () => ({ matches: coarse }), localStorage: { getItem: () => null, setItem() {} },
+    getComputedStyle: () => ({}), requestAnimationFrame: fn => frames.push(fn),
+    addEventListener: (type, fn) => listeners.push([type, fn]),
+    dispatchEvent(e) { sent.push((e.type === 'keydown' ? '+' : '-') + e.code + (e.repeat ? '*' : '')); page.fire(e.type, e); },
+    fire(type, e) { for (const [t, fn] of listeners) if (t === type) fn({ type, target: null, preventDefault() {}, ...e }); },
+    ArcadeGamepad: { playing: () => overlay.hidden, flying: () => false }
+  });
+  vm.runInContext(read('gamepad.js'), page, { filename: 'gamepad.js' });
+  page.document = { currentScript: { dataset: { profile: 'story' } }, documentElement: html, body: element('body'), createElement: element, getElementById: () => null,
+    querySelector: q => ({ '.overlay': overlay, '.screen': screen, '.pb-touch-pause': pause })[q] || null, addEventListener() {}, elementFromPoint: () => null };
+  html.dataset.input = input;
+  vm.runInContext(read('touch.js'), page, { filename: 'touch.js' });
+  const T = page.ArcadeTouch;
+  return {
+    T, page, html, overlay, sent,
+    device(v) { html.dataset.input = v; changed(html, 'data-input'); },
+    run(n = 2) { while (n--) { page.now += 16; for (const fn of frames.splice(0)) fn(); } },
+    idle: () => !frames.length,
+    finger(type, id, x, y) { page.fire(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, button: 0 }); }
+  };
+}
+
+check('Local 2P started by player 2: the run itself brings player 1 the buttons', () => {
+  for (const device of ['gamepad', 'keyboard']) {
+    const p = driverPage();
+    p.device(device);
+    p.run(4);
+    assert.ok(!p.T.active() && p.idle(), 'nothing runs on the menu after ' + device);
+    // begin() in game.js: the menu goes and both seats exist before observers hear of it.
+    Object.assign(p.page, { players: [{}, {}], coopConfig: { kind: 'local' } });
+    p.overlay.hidden = true;
+    p.run();
+    assert.equal(p.T.state().playing, true, device + ': the buttons are up');
+    assert.ok(p.T.seatFrame(), 'and player 1 can be read');
+    const { rest } = p.T.state().layout.stick;
+    p.finger('pointerdown', 1, rest.x, rest.y);
+    p.finger('pointermove', 1, rest.x + 40, rest.y);
+    assert.equal(p.T.seatFrame().right, true, 'the first touch already plays');
+  }
+  // Solo with a controller stays as it was.
+  const solo = driverPage();
+  solo.device('gamepad');
+  solo.run(4);
+  solo.overlay.hidden = true;
+  assert.ok(solo.idle() && !solo.T.state().playing);
+});
+
+check('a key held as play begins is still held after touch presses and releases the same direction', () => {
+  const p = driverPage(), { page, sent } = p;
+  p.T.setMode('on');
+  p.run();
+  page.fire('keydown', { code: 'ArrowRight' });
+  p.overlay.hidden = true;
+  p.run();
+  const { rest } = p.T.state().layout.stick, push = () => { p.finger('pointerdown', 1, rest.x, rest.y); p.finger('pointermove', 1, rest.x + 40, rest.y); };
+  push();
+  p.finger('pointerup', 1, rest.x + 40, rest.y);
+  assert.deepEqual(sent.splice(0), ['+ArrowRight'], 'touch does not let go of the key');
+  page.fire('keyup', { code: 'ArrowRight' });
+  push();
+  p.finger('pointerup', 1, rest.x + 40, rest.y);
+  assert.deepEqual(sent.splice(0), ['+ArrowRight', '-ArrowRight'], 'once the key is up, touch does');
+  // macOS: a key let go while Cmd is down never reports it.
+  page.fire('keydown', { code: 'ArrowRight' });
+  page.fire('keydown', { code: 'MetaLeft' });
+  page.fire('keyup', { code: 'MetaLeft' });
+  push();
+  p.finger('pointerup', 1, rest.x + 40, rest.y);
+  assert.deepEqual(sent.splice(0), ['+ArrowRight', '-ArrowRight']);
+});
+
 console.log(`PASS ${checks} touch control checks`);

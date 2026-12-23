@@ -5,10 +5,11 @@
 /* Read by touch.js: the safe area in px. */
 .touch-probe{position:absolute;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 
-.touch-button{--tone:#ffd98a;--part:0;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:50%;border:2px solid var(--tone);background:#0d1f24a6;box-shadow:0 0 0 2px #0a0f1366;text-shadow:0 1px 2px #000;opacity:.86}
+.touch-button{--tone:#ffd98a;--part:0;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:50%;border:2px solid var(--tone);background:#0d1f2480;box-shadow:0 0 0 2px #0a0f1366;text-shadow:0 1px 2px #000;opacity:.86}
 .touch-button svg{width:42%;height:auto;fill:var(--tone);filter:drop-shadow(0 1px 1px #000a)}
-.touch-button b{font-weight:500;font-size:12px;letter-spacing:.02em;white-space:nowrap}
-.touch-button[data-control=jump]{--tone:#ffd98a}.touch-button[data-control=jump] b{font-size:15px}
+/* The size of a name follows its button (--r is the radius), so TORPEDO stays inside a small one. */
+.touch-button b{font-weight:500;font-size:calc(var(--r)*.36);letter-spacing:.02em;white-space:nowrap}
+.touch-button[data-control=jump]{--tone:#ffd98a}
 .touch-button[data-control=dash]{--tone:#d6b4ff}
 .touch-button[data-control=shield]{--tone:#84efe6}
 .touch-button[data-control=c]{--tone:#6aebff}
@@ -16,7 +17,7 @@
 .touch-button[data-control=power]{--tone:#7ae7ce}
 .touch-button[data-control=replace]{--tone:#ffb482}
 .touch-button[data-control=retry]{--tone:#e8dcc0;opacity:.6}
-.touch-button[data-control=retry] b{font-size:11px}
+.touch-button:is([data-control=retry],[data-control=replace]) b{font-size:calc(var(--r)*.44)}
 .touch-button[data-state=hidden]{display:none}
 /* Recharging: a dark wedge that shrinks as the time runs out. */
 .touch-button::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#050b0ed0 calc(var(--part)*360deg),#0000 0);pointer-events:none}
@@ -41,6 +42,8 @@
 
 /* Pause is pixel-bar.js's own button; touch.js keeps it clear of the controls and the notch. */
 html[data-touch-ui] .pb-touch-pause:not([hidden]){display:block;position:fixed;z-index:6;left:var(--touch-pause-x,auto);top:var(--touch-pause-y,8px);right:auto;width:48px;height:48px;padding:0;border-radius:50%;box-shadow:none;letter-spacing:0;background:#183a3bd9;touch-action:none}
+/* With the controls off it is back in the corner, by now the page's own rather than the picture's. */
+body>.pb-touch-pause{position:fixed;padding:0;letter-spacing:0;box-shadow:none;right:max(8px,env(safe-area-inset-right,0px));top:max(8px,env(safe-area-inset-top,0px))}
 /* The picture sits high in portrait, so both thumbs have room under it. */
 @media(orientation:portrait){html[data-touch-ui]:not(:has([data-bar-view])) main{align-content:start;align-items:start;padding-top:max(14dvh,calc(env(safe-area-inset-top,0px) + 64px))}}
 

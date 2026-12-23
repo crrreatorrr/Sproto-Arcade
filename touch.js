@@ -339,7 +339,7 @@
     retry: 'M12 4a8 8 0 1 1-7.7 5.8l3.5 1A4.4 4.4 0 1 0 12 7.6V11L5.5 6 12 1z'
   };
   const make = (tag, className, parent) => { const el = document.createElement(tag); el.className = className; if (parent) parent.append(el); return el; };
-  let layer = null, stickEl, thumbEl, hintEl, probe;
+  let layer = null, stickEl, thumbEl, hintEl, probe, pauseEl, inset = -1;
   const parts = {};
   function build() {
     layer = make('div', 'touch-layer');
@@ -361,8 +361,15 @@
     hintEl.hidden = true;
     document.body.append(layer);
     // The one pause button (pixel-bar.js) moves out of the 16:9 screen, so it can sit in a side bar.
-    const pauseEl = document.querySelector('.pb-touch-pause');
+    pauseEl = document.querySelector('.pb-touch-pause');
     if (pauseEl) document.body.append(pauseEl);
+    // The picture settles a moment after a start (full screen, browser bars, the menu's own size),
+    // and the safe area can change while the window does not.
+    if (root.ResizeObserver) {
+      const settled = new ResizeObserver(() => { if (playing) arrange(); });
+      settled.observe(document.querySelector('.screen'));
+      settled.observe(probe, { box: 'border-box' });
+    }
   }
 
   const model = createModel({ profile, send, othersHold: code => others.has(code) });
@@ -374,10 +381,17 @@
   }
   // Codes held by the keyboard, controls.js's translation or a controller: every key event that is
   // not from here. They share codes with the buttons, so neither side may release the other's.
-  // Bubble phase and loaded last, so the game has already read the event.
+  // Bubble phase and loaded last, so the game has already read the event. A key held as play begins
+  // still counts, so a screen change does not clear this; macOS sends no keyup for keys let go
+  // while Cmd is down, so Cmd's own does.
   const others = new Set();
   root.addEventListener('keydown', e => { if (!sending) others.add(e.code); });
-  root.addEventListener('keyup', e => { if (sending) return; others.delete(e.code); model.reassert(e.code); });
+  root.addEventListener('keyup', e => {
+    if (sending) return;
+    if (/^Meta/.test(e.code)) others.clear();
+    others.delete(e.code);
+    model.reassert(e.code);
+  });
 
   function arrange() {
     const box = document.querySelector('.screen').getBoundingClientRect(), pad = getComputedStyle(probe), px = v => parseFloat(v) || 0;
@@ -385,12 +399,12 @@
       insets: { t: px(pad.paddingTop), r: px(pad.paddingRight), b: px(pad.paddingBottom), l: px(pad.paddingLeft) },
       screen: { l: box.left, t: box.top, r: box.right, b: box.bottom } });
     model.setLayout(place);
-    const put = (el, { x, y, r }) => { el.style.left = x - r + 'px'; el.style.top = y - r + 'px'; el.style.width = el.style.height = r * 2 + 'px'; };
+    const put = (el, { x, y, r }) => { el.style.left = x - r + 'px'; el.style.top = y - r + 'px'; el.style.width = el.style.height = r * 2 + 'px'; el.style.setProperty('--r', r + 'px'); };
     for (const [id, spot] of Object.entries(place.buttons)) put(parts[id].el, spot);
     put(stickEl, { ...place.stick.rest, r: place.stick.r });
     html.style.setProperty('--touch-pause-x', place.pause.x - place.pause.r + 'px');
     html.style.setProperty('--touch-pause-y', place.pause.y - place.pause.r + 'px');
-    html.style.setProperty('--touch-hud-inset', place.hudInset + 'px');
+    if (!place.portrait) hintEl.hidden = true;
     hintEl.style.top = place.pause.y - 12 + 'px';
     hintEl.style.right = root.innerWidth - Math.min(place.pause.x, place.buttons.retry ? place.buttons.retry.x : Infinity) + 34 + 'px';
     drawStick(null);
@@ -401,8 +415,11 @@
     thumbEl.style.transform = 'translate(' + clamp(s.x - s.ox, -r, r) + 'px,' + clamp(s.y - s.oy, -r, r) + 'px)';
     stickEl.classList.toggle('down', Boolean(stick));
   }
+  // No pause button (online), no gap for it.
+  const pauseInset = () => (playing && pauseEl && !pauseEl.hidden ? place.hudInset : 0);
   function draw(now) {
-    const v = model.view(now);
+    const v = model.view(now), gap = pauseInset();
+    if (gap !== inset) { inset = gap; html.style.setProperty('--touch-hud-inset', gap + 'px'); }
     drawStick(v.stick);
     for (const c of PROFILES[profile].controls) {
       const part = parts[c.id], s = status[c.id] || { state: 'ready' };
@@ -423,7 +440,6 @@
   function setPlaying(next, now) {
     playing = next;
     model.releaseAll();
-    others.clear();
     layer.hidden = !next;
     html.toggleAttribute('data-touch-play', next);
     if (next) {
@@ -470,21 +486,28 @@
     repaintPrompts();
   }
   new MutationObserver(wake).observe(html, { attributes: true, attributeFilter: ['data-input'] });
+  // Local 2P started by player 2's controller or keyboard: the run itself turns the buttons on.
+  const menuEl = story ? document.querySelector('.overlay') : $('curtain');
+  if (menuEl) new MutationObserver(wake).observe(menuEl, { attributes: true, attributeFilter: ['hidden'] });
 
   // ---- Fingers.
   const NATIVE = 'button,a[href],select,input,textarea,summary';
-  const pressed = new Map(); // pointerId -> a page button (Pause, Skip) under that finger
+  let mousePaused = false;
+  // Browsers send no click for a second finger. Pause and Skip must work while the stick is held, and
+  // Resume while the thumb from before the pause still rests on the glass, so those are clicked here.
+  const pressed = new Map(); // pointerId -> { button, playing } for a page button under that finger
+  let clickedAt = -Infinity;
   root.addEventListener('pointerdown', e => {
     lastPointer = e.pointerType;
+    mousePaused = false;
+    clickedAt = -Infinity; // a click from here on belongs to this press
     if (e.pointerType !== 'mouse') touched = true;
-    // A touch that only brings the controls back presses nothing the player could not see.
-    if (!playing || !active() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    // A mouse press hides the controls (Auto) before its click arrives, so Pause answers the press.
+    if (playing && e.pointerType === 'mouse' && e.button === 0 && e.target === pauseEl) { mousePaused = true; pauseEl.click(); return; }
     const button = e.target && e.target.closest && e.target.closest(NATIVE);
-    if (button) {
-      // Browsers send no click for a second finger, and Pause must work while the stick is held.
-      if (e.pointerType !== 'mouse') pressed.set(e.pointerId, button);
-      return;
-    }
+    if (button && e.pointerType !== 'mouse' && (playing || model.fingers())) pressed.set(e.pointerId, { button, playing });
+    // A touch that only brings the controls back presses nothing the player could not see.
+    if (button || !playing || !active() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const now = performance.now();
     if (!model.down(e.pointerId, e.clientX, e.clientY, now, e.pointerType)) return;
     e.preventDefault();
@@ -492,12 +515,12 @@
   });
   root.addEventListener('pointermove', e => { if (playing && model.owns(e.pointerId)) model.move(e.pointerId, e.clientX, e.clientY); });
   function lift(e) {
-    const button = pressed.get(e.pointerId);
+    const press = pressed.get(e.pointerId);
     pressed.delete(e.pointerId);
     model.up(e.pointerId);
-    if (!button || e.type !== 'pointerup' || !playing) return;
+    if (!press || e.type !== 'pointerup' || press.playing !== playing || (!playing && performance.now() < guardUntil)) return;
     const at = document.elementFromPoint(e.clientX, e.clientY);
-    if (at && button.contains(at)) button.click();
+    if (at && press.button.contains(at)) { clickedAt = performance.now(); press.button.click(); }
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) root.addEventListener(type, lift);
   // During play a touch is the game's alone: no scroll, zoom, callout, back swipe or delayed click.
@@ -506,9 +529,11 @@
   for (const type of ['contextmenu', 'gesturestart', 'selectstart']) root.addEventListener(type, e => { if (playing) e.preventDefault(); });
   // A thumb still tapping when a knockout or clear screen opens must not press its button.
   root.addEventListener('click', e => {
+    if (e.isTrusted && mousePaused && e.target === pauseEl) { e.stopImmediatePropagation(); return; }
+    // The browser's own click for a tap already answered above.
+    if (e.isTrusted && lastPointer === 'touch' && performance.now() - clickedAt < 350) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!e.isTrusted || lastPointer !== 'touch' || performance.now() >= guardUntil) return;
-    const menu = story ? document.querySelector('.overlay') : $('curtain');
-    if (!menu || menu.hidden || !/^(lost|clear|won)$/.test(menu.dataset.mode || '')) return;
+    if (!menuEl || menuEl.hidden || !/^(lost|clear|won)$/.test(menuEl.dataset.mode || '')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
@@ -528,7 +553,11 @@
   }
   portrait = root.innerHeight > root.innerWidth;
   root.addEventListener('resize', resized);
-  root.addEventListener('orientationchange', () => model.releaseAll());
+  root.addEventListener('orientationchange', () => {
+    model.releaseAll();
+    // Half a turn keeps the size but may move the notch to the other side.
+    requestAnimationFrame(() => { if (playing) arrange(); });
+  });
 
   // ---- Settings rows (Settings > Controls calls mountSettings with its own container).
   const ROWS = [
@@ -594,7 +623,7 @@
     /** Player 1's frame in Local 2P, or null while the touch controls are not in use. */
     seatFrame: () => (playing ? model.takeSeat() : null),
     /** How far the pause button reaches into the picture, in the canvas's own px. */
-    hudInset: () => { const c = playing && document.querySelector('.screen canvas'); return c ? place.hudInset * c.width / c.getBoundingClientRect().width : 0; },
+    hudInset: () => { const gap = pauseInset(), c = gap && document.querySelector('.screen canvas'); return c ? gap * c.width / c.getBoundingClientRect().width : 0; },
     help: () => 'Drag anywhere on the ' + settings.side + ' side to move; pull down to crouch or fly down. Tap JUMP twice to reach high platforms, and hold it to jump higher. DASH goes through marked openings and SHIELD stops incoming attacks. Slide a thumb from one button to the next without lifting it.',
     state: () => ({ ...settings, active: active(), playing, held: [...model.held()].sort(), fingers: model.fingers(), layout: place, status, prompts: prompts() })
   };

@@ -174,16 +174,52 @@
   const OUTLINE_ANGLE_STEPS=180;
   // Safari (every browser on an iPhone) has no canvas filter, and setting one fails silently: shots
   // would lose their keyline. There the filter's drop shadows are drawn as canvas shadows, outermost
-  // first, with the sprite on top. Only its colour boost is missing.
+  // first, with the sprite on top. Only its colour boost is missing. A filter set there is just a
+  // property that restore() never clears, so it is not read either.
   const NO_CANVAS_FILTER=typeof CanvasRenderingContext2D!=='undefined'&&!('filter' in CanvasRenderingContext2D.prototype);
+  const DROP_SHADOW=/drop-shadow\((-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (#\w+)\)/g;
   function shadowKeyline(pen,filterText,paint){
-    for(const [,x,y,blur,color] of [...filterText.matchAll(/drop-shadow\((-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (#\w+)\)/g)].reverse()){
+    for(const [,x,y,blur,color] of [...filterText.matchAll(DROP_SHADOW)].reverse()){
       pen.shadowOffsetX=Number(x);pen.shadowOffsetY=Number(y);pen.shadowBlur=2*blur;pen.shadowColor=color;paint();
     }
     pen.shadowColor='transparent';paint();
   }
+  // A sprite too large to bake, on Low graphics (display.js) and where there is no filter: one filtered
+  // draw of the shield pulse was 1.36 s of a 1.38 s frame on a slowed-down CPU. Each drop shadow is a
+  // flat copy of the sprite's shape instead. Every one covers what is under it a little more, which is
+  // what makes a half-transparent pulse look solid, so the copies build up the same way.
+  const flatLarge=()=>NO_CANVAS_FILTER||Boolean(root.ArcadeDisplay?.low);
+  function flatShape(img,sx,sy,sw,sh,color){
+    const key='flat|'+(img.currentSrc||img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+color;
+    let shape=outlineCache.get(key);
+    if(shape)outlineCache.delete(key);
+    else{
+      shape=outlineSurface(Math.ceil(sw),Math.ceil(sh));const pen=shape?.getContext?.('2d');
+      if(!pen)return null;
+      pen.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+      pen.globalCompositeOperation='source-in';pen.fillStyle=color;pen.fillRect(0,0,shape.width,shape.height);
+      outlineBytes+=shape.width*shape.height*4;
+      while(outlineCache.size&&(outlineCache.size>=OUTLINE_MAX_ENTRIES||outlineBytes>OUTLINE_MAX_BYTES))outlineEvict();
+    }
+    outlineCache.set(key,shape);return shape;
+  }
+  function flatKeyline(ctx,img,sx,sy,sw,sh,dx,dy,dw,dh,filterText){
+    let cover=ctx.globalAlpha;const layers=[];
+    for(const [,x,y,blur,color] of filterText.matchAll(DROP_SHADOW)){
+      layers.push([Number(x),Number(y),Number(blur),color,cover]);cover=1-(1-cover)*(1-cover);
+    }
+    ctx.save();
+    for(const [x,y,blur,color,alpha] of layers.reverse()){
+      const shape=flatShape(img,sx,sy,sw,sh,color);if(!shape)break;
+      if(blur){ctx.globalAlpha=alpha*.4;for(const [ox,oy] of [[blur,0],[-blur,0],[0,blur],[0,-blur]])ctx.drawImage(shape,dx+x+ox,dy+y+oy,dw,dh);}
+      ctx.globalAlpha=alpha;ctx.drawImage(shape,dx+x,dy+y,dw,dh);
+    }
+    ctx.restore();
+    // The filter also deepened the colours: a see-through sprite is painted twice to keep them.
+    if(ctx.globalAlpha<1)ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
+  }
   function drawOutlined(ctx,img,sx,sy,sw,sh,dx,dy,dw,dh,filterText,stage){
-    if(typeof ctx.getTransform!=='function'||typeof ctx.setTransform!=='function'||ctx.filter&&ctx.filter!=='none')return false;
+    if(typeof ctx.getTransform!=='function'||typeof ctx.setTransform!=='function'||!NO_CANVAS_FILTER&&ctx.filter&&ctx.filter!=='none')return false;
     const m=ctx.getTransform(),kx=Math.hypot(m.a,m.b),ky=Math.hypot(m.c,m.d);
     if(!(kx>0&&ky>0)||!(dw>0&&dh>0))return false;
     const pw=dw*kx,ph=dh*ky,skew=(m.a*m.c+m.b*m.d)/(kx*ky);
@@ -485,7 +521,8 @@
       },waterline.drawSurface);
     }else if(!flight||!crop||!drawDragonFlight(ctx,img,crop,destination,flight,row,column,1280-box.x-box.w/2)){
       if(!outline||!drawOutlined(ctx,img,sx,sy,width,height,destination.x,destination.y,destination.w,destination.h,outline.filter,outline.stage)){
-        if(outline){ctx.filter=ctx.filter&&ctx.filter!=='none'?ctx.filter+' '+outline.filter:outline.filter;outlineStats.direct++;}
+        if(outline&&flatLarge())flatKeyline(ctx,img,sx,sy,width,height,destination.x,destination.y,destination.w,destination.h,outline.filter);
+        else if(outline){ctx.filter=ctx.filter&&ctx.filter!=='none'?ctx.filter+' '+outline.filter:outline.filter;outlineStats.direct++;}
         ctx.drawImage(img,sx,sy,width,height,destination.x,destination.y,destination.w,destination.h);
       }
     }
@@ -1038,7 +1075,8 @@
     const glow=vivid+' drop-shadow(0px 0px 1px #ffffff) drop-shadow(0px 0px 2px #111522)';
     if(transform.rotation){ctx.translate(-transform.offsetX*size,-transform.offsetY*size);ctx.rotate(transform.rotation);}
     if(!drawOutlined(ctx,img,column*(img.naturalWidth/4)+sx,sy,sw,sh,-w/2,-h/2,w,h,glow,id)){
-      ctx.filter=glow;outlineStats.direct++;
+      if(flatLarge())flatKeyline(ctx,img,column*(img.naturalWidth/4)+sx,sy,sw,sh,-w/2,-h/2,w,h,glow);
+      else{ctx.filter=glow;outlineStats.direct++;}
       ctx.drawImage(img,column*(img.naturalWidth/4)+sx,sy,sw,sh,-w/2,-h/2,w,h);
     }
     ctx.restore();return true;

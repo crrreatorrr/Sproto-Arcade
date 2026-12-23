@@ -11,6 +11,10 @@ html[data-playing] :is(body,main,.screen,canvas){touch-action:none}
 .overlay :is(button,select,input),#curtain :is(button,select,input),.menu-panel :is(button,select){min-height:44px}
 /* Safari zooms the page when a smaller field takes focus. */
 body :is(select,input,textarea){font-size:16px!important}
+/* No N key here: Send feedback is on the first menu and the result screens too, not only on Paused. */
+:is(.overlay,#curtain):not([data-mode=coach]) #feedback-open:not([hidden]){display:inline-block;margin:0}
+:is(.overlay,#curtain) :is(.card,.curtain-buttons)>#feedback-open:not([hidden]){margin:4px;background:#25192c;color:#fff0c9;border-color:#ffcc59}
+.pb-links [data-slot]:has(>[hidden]){display:none}
 }
 
 @media(pointer:coarse) and (max-height:539px),(pointer:coarse) and (max-width:539px){
@@ -18,16 +22,20 @@ body :is(select,input,textarea){font-size:16px!important}
 
 /* A menu uses the whole window, not the 16:9 picture. The picture keeps its shape behind it. */
 html:not([data-playing]) .screen,html:has(#crash-panel) .screen{width:100vw;height:100vh;height:100dvh}
-html:not([data-playing]) body main{padding:0;place-items:center}
+html:not([data-playing]) body main,html[data-touch-ui]:not([data-playing]) body main{padding:0;place-content:center;place-items:center}
+html:not([data-playing]) :is(.hud,#boss,#cue,#notice,#story-line,#story-card){visibility:hidden}
 .screen>canvas{object-fit:contain}
 
 /* ---- The bar's menus (pixel-bar.js). */
 .pixel-bar{padding:var(--edge-t) var(--edge-r) var(--edge-b) var(--edge-l);gap:8px;font-size:16px;line-height:1.2}
 .pixel-bar button,.pixel-bar select,.pixel-bar input,.pb-list button,.pb-volume button{min-height:44px;padding-block:4px}
-.pixel-bar .pb-coaster{min-height:88px}
+.pixel-bar .pb-coaster{min-height:88px}.pb-coaster strong{font-size:13px}
+/* Start stays in reach while a tall menu scrolls; a focused field stops above it. */
+.overlay,#curtain,.pixel-bar{scroll-padding-bottom:64px}
+.pixel-bar .pb-actions{position:sticky;bottom:0;z-index:1;margin-top:4px;padding-block:4px;background:#19383c}
 .pixel-bar .pb-sign{border-width:8px;font-size:12px;padding:3px 12px}
 .pixel-bar .pb-cabinet{border-width:12px;padding:6px 10px}
-.pixel-bar :is(.pb-chips button,.pb-fields label,.pb-status,.pb-status #records,.pb-picker small,#trial-note){font-size:15px}
+.pixel-bar :is(.pb-chips button,.pb-fields label,.pb-status,.pb-status #records,.pb-status #cleared-count,.pb-picker small,#trial-note){font-size:15px}
 .pixel-bar #attract{font-size:14px;margin:0}
 .pixel-bar h3{font-size:14px;margin:2px 0}
 :is(#curtain,.overlay)[data-bar-view] .pb-heading h2{font-size:16px;margin:0}
@@ -50,22 +58,31 @@ body:has([data-bar-view]) #hub-bar:not([hidden]){right:var(--edge-r);top:var(--e
 .overlay h1,.card:has(#sproto-select:not([hidden])) h1{font-size:clamp(26px,4.6vmax,38px);line-height:.95;margin:.1em 0 .25em}
 .eyebrow{font-size:13px;letter-spacing:.16em}
 .overlay p,.overlay #coop-note,#attract{font-size:15px;line-height:1.35;margin:.3em 0 .7em;letter-spacing:0}
+.overlay .card:has(#sproto-select) #description{font-size:14px;line-height:1.35;margin-bottom:.5em}
+.overlay .card>:is(#start,#restart-full){position:sticky;bottom:0;z-index:1}
+/* The ending is long: a full-width button hides whole lines of it, not the middle of one. */
+.overlay[data-mode="won"] .card>#start{width:calc(100% - 8px);bottom:0}
 .overlay .card>button,.overlay #coop-lobby button{font-size:15px;letter-spacing:.04em;margin:4px;padding:6px 18px}
+.overlay :is(#sproto-select legend,#sproto-portraits button,#cleared-count){font-size:13px}
 #hub-bar{font-size:13px}#hub-return{font-size:14px}
 #curtain p,#status,#records{font-size:14px;line-height:1.4}
 #curtain p{margin:0 0 8px}
 #curtain h2{font-size:26px;margin:4px}
 #curtain header{padding-bottom:6px}#curtain header h1,#curtain header .tag,#curtain header>a{display:none}
-.tag,summary,details,#dash-key{font-size:13px}
+.tag,summary,details,#dash-key,#curtain label{font-size:13px}
+/* The canvas behind these has its own text: keep it from showing through theirs. */
+#curtain:is([data-mode=lost],[data-mode=clear]){background:#09131ef5}
+/* Machine Trials: the result and its buttons first. Main menu leads to the run's settings. */
+#curtain:is([data-mode=lost],[data-mode=clear]) :is(#setup,.tag,details,#trial-note){display:none}
 summary{min-height:44px;display:flex;align-items:center}
 
 /* ---- Panels over a menu (menus.js) and the crash panel. */
 .menu-panel{padding:var(--edge-t) var(--edge-r) var(--edge-b) var(--edge-l)}
 .menu-panel-card{padding:10px 12px}
 .menu-panel h2{font-size:18px}
-.menu-panel :is(p,button,.menu-panel-row label,.controls-fixed),.controls-table{font-size:14px}
+.menu-panel :is(p,button,.menu-panel-row label,.controls-table,.controls-fixed){font-size:14px}
 .menu-panel .fixed{font-size:14px!important}
-.controls-table thead th{font-size:13px;letter-spacing:.04em}
+.menu-panel .controls-table thead th{font-size:13px;letter-spacing:.04em}
 .menu-panel-actions button{padding:4px 18px}
 #menu-toast{width:max-content;max-width:min(92%,34rem);font-size:14px;text-align:center;bottom:calc(var(--edge-b) + 8px)}
 #crash-panel .crash-card p{font-size:15px}#crash-panel .crash-card button{font-size:15px;min-height:44px}
@@ -73,25 +90,35 @@ summary{min-height:44px;display:flex;align-items:center}
 
 /* ---- In the fight (story mode; Machine Trials draws its own on the canvas). */
 .hud{font-size:12px;padding:6px 8px}
-#hearts{font-size:19px;letter-spacing:.06em}#god-mode,#count{font-size:11px}
+#hearts{font-size:19px;letter-spacing:.06em}#god-mode,#count,#dash{font-size:11px}
+/* The DASH button shows its own recharge. */
+html[data-touch-ui] #dash{display:none}
 #boss{font-size:12px;top:7px}
 .boss-health progress{height:9px}
 #cue{font-size:14px;left:8%;right:8%;top:46px}
 #notice{font-size:22px}
 #story-line{font-size:15px;line-height:1.25}
-#story-card{padding:8px 12px;max-height:70%;overflow:auto}
-#story-card p{font-size:14px;line-height:1.3}
-#story-card button{font-size:14px;min-height:44px;margin-top:4px;padding:4px 22px}
+/* The opening lines: between the stick and the buttons, ahead of the boat. The first touch on the
+ * controls puts them away (display.js), as the first key does. */
+#story-card,#story-card.raised,#story-card.ahead{left:31%;right:21%;top:64px;bottom:auto;width:auto;transform:none;max-height:calc(100% - 68px);overflow:auto;padding:6px 10px}
+#story-card p{font-size:13px;line-height:1.2;margin:.2em 0}
+.screen:has(#story-card:not([hidden])) :is(#notice,#story-line){visibility:hidden}
+#story-card button{position:sticky;bottom:0;font-size:14px;min-height:44px;margin-top:2px;padding:4px 22px}
 .weapons{font-size:12px}
 }
 
 /* Short and wide: fit a menu in 360 px. */
 @media(pointer:coarse) and (max-height:539px) and (orientation:landscape){
+.overlay h1{font-size:27px;margin:0 0 .15em}.overlay .card{padding:0}.overlay .card:has(#sproto-select) #description{line-height:1.25;margin:0 0 .4em}
 [data-bar-view]:not([data-bar-view=home]) .pb-sign{display:none}
 :is([data-bar-view=pause],[data-bar-view=settings],[data-bar-view=help]) .pixel-bar .pb-cabinet{width:min(100%,680px);margin:auto}
 [data-bar-view=pause] .pb-list{grid-template-columns:1fr 1fr;gap:6px}
 [data-bar-view=pause] .pb-list [data-slot=resume]{grid-column:1/-1}
 .pb-coaster img{width:56px}
+.pixel-bar .pb-heading{margin-bottom:0}.pixel-bar .pb-heading small{font-size:13px;line-height:1}
+/* Back stays in reach however long the page of settings is. */
+:is([data-bar-view=settings],[data-bar-view=help]) .pb-cabinet{position:relative}
+:is([data-bar-view=settings],[data-bar-view=help]) .pb-cabinet>[data-action=back]{position:absolute;right:8px;top:4px;min-width:88px}
 .pb-picker,.pb-chips,.pb-fields{padding-block:4px}
 .pb-detail{margin:4px 0;padding-block:6px;gap:6px}
 }
@@ -100,7 +127,7 @@ summary{min-height:44px;display:flex;align-items:center}
 @media(pointer:coarse) and (max-width:539px) and (orientation:portrait){
 .pixel-bar{gap:14px}
 .pb-chips{flex-direction:column;align-items:stretch}
-.pb-actions>*{flex:1 1 auto}.pb-actions [data-slot=load]{order:-1;flex-basis:100%}
+.pb-actions>*{flex:1 1 40%}.pb-actions [data-slot=launch] button{width:100%}.pb-actions [data-slot=load]{order:-1;flex-basis:100%}
 .pb-fields label,.pb-fields>[data-slot],.pb-fields #coop-choice{flex:1 1 100%}
 .pb-fields :is(select,input[type=number]){width:100%}
 .menu-options{display:grid;grid-template-columns:1fr 1fr}
@@ -112,8 +139,17 @@ summary{min-height:44px;display:flex;align-items:center}
 .controls-table tbody th,.controls-table thead th:first-child{grid-column:1/-1}.controls-table thead th:first-child{display:none}
 .controls-table [colspan="2"]{grid-column:span 2}
 .controls-table td button{min-width:0;padding:4px;overflow-wrap:anywhere}
+.pb-rows .touch-setting span{flex-basis:100%}
+/* The picture is only 220 px high: the boss gets a row of its own and the talk goes under the picture. */
+html[data-playing] .screen{overflow:visible}
 .hud #location{display:none}
-#boss{left:28%;right:28%}
-#cue{font-size:13px;top:40px}
-#story-card,#story-card.raised,#story-card.ahead{position:fixed;left:3%;right:3%;bottom:auto;top:calc(14dvh + 62vw);width:auto;transform:none;max-height:32dvh}
+.hud>div:first-child{white-space:nowrap}
+#god-mode{position:absolute;left:8px;top:-19px;margin:0;max-width:none}
+#boss{left:4%;right:4%;top:25px}
+#cue{font-size:13px;left:2%;right:2%;top:54px}
+#notice{font-size:19px;top:43%}
+#story-line{left:4%;right:4%;top:calc(100% + 10px)}
+/* On a short phone all its lines need the room of the buttons too: it lies over them until the first touch. */
+.screen:has(#story-card:not([hidden])){z-index:7}
+#story-card,#story-card.raised,#story-card.ahead{left:3%;right:3%;top:calc(100% + 6px);max-height:none}
 }

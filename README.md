@@ -50,9 +50,9 @@ Both pages share one layout (the defaults below; players can change them in Cont
 | V special: tracking bomb / beach ball (story), bouncing ball (Trials) | V | RB | BOMB, BALL, MINE, CHARGE or HEAVY |
 | Pickup power (Machine Trials) | F | LB | The ★ button, shown while the slot is loaded (PRISM 2, MINE 1, …) |
 | Replace the held pickup while touching one (Machine Trials) | E | View | SWAP, shown while the slot is loaded and a pickup is out; it flashes when it will work |
-| Retry | R: Machine Trials retries at once; story mode after a knockout | A on the game-over Retry button | Machine Trials: hold RETRY for 0.4 s. After a knockout: the Retry button |
+| Retry | R: Machine Trials retries at once; story mode after a knockout | A on the game-over Retry button | Machine Trials: hold RETRY for 0.4 s (sliding off cancels). After a knockout: the Retry button |
 | Pause / resume | Escape | Start (B also resumes) | Ⅱ at the top right / the Resume button |
-| Send feedback (signed-in hub players; the game pauses and resumes where it was) | N twice, or Send feedback on the pause screen | Send feedback on the pause screen | Send feedback on the pause screen |
+| Send feedback (signed-in hub players; the game pauses and resumes where it was) | N twice, or Send feedback on the pause screen | Send feedback on the pause screen | Send feedback on the first menu, the pause screen and every result screen (an Online 2P match has no pause: use its result screen) |
 | Menus and overlays | Arrows or W/S move; A/D or ←/→ change a selector; Enter or Space confirms; Escape closes pause; Tab still works | D-pad or left stick moves; A confirms; B closes pause; Start presses the main button | Tap; selectors open the phone's own picker |
 | Return to hub (story mode in a hub session) | Click Return to hub, or Tab to it | Start, D-pad down, A | Tap Return to hub |
 | Main menu · Hub · Controller settings · Full screen | The buttons at the top of every menu screen | D-pad up to them, A | Tap them |
@@ -69,6 +69,22 @@ Both pages fill the browser window: the 16:9 game screen is scaled as large as t
 - Controller settings lists every action with two keyboard slots and two controller slots. Choose a slot and press the new key or button (Esc cancels; B cancels a key slot, Start a button slot; Backspace clears a key slot). A key already used by another action is swapped with it; Esc, N, F11, Tab and the browser's keys are reserved, Start always pauses and the D-pad and stick always move. It also sets the left-stick dead zone (5 to 50 %, default 20 %). The game has no rumble, so there is no vibration switch. Reset to defaults, and Back. Settings save in `localStorage` (`sproto-arcade-controls-v1:story` and `…:trials`) and apply at once. Machine Trials' existing quick dash remap button now saves through the same bindings.
 
 Remapping is an input layer only (`controls.js`). The games still read their fixed key codes; during play a remapped key is turned into the code the game reads before game.js or rework.js sees it, and gamepad.js sends the codes the controller bindings say. With the default bindings nothing is translated at all. No simulation file, server bundle or replay format changed. Tests: `runtime/fixtures/controls.test.js` (model, storage and the key layer) in `node qa/run-all.mjs .`, and `node qa/menus-browser.mjs [repo] [screenshot-dir]` for the layouts, menus, remaps and full screen in Chromium.
+
+### Phones and graphics
+
+`phone.css` (menus, HUD and gesture rules) and `display.js` (graphics setting, loading line) make both pages work on a small touch screen, held either way. "Phone" means a coarse pointer and a short screen side under 540 px; every other window keeps the page's own rules. Menus use the whole window, scroll inside themselves and keep their main button in view; text is at least 13 px, targets at least 44 px, form fields 16 px (smaller ones make Safari zoom), and the safe area is respected. A fight cannot be zoomed, scrolled or pulled to refresh; menus can still be pinch-zoomed. Where there is no element full screen (iPhone Safari), Settings says so instead of offering it.
+
+**Settings > Display > Graphics**: Auto, High or Low, applied at once and saved in `localStorage` as `sproto-arcade-graphics-v1` for both pages.
+
+- Auto is High on every computer. A phone starts Low when it reports 3 GB of memory or less, or 4 GB with four cores or fewer, and otherwise High (an iPhone reports no memory). While it draws High on a touch device it measures frame times in play (not the first 3 seconds, hidden tabs or hitches) and goes to Low once if the typical frame is over 22 ms in two 4-second windows in a row; a pause starts the count again. It never goes back by itself during the visit, and says so on the next menu.
+- Low changes only what `CPU throttling x4` in headless Chromium showed to be expensive, and nothing a player has to read. Scenery in phase 2 stands still (turbines, lamps, crystals, portals, server lights); Verse Gate's distant ships and the shade along the bottom edge are left out. A projectile too large for the outline cache (the shield pulse, long beams) gets its keyline from flat copies of its shape instead of a canvas filter, and Verse Gate's gem laser keeps the red of its sheet instead of a yellow tint. Every warning, hazard, projectile, pickup, shield and boss is still drawn, outlines included. The canvas keeps its size: a smaller one saved nothing.
+- The simulation never depends on the setting: draw code asks `ArcadeDisplay.low`, nothing else does.
+
+Safari ships with the canvas filter switched off, so there the baked projectile keylines are made from canvas shadows (`shadowKeyline` in boss-sheets.js) and the large ones from flat copies, as on Low.
+
+**Art on a phone.** One level is kept decoded. The next one is downloaded during the fight and decoded on the clear screen, the title loads only the level that is chosen (not each one paged past), and one phase clip is kept instead of two. Machine Trials releases the stages played before on every device, as story mode does. A retry and phase 2 never load anything. The start button waits for the level's art; under it `#load-status` counts the files, and after a failure says so and the button becomes Retry loading. Sprotel Bitcoin alone is 77 sheets: 62 MB to download and 373 MB decoded, more than some phones will hold.
+
+Tests: `runtime/fixtures/display.test.js` (the Auto rules) in `node qa/run-all.mjs .`; `node qa/phone-browser.mjs [root] [part ...]` walks every screen of both pages at six phone sizes and checks size, reach, gestures, the setting, what Low draws, and how much art is kept (`PHONE_SHOTS=<folder>` saves the screenshots). Not yet tried on a real phone or in Safari.
 
 ### Controller
 
@@ -87,8 +103,8 @@ On a phone or tablet the on-screen controls appear by themselves: a stick on the
 - The buttons show what the weapon bar shows on a keyboard: a wedge while recharging, seconds for a long wait, dashed while the guns are offline, and SHIELD flashes with the SHIELD NOW cue. The weapon bar itself is hidden while they are up.
 - Everything is released when a finger is cancelled, the window loses focus, the page is hidden, the window changes size, or a menu, panel or result screen opens. Fingers still down then do nothing until they lift. Turning the phone during a fight also pauses, except online, where a match cannot pause.
 - The controls use the bars beside the 16:9 picture first and stay inside the safe area. In portrait the picture moves up and nothing covers it.
-- Settings: Touch buttons (Auto, On, Off), Button size (Small, Medium, Large) and Stick side (Left, Right), saved in `localStorage` as `sproto-arcade-touch-v1`. Auto hides the controls when a keyboard, mouse or controller is used and brings them back on the next touch, which presses nothing itself.
-- Local 2P: the buttons play seat 1 (`ArcadeTouch.seatFrame()`, read by `readSeatFrame` in game.js) and seat 2 needs a controller or a keyboard connected to the same device. Online 2P uses the normal path.
+- Settings: Touch buttons (Auto, On, Off), Button size (Small, Medium, Large) and Stick side (Left, Right), saved in `localStorage` as `sproto-arcade-touch-v1`. Auto hides the controls when a keyboard, mouse or controller is used and brings them back on the next touch, which presses nothing itself. On keeps them on screen for a keyboard or mouse player too (a mouse can press them); the text then still names keys.
+- Local 2P: the buttons play seat 1 (`ArcadeTouch.seatFrame()`, read by `readSeatFrame` in game.js) and seat 2 needs a controller or a keyboard connected to the same device. Online 2P uses the normal path; a match cannot pause, so it has no pause button.
 - Not on touch, on purpose: the hidden god-mode test keys (9 9, I and Z). Binding a key in Controller settings needs a keyboard or a controller.
 
 Tests: `runtime/fixtures/touch.test.js` (stick, fingers, release, layout on every supported screen) in `node qa/run-all.mjs .`; `node qa/touch-browser.mjs [root] [part ...]` plays both pages in Chromium with real multi-touch. Not yet tried on a real phone.

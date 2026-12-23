@@ -70,5 +70,6 @@ body:has([data-bar-view]) .screen{width:100vw;height:100dvh}
 .audio-locked-hint[hidden]{display:none}
 .pb-graphics span{margin-right:auto}
 .pb-rows{display:grid;gap:8px}.pb-rows:empty{display:none}
+.pb-rows .touch-setting span{flex-basis:6em}
 #load-status{color:#ffc778}#load-status[data-state=failed]{color:#ffd1a3}
 .pixel-bar #load-status{flex:1 1 12em;margin:0;font:inherit;font-size:.9em;text-align:right}

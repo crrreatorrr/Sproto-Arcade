@@ -58,6 +58,14 @@ class Image{
   await group('level:0',['art/l0.jpg','art/shared.jpg','art/core.png']);
   assert.ok(readyGroups.has('level:0')&&pictures.has('art/l0.jpg'),'a released level loads again');
   console.log('PASS game.js: releaseLevelArt frees released levels, keeps shared, core and pilot art');
+  // Panels the camera scrolled to are in no group: a phone releases those of other levels, a computer keeps them.
+  scope.loopPanels=i=>[['l'+i+'.jpg'],['shared.jpg'],['far'+i+'.jpg'],[i<2?'near.jpg':'far.jpg']];
+  vm.runInContext("for(const f of ['far0','far1','far2','near','far'])picture('art/'+f+'.jpg');releaseLevelArt([1,2]);",scope);
+  assert.ok(pictures.has('art/far0.jpg'),'a computer keeps scrolled panels');
+  scope.ArcadeDisplay={phone:true};
+  vm.runInContext('releaseLevelArt([1])',scope);
+  assert.deepEqual([...pictures.keys()].sort(),['art/core.png','art/far1.jpg','art/l1.jpg','art/near.jpg','art/rivet.png','art/shared.jpg']);
+  console.log('PASS game.js: a phone also releases the panels other levels scrolled to');
  }
  console.log(JSON.stringify({status:'passed',kind:'art-release'}));
 })().catch(error=>{console.error(error);process.exitCode=1;});

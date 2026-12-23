@@ -44,19 +44,19 @@
     hitch: 250,    // a gap this long is a stall (a decode, a phone call), not the frame rate
     window: 4000,  // play time judged at once
     slow: 22,      // a typical frame longer than this is under about 45 frames a second
-    needed: 2      // slow windows in a row before the verdict
+    needed: 2      // slow windows in a row, in one stretch of play, before the verdict
   });
   /** push(gap) returns true exactly once: when the game has been too slow for long enough. */
   function createMeter(rules = METER) {
     let settled = 0, frames = [], total = 0, streak = 0, done = false;
-    const rest = () => { settled = 0; frames = []; total = 0; };
+    const settle = () => { settled = 0; frames = []; total = 0; };
     return {
       get done() { return done; },
-      /** Play stopped, or the page was hidden: the next stretch settles again. */
-      rest,
+      /** Play stopped, or the page was hidden: the next stretch is judged on its own. */
+      rest() { settle(); streak = 0; },
       push(gap) {
         if (done || !(gap > 0)) return false;
-        if (gap >= rules.hitch) { rest(); return false; }
+        if (gap >= rules.hitch) { settle(); return false; }
         if (settled < rules.settle) { settled += gap; return false; }
         frames.push(gap);
         total += gap;
@@ -159,6 +159,11 @@
   }
   if (curtain) new MutationObserver(screenChanged).observe(curtain, { attributes: true, attributeFilter: ['hidden'] });
   doc.addEventListener('visibilitychange', watch);
+  // The opening story card gives way to the first touch on the fight, as it does to the first key.
+  doc.addEventListener('pointerdown', e => {
+    const card = doc.getElementById('story-card');
+    if (e.pointerType !== 'mouse' && card && !card.hidden && !(card.contains(e.target) && e.target.closest('button'))) card.hidden = true;
+  }, { capture: true, passive: true });
 
   // ---- Art loading line (#load-status in both pages). A page reports each load a player waits for.
   const STALL_MS = 15000;

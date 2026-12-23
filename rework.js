@@ -99,7 +99,7 @@ const RESULT_GRACE_MS=700,RESULT_REPEAT_MS=350;let resultGuard=0;
 // While art loads, the result buttons do nothing: the finished run cannot be reopened under the one that is coming.
 function resultGuarded(e){if(loading)return true;if(!e||e.detail!==0||paused||!['lost','clear'].includes(world?.state)||$('curtain').hidden||performance.now()>=resultGuard)return false;resultGuard=Math.max(resultGuard,performance.now()+RESULT_REPEAT_MS);return true;}
 $('next').onclick=e=>{if(resultGuarded(e))return;const n=stages.findIndex(s=>s.id===world.stage.id)+1;if(stages[n]){nextFrom=world.stage.id;$('stage').value=stages[n].id;refreshEntries();start();if(loading)$('next').textContent='Loading…';else nextFrom=null;}};
-function overlay(title,message,button){$('curtain').dataset.mode=title==='Paused'?'paused':world?.state==='lost'?'lost':world?.state==='clear'?'clear':'menu';$('next').hidden=!(world?.state==='clear'&&!world.practice&&stages.findIndex(s=>s.id===world.stage.id)<stages.length-1);$('result').textContent=title;$('message').textContent=message;$('resume').textContent=button;const fb=$('feedback-open');if(fb)fb.hidden=!(title==='Paused'&&globalThis.ArcadeFeedback?.allowed);if(title!=='Paused'&&['lost','clear'].includes(world?.state))resultGuard=performance.now()+RESULT_GRACE_MS;$('curtain').hidden=false;}
+function overlay(title,message,button){$('curtain').dataset.mode=title==='Paused'?'paused':world?.state==='lost'?'lost':world?.state==='clear'?'clear':'menu';$('next').hidden=!(world?.state==='clear'&&!world.practice&&stages.findIndex(s=>s.id===world.stage.id)<stages.length-1);$('result').textContent=title;$('message').textContent=message;$('resume').textContent=button;if(title!=='Paused'&&['lost','clear'].includes(world?.state))resultGuard=performance.now()+RESULT_GRACE_MS;$('curtain').hidden=false;}
 $('entry').onchange=records;$('start').onclick=start;$('stage').onchange=()=>{cancelLoad();refreshEntries();paintTrialNote();};$('resume').onclick=e=>{if(resultGuarded(e))return;endCapture();if(paused){paused=false;held.clear();press.clear();$('curtain').hidden=true;}else if(world?.state==='lost'){world.restart();visibleState='';soundTick=-1;render.lastCue='';$('curtain').hidden=true;held.clear();press.clear();acc=0;}else start();};
 // Quick dash remap: press-to-bind through controls.js, so it is saved and shown in controller settings. A key another action uses is refused.
 let quickDash=null;const dashButtonLabel=()=>(quickDash&&quickDash.code===dashKeyCode()?quickDash.key:controls()?controls().keyLabel(dashKeyCode()):'Shift')+' · Dash (remap)';
@@ -119,8 +119,9 @@ window.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))r
 window.addEventListener('keyup',e=>held.delete(e.code));window.addEventListener('blur',()=>{held.clear();press.clear();if(['playing','transition'].includes(world?.state)&&!paused){paused=true;overlay('Paused','The game paused when this window lost focus.','Resume');}});
 function input(){const i={left:held.has('ArrowLeft')||held.has('KeyA'),right:held.has('ArrowRight')||held.has('KeyD'),up:held.has('ArrowUp')||held.has('KeyW'),down:held.has('ArrowDown')||held.has('KeyS'),dash:press.has('ShiftLeft')||press.has('ShiftRight')};for(const [a,codes]of Object.entries(actions))i[a]=codes.some(c=>press.has(c));press.clear();return i;}
 // On a phone the 1280 px picture is about 650 px wide: 22 px is the smallest that still reads there.
-const MIN_TEXT=globalThis.ArcadeDisplay?.phone?22:0;
-function text(s,x,y,size=18,color='#fff1d0',align='left'){size=Math.max(size,MIN_TEXT);ctx.font=`700 ${size}px system-ui`;ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(String(s),x,y);}
+// Upright it is 390 px wide: larger text, and only what the touch buttons do not show already.
+const PHONE=Boolean(globalThis.ArcadeDisplay?.phone);let upright=false;
+function text(s,x,y,size=18,color='#fff1d0',align='left',room){size=Math.max(size,!PHONE?0:upright?34:22);ctx.font=`700 ${size}px system-ui`;ctx.textAlign=align;ctx.fillStyle=color;if(PHONE&&room)ctx.fillText(String(s),x,y,room);else ctx.fillText(String(s),x,y);}
 function sprite(id,x,y,height=76,pose=0,facing=1){const a=ART.sprites[id];let p=a?.poses?.[pose]||a?.poses?.[0],i=img(p?.[0]);
  // A pose still loading shows the standing one; the block is only for a pilot with no picture at all.
  if(!i&&pose&&a?.poses?.[0]){p=a.poses[0];i=img(p[0]);}
@@ -160,16 +161,25 @@ function drawTrialDash(p,vehicle){
  ctx.restore();
 }
 function chevrons(x,y,h){ctx.strokeStyle='#f4efe1';ctx.lineWidth=4;for(let yy=y+12;yy<y+h;yy+=32){ctx.beginPath();ctx.moveTo(x-8,yy-8);ctx.lineTo(x+3,yy);ctx.lineTo(x-8,yy+8);ctx.stroke();}}
+// Painted once per stage colour and copied: filling this gradient was 3/4 of a slowed-down frame.
+let backdrop=null,backdropColor='';
+function drawBackdropColor(color){
+ if(backdropColor!==color){
+  backdrop??=Object.assign(document.createElement('canvas'),{width:1280,height:720});
+  const pen=backdrop.getContext('2d'),gradient=pen.createLinearGradient(0,0,0,720);
+  gradient.addColorStop(0,'#172d3e');gradient.addColorStop(1,color);
+  pen.fillStyle=gradient;pen.fillRect(0,0,1280,720);backdropColor=color;
+ }
+ ctx.drawImage(backdrop,0,0);
+}
 function drawTrialsBackdrop(phaseTwo){
  if(world.stage.number===13){RedkevGallery.draw(ctx,img,world.phaseElapsed*6.86,phaseTwo);return;}
- const gradient=ctx.createLinearGradient(0,0,0,720);
- gradient.addColorStop(0,'#172d3e');gradient.addColorStop(1,world.stage.color||'#293e47');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,1280,720);
+ drawBackdropColor(world.stage.color||'#293e47');
  const scenery=img(phaseTwo?(world.stage.phaseTwoScenery||world.stage.scenery):world.stage.scenery);
  if(scenery){const scale=1280/scenery.naturalWidth,height=scenery.naturalHeight*scale,foot=phaseTwo?(world.stage.phaseTwoSceneryFoot??world.stage.sceneryFoot??.801):(world.stage.sceneryFoot??.801);ctx.drawImage(scenery,0,600-height*foot,1280,height);}
  if(world.stage.phases[Number(phaseTwo)].naval)ArcadeSpeedboat.drawOcean(ctx,img,world.phaseElapsed*40,phaseTwo);
 }
-function render(){if(!world){ctx.fillStyle='#122431';ctx.fillRect(0,0,1280,720);text('MACHINE TRIALS',640,350,48,'#ffcf7b','center');return;}const w=world,p=w.player,ph=w.phase,jet=w.stage.number===7;
+function render(){upright=PHONE&&innerHeight>innerWidth;if(!world){ctx.fillStyle='#122431';ctx.fillRect(0,0,1280,720);text('MACHINE TRIALS',640,350,48,'#ffcf7b','center');return;}const w=world,p=w.player,ph=w.phase,jet=w.stage.number===7;
 const cinema=w.state==='transition'?trialTransition?.position(w)??null:null;
 if(cinema!==null)incomingWorld??=new Arcade.World(w.stage,{phase:1,seed:w.seed,practice:w.practice});
 else incomingWorld=null;
@@ -241,18 +251,18 @@ if(p.dash&&!jet)drawTrialDash(p,ph.naval||ph.mode==='flight'||ph.mode==='orbit')
 if(p.shield){ctx.strokeStyle='#83f9df';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y-28,47,0,Math.PI*2);ctx.stroke();}
 if(w.state!=='transition')globalThis.ArcadeBossSheets?.drawProjectileHits?.(ctx,w,w.tick);
 ctx.restore();
-ctx.fillStyle='#09131ee8';ctx.fillRect(0,0,1280,115);text(w.stage.title,24,32,23);text(`${w.checkpointRetry?'PHASE CHECKPOINT':w.practice?'PRACTICE':'FULL RUN'} · ${ph.name} · ${ph.machine||''}`,24,57,14,'#9fbdc8');text(w.stage.number===13&&w.densityBarrage?RedkevGallery.specialName(w.phaseIndex).toUpperCase()+' · GUNS OFFLINE':w.objective||ph.objective,24,85,18,'#ffe3a4');const hudRight=1255-(globalThis.ArcadeTouch?.hudInset()||0);text('♥'.repeat(Math.max(0,p.hp)),hudRight,32,23,'#ffce7a','right');text(p.dashWait?'DASH '+(p.dashWait/60).toFixed(1)+'s':'DASH READY  »',hudRight,57,16,p.dashWait?'#aebcc6':'#d1b5ff','right');const slot=w.weapons?.snapshot();text(slot?`${slot.weapon} · ${slot.charges} charges · ${keyLabel('F')}`:'PICKUP SLOT EMPTY',hudRight,83,14,'#a1ead5','right');ctx.fillStyle='#49616a';ctx.fillRect(24,100,1232,4);ctx.fillStyle='#ffd98a';ctx.fillRect(24,100,1232*Arcade.clamp(w.progress||0,0,1),4);
-if(w.cueText&&!w.densityBarrage){ctx.fillStyle='#101b2be8';ctx.fillRect(180,125,920,45);text(w.cueText,640,155,18,'#fff3d5','center');if(soundTick!==w.tick&&w.cueText!==render.lastCue){tone(580);soundTick=w.tick;}render.lastCue=w.cueText;}
+ctx.fillStyle='#09131ee8';ctx.fillRect(0,0,1280,115);const hudRight=1255-(globalThis.ArcadeTouch?.hudInset()||0);text(w.stage.title,24,upright?40:32,23);if(!upright)text(`${w.checkpointRetry?'PHASE CHECKPOINT':w.practice?'PRACTICE':'FULL RUN'} · ${ph.name} · ${ph.machine||''}`,24,57,14,'#9fbdc8');text(w.stage.number===13&&w.densityBarrage?RedkevGallery.specialName(w.phaseIndex).toUpperCase()+' · GUNS OFFLINE':w.objective||ph.objective,24,85,18,'#ffe3a4','left',upright?1232:hudRight-350);text('♥'.repeat(Math.max(0,p.hp)),hudRight,upright?40:32,23,'#ffce7a','right');if(!upright)text(p.dashWait?'DASH '+(p.dashWait/60).toFixed(1)+'s':'DASH READY  »',hudRight,57,16,p.dashWait?'#aebcc6':'#d1b5ff','right');const slot=w.weapons?.snapshot();if(!upright)text(slot?`${slot.weapon} · ${slot.charges} charges · ${keyLabel('F')}`:'PICKUP SLOT EMPTY',hudRight,83,14,'#a1ead5','right');ctx.fillStyle='#49616a';ctx.fillRect(24,100,1232,4);ctx.fillStyle='#ffd98a';ctx.fillRect(24,100,1232*Arcade.clamp(w.progress||0,0,1),4);
+if(w.cueText&&!w.densityBarrage){ctx.fillStyle='#101b2be8';if(upright)ctx.fillRect(0,125,1280,52);else ctx.fillRect(180,125,920,45);text(w.cueText,640,upright?163:155,18,'#fff3d5','center',upright?1250:900);if(soundTick!==w.tick&&w.cueText!==render.lastCue){tone(580);soundTick=w.tick;}render.lastCue=w.cueText;}
 ctx.fillStyle='#0b1824db';ctx.fillRect(0,680,1280,40);text(`${ph.hudLabel||'PROGRESS'} · ${Math.round((w.progress||0)*100)}%`,24,706,14,'#d2e1df');text(touchPrompts()?'':`${keyLabel('X')} SHIELD ${p.shieldWait?(p.shieldWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('C')}${jet?' MISSILE':''} ${p.beamWait?(p.beamWait/60).toFixed(1)+'s':'READY'}   ${keyLabel('V')}${jet?' HEAVY':''} ${p.bombWait?(p.bombWait/60).toFixed(1)+'s':'READY'}`,1255,706,14,'#a4d9db','right');
 if(w.state==='transition'){
  const next=w.stage.phases[1];
- ctx.fillStyle='#09131ee8';ctx.fillRect(280,127,720,63);
- text(next.machine,640,151,20,'#ffdf95','center');
- text(next.objective,640,176,16,'#d8ebea','center');
+ ctx.fillStyle='#09131ee8';if(upright)ctx.fillRect(0,125,1280,92);else ctx.fillRect(280,127,720,63);
+ text(next.machine,640,upright?162:151,20,'#ffdf95','center',upright?1250:700);
+ text(next.objective,640,upright?204:176,16,'#d8ebea','center',upright?1250:700);
  // Once per encounter, for the whole of that first shift.
  if(!trialPhaseNoted.has(w.stage.id))trialPhaseNoted.set(w.stage.id,{world:w,attempt:w.attempt});
  const noted=trialPhaseNoted.get(w.stage.id);
- if(noted.world===w&&noted.attempt===w.attempt){text('NEW RULE. NOT JUST MORE HEALTH.',640,214,13,'#ffce7a','center');}
+ if(noted.world===w&&noted.attempt===w.attempt){text('NEW RULE. NOT JUST MORE HEALTH.',640,upright?256:214,13,'#ffce7a','center');}
 }
 }
 // What hit the pilot, in words. Keys are hazard sources (stages/*/stage.js); runtime/fixtures/trials-failure-names.test.js checks that none is missing.
@@ -301,7 +311,7 @@ requestAnimationFrame(loop);globalThis.ArcadeCrash?.markStarted();
 // Public read-only-in-spirit diagnostics for reproducible QA; no forced completion UI.
 // Main menu (menus.js): leave the run and show the first curtain with the setup again.
 const menuCurtain={result:$('result').textContent,message:$('message').textContent,button:$('resume').textContent};
-function mainMenu(){cancelLoad();world=null;paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('next').hidden=true;const fb=$('feedback-open');if(fb)fb.hidden=true;
+function mainMenu(){cancelLoad();world=null;paused=false;held.clear();press.clear();acc=0;visibleState='';soundTick=-1;render.lastCue='';$('next').hidden=true;
  $('result').textContent=menuCurtain.result;$('message').textContent=menuCurtain.message;$('resume').textContent=menuCurtain.button;$('curtain').dataset.mode='menu';$('curtain').hidden=false;$('status').textContent=`${stages.length} encounters registered · Offline classic scripts`;seedLine='';paintTrialNote();records();render();}
 globalThis.ArcadeApp={get world(){return world;},get transition(){return world?.state==='transition'?trialTransition?.position(world)??null:null;},start,render,mainMenu,togglePause,get paused(){return paused;},get dashKey(){return dashKeyCode();},get remapping(){return Boolean(controls()?.capturing);},
  // In-game feedback window (feedback-link.js): stop the simulation without the Paused curtain. feedbackPause returns whether the run was already paused; feedbackResume(before) restarts it only if this pause stopped it.
