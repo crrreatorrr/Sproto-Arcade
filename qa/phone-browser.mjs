@@ -226,6 +226,7 @@ async function graphics(){
  if(shots)await iphone.page.screenshot({path:path.join(shots,'no-canvas-filter.png')});await iphone.context.close();
 
  // Low draws nothing through a canvas filter, and still draws every shot, the pulse (as solid as on High) and the boss.
+ // The see-through pulse is painted twice there, which stands in for the filter's deeper colours: one sheet more.
  for(const [level,until] of [[5,()=>densityShots.filter(s=>s.age>s.delay).length>=12],[1,()=>boss.move==='shieldPulse'&&boss.age>boss.tell+4]]){
   await cuts.page.goto(origin+'/legacy.html?unlockAll=1&level='+level);await startReady(cuts.page);
   const drawn=await cuts.page.evaluate(until=>{
@@ -240,8 +241,9 @@ async function graphics(){
    }
    let n=0;for(let i=0;i<seen.high.length;i+=4)if(Math.max(Math.abs(seen.high[i]-seen.low[i]),Math.abs(seen.high[i+1]-seen.low[i+1]),Math.abs(seen.high[i+2]-seen.low[i+2]))>70)n++;
    out.changed=n/(1280*720);return out;},until.toString());
+  if(shots)for(const q of ['high','low']){await cuts.page.evaluate(q=>{ArcadeDisplay.set(q);render();},q);fs.writeFileSync(path.join(shots,`level-${level}-${q}.png`),Buffer.from(await cuts.page.evaluate(()=>ctx.canvas.toDataURL().split(',')[1]),'base64'));}
   assert.ok(drawn?.high.filters>0,'level '+level+' reaches a filtered moment: '+JSON.stringify(drawn));
-  assert.ok(drawn.low.filters===0&&drawn.low.sheets===drawn.high.sheets&&drawn.low.baked>=drawn.high.baked&&(level!==1||drawn.changed<.01),'level '+level+' on Low: '+JSON.stringify(drawn));
+  assert.ok(drawn.low.filters===0&&drawn.low.sheets===drawn.high.sheets+(level===1?1:0)&&drawn.low.baked>=drawn.high.baked&&(level!==1||drawn.changed<.01),'level '+level+' on Low: '+JSON.stringify(drawn));
  }
  await cuts.context.close();
 
