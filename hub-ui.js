@@ -12,6 +12,7 @@
   function line(state) {
     if (state.status === 'connecting') return 'Hub: signing in…';
     if (state.status === 'error') return 'Hub: offline (sign-in failed). Progress is saved on this device.';
+    if (state.status === 'ended') return '<b>Hub session ended</b> · new clears are kept in this browser for your account · Return to hub and open Sproto Arcade again to send them';
     if (state.status !== 'online') return '';
     const parts = ['<b>Hub</b> signed in · progress saves to your account'];
     if (typeof state.tickets === 'number') parts.push(`Tickets <b>${state.tickets}</b> (+${hub.TICKETS_PER_CLEAR} per clear)`);
@@ -24,7 +25,7 @@
     const extra = state.message ? ` · <b>${state.message.replace(/[<&>]/g, '')}</b>` : '';
     bar.hidden = !text && !extra;
     status.innerHTML = text + extra;
-    back.hidden = !hub.connected();
+    back.hidden = !(hub.connected() || state.status === 'ended');
     if (typeof window.paintSprotoLocks === 'function') window.paintSprotoLocks();
   });
 })();

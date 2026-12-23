@@ -4,7 +4,9 @@
 // that speak the hub's protocol (docs/COOP.md), so no server is used.
 //  - the result screen opens on its title, with the button in view and covering nothing, before and after the hub settles;
 //  - the settled rewards replace the "waiting for the hub" line;
-//  - a Relic in the outcome shows as owned in the hub bar at once, also when the Tickets were refused.
+//  - a Relic in the outcome shows as owned in the hub bar at once, also when the Tickets were refused;
+//  - the clear, its unlock and the co-op best are saved for the account only once the hub accepts it:
+//    a refused, disputed or abandoned match saves nothing, and a repeated outcome changes nothing.
 //   node qa/coop-clear-browser.mjs [root] [screenshot dir]
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';
@@ -32,7 +34,7 @@ const problems=[];
 async function check(name,fn){try{await fn();console.log('PASS '+name);}catch(e){problems.push(name);console.error('FAIL '+name+': '+String(e.message).slice(0,900));}}
 const deliver=(page,op,data)=>page.evaluate(([op,data])=>window.__deliver(op,data),[op,data]);
 // Starts an online match on Marina through the lobby and wins it the way play does.
-async function clearOnline(size){
+async function clearOnline(size,levelIndex=0){
   const page=await browser.newPage({viewport:size}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.addInitScript(()=>{try{localStorage.setItem('sproto-arcade-coach-v1','1');}catch{}});
   await page.route(/\/hub-sdk\.iife\.js(?:\?[^#]*)?$/,r=>r.fulfill({contentType:'text/javascript',body:STUB}));
@@ -49,7 +51,7 @@ async function clearOnline(size){
   await page.waitForFunction(()=>window.__deliver);
   const pilot=await page.evaluate(()=>selectedSproto.id);
   await deliver(page,OP.LOBBY,{code:'ABCDE',level:1,seats:[{seat:0,name:'Player One',pilot,present:true},{seat:1,name:'Player Two',pilot,present:true}]});
-  await deliver(page,OP.START,{levelIndex:0,pilots:[pilot,pilot],seed:7,seat:0,names:['Player One','Player Two']});
+  await deliver(page,OP.START,{levelIndex,pilots:[pilot,pilot],seed:7,seat:0,names:['Player One','Player Two']});
   await page.waitForFunction(()=>window.__sent.some(m=>m[0]===4),null,{timeout:60000});
   await deliver(page,OP.GO,{});
   await page.waitForFunction(()=>mode==='play'&&players);
@@ -110,6 +112,43 @@ await check('an unpaid match drops the waiting line and grants nothing',async()=
   assert.match(await page.textContent('#description'),/\nNo rewards for this match \(afk\)\./);
   assert.doesNotMatch(await page.textContent('#description'),/waiting/);
   assert.match(await page.textContent('#hub-status'),/Beat Fat Head Dave for the Breakwater Coin/);
+  await page.close();
+});
+// What the signed-in account (p1) and this browser's own save hold.
+const saved=page=>page.evaluate(()=>{
+  const read=key=>{const s=JSON.parse(localStorage.getItem(key)??'null')||{};return {cleared:s.cleared??[],unlocked:s.unlocked??[],coopBest:Object.keys(s.coopBest??{}),best:Object.keys(s.best??{})};};
+  return {account:read('sproto-arcade-story-v1@p1'),device:read('sproto-arcade-story-v1')};
+});
+const nothing={cleared:[],unlocked:[],coopBest:[],best:[]};
+const accept={status:'clear',rewards:{tickets:20,relics:[]}};
+await check('an accepted co-op clear saves the level, unlock and co-op best for the account, once',async()=>{
+  const {page,errors}=await clearOnline({width:960,height:540},1);
+  assert.deepEqual((await saved(page)).account,nothing,'nothing is saved before the hub answers');
+  await deliver(page,OP.OUTCOME,accept);
+  const after=await saved(page);
+  assert.deepEqual(after.account,{cleared:[1],unlocked:['morelight'],coopBest:['1'],best:[]},'solo bests stay empty');
+  assert.deepEqual(after.device,nothing);
+  assert.match(await page.textContent('#description'),/New Sproto: /);
+  const before=await page.evaluate(()=>[localStorage.getItem('sproto-arcade-story-v1@p1'),document.getElementById('description').textContent]);
+  await page.evaluate(()=>{time=1;});
+  await deliver(page,OP.OUTCOME,accept);
+  assert.deepEqual(await page.evaluate(()=>[localStorage.getItem('sproto-arcade-story-v1@p1'),document.getElementById('description').textContent]),before,'a repeated outcome changes nothing');
+  assert.deepEqual(errors,[]);await page.close();
+});
+for(const [name,outcome] of [['desync',{status:'clear',reason:'desync'}],['god mode',{status:'clear',reason:'god'}],['AFK seat',{status:'clear',reason:'afk'}],
+  ['disagreement',{status:'abort',reason:'disagree'}],['wipe',{status:'wipe'}]]){
+  await check('a match the hub did not accept ('+name+') saves nothing',async()=>{
+    const {page}=await clearOnline({width:960,height:540},1);
+    await deliver(page,OP.OUTCOME,{...outcome,rewards:{tickets:0,relics:[]}});
+    assert.deepEqual(await saved(page),{account:nothing,device:nothing});
+    await page.close();
+  });
+}
+await check('a match left before the hub answered saves nothing, then or later',async()=>{
+  const {page}=await clearOnline({width:960,height:540},1);
+  await page.click('#start');await page.waitForFunction(()=>mode==='title');
+  await deliver(page,OP.OUTCOME,accept);
+  assert.deepEqual(await saved(page),{account:nothing,device:nothing});
   await page.close();
 });
 await browser.close();server.close();

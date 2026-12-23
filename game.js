@@ -505,6 +505,8 @@ function paintCoopHud(){
 }
 // A co-op clear: local progress for Local 2P (never Tickets: there is no solo replay to verify),
 // and for online the result goes to the hub match, which alone settles rewards (OP_OUTCOME).
+// An online clear waits here until the hub accepts it (settleOnlineClear).
+let onlineClear=null;
 function clearCoopLevel(){
   const ticks=time,online=coopConfig?.kind==='online';
   if(online)coopConfig.net.sendResult({status:'clear',level:LEVELS[levelIndex].id,tick:ticks,god:godUsed});
@@ -513,6 +515,7 @@ function clearCoopLevel(){
   const hits=runStats.hits;
   const P=window.ArcadeProgress,par=storyPar(levelIndex),rank=P?.rankFor?.({ticks,hits,par,checkpoint:phaseCheckpointRun})??'B';
   const saved=!online&&!godUsed&&!phaseCheckpointRun?window.ArcadeHub?.recordCoopBest?.(levelIndex,{ticks,hits,rank}):null;
+  if (online) onlineClear={level:levelIndex,result:!godUsed&&!phaseCheckpointRun?{ticks,hits,rank}:null};
   const line='Co-op time '+fmtTicks(ticks)+'  ·  Rank '+rank+(saved?.improved?'  ·  New co-op best!':saved?.best?'  ·  Co-op best: '+saved.best.rank+' in '+fmtTicks(saved.best.ticks):'')+
     (online?'\nRewards: waiting for the hub to settle the match…':'\nLocal 2P clears save progress but earn no Tickets.');
   const next=nextCampaignLevel(levelIndex);
@@ -522,6 +525,22 @@ function clearCoopLevel(){
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
   if (!online) window.ArcadeDialogue?.onClear?.({index:levelIndex,checkpoint:phaseCheckpointRun,paysTickets:false,opened,won:next<0});
   if(!online)paintLevelSelect();
+}
+// The hub's OP_OUTCOME for an online clear. Only a clear it accepted (status clear, no reason
+// against it) saves the level, its unlock and the co-op best; a repeated outcome finds nothing left.
+function settleOnlineClear(outcome) {
+  const pending=onlineClear;
+  onlineClear=null;
+  if (!pending || outcome?.status!=='clear' || outcome.reason) return;
+  const opened=window.ArcadeHub?.recordLocalClear(pending.level)??[];
+  const saved=pending.result?window.ArcadeHub?.recordCoopBest?.(pending.level,pending.result):null;
+  const best=saved?.improved?'  ·  New co-op best!':saved?.best?'  ·  Co-op best: '+saved.best.rank+' in '+fmtTicks(saved.best.ticks):'';
+  ui.description.textContent=ui.description.textContent.replace(/Co-op time [^\n]*/,line=>line+best);
+  if (opened.length) {
+    paintSprotoLocks(); paintP2Choices();
+    ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
+  }
+  paintLevelSelect();
 }
 let mode = 'loading', player, boss, bullets, sparks, impacts, hazards, camera, time, banner, audio, transition, shake, levelIndex, phaseShift, vaultBeam;
 let densityShots=[],densityPausedTicks=0,densityPhaseClock=0,densityPhaseKey='',densityLastCycle=-1,densityLastEnd=0;
@@ -730,7 +749,7 @@ function failReport(reason) {
 // hub-link.js): only a full run without god mode pays, on every campaign level (Redkev and
 // Sprotel Bitcoin included since aec1643). Offline there are no Tickets at all, so nothing is said.
 function noTicketReason(checkpoint,god) {
-  if (!window.ArcadeHub?.connected?.()) return '';
+  if (!window.ArcadeHub?.connected?.() && !window.ArcadeHub?.sessionEnded?.()) return '';
   if (god) return 'god mode was used';
   if (checkpoint) return 'it came after a phase-2 checkpoint retry, and only a full run pays';
   return '';
@@ -896,8 +915,9 @@ function clearResults() {
   // Say what the clear paid. The hub bar reads "+20 per clear", which is not true of every clear.
   // A paying clear says "Sending…" until the hub answers (refreshClearTicketLine).
   const reason=noTicketReason(phaseCheckpointRun,godUsed);
-  clearTicketText=window.ArcadeHub?.connected?.()&&!reason?clearTicketLine(null):'';
-  const tickets=!window.ArcadeHub?.connected?.()?'':reason?'\nNo Tickets for this clear: '+reason+'.':'\n'+clearTicketText;
+  const inHub=Boolean(window.ArcadeHub?.connected?.()||window.ArcadeHub?.sessionEnded?.());
+  clearTicketText=inHub&&!reason?clearTicketLine(null):'';
+  const tickets=!inHub?'':reason?'\nNo Tickets for this clear: '+reason+'.':'\n'+clearTicketText;
   if (godUsed) return 'Time '+fmtTicks(ticks)+'  ·  God mode: no rank and no best time'+tickets;
   if (phaseCheckpointRun) return 'Phase 2 from the checkpoint: '+fmtTicks(ticks)+'  ·  '+stats+'\nRank C  ·  Checkpoint clear. Your full-run best is unchanged.'+tickets;
   const rank=P?.rankFor?.({ticks,hits,par})??'B';
@@ -911,6 +931,8 @@ function clearResults() {
 let clearTicketText='';
 function clearTicketLine(last) {
   const n=last?.amount??window.ArcadeHub?.TICKETS_PER_CLEAR??20;
+  if (window.ArcadeHub?.sessionEnded?.() && (!last || last.status==='sending' || last.status==='queued'))
+    return 'Hub session ended: this clear\'s '+n+' Tickets are not paid yet. They are kept and sent when you open Sproto Arcade from the hub again.';
   if (!last || last.status==='sending') return 'Sending this clear to the hub for '+n+' Tickets…';
   if (last.status==='paid') return '+'+n+' Tickets for this clear.';
   if (last.status==='queued') return 'The hub has not answered yet: this clear\'s '+n+' Tickets stay queued and are sent again later.';
@@ -3769,6 +3791,7 @@ function startOnlineCoop({levelIndex:index,pilots,seed,seat,net}){
   if(!coopLevel(index))return Promise.reject(Error('not a co-op level'));
   // Both peers must run the same rules: god mode from an earlier solo run is switched off.
   godMode=false;godFire=true;godDamageBoost=false;
+  onlineClear=null;
   coopConfig={kind:'online',pilots,seat,net};
   return Promise.all([loadFor(index,pilots[0]),loadSproto(pilots[1])]).then(()=>({go(){coachDone();begin(index,false,1,seed);}}));
 }
@@ -3777,11 +3800,13 @@ function endOnlineCoop(){
   if (coopConfig?.kind==='online' && players && mode==='play') coopConfig.net.sendResult({status:'abort',level:LEVELS[levelIndex].id,tick:time,god:false});
   coopConfig?.net?.close?.();
   coopConfig=null;
+  onlineClear=null;
   syncCoopChoice();
 }
 window.ArcadeStoryCoop={startOnlineCoop,endOnlineCoop,snapshot:()=>players?serializeSimState():null,restore:(text)=>{
     if(!players)return;
     restoreSimState(text);
+    onlineClear=null;
     // Desync recovery can change the mode: show the overlay that goes with it.
     if(mode==='play')setOverlay('play','','','','');else if(mode==='lost')coopKnockout();
   },
@@ -3789,6 +3814,7 @@ window.ArcadeStoryCoop={startOnlineCoop,endOnlineCoop,snapshot:()=>players?seria
   lost:(text)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Connection lost',LEVELS[levelIndex]?.title??'',text,'Main menu');},
   cancel:(reason)=>{if(coopConfig?.kind!=='online')return;setOverlay('won','Match cancelled',LEVELS[levelIndex]?.title??'','The hub ended the match'+(reason?' ('+reason+')':'')+'. No rewards.','Main menu');},state:()=>players?{tick:time,mode,seats:players.map(p=>({hp:p.hp,connected:p.connected!==false}))}:null,
   dropSeat:(slot)=>{if(players)dropSeat(slot);},
+  settle:settleOnlineClear,
   // The hub settled the match: its answer takes the place of clearCoopLevel's "waiting" line.
   showOutcome:(text)=>{if(ui.description)ui.description.textContent=ui.description.textContent.replace(/\nRewards: waiting for the hub[^\n]*/,'')+'\n'+text;}};
 

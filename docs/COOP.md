@@ -84,6 +84,9 @@ Client details:
   `JITTER_TICKS = 6` is exported for the catch-up policy; the story loop's fixed-step accumulator runs the backlog.
 - Rewards are settled only by the server, once per match. The page shows OP_OUTCOME and never calls a reward API for
   co-op (checked by `qa/coop-net.test.cjs`).
+- An accepted clear (OP_OUTCOME `status: "clear"` with no `reason`) also saves the level, its unlock and the co-op
+  best for the signed-in account. Any other outcome, or leaving before it arrives, saves nothing
+  (`qa/coop-clear-browser.mjs`).
 - RTT: PING every 2 s; the badge warns above 160 ms; a quick match above 250 ms is left.
 
 ### Drops and resyncs
