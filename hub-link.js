@@ -327,8 +327,8 @@
 
   /**
    * Rewards wait here from the moment of the clear until the hub has answered, so a closed tab, a
-   * lost answer or an ended session loses none. The SDK keeps an outbox too, but it forgets Tickets
-   * that a full visit cap refused. Both send the same key, and the hub pays a key once.
+   * lost answer or an ended session loses none. The SDK keeps an outbox too, but before 0.17.0 it
+   * forgets Tickets that a full visit cap refused. Both send the same key, and the hub pays a key once.
    * Tabs share the stored rows, so each tab changes only its own keys there. `unstored` are this
    * page's rows that storage refused (blocked, or full). `answered` are keys that are done: such a
    * row never comes back, whatever another tab writes.
