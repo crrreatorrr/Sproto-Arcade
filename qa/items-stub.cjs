@@ -57,6 +57,7 @@ function installItemsHub(root, options) {
       async getTicketBalance() { return { balance: 40 }; },
       async reportEvent() { return {}; },
       async earnTickets() { return { balance: 60, capped: false }; },
+      signIn(game) { hub.calls.push(['signIn', game]); }, // the page can sign in, as with the real SDK
       exit() {},
       getInventory() {
         hub.calls.push(['get']);
