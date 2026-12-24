@@ -84,8 +84,9 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
    * drop the hub has not seen by the time of the rejoin: it replaces the old session and sends only LOBBY. */
   function cut(conn,{rejoinAfter=REJOIN_STEPS,noticed=true,code=1006}={}){
     if(conn.down)return;
+    const lostInputs=queue.filter(q=>q.toServer&&q.conn===conn&&q.socket===conn.socket&&q.op===OP.INPUT).length;
     conn.down=true;conn.socket++;
-    closed.push({name:conn.name,code,at:clock});
+    closed.push({name:conn.name,code,at:clock,lostInputs});
     if(conn.match&&noticed)away(conn.match,conn);
     rejoins.push({conn,at:clock+rejoinAfter});
   }

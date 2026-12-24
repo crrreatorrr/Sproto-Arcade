@@ -160,16 +160,16 @@ async function play(run,event=()=>{},{latency=3}={}){
 
   // The one who stayed loses the connection too, for half a second, for nearly as long as the hub waits, and with the clear
   // inside the break. Nobody waits for its frames any more, so the page has to send those that were on their way again.
-  for(const [name,seat,from,rejoinAfter] of [['level-02-drop-1',1,4000,30],['level-03-drop-0',0,4000,840],['level-02-drop-1',1,7960,60]]){
+  for(const [name,seat,from,rejoinAfter] of [['level-02-drop-1',1,4001,30],['level-03-drop-0',0,4001,840],['level-02-drop-1',1,7961,60]]){
     const run=loadRun(name),what=name+', the other away for '+rejoinAfter+' steps from tick '+from;
     let gone=false,away=false;
-    const {a,b,m,record}=await play(run,({a,b})=>{
+    const {relay,a,b,m,record}=await play(run,({a,b})=>{
       const who=seat?b:a,stays=seat?a:b;
       if(!gone&&who.tick>=run.drop.last-3){gone=true;if(seat)who.leave();else who.transport.drop({rejoinAfter:Infinity});}
       if(!away&&stays.tick>=from){away=true;stays.transport.drop({rejoinAfter});}
     },{latency:1});
     const stays=seat?a:b;
-    assert.ok(away);assert.equal(stays.mode,'won',what);assert.equal(stays.tick,run.ticks);assert.equal(m.settled,true);
+    assert.ok(away&&relay.closed.at(-1).lostInputs>0,what+': frames were on their way when the line broke');assert.equal(stays.mode,'won',what);assert.equal(stays.tick,run.ticks);assert.equal(m.settled,true);
     assert.deepEqual([record.rejoined,record.drops],[false,[{seat,tick:run.drop.tick}]],what);
     passes(record,run.ticks,what);
   }
