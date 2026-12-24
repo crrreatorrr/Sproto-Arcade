@@ -97,8 +97,8 @@ the match like `null` does, and a real win would then never be confirmed.
 - **A bundle update ends open replays.** A cursor only continues in the version that made it. Keep the
   old bundle until its replays are finished, or start them again from `null` if the log's version is
   still loaded.
-- Only the one-seat logs that `legacy.html` records can be replayed. Two-seat co-op runs are not
-  recorded as logs today, so neither call covers them (docs/COOP.md).
+- Only the one-seat logs that `legacy.html` records can be replayed. Two-seat co-op matches have their
+  own record and check file (docs/COOP-CHECK.md).
 
 What a cursor contains: a header (sim version, checksum, seed, level, carried shield wait, pilot, ticks,
 the place in the inputs), the log's `inputs`, and the simulation state as the co-op snapshot writes it
