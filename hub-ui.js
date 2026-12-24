@@ -36,13 +36,13 @@
     const { account } = state;
     const line = [];
     if (account?.guest) line.push([bold('Hub'), ' guest'], ['create an account to keep your progress on every device']);
-    else line.push([bold('Hub'), ' signed in', ...(account?.name ? [' as ', bold(account.name)] : [])], ['progress saves to your account']);
+    else line.push([bold('Hub'), ' signed in', ...(account?.name ? [' as ', bold(window.ArcadeItems?.nameLine() || account.name)] : [])], ['progress saves to your account']);
     if (typeof state.tickets === 'number') line.push(['Tickets ', bold(String(state.tickets)), ` (+${hub.TICKETS_PER_CLEAR} per clear)`]);
     line.push(state.relics.includes(hub.RELIC) ? ['Breakwater Coin ', bold('owned')] : ['Beat Fat Head Dave for the Breakwater Coin']);
     return line;
   }
 
-  hub.onChange((state) => {
+  const paint = (state) => {
     const line = parts(state);
     for (const extra of [state.goal, state.message]) if (extra) line.push([bold(extra)]);
     bar.hidden = !line.length;
@@ -52,5 +52,7 @@
     signIn.textContent = guest ? 'Create account' : 'Sign in';
     back.hidden = !(hub.connected() || hub.sessionEnded());
     if (typeof window.paintSprotoLocks === 'function') window.paintSprotoLocks();
-  });
+  };
+  hub.onChange(paint);
+  window.ArcadeItems?.onChange(() => paint(hub.state)); // the worn title, and its answer that comes later
 })();

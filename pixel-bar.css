@@ -77,5 +77,18 @@ body:has([data-bar-view]) .screen{width:100vw;height:100dvh}
 .pb-graphics span{margin-right:auto}
 .pb-rows{display:grid;gap:8px}.pb-rows:empty{display:none}
 .pb-rows .touch-setting span{flex-basis:6em}
+/* Items (items.js): one row per item, its button at the end. */
+.pb-items-panel,.pb-items-body,.pb-items{display:grid;gap:8px;min-width:0}.pb-items-body:empty{display:none}
+.pb-items{list-style:none;margin:0;padding:0}
+.pb-item{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-left:4px solid #7f9984;background:#213e40}
+.pb-item[data-on]{border-color:#f4c074}
+.pb-item svg{flex:none;width:28px;height:28px;fill:#9fb5a2;shape-rendering:crispEdges}
+.pb-item[data-owned=true] svg{fill:#f4c074}
+.pb-item-words{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.pb-item-words strong{color:#fff0d2;font-weight:400}.pb-item-words small{font:inherit;font-size:.88em;color:#d3ddc6}
+.pb-items-body [data-item]:not(button):focus-visible{outline:3px solid #ffd787;outline-offset:-3px}.pb-items-body p[data-item]:focus-visible{outline-offset:1px}
+.pb-item-state{flex:none;max-width:6.5em;text-align:right;font-size:.88em;color:#eed39a}
+.pixel-bar .pb-item button{flex:none;min-width:6em}
+.pixel-bar .pb-detail .pb-items-note{font-size:.88em;color:#c7d3bd}
 #load-status{color:#ffc778}#load-status[data-state=failed]{color:#ffd1a3}
 .pixel-bar #load-status{flex:1 1 12em;margin:0;font:inherit;font-size:.9em;text-align:right}

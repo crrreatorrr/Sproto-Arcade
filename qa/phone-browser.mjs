@@ -9,11 +9,12 @@
 // PHONE_SHOTS=<folder> saves a screenshot of every screen. Chromium must already be installed.
 // Headless Chromium stands in for a phone: Safari and a real touch screen are not exercised.
 import assert from 'node:assert/strict';import fs from 'node:fs';import http from 'node:http';import path from 'node:path';
-import {root,playwright} from './story-browser.mjs';
+import {createRequire} from 'node:module';import {root,playwright} from './story-browser.mjs';
+const {itemsHubScript}=createRequire(import.meta.url)('./items-stub.cjs');
 
 const SIZES=['844x390','932x430','667x375','740x360','390x844','375x667'];
 const HUB_SIZES=['320x568','375x667','568x320','667x375','740x360','844x340'];
-const parts=process.argv.slice(3).length?process.argv.slice(3):[...SIZES,...HUB_SIZES.map(size=>'hub-'+size),'gestures','graphics','art','desktop'];
+const parts=process.argv.slice(3).length?process.argv.slice(3):[...SIZES,'items-568x320',...HUB_SIZES.map(size=>'hub-'+size),'gestures','graphics','art','desktop'];
 const shots=process.env.PHONE_SHOTS||'';if(shots)fs.mkdirSync(shots,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'};
 // Its own free port, so parts can run at the same time.
@@ -137,6 +138,24 @@ async function storyScreens(size){
  assert.equal(await page.evaluate(()=>mode),'won');assert.ok(await page.locator('#feedback-open').isVisible(),'feedback on the ending');await look(p,'story-ending');
  await page.evaluate(()=>{render=()=>{throw Error('qa: a crash on purpose');};});await page.waitForSelector('#crash-panel');await look(p,'story-crash');
  assert.deepEqual(p.errors.filter(e=>!/on purpose/.test(e)),[]);await p.context.close();
+}
+// The Items tab (items.js) with a hub that has items: a stand-in for the hub's side, on whichever SDK is vendored.
+async function itemsScreens(size){
+ const own=['pet_scrapjaw','racer_racing_stripes','arc_the_remote','fighter_duelist_title'],stub=itemsHubScript({own,worn:{pet:'pet_scrapjaw',title:'fighter_duelist_title'},name:'Sproto-Enthusiast-24ch'});
+ const p=await phone(size),{page}=p,sdk=fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8');
+ await page.route(/hub-sdk\.iife\.js/,route=>route.fulfill({contentType:'text/javascript',body:sdk+stub}));
+ // A long name with a title in the hub bar, under the result of a level.
+ await page.goto(origin+'/legacy.html?level=1');await startReady(page);await page.waitForFunction(()=>/Duelist/.test(document.getElementById('hub-status').textContent));
+ await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=godUsed=true;time=1500;clearLevel();});
+ assert.ok(await page.getByText('Sproto-Enthusiast-24ch · Duelist').isVisible());await look(p,'story-clear-signed-in');
+ await page.goto(origin+'/legacy.html?menu=home');await page.waitForFunction(()=>/Duelist/.test(document.getElementById('hub-status').textContent)&&ArcadeHub.state.tickets===40);await look(p,'story-home-signed-in');
+ const tab=page.locator('[data-tab="Items"]'),list=page.locator('#pb-items');
+ await action(page,'settings').tap();await tab.tap();await page.getByRole('button',{name:'Scrapjaw: take off'}).waitFor();await look(p,'story-items');
+ await page.getByRole('button',{name:'Racing Stripes: put on'}).tap();await page.getByRole('button',{name:'Racing Stripes: take off'}).waitFor();await look(p,'story-items-changed');
+ await page.evaluate(()=>{__items.read='offline';});await tab.tap();await list.getByText('This is your last list').waitFor();await look(p,'story-items-last-list');
+ await page.evaluate(()=>{__items.ended=true;});await tab.tap();await list.getByText('Your hub session has ended').waitFor();await look(p,'story-items-ended');
+ await page.addInitScript(()=>{window.__itemsOptions={read:'offline'};});await page.reload();await action(page,'settings').tap();await tab.tap();await list.getByText('They are safe').waitFor();await look(p,'story-items-failed');
+ assert.deepEqual(p.errors,[]);await p.context.close();
 }
 async function storyLoadFails(size){
  const p=await phone(size),{page}=p;let broken=true;
@@ -373,7 +392,8 @@ async function desktop(){
 const started=Date.now();
 try{
  for(const part of parts){
-  if(/^\d+x\d+$/.test(part)){await storyScreens(part);await trialsScreens(part);await storyLoadFails(part);}
+  if(/^\d+x\d+$/.test(part)){await storyScreens(part);await itemsScreens(part);await trialsScreens(part);await storyLoadFails(part);}
+  else if(/^items-\d+x\d+$/.test(part))await itemsScreens(part.slice(6)); // a size that is only checked for the Items tab
   else if(/^hub-\d+x\d+$/.test(part))await hubLine(part.slice(4));
   else await ({gestures,graphics,art,desktop}[part]||(()=>{throw Error('unknown part '+part);}))();
  }

@@ -164,6 +164,8 @@
   // The last SDK created, kept even when there is no session: feedback-link.js builds the feedback
   // transport on it, and without a session that transport answers with a one-line message.
   let lastSdk = null;
+  /** What init() answered in this visit: the account, and what it wears here (items.js). */
+  let initAnswer = null;
   // Every flush and cloud write runs on this chain, one at a time.
   let syncing = Promise.resolve();
   // Set by exit(): the SDK drops the session on the way out, which is not a session that ended.
@@ -487,6 +489,7 @@
       // A page can load after its 6 hours are over: nothing is earned then, but saves go on.
       noticeEnd();
       state.relics = Array.isArray(init.relics) ? [...init.relics] : [];
+      initAnswer = init;
       // The account's own copy plus its cloud save, and anything won while init ran. The device
       // copy is not touched: progress made outside the hub stays with this browser.
       const attached = progress.attach(sdk, player);
@@ -761,6 +764,9 @@
     atMenu,
     get sdk() {
       return lastSdk;
+    },
+    get init() {
+      return initAnswer;
     },
     /** The progress store (hub SDK createProgressStore): owner(), sync(), flush() for checks. */
     progress,
