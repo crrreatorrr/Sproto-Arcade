@@ -173,7 +173,7 @@ try{
     await page.evaluate(()=>{window.__ended=true;});
     await clear(page,2,false);
     assert.equal(await page.evaluate(()=>window.ArcadeHub.state.status),'ended');
-    assert.match(await page.textContent('#hub-status'),/Hub session ended .* Return to hub and open Sproto Arcade again|Your hub session ended/);
+    assert.match(await page.textContent('#hub-status'),/Hub session ended .* Return to hub and open Sproto Arcade again|Your hub session has ended/);
     assert.doesNotMatch(await page.textContent('#hub-status'),/signed in/);
     assert.match(await page.textContent('#description'),/Hub session ended: this clear's 20 Tickets are not paid yet/);
     assert.ok(await page.isVisible('#hub-return'),'the way back to the hub shows');
