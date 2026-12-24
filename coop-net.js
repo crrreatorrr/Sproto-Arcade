@@ -24,8 +24,9 @@
   const JITTER_TICKS = 6;
   // Frames stay this long after use, so a snapshot from a peer a few ticks behind can replay them.
   const HISTORY_TICKS = 240;
-  // Once the partner is dropped for good they stay longer than the hub waits for a seat (15 s), see resend().
-  const ALONE_HISTORY_TICKS = 1200;
+  // Once the partner is dropped for good they stay 50 s, see resend(). A line can die without a word: the SDK needs
+  // up to 31 s to notice and then has 15 s to come back, and the hub gives the seat up after 25 s and 15 s.
+  const ALONE_HISTORY_TICKS = 3000;
   const RTT_WARN_MS = 160, RTT_BLOCK_QUICK_MS = 250;
   // The hub relays at most this many frames per OP_INPUT (arcade_coop.ts MAX_FRAMES).
   const MAX_FRAMES = 32;
@@ -106,7 +107,9 @@
     }
     function flush(force = false) {
       const pending = nextLocal - 1 - sentThrough;
-      if (pending <= 0 || (!force && pending < SEND_EVERY)) return;
+      // Nobody waits for the frames of a seat that plays on alone. It sends full batches, so that all a break held
+      // back and all of resend() fit the hub's match queue (256 messages; it drops the rest) at once.
+      if (pending <= 0 || pending < (drop ? MAX_FRAMES : force ? 1 : SEND_EVERY)) return;
       // A dropped batch stays pending and goes out with the next one.
       if (sendFrames(sentThrough + 1, nextLocal - 1)) sentThrough = nextLocal - 1;
     }
@@ -206,6 +209,8 @@
        * server ends the match after the third failed check.
        */
       desync(payload, tick) {
+        // The request after a lone seat's own rejoin: there is no partner to send a snapshot to.
+        if (drop) return;
         desyncs = payload?.count ?? desyncs + 1;
         source = payload?.source === 1 ? 1 : 0;
         rejoin = payload?.resync === 'rejoin';

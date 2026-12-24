@@ -78,9 +78,10 @@ JSON payloads). `coop-net.js` is the client; `qa/coop-mock-relay.cjs` is a test 
 Client details:
 
 - Input frames are the 10-bit replay masks (`runtime/story/replay.js`). A peer's frame for tick T is sampled at
-  T − 4 (4-tick input delay) and sent in batches every 2 ticks. Ticks 1-4 are empty for both seats.
+  T − 4 (4-tick input delay) and sent within 2 ticks, or 32 at a time once the partner has been dropped (below).
+  Ticks 1-4 are empty for both seats.
 - A tick runs only when both seats' frames for it are present; otherwise the page waits (no pause, no rollback).
-  Frames are kept 240 ticks after use so a snapshot from a peer a few ticks behind can be replayed, and 1,200 ticks once
+  Frames are kept 240 ticks after use so a snapshot from a peer a few ticks behind can be replayed, and 3,000 ticks once
   the partner has been dropped (below).
   `JITTER_TICKS = 6` is exported for the catch-up policy; the story loop's fixed-step accumulator runs the backlog.
 - Rewards are settled only by the server, once per match. The page shows OP_OUTCOME and never calls a reward API for
@@ -102,9 +103,11 @@ Client details:
   READY again, and a partner's INPUT counts as GO. A second GO never restarts a run.
 - A seat that plays on alone waits for nobody, so frames lost with its connection can be long past when it is back. It
   sends all it has kept again, then and before its RESULT, because the check of the match needs every one
-  (docs/COOP-CHECK.md).
+  (docs/COOP-CHECK.md). The hub's match takes in 256 messages between two of its loops (`match.input_queue_size`) and
+  drops the rest. Full batches keep all that a lone seat sends at once, after 15 s offline too, under that.
 - If a seat comes back mid-run the hub also sends DESYNC with `resync: "rejoin"`, and the seat that stayed is the
-  source. A client whose run is over keeps it and sends no snapshot for such a request.
+  source. A client whose run is over keeps it and sends no snapshot for such a request, and neither does one whose
+  partner has been dropped.
 - Limits: the hub drops a seat 15 s after it left (SEAT_DROP; the partner plays on alone). A client that gets no
   partner frames for 30 s ends the match with a message. Three failed hash checks end it on the hub (OUTCOME `abort`,
   `desync`), and the page says so.
@@ -141,7 +144,8 @@ check file with which the hub can play a finished match again (docs/COOP-CHECK.m
   desync recovery, grace and seat drop, settlement (AFK, god mode), no client-side rewards. Drops of either or both
   seats, twice in a row, during a resync, before GO and at the end of a run, on quiet and busy levels: both seats must
   end with equal state hashes and the same frames at the same ticks. The mock relay follows the hub here: LOBBY on
-  every rejoin, resync requests with a `source`, snapshot parts, and the 8,192-byte socket limit.
+  every rejoin, resync requests with a `source`, snapshot parts, the 8,192-byte socket limit, and the 256
+  messages a match takes in between two loops.
 - `qa/coop-check.test.cjs`: whole matches through the mock relay on every co-op level, and the check file's answers
   (docs/COOP-CHECK.md).
 - `qa/coop-browser.mjs` (browser, separate): Local 2P in Chromium. Its screenshot goes to the temporary folder, or to

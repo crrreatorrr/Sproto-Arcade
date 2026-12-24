@@ -65,8 +65,9 @@ Rules for the recorder:
   other seat left or joined again at any time since START. Otherwise a dropped seat needs nothing special: its
   missing ticks stay `-1`.
 - **One player left.** When the connection of the player who stayed breaks after SEAT_DROP, do not set `rejoined`: the
-  page sends its frames of the last 20 seconds again when it is back, and before its result. An `input missing` is
-  left only when the line was dead for longer than that.
+  page sends its frames of the last 50 seconds again when it is back, and before its result. The hub gives up a seat
+  whose line is dead sooner than that: after at most 25 s without a sign of life (`socket.pong_wait_ms`) and 15 s of
+  waiting. So a break alone leaves no tick missing.
 - Copy each hash into the record when it arrives. The ones the match compares are deleted after the comparison, or
   600 ticks later. The first hash of a seat for a tick counts.
 - **Every tick divisible by 60 needs a hash** from at least one seat: up to the clear, or up to the last tick of which

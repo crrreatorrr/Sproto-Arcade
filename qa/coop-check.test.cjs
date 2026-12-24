@@ -40,10 +40,11 @@ function client(relay,name,run){
     outcome:o=>{self.outcome=o;},lost:t=>{self.lost=t;self.mode='won';},cancel:c=>{self.cancelled=c;self.mode='won';}
   };
   const session=self.session=Net.createSession({transport,hooks,now:()=>relay.clock*17,timers:{setInterval:()=>null,clearInterval:()=>{}}});
+  // A frame sampled now is played INPUT_DELAY ticks later. As in game.js: once before the step and once after it.
+  const sample=()=>session.sample(self.tick+1,{mask:masks[self.tick+1+Net.INPUT_DELAY]??0});
   self.frame=()=>{
     if(self.mode!=='play')return;
-    // A frame sampled now is played INPUT_DELAY ticks later.
-    session.sample(self.tick+1,{mask:masks[self.tick+1+Net.INPUT_DELAY]??0});
+    sample();
     if(!session.ready(self.tick+1))return;
     const frames=session.take(self.tick+1);
     if(frames.dropSeat!==undefined)sim.coop.dropSeat(frames.dropSeat);
@@ -54,6 +55,7 @@ function client(relay,name,run){
       const state=JSON.parse(sim.coop.snapshot());state.$o.find(([key])=>key==='mode')[1]='won';sim.coop.restore(JSON.stringify(state));
       session.sendResult({status:'clear',level:run.level,tick:self.tick,god:false});
     }
+    sample();
     session.afterTick(self.tick,()=>sim.coop.hash(),self.mode);
   };
   // endOnlineCoop(): the player leaves for the menu.
@@ -71,6 +73,15 @@ async function play(run,event=()=>{},{latency=3}={}){
   // As the database hands it to the worker.
   match.record=clone(m.record.finish());
   return match;
+}
+
+/** The partner goes away for good once the hub has its frame for run.drop.last (with latency 1): seat 1 with Leave, which
+ * goes out after the last frame, seat 0 by losing its connection with the last frame on its way. */
+function leaves(run,seat,{a,b}){
+  const who=seat?b:a;
+  if(who.mode!=='play'||who.tick<run.drop.last-(seat?4:3))return false;
+  if(seat)who.leave();else who.transport.drop({rejoinAfter:Infinity});
+  return true;
 }
 
 (async()=>{
@@ -136,11 +147,7 @@ async function play(run,event=()=>{},{latency=3}={}){
   for(const [name,seat] of [['level-02-drop-1',1],['level-03-drop-0',0]]){
     const run=loadRun(name);
     let gone=false;
-    const {a,b,record}=await play(run,({a,b})=>{
-      const who=seat?b:a;
-      if(gone||who.mode!=='play'||who.tick<run.drop.last-3)return;
-      gone=true;if(seat)who.leave();else who.transport.drop({rejoinAfter:Infinity});
-    },{latency:1}); // with this delay its last frame is the one for run.drop.last
+    const {a,b,record}=await play(run,match=>{gone||=leaves(run,seat,match);},{latency:1});
     const stays=seat?a:b;
     assert.deepEqual(record.drops,[{seat,tick:run.drop.tick}],name+': the seat is dropped on the tick the run was found with');
     assert.equal(stays.mode,'won');assert.equal(stays.tick,run.ticks);assert.equal(stays.outcome.status,'clear');
@@ -158,18 +165,28 @@ async function play(run,event=()=>{},{latency=3}={}){
   }
   pass('a partner who leaves, or loses the connection for good: either seat');
 
-  // The one who stayed loses the connection too, for half a second, for nearly as long as the hub waits, and with the clear
-  // inside the break. Nobody waits for its frames any more, so the page has to send those that were on their way again.
-  for(const [name,seat,from,rejoinAfter] of [['level-02-drop-1',1,4001,30],['level-03-drop-0',0,4001,840],['level-02-drop-1',1,7961,60]]){
-    const run=loadRun(name),what=name+', the other away for '+rejoinAfter+' steps from tick '+from;
+  // The one who stayed loses the connection too, always with frames on their way. Nobody waits for those any more, so the
+  // page has to send them again, and the hub's match has to have room for all it sends at once (256 messages).
+  for(const [what,name,seat,from,line] of [
+    ['half a second','level-02-drop-1',1,4001,()=>({rejoinAfter:30})],
+    ['14 of the 15 s the hub waits','level-03-drop-0',0,4001,()=>({rejoinAfter:840})],
+    ['a second, with the clear inside','level-02-drop-1',1,7920,()=>({rejoinAfter:60})],
+    ['14 s, back on the step of the clear','level-02-drop-1',1,7100,left=>({rejoinAfter:left-1})],
+    // The longest there is: the SDK notices after 31 s, the hub after 25 s, and it waits 15 s more.
+    ['39 s, a dead line that nobody closed','level-02-drop-1',1,4001,()=>({silentFor:1860,hubAfter:1500,rejoinAfter:500})],
+  ]){
+    const run=loadRun(name),notices=new Set();
     let gone=false,away=false;
-    const {relay,a,b,m,record}=await play(run,({a,b})=>{
-      const who=seat?b:a,stays=seat?a:b;
-      if(!gone&&who.tick>=run.drop.last-3){gone=true;if(seat)who.leave();else who.transport.drop({rejoinAfter:Infinity});}
-      if(!away&&stays.tick>=from){away=true;stays.transport.drop({rejoinAfter});}
+    const {relay,a,b,m,record}=await play(run,match=>{
+      const stays=seat?match.a:match.b;
+      gone||=leaves(run,seat,match);
+      if(away||stays.tick<from||!stays.transport.inputsUnderway)return;
+      away=true;stays.transport.drop(line(run.ticks-stays.tick));stays.session.onChange(s=>notices.add(s.message));
     },{latency:1});
     const stays=seat?a:b;
     assert.ok(away&&relay.closed.at(-1).lostInputs>0,what+': frames were on their way when the line broke');assert.equal(stays.mode,'won',what);assert.equal(stays.tick,run.ticks);assert.equal(m.settled,true);
+    assert.equal(m.overflow,0,what+': the match took in every message');
+    assert.ok(![...notices].some(text=>/Resyncing/.test(text)),what+': no word of a resync with a partner who is gone');
     assert.deepEqual([record.rejoined,record.drops],[false,[{seat,tick:run.drop.tick}]],what);
     passes(record,run.ticks,what);
   }
