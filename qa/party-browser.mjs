@@ -373,11 +373,14 @@ const cases={
     asked=[];
     for(const address of ['/legacy.html','/index.html']){
       const page=await tab();
+      // Watched from the first moment: a menu that is held only briefly counts too.
+      await page.addInitScript(()=>{window.__held=0;new MutationObserver(seen=>{window.__held+=seen.length;}).observe(document,{subtree:true,attributes:true,attributeFilter:['inert']});});
       await page.goto(origin+address,{waitUntil:'domcontentloaded'});
-      assert.equal(await held(page),false,'never held');
+      assert.equal(await held(page),false);
       assert.equal(await page.evaluate(()=>ArcadeMenus.activePanel()),null);
       await page.waitForTimeout(1800);
       assert.equal(await page.evaluate(()=>Boolean(document.querySelector('#party-panel,#party-trip'))),false);
+      assert.equal(await page.evaluate(()=>window.__held),0,'never held');
       await page.context().close();
     }
     assert.deepEqual(asked,[],'no request to a hub');
