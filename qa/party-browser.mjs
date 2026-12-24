@@ -4,7 +4,8 @@
 //  1. While the hub is asked, the title menu takes no key, click or controller button. Without a trip it opens
 //     without a word, with the focus where it was. A slow answer shows a line and Play alone.
 //  2. The lobby at 568x320, 320x568 and 1280x720, by touch, keys and controller: pick a Sproto, Ready, Play alone.
-//     Everything on it is inside the screen, and a press meant for the menu does not answer it.
+//     Everything on it is inside the screen, and a press meant for the menu does not answer it. 4 and 5 go through the
+//     same sizes and inputs.
 //  3. Two pages arrive and play; one is loaded again during the run and goes on. The menu of the run leads to the title.
 //  4. A partner who never comes: words, OK, the normal title.
 //  5. The card for a trip to another game: never over a level, on the pause menu and the title, Stay here, Go saves.
@@ -266,10 +267,10 @@ const cases={
     await one.context().close();await two.context().close();
   },
   async 'a partner who never comes'(){
-    for(const size of SIZES){
-      const t=await travel(),page=await tab(size,{touch:size[0]<600});
+    for(const size of SIZES)for(const way of ['touch','keys','pad']){
+      const touch=way==='touch',t=await travel(),page=await tab(size,{touch}),name=`${size.join('x')} ${way}`;
       // Something won in this browser before: the question about it comes after the arrival.
-      const wins=size[0]===1280,question=()=>page.evaluate(()=>{const el=document.getElementById('hub-import');return Boolean(el&&!el.hidden);});
+      const wins=size[0]===1280&&way==='keys',question=()=>page.evaluate(()=>{const el=document.getElementById('hub-import');return Boolean(el&&!el.hidden);});
       if(wins){await page.goto(origin+'/legacy.html');await loaded(page);await page.evaluate(()=>{godMode=false;begin(1,false,1);clearLevel();});}
       await fromHub(page,t.one);await loaded(page);
       await page.waitForSelector('#party-ready:visible');
@@ -277,22 +278,28 @@ const cases={
       t.rooms[0].cancel('lobby_timeout');
       await page.waitForSelector('#party-ok:visible');
       assert.equal(await text(page,'#party-panel-text'),'Not everyone was ready in time, so the run did not start.');
-      await fits(page,['party-ok'],size[0]<600);
-      await shot(page,`4-timeout-${size.join('x')}`);
+      assert.equal(await focused(page),'party-ok',name);
+      await fits(page,['party-ok'],touch);
+      await shot(page,`4-timeout-${size.join('x')}-${way}`);
       await page.waitForTimeout(600);
-      if(size[0]<600)await page.tap('#party-ok');else await page.keyboard.press('Escape');
+      if(touch)await page.tap('#party-ok');
+      else if(way==='keys')await page.keyboard.press(wins?'Escape':'Enter');
+      else{await plugIn(page);await pad(page,size[0]===568?'B':'A');}
       if(wins){await until('the question',question);await page.waitForTimeout(600);await page.keyboard.press('Escape');await until('answered',async()=>!await question());}
-      await until('the title',async()=>!await held(page));
-      if(size[0]<600)await page.tap(STORY);else await page.click(STORY);
-      await until('the menu takes input',async()=>await bar(page)==='select');
-      await start(page);
-      assert.equal(await page.evaluate(()=>window.eval('coopConfig')),null,'a normal run alone');
+      await until(name+': the title',async()=>!await held(page));
+      assert.equal(await text(page,'#party-panel-text'),null,name);
+      if(touch)await page.tap(STORY);else await page.click(STORY);
+      await until(name+': the menu takes input',async()=>await bar(page)==='select');
+      if(touch||wins){
+        await start(page);
+        assert.equal(await page.evaluate(()=>window.eval('coopConfig')),null,'a normal run alone');
+      }
       await page.context().close();
     }
   },
   async 'the card for another game'(){
-    for(const size of SIZES){
-      const touch=size[0]<600,page=await tab(size,{touch});
+    for(const size of SIZES)for(const way of ['touch','keys','pad']){
+      const touch=way==='touch',page=await tab(size,{touch}),name=`${size.join('x')} ${way}`;
       await fromHub(page,await member());await loaded(page);
       await until('the title',async()=>!await held(page));
       await start(page);
@@ -308,9 +315,9 @@ const cases={
       assert.equal(await text(page,'#party-trip-text'),'Your party is going to Sproto Racer. This run ends if you go.');
       assert.equal(await focused(page),'party-stay','the answer that ends nothing');
       await fits(page,['party-go','party-stay'],touch);
-      await shot(page,`5-card-${size.join('x')}`);
+      await shot(page,`5-card-${size.join('x')}-${way}`);
       await page.waitForTimeout(600);
-      if(size[0]===1280){
+      if(size[0]===1280&&way==='pad'){
         // Not now, by controller: quiet until the next menu. Then Go: the way of the Hub option, which saves first.
         await plugIn(page);
         await pad(page,'B');
@@ -329,8 +336,16 @@ const cases={
         await page.waitForURL(/\/hub\//);
         assert.ok(hub.calls('save.put').length>saves,'the save went first');
       }else{
-        await page.tap('#party-stay');
-        await until('the seat is given back',()=>hub.calls('party.stay').length===1);
+        // From Go and back: both answers can be reached. Then Stay here.
+        if(way==='pad')await plugIn(page);
+        const press=n=>way==='keys'?page.keyboard.press({LEFT:'ArrowLeft',RIGHT:'ArrowRight',A:'Enter'}[n]):pad(page,n);
+        if(touch)await page.tap('#party-stay');
+        else{
+          await press('LEFT');assert.equal(await focused(page),'party-go',name);
+          await press('RIGHT');assert.equal(await focused(page),'party-stay',name);
+          await press('A');
+        }
+        await until(name+': the seat is given back',()=>hub.calls('party.stay').length===1);
         await page.waitForTimeout(700);
         assert.equal(await text(page,'#party-trip-text'),null);
         assert.equal(await mode(page),'paused','the run is still there');
