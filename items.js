@@ -27,6 +27,7 @@
 
   const listeners = new Set();
   let visit = null; // init() of the session these answers belong to
+  let able = false; // its hub knows items. After a sign-out the SDK cannot say so any more
   let worn = {}; // slot -> item id, `title` included
   let bag = null; // the last good inventory
   let failed = false, over = false, reading = null;
@@ -47,7 +48,8 @@
     const now = hub()?.init || null;
     if (now === visit) return;
     visit = now;
-    worn = now && supported() ? { ...now.worn } : {};
+    able = Boolean(now) && supported();
+    worn = able ? { ...now.worn } : {};
     bag = null;
     failed = over = false;
     reading = null;
@@ -347,10 +349,11 @@
     load();
     paint();
   }
-  /** The tab needs an SDK that knows items, and a hub that does once the player is signed in. */
+  /** The tab needs an SDK that knows items, and a hub that does once the player is signed in. It stays when
+   * the session ends: then it says so and offers Sign in. */
   function available() {
     follow();
-    return typeof root.HubSDK?.usableHere === 'function' && (!visit || supported());
+    return typeof root.HubSDK?.usableHere === 'function' && (!visit || able);
   }
 
   listeners.add(paint);
@@ -368,5 +371,8 @@
       return () => listeners.delete(fn);
     },
   };
-  hub()?.onChange?.(() => paint());
+  hub()?.onChange?.(() => {
+    follow(); // at once, while the session is there to be asked
+    paint();
+  });
 })(window);

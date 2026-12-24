@@ -213,6 +213,7 @@ async function hubLine(size){
   await tap('hub-'+name+'-select',action(page,'back'));
  }
  await action(page,'story').tap();await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=true;godUsed=true;pause();});
+ await page.waitForFunction(()=>document.querySelector('.overlay').dataset.barView==='pause');if(await page.evaluate(()=>document.querySelector('.overlay').scrollTop))found.push(size+' hub-pause: opens scrolled, with the hub line cut off');
  for(const [name,state] of Object.entries(HUB_STATES)){
   await say(state);await look(p,'hub-'+name+'-pause');await tabs('hub-'+name+'-pause-');
   await tap('hub-'+name+'-pause',action(page,'help'));await tap('hub-'+name+'-help',action(page,'back'));

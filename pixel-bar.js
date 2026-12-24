@@ -288,6 +288,8 @@
     if (mode===previousMode) return;
     const first = previousMode === undefined;
     previousMode = mode;
+    // The game has focused its own button before the menu was drawn, which can scroll the menu's top away.
+    if (mode==='paused' || mode==='title' || mode==='menu') curtain.scrollTop = 0;
     if (mode==='paused') { show('pause','[data-slot="resume"] button'); return; }
     if (mode==='title' || mode==='menu') {
       const direct = story ? query.get('menu')!=='home' : query.has('stage') || query.has('phase') || query.get('menu')==='trials';

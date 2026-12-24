@@ -414,6 +414,17 @@ const parts = {
     const guest = await enter(guests);
     assert.match(await guest.open(), /Scrapjaw/); assert.doesNotMatch(guest.text(), /Racing Stripes/);
     await guest.press('Scrapjaw: put on'); assert.deepEqual(await look(guest), [true, false]);
+    // After a sign-out the SDK keeps no session, and no longer knows what the hub can do. The tab stays and says how to go on.
+    for (const [who, at] of [['a guest', guests], ['a player', hub]]) {
+      const gone = await enter(at);
+      assert.equal(gone.I.available(), true, who);
+      await at.plaza().rpc('account.sign_out');
+      gone.hub.reportHubClear(1, false, null); // the page hears of it
+      await settle();
+      assert.equal(gone.hub.sessionEnded(), true, who);
+      assert.equal(gone.I.available(), true, who + ' still has the Items tab after a sign-out');
+      assert.match(await gone.open(), /^Your hub session has ended\. Sign in again to use your items\./, who);
+    }
     const old = await enter(mock({ features: [] }));
     assert.equal(old.hub.state.status, 'online'); assert.equal(old.I.available(), false); assert.deepEqual(await look(old), [false, false]);
     return '';
