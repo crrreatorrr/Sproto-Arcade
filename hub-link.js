@@ -527,28 +527,35 @@
     if (!H?.reportGoal || !H.announceEarned || remote.done || remote.busy || !connected() || progress.owner().kind !== 'account') return;
     const flags = progress.get().story?.flags ?? {};
     if (!flags.got_remote) return;
-    // SDK 0.17.0 names what a waiting report won while init ran: owned already, and still news.
-    const fresh = visitor.newItems ?? [];
-    if (visitor.items?.includes(GOAL_ITEM) && !fresh.includes(GOAL_ITEM)) {
-      remote.done = true;
-      return;
-    }
-    const before = { ...visitor, items: visitor.items?.filter((id) => !fresh.includes(id)) };
     remote.busy = true;
     try {
+      // Every account has the starters, so an empty list means that init could not read what is owned: ask once
+      // more. Without an answer nobody knows, and the next menu asks again.
+      if (!visitor.items?.length) {
+        const owned = (await sdk.getInventory?.().catch(() => null))?.items ?? [];
+        if (owned.length) visitor = { ...visitor, items: owned.map(({ id }) => id) };
+      }
+      const known = Boolean(visitor.items?.length);
+      // SDK 0.17.0 names what a waiting report won while init ran: owned already, and still news.
+      const fresh = visitor.newItems ?? [];
+      if (visitor.items?.includes(GOAL_ITEM) && !fresh.includes(GOAL_ITEM)) {
+        remote.done = true;
+        return;
+      }
+      const before = { ...visitor, items: visitor.items?.filter((id) => !fresh.includes(id)) };
       // The same for the whole page load: a second try has the same key, and the hub refuses a key whose data changed.
       remote.facts ??= { parts: Object.keys(flags).filter((flag) => flag.startsWith('remote_part_')).length };
       const granted = await H.reportGoal(sdk, visitor, GOAL, remote.facts);
       if (granted.length) remote.granted = granted;
-      // An empty answer proves nothing: it may be lost. Then the inventory decides, if init could read the old one.
-      const look = remote.granted.length ? remote.granted : visitor.items?.length ? [GOAL_ITEM] : [];
+      // An empty answer proves nothing: it may be lost. Then the inventory decides, if the old one is known.
+      const look = remote.granted.length ? remote.granted : known ? [GOAL_ITEM] : [];
       const show = ({ text }) => {
         remote.done = true;
         state.goal = text;
         emit();
       };
       await H.announceEarned(sdk, before, show, look);
-      if (!remote.done && sdk?.supports?.('items.v1')) {
+      if (!remote.done && look.length && sdk?.supports?.('items.v1')) {
         state.goal = 'The Remote: the hub has not confirmed it yet';
         emit();
       }

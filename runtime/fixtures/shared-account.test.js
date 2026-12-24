@@ -511,6 +511,37 @@ const cases = {
     await until('the news', () => page.hub.state.goal.startsWith('You earned'));
     assert.equal(hub.calls('session.event').length, 0, 'nothing is reported again');
   },
+  async 'The Remote: init could not read the items'() {
+    // Every account owns the starters, so an empty list means that the hub could not read it.
+    const prepare = (ctx) => {
+      const make = ctx.HubSDK.createHubSdk;
+      ctx.HubSDK.createHubSdk = (env) => {
+        const sdk = make(env), init = sdk.init;
+        return Object.assign(sdk, { init: async (game) => ({ ...(await init.call(sdk, game)), items: [] }) });
+      };
+    };
+    const hub = newHub();
+    hub.player().save(GAME, { v: 2, cleared: [11], unlocked: [], updatedAt: 5, story });
+    hub.player().give('arc_the_remote');
+    const said = [], watch = (page) => page.hub.onChange((state) => { if (state.goal) said.push(state.goal); });
+    const page = await visit(hub, { prepare });
+    watch(page);
+    await new Promise((r) => setTimeout(r, 4600)); // the SDK looks a second time after 4 s
+    assert.deepEqual(said, [], 'an owner is told nothing');
+    assert.equal(hub.calls('session.event').length, 0, 'and nothing is reported again');
+    // The list cannot be read later either: nobody knows, so nothing is said, and the next menu finds out.
+    hub.fail('inventory.get', 'offline', 9);
+    const blind = await visit(hub, { prepare });
+    watch(blind);
+    await new Promise((r) => setTimeout(r, 4600));
+    assert.deepEqual(said, []);
+    // Not owned yet: it is won and said as always.
+    const other = newHub();
+    other.player().save(GAME, { v: 2, cleared: [11], unlocked: [], updatedAt: 5, story });
+    const winner = await visit(other, { prepare });
+    await until('the item', () => winner.hub.state.goal.startsWith('You earned'));
+    assert.equal(other.calls('session.event').length, 1);
+  },
   async 'The Remote: earned offline, then signed in and imported'() {
     const hub = newHub();
     const device = await playOffline(hub, [11], story);
