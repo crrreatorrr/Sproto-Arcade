@@ -187,6 +187,7 @@ async function hubLine(size){
   await say(state);
   assert.ok((await page.innerText('#hub-status')).trim(),name+': the title menu shows the hub line');await look(p,'hub-'+name+'-home');
   assert.equal(await page.locator('#hub-signin').isVisible(),name!=='signed-in');if(name!=='signed-in')await tap('hub-'+name+'-home',page.locator('#hub-signin'),true);
+  assert.equal(await page.evaluate(()=>ArcadeBarMenu.panel().primary().dataset.action),'story',name+': a controller\'s Start opens the story, not the sign-in');
   await tabs('hub-'+name+'-');
   await tap('hub-'+name+'-home',action(page,'story'));await look(p,'hub-'+name+'-select');
   for(const button of ['next','prev'])await tap('hub-'+name+'-select',action(page,button));
