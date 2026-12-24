@@ -30,7 +30,7 @@
   }
 
   // game.js keeps its state in top-level script bindings; read them, and leave only through its functions.
-  /* global mode, returnToTitle */
+  /* global mode, returnToTitle, pause */
   const storyMode = () => attempt(() => mode, undefined);
   const app = () => root.ArcadeApp;
   const pages = {
@@ -139,20 +139,22 @@
   const button = (text, attrs) => { const b = doc.createElement('button'); b.type = 'button'; b.textContent = text; for (const [k, v] of Object.entries(attrs || {})) b.setAttribute(k, v); return b; };
   const cell = (tag, text, attrs) => { const c = doc.createElement(tag); if (text !== undefined) c.textContent = text; for (const [k, v] of Object.entries(attrs || {})) c.setAttribute(k, v); return c; };
 
-  // ---- Leave-the-run confirm.
+  // ---- Leave-the-run confirm, and the same for a page that holds something nowhere else.
   let confirmPanel = null;
-  function confirmLeave(question, onYes) {
+  function confirmLeave(question, onYes, title = 'Leave this run?', leaveText = 'Leave run') {
     if (!confirmPanel) {
-      const { el, card } = makePanel('menu-confirm', 'menu-confirm', 'Leave this run?');
+      const { el, card } = makePanel('menu-confirm', 'menu-confirm', title);
       const text = cell('p', '');
       const row = cell('div', undefined, { class: 'menu-panel-actions' });
-      const yes = button('Leave run', { id: 'menu-confirm-yes' }), no = button('Stay', { id: 'menu-confirm-no', class: 'primary' });
+      const yes = button(leaveText, { id: 'menu-confirm-yes' }), no = button('Stay', { id: 'menu-confirm-no', class: 'primary' });
       row.append(yes, no);
       card.append(text, row);
-      confirmPanel = { el, text, yes, no, onYes: null };
+      confirmPanel = { el, text, yes, no, title: card.querySelector('h2'), onYes: null };
       yes.addEventListener('click', () => { const go = confirmPanel.onYes; closePanel(true); if (go) go(); });
       no.addEventListener('click', () => closePanel());
     }
+    confirmPanel.title.textContent = title;
+    confirmPanel.yes.textContent = leaveText;
     confirmPanel.text.textContent = question;
     confirmPanel.onYes = onYes;
     openPanel(confirmPanel.el, {
@@ -304,9 +306,22 @@
   doc.addEventListener('fullscreenchange', paintFullscreen);
 
   // ------------------------------------------------------------------ menu options
+  const exits = {
+    hub: { question: 'Go to the hub? This run ends and its progress is lost.', go: () => { page.hub(); } },
+    main: { question: 'Go to the main menu? This run ends and its progress is lost.', go: () => page.mainMenu() },
+    // Story mode only (the hub bar): the hub sends the player back to this address, on a new page. `unsaved` is for
+    // what this page alone holds (hub-link.js).
+    signin: { question: 'Go to the hub to sign in? This run ends and its progress is lost.',
+      unsaved: 'This browser could not store something you won on this page. It is lost when you go.', go: () => root.ArcadeHub.signIn() }
+  };
   function leave(kind) {
-    const go = kind === 'hub' ? () => { page.hub(); } : () => page.mainMenu();
-    if (page.risky()) confirmLeave(kind === 'hub' ? 'Go to the hub? This run ends and its progress is lost.' : 'Go to the main menu? This run ends and its progress is lost.', go);
+    const { question, unsaved, go } = exits[kind];
+    // The hub bar can be on screen during a run too. Its Sign in stops the run before it asks.
+    const running = kind === 'signin' && page.playing();
+    if (running) pause();
+    const alone = Boolean(unsaved) && attempt(() => root.ArcadeHub.unsaved(), false);
+    if (running || page.risky()) confirmLeave(alone ? question + ' ' + unsaved : question, go);
+    else if (alone) confirmLeave(unsaved, go, 'Go to the hub to sign in?', 'Go to the hub');
     else go();
   }
   doc.addEventListener('click', e => {
@@ -315,8 +330,7 @@
     const what = b.dataset.menu;
     if (what === 'fullscreen') toggleFullscreen();
     else if (what === 'controls') openControls();
-    else if (what === 'main') leave('main');
-    else if (what === 'hub') leave('hub');
+    else if (exits[what]) leave(what);
   });
 
   // Keys while a panel is open, and Esc in full screen. Runs before the games' own handlers.
@@ -362,6 +376,8 @@
     navigate: url => root.location.assign(url),
     activePanel: () => (active ? { items: () => active.items().filter(visible), primary: active.primary, back: active.back, start: null } : null),
     openControls,
+    /** For a page's own panel over the game screen (hub-import.js): it gets the same keys, focus and look. */
+    panel: { make: makePanel, open: openPanel, close: closePanel, button, cell },
     closePanel: () => closePanel(),
     toggleFullscreen,
     canFullscreen,

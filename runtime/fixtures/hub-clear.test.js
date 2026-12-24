@@ -6,9 +6,9 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const root=path.resolve(__dirname,'../..');
 const settle=()=>new Promise(r=>setTimeout(r,0));
 
-function page({online,earn,balance=0,event}){
-  const items=new Map(),calls=[];let cloud={data:null,updatedAt:0};
-  const localStorage={getItem:k=>items.has(k)?items.get(k):null,setItem:(k,v)=>{items.set(k,String(v));},removeItem:k=>items.delete(k)};
+function page({online,earn,balance=0,event,items=new Map(),storageFull=false,storageMost=Infinity}){
+  const calls=[];let cloud={data:null,updatedAt:0};
+  const localStorage={getItem:k=>items.has(k)?items.get(k):null,setItem:(k,v)=>{if(k.includes('pending')&&((typeof storageFull==='function'?storageFull():storageFull)||v.length>storageMost))throw Error('QuotaExceededError');items.set(k,String(v));},removeItem:k=>items.delete(k)};
   const sdk={
     async init(game){calls.push(['init',game]);return{playerId:'p1',relics:[]};},
     // Like the real SDK (0.12.0): exit() ends the session, and an earn without one answers
@@ -21,11 +21,11 @@ function page({online,earn,balance=0,event}){
     async reportEvent(name,data,key){calls.push(['reportEvent',name,data,key]);if(event)return event(name,data,key);return{};},
     exit(){calls.push(['exit']);sdk.exited=true;},
   };
-  const ctx=vm.createContext({localStorage,sessionStorage:null,location:{hostname:'localhost',protocol:'http:',port:'',search:'',hash:online?'#t=x':''},
+  const ctx=vm.createContext({localStorage,sessionStorage:null,location:{host:'localhost',hostname:'localhost',pathname:'/legacy.html',protocol:'http:',port:'',search:'',hash:online?'#t=x':''},
     console,setTimeout,clearTimeout,TextEncoder,TextDecoder,URL,URLSearchParams,Date,JSON,Promise,crypto:{randomUUID:()=>'u'+calls.length}});
   ctx.window=ctx;
   if(online){
-    vm.runInContext(fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8')+';window.HubSDK=HubSDK;',ctx,{filename:'hub-sdk.iife.js'});
+    vm.runInContext(fs.readFileSync(require('./hub-page.js').SDK_FILE,'utf8')+';window.HubSDK=HubSDK;',ctx,{filename:'hub-sdk.iife.js'});
     ctx.HubSDK=Object.assign({},ctx.HubSDK,{createHubSdk:()=>sdk});
   }
   for(const f of ['story-progress.js','hub-link.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
@@ -35,8 +35,40 @@ function page({online,earn,balance=0,event}){
 const plain=v=>JSON.parse(JSON.stringify(v));
 const accountKey='sproto-arcade-story-v1@p1';
 const hubCalls=c=>c[0]!=='loadSave';
+// The clear screen's words for the latest clear, by game.js itself.
+const TICKET_LINE=/function clearTicketLine\(last\) \{[\s\S]*?\n\}/.exec(fs.readFileSync(path.join(root,'game.js'),'utf8'))[0];
+const ticketLine=hub=>vm.runInNewContext('('+TICKET_LINE+')(last)',{window:{ArcadeHub:hub},last:hub.state.lastClear});
 
 (async()=>{
+  // Two tabs of one account, and storage too full for this tab's boss row with its replay. The other tab's
+  // row went in, waits for the next visit there, and is not touched when this tab's rows are paid.
+  {
+    const pendingKey='sproto-arcade-hub-pending-v1:p1',theirs={type:'tickets',amount:20,level:7,key:'arcade:clear:7:other-tab'};
+    const rows=()=>JSON.parse(items.get(pendingKey)||'[]').map(r=>r.key);
+    let answer;const paid=new Promise(ok=>{answer=ok;});
+    const items=new Map(),{hub,calls}=page({online:true,items,storageMost:200,earn:async amount=>{await paid;return{balance:amount};}});
+    await hub.ready;await settle();
+    hub.recordLocalClear(0);hub.reportHubClear(0,false,{schema:1,inputs:'x'.repeat(400)});
+    await settle();assert.deepEqual(rows(),[],'storage refused this tab\'s rows, and they are on their way');
+    items.set(pendingKey,JSON.stringify([theirs]));
+    answer();await settle();await settle();await settle();
+    assert.deepEqual(calls.filter(c=>c[0]==='earnTickets'||c[0]==='reportEvent').map(c=>c[0]),['reportEvent','earnTickets'],'both rows of this tab are paid once');
+    assert.deepEqual(rows(),[theirs.key],'the other tab\'s row is still there');
+    items.delete(pendingKey);
+    hub.atMenu();await settle();await settle();
+    assert.equal(calls.filter(c=>c[0]==='earnTickets'||c[0]==='reportEvent').length,2,'nothing paid is sent again');
+  }
+  // A row this page stored is paid, and a stale list from another tab brings it back: it is not sent twice.
+  {
+    const pendingKey='sproto-arcade-hub-pending-v1:p1',items=new Map(),{hub,calls}=page({online:true,items});
+    await hub.ready;await settle();
+    hub.recordLocalClear(4);hub.reportHubClear(4,false,null);
+    const stale=items.get(pendingKey);assert.equal(JSON.parse(stale).length,1);
+    await settle();await settle();assert.equal(items.has(pendingKey),false);
+    items.set(pendingKey,stale);
+    hub.atMenu();await settle();await settle();
+    assert.equal(calls.filter(c=>c[0]==='earnTickets').length,1);
+  }
   // Online, phase-2 checkpoint clear: progress and unlocks saved for the account, no hub events.
   {
     const {hub,P,items,calls}=page({online:true});
@@ -117,21 +149,109 @@ const hubCalls=c=>c[0]!=='loadSave';
     for(let i=0;i<5;i++)await settle();
     assert.deepEqual(calls.slice(before).filter(hubCalls).map(c=>c[0]).filter(n=>n==='earnTickets'),[],'an index past the campaign earns nothing');
   }
-  // The hub refuses a clear's Tickets at its session or daily cap (game.take_ticket_credit answers
-  // an error, never a partial credit). The row is dropped, the balance stays what the server last
-  // said, and the hub bar says why that clear paid nothing.
-  for(const [code,said] of [['session_ticket_cap',/this hub visit/],['daily_ticket_cap',/today/]]){
+  // The hub refuses a clear's Tickets at its daily cap (game.take_ticket_credit answers an error,
+  // never a partial credit). The row is dropped, the balance stays what the server last said, and
+  // the hub bar says why that clear paid nothing.
+  {
+    const code='daily_ticket_cap',said=/today/;
     const {hub,calls,items}=page({online:true,balance:200,earn:()=>{throw Object.assign(Error(code),{code});}});
     await hub.ready;await settle();
     assert.equal(hub.state.tickets,200);
     hub.recordLocalClear(2);hub.reportHubClear(2,false,{schema:1});
     for(let i=0;i<5;i++)await settle();
     assert.equal(calls.filter(c=>c[0]==='earnTickets').length,1,code+': sent once');
-    assert.deepEqual(JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1')),[],code+': a cap refusal is final, not retried');
+    assert.equal(items.has('sproto-arcade-hub-pending-v1:p1'),false,code+': today\'s cap is final, and the empty queue is removed');
     assert.equal(hub.state.tickets,200,code+': the balance is not changed by a refusal');
     assert.match(hub.state.message,said,code+': the hub bar says the cap was reached');
     assert.match(hub.state.message,/no Tickets/i,code+': and that the clear paid nothing');
     assert.deepEqual(plain(hub.state.lastClear),{status:'refused',amount:20,reason:code},code+': the clear screen learns the refusal');
+  }
+  // The cap of one hub visit is not final: the hub stores no refusal for it, so the same key and
+  // amount can be paid on the next visit. The rows wait, nothing asks twice in a full visit, and
+  // the next page load sends each key once.
+  {
+    const items=new Map(),paid=[];
+    const full=page({online:true,balance:200,items,earn:()=>{throw Object.assign(Error('session_ticket_cap'),{code:'session_ticket_cap'});}});
+    await full.hub.ready;await settle();
+    full.hub.recordLocalClear(2);full.hub.reportHubClear(2,false,{schema:1});
+    for(let i=0;i<5;i++)await settle();
+    assert.deepEqual(plain(full.hub.state.lastClear),{status:'next_visit',amount:20},'the clear screen learns that they are kept');
+    assert.match(full.hub.state.message,/this hub visit.*kept and sent on your next visit/);
+    assert.doesNotMatch(full.hub.state.message,/no Tickets/i,'nothing says they are lost');
+    full.hub.recordLocalClear(3);full.hub.reportHubClear(3,false,{schema:1});
+    for(let i=0;i<5;i++)await settle();
+    assert.equal(full.hub.state.lastClear.status,'next_visit','a further clear waits as well');
+    const asked=full.calls.filter(c=>c[0]==='earnTickets');
+    assert.equal(asked.length,1,'a full visit is asked once');
+    const rows=JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1'));
+    assert.deepEqual(rows.map(r=>r.level),[2,3]);
+    assert.equal(rows[0].key,asked[0][3],'the refused row keeps its key');
+    const next=page({online:true,items,earn:(amount,reason,key)=>{paid.push([amount,reason,key]);return{balance:amount*paid.length,capped:false};}});
+    await next.hub.ready;for(let i=0;i<5;i++)await settle();
+    assert.deepEqual(paid,rows.map(r=>[20,'arcade_clear',r.key]),'the next visit sends the same keys and amounts, once each');
+    assert.equal(items.has('sproto-arcade-hub-pending-v1:p1'),false,'and the empty queue is removed');
+  }
+  // Many full visits: a boss report can hold a 32 KB replay, so only 32 wait, but Tickets are not pushed out by them.
+  {
+    const items=new Map(),{hub}=page({online:true,items,earn:()=>{throw Object.assign(Error('HTTP 503'),{code:'rpc_failed'});},event:()=>{throw Object.assign(Error('HTTP 503'),{code:'rpc_failed'});}});
+    await hub.ready;await settle();
+    for(let i=0;i<40;i++)hub.reportHubClear(0,false,null);
+    const rows=JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1'));
+    assert.equal(rows.filter(r=>r.type==='tickets').length,40,'no clear loses its Tickets to the limit');
+    assert.equal(rows.filter(r=>r.type==='relic').length,32);
+  }
+  // Storage that is full or blocked: the clear is still paid while the page is open.
+  {
+    const {hub,calls,items}=page({online:true,storageFull:true});
+    await hub.ready;await settle();
+    hub.recordLocalClear(2);hub.reportHubClear(2,false,{schema:1});
+    for(let i=0;i<5;i++)await settle();
+    assert.equal(calls.filter(c=>c[0]==='earnTickets').length,1,'sent without storage');
+    assert.equal(hub.state.lastClear.status,'paid');
+    assert.equal(items.has('sproto-arcade-hub-pending-v1:p1'),false);
+  }
+  // Not paid yet, and the browser stored nothing. The SDK has a store of its own for what it was given to send, so the
+  // clear screen says "lost" only about Tickets the SDK never got, or has given up. About the others it promises nothing.
+  {
+    const lines=async(options,before)=>{
+      const {hub}=page({online:true,...options});
+      await hub.ready;await settle();
+      before?.(hub);
+      hub.reportHubClear(2,false,null);
+      for(let i=0;i<5;i++)await settle();
+      return{hub,line:ticketLine(hub),message:hub.state.message};
+    };
+    const over=hub=>{hub.sdk.getSession=()=>null;assert.equal(hub.sessionEnded(),true);};
+    const offline=()=>{throw Object.assign(Error('HTTP 503'),{code:'rpc_failed'});},closed=()=>{throw Object.assign(Error('closed'),{code:'session_closed'});},cap=()=>{throw Object.assign(Error('cap'),{code:'session_ticket_cap'});};
+    const kept={queued:await lines({earn:offline}),ended:await lines({earn:closed}),cap:await lines({earn:cap})};
+    assert.equal(kept.queued.line,'The hub has not answered yet: this clear\'s 20 Tickets stay queued and are sent again later.');
+    assert.match(kept.ended.line,/20 Tickets are not paid yet\. They are kept and sent when you open Sproto Arcade from the hub again\.$/);
+    assert.match(kept.cap.line,/20 Tickets are kept and sent on your next visit\.$/);
+    const perhaps={queued:await lines({earn:offline,storageFull:true}),ended:await lines({earn:closed,storageFull:true})};
+    assert.equal(perhaps.queued.line,'The hub has not answered yet: this clear\'s 20 Tickets are sent again later. This browser may not keep them after you leave this page.');
+    assert.equal(perhaps.ended.line,'Hub session ended: this clear\'s 20 Tickets are not paid yet. Open Sproto Arcade from the hub again to have them sent. This browser may not keep them.');
+    perhaps.ended.hub.canSignIn=()=>true;
+    assert.match(ticketLine(perhaps.ended.hub),/not paid yet\. Sign in again to have them sent\. This browser may not keep them\.$/);
+    for(const {hub} of Object.values(perhaps))assert.equal(hub.unsaved(),false,'nothing here is known to be lost');
+    const lost={ended:await lines({storageFull:true},over),cap:await lines({earn:cap,storageFull:true})};
+    assert.equal(lost.ended.line,'Hub session ended: this clear\'s 20 Tickets are not paid yet. This browser does not keep them: they are lost when you leave this page.');
+    assert.equal(lost.cap.line,'This hub visit\'s Ticket cap is reached. This browser does not keep this clear\'s 20 Tickets for your next visit.');
+    assert.equal(lost.cap.message,'Ticket cap reached for this hub visit. This browser does not keep the Tickets above it for your next visit.','and neither does the hub bar promise it');
+    lost.ended.hub.canSignIn=()=>true;
+    assert.match(ticketLine(lost.ended.hub),/they are lost when you leave this page, also to sign in\.$/,'signing in leaves this page');
+    for(const {hub} of Object.values(lost))assert.equal(hub.unsaved(),true,'and menus.js asks before that');
+    // Given to the SDK, then the session is gone before the call: the SDK sends nothing, and has nothing.
+    const unsent=await lines({storageFull:true,earn:async()=>({balance:0,capped:false,ok:false,reason:'no_session'})});
+    assert.equal(unsent.hub.clearKept(),'no');
+    // A store that works again takes them with the next clear, and the promise is true once more.
+    let full=true;const items=new Map(),{hub}=page({online:true,items,earn:offline,storageFull:()=>full});
+    await hub.ready;await settle();
+    hub.reportHubClear(2,false,null);
+    for(let i=0;i<5;i++)await settle();
+    assert.equal(hub.clearKept(),'maybe');
+    full=false;hub.reportHubClear(3,false,null);
+    assert.equal(hub.clearKept(),'yes');
+    assert.deepEqual(JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1')).map(r=>r.level),[2,3]);
   }
   // A network failure keeps the row; the next flush resends it under the same key, once.
   {

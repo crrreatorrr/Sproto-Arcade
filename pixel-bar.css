@@ -44,7 +44,13 @@
 .pb-list [data-slot]:has(>[hidden]){display:none}
 .pb-detail{padding:14px 0;margin:10px 0;border-block:2px dashed #8c896a}.pb-detail p{margin:0;color:#e2e9d3}
 .pb-volume span{margin-right:auto}.pb-volume output{min-width:3ch;text-align:center}
-body:has([data-bar-view]) #hub-bar:not([hidden]){position:fixed;z-index:8;right:10px;top:10px;max-width:50vw;background:#19383c;color:#fff0d2;padding:4px}
+/* Story mode's hub line (hub-ui.js) beside the sign, or under it where that is too narrow. Not its Return to hub: the menus have their own, which asks during a run. */
+.pb-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px;width:100%}
+.pb-top [data-slot=hub]{flex:0 1 auto;min-width:min(100%,280px);max-width:min(100%,46rem)}
+.pb-top [data-slot=hub]:not(:has(>:not([hidden]))){display:none}
+.pixel-bar #hub-bar{gap:4px 12px;padding:4px 8px;background:#19383c;color:#fff0d2;font:clamp(14px,1.1vw,18px)/1.25 BarPixel,monospace}
+.pixel-bar #hub-status{flex:1 1 12em;min-width:0;overflow-wrap:anywhere}
+.pixel-bar #hub-return{display:none}
 body:has([data-bar-view]) .menu-panel{--menu-font:BarPixel,monospace;--menu-title-font:BarTitle,monospace;--menu-panel:#19383c;--menu-text:#fff1d1;--menu-accent:#ffd187;--menu-border:#a4875f;--menu-slot:#213e40;--menu-radius:0px}
 @media(max-width:640px){.pb-coasters{grid-template-columns:1fr}.pixel-bar .pb-coaster{border-width:13px;padding:2px 8px}.pb-coaster img{width:58px}.pixel-bar .pb-cabinet{border-width:12px}.pb-fields{gap:5px 8px}.pb-chips button{font-size:.85em;padding:4px}.pb-fields label{max-width:100%}.pixel-bar .pb-links button{padding-inline:4px}.pixel-bar button,.pixel-bar select{min-height:42px}.pixel-bar .pb-sign{border-width:11px}}
 @media(max-height:540px){.pixel-bar{padding:8px 12px;gap:5px}.pixel-bar .pb-sign{border-width:8px;font-size:10px;padding:3px 12px}.pixel-bar .pb-cabinet{padding:5px 10px;border-width:12px}.pixel-bar h2,.pixel-bar h3{margin:2px 0}.pb-picker,.pb-chips,.pb-fields,.pb-detail{padding-block:3px}.pb-list{gap:3px}.pb-list button{min-height:30px;padding-block:3px}}
@@ -71,5 +77,18 @@ body:has([data-bar-view]) .screen{width:100vw;height:100dvh}
 .pb-graphics span{margin-right:auto}
 .pb-rows{display:grid;gap:8px}.pb-rows:empty{display:none}
 .pb-rows .touch-setting span{flex-basis:6em}
+/* Items (items.js): one row per item, its button at the end. */
+.pb-items-panel,.pb-items-body,.pb-items{display:grid;gap:8px;min-width:0}.pb-items-body:empty{display:none}
+.pb-items{list-style:none;margin:0;padding:0}
+.pb-item{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-left:4px solid #7f9984;background:#213e40}
+.pb-item[data-on]{border-color:#f4c074}
+.pb-item svg{flex:none;width:28px;height:28px;fill:#9fb5a2;shape-rendering:crispEdges}
+.pb-item[data-owned=true] svg{fill:#f4c074}
+.pb-item-words{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.pb-item-words strong{color:#fff0d2;font-weight:400}.pb-item-words small{font:inherit;font-size:.88em;color:#d3ddc6}
+.pb-items-body [data-item]:not(button):focus-visible{outline:3px solid #ffd787;outline-offset:-3px}.pb-items-body p[data-item]:focus-visible{outline-offset:1px}
+.pb-item-state{flex:none;max-width:5em;text-align:right;font-size:.88em;color:#eed39a}
+.pixel-bar .pb-item button{flex:none;min-width:6em}
+.pixel-bar .pb-detail .pb-items-note{font-size:.88em;color:#c7d3bd}
 #load-status{color:#ffc778}#load-status[data-state=failed]{color:#ffd1a3}
 .pixel-bar #load-status{flex:1 1 12em;margin:0;font:inherit;font-size:.9em;text-align:right}

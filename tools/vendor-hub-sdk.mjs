@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Vendor @metaverse/hub-sdk into Sproto Arcade.
-//   node tools/vendor-hub-sdk.mjs <path-to-metaverse-hub> [--branch <name>]
+//   node tools/vendor-hub-sdk.mjs <path-to-metaverse-hub> [--branch <name>] [--allow-unmerged]
 // Runs the hub's own scripts/vendor-sdk.mjs (ESM dist, the IIFE at dist/hub-sdk.iife.js,
 // package.json, README.md, SOURCE.pin.json and the VENDOR.md header), then checks the IIFE
 // against SOURCE.pin.json, rewrites the notes below the VENDOR.md header and refreshes the ?v=
@@ -23,7 +23,11 @@ if (!existsSync(script)) {
 }
 const branchAt = args.indexOf('--branch');
 const branch = branchAt >= 0 ? args[branchAt + 1] : execFileSync('git', ['-C', hub, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
-execFileSync(process.execPath, [script, repo, '--branch', branch], { cwd: hub, stdio: 'inherit' });
+// --with-mock (0.17.0): also dist/hub-mock.iife.js, which the tests need. An older hub ignores it.
+// No page loads the mock, so tools/build-web.mjs never ships it. --allow-unmerged is the hub's own: a trial
+// from a commit that is not on its main.
+const trial = args.filter((a) => a === '--allow-unmerged');
+execFileSync(process.execPath, [script, repo, '--branch', branch, '--with-mock', ...trial], { cwd: hub, stdio: 'inherit' });
 
 const outDir = join(repo, 'vendor/hub-sdk');
 const pin = JSON.parse(readFileSync(join(outDir, 'SOURCE.pin.json'), 'utf8'));

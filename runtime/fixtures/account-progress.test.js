@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
-const SDK_SOURCE = fs.readFileSync(path.join(root, 'vendor/hub-sdk/dist/hub-sdk.iife.js'), 'utf8');
+const SDK_SOURCE = fs.readFileSync(require('./hub-page.js').SDK_FILE, 'utf8');
 const SCRIPTS = ['story-progress.js', 'hub-link.js'].map((f) => [f, fs.readFileSync(path.join(root, f), 'utf8')]);
 const KEY = 'sproto-arcade-story-v1';
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -37,7 +37,7 @@ function page({ storage = memoryStorage(), hub = server(), visit = null, hash, g
     console, setTimeout, clearTimeout, TextEncoder, TextDecoder, URL, URLSearchParams, Date, JSON, Promise,
     localStorage: storage,
     sessionStorage: memoryStorage(),
-    location: { hostname: 'localhost', protocol: 'http:', port: '', search: '', hash: hash ?? (visit ? '#t=ticket' : '') },
+    location: { host: 'localhost', hostname: 'localhost', pathname: '/legacy.html', protocol: 'http:', port: '', search: '', hash: hash ?? (visit ? '#t=ticket' : '') },
     crypto: { randomUUID: () => Math.random().toString(36).slice(2) },
     addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
   });

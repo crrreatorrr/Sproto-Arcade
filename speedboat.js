@@ -165,7 +165,8 @@ const ArcadeSpeedboat = (() => {
     ctx.restore();
   }
 
-  function drawBoat(ctx, picture, player, tick, lightAge, heavyAge) {
+  // `stripes` is a second sheet of the same cells, laid over the hull and under everything on it (items.js).
+  function drawBoat(ctx, picture, player, tick, lightAge, heavyAge, stripes = null) {
     const image = picture(boat);
     if (!image?.naturalWidth) return false;
     const light = specialFrame(lightAge, NAVAL_WEAPONS.light);
@@ -190,12 +191,14 @@ const ArcadeSpeedboat = (() => {
     const motion = dy < -2 ? 1 : dy > 2 ? 2 : dx > 3 || player.dash ? 3 : 0;
     ArcadeBossSheets.drawWaterline(ctx,{x:x+10,y,w:boatWidth-20,h:hullBottom},waterlineDepth,tick,(dx,dy)=>{
       const left=x+dx,top=y+dy;
-      if (light >= 0 && heavy >= 0) {
-        hull(ctx, image, 2, heavy, left, top, 0, boatWidth / 2);
-        hull(ctx, image, 1, light, left, top, boatWidth / 2, boatWidth / 2);
-      } else if (heavy >= 0) hull(ctx, image, 2, heavy, left, top);
-      else if (light >= 0) hull(ctx, image, 1, light, left, top);
-      else hull(ctx, image, 0, motion, left, top);
+      for (const sheet of stripes ? [image, stripes] : [image]) {
+        if (light >= 0 && heavy >= 0) {
+          hull(ctx, sheet, 2, heavy, left, top, 0, boatWidth / 2);
+          hull(ctx, sheet, 1, light, left, top, boatWidth / 2, boatWidth / 2);
+        } else if (heavy >= 0) hull(ctx, sheet, 2, heavy, left, top);
+        else if (light >= 0) hull(ctx, sheet, 1, light, left, top);
+        else hull(ctx, sheet, 0, motion, left, top);
+      }
     });
     drawPilot(ctx, picture, player.id, tick, x, y, light < 0 && heavy < 0 ? cockpitMotionY[motion] : -1);
     drawMuzzleFlash(ctx, image, 2, heavy, x, y);

@@ -3,15 +3,18 @@
 //
 //   node qa/phone-browser.mjs [repo] [part ...]
 //
-// Parts: a size (844x390 932x430 667x375 740x360 390x844 375x667), gestures, graphics, art, desktop. All of them when
-// none is named; each takes under a minute, so a slow machine can run them side by side.
+// Parts: a size (844x390 932x430 667x375 740x360 390x844 375x667), items-<size> (only the Items tab), hub-<size> (the
+// hub line on the story's menus, in all its states), gestures, graphics, art, desktop. All of them when none is named;
+// each takes under a minute, so a slow machine can run them side by side.
 // PHONE_SHOTS=<folder> saves a screenshot of every screen. Chromium must already be installed.
 // Headless Chromium stands in for a phone: Safari and a real touch screen are not exercised.
 import assert from 'node:assert/strict';import fs from 'node:fs';import http from 'node:http';import path from 'node:path';
-import {root,playwright} from './story-browser.mjs';
+import {createRequire} from 'node:module';import {root,playwright} from './story-browser.mjs';
+const {itemsHubScript}=createRequire(import.meta.url)('./items-stub.cjs');
 
 const SIZES=['844x390','932x430','667x375','740x360','390x844','375x667'];
-const parts=process.argv.slice(3).length?process.argv.slice(3):[...SIZES,'gestures','graphics','art','desktop'];
+const HUB_SIZES=['320x568','375x667','568x320','667x375','740x360','844x340'];
+const parts=process.argv.slice(3).length?process.argv.slice(3):[...SIZES,'items-568x320',...HUB_SIZES.map(size=>'hub-'+size),'gestures','graphics','art','desktop'];
 const shots=process.env.PHONE_SHOTS||'';if(shots)fs.mkdirSync(shots,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'};
 // Its own free port, so parts can run at the same time.
@@ -136,6 +139,24 @@ async function storyScreens(size){
  await page.evaluate(()=>{render=()=>{throw Error('qa: a crash on purpose');};});await page.waitForSelector('#crash-panel');await look(p,'story-crash');
  assert.deepEqual(p.errors.filter(e=>!/on purpose/.test(e)),[]);await p.context.close();
 }
+// The Items tab (items.js) with a hub that has items: a stand-in for the hub's side, on whichever SDK is vendored.
+async function itemsScreens(size){
+ const own=['pet_scrapjaw','racer_racing_stripes','arc_the_remote','fighter_duelist_title'],stub=itemsHubScript({own,worn:{pet:'pet_scrapjaw',title:'fighter_duelist_title'},name:'Sproto-Enthusiast-24ch'});
+ const p=await phone(size),{page}=p,sdk=fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8');
+ await page.route(/hub-sdk\.iife\.js/,route=>route.fulfill({contentType:'text/javascript',body:sdk+stub}));
+ // A long name with a title in the hub bar, under the result of a level.
+ await page.goto(origin+'/legacy.html?level=1');await startReady(page);await page.waitForFunction(()=>/Duelist/.test(document.getElementById('hub-status').textContent));
+ await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=godUsed=true;time=1500;clearLevel();});
+ assert.ok(await page.getByText('Sproto-Enthusiast-24ch · Duelist').isVisible());await look(p,'story-clear-signed-in');
+ await page.goto(origin+'/legacy.html?menu=home');await page.waitForFunction(()=>/Duelist/.test(document.getElementById('hub-status').textContent)&&ArcadeHub.state.tickets===40);await look(p,'story-home-signed-in');
+ const tab=page.locator('[data-tab="Items"]'),list=page.locator('#pb-items');
+ await action(page,'settings').tap();await tab.tap();await page.getByRole('button',{name:'Scrapjaw: take off'}).waitFor();await look(p,'story-items');
+ await page.getByRole('button',{name:'Racing Stripes: put on'}).tap();await page.getByRole('button',{name:'Racing Stripes: take off'}).waitFor();await look(p,'story-items-changed');
+ await page.evaluate(()=>{__items.read='offline';});await tab.tap();await list.getByText('This is your last list').waitFor();await look(p,'story-items-last-list');
+ await page.evaluate(()=>{__items.ended=true;});await tab.tap();await list.getByText('Your hub session has ended').waitFor();await look(p,'story-items-ended');
+ await page.addInitScript(()=>{window.__itemsOptions={read:'offline'};});await page.reload();await action(page,'settings').tap();await tab.tap();await list.getByText('They are safe').waitFor();await look(p,'story-items-failed');
+ assert.deepEqual(p.errors,[]);await p.context.close();
+}
 async function storyLoadFails(size){
  const p=await phone(size),{page}=p;let broken=true;
  await page.route(/art\/generated\/bosses/,route=>broken?route.abort():route.continue());
@@ -160,6 +181,59 @@ async function trialsScreens(size){
  await page.evaluate(()=>ArcadeApp.world.clear());await page.waitForFunction(()=>!document.getElementById('curtain').hidden);assert.ok(await page.locator('#feedback-open').isVisible(),'feedback on the clear screen');await look(p,'trials-clear');
  await page.route(/art\/generated\/bosses/,route=>route.abort());await page.waitForTimeout(800);await page.locator('#next').tap();
  await page.waitForFunction(()=>/could not load/.test(document.getElementById('status').textContent));await look(p,'trials-load-failed');
+ assert.deepEqual(p.errors,[]);await p.context.close();
+}
+
+// The hub line (hub-ui.js) on the story's menus, with a stand-in for the hub's answers: whatever it says, every
+// button of the menu it stands on takes a finger. Sign in and Create account must be in reach on the title menu.
+const HUB_STATES={
+ 'signed-in':{status:'online',account:{name:'Sproto-Enthusiast-24ch',guest:false},tickets:12345,message:'Ticket cap reached for this hub visit. Tickets above it are kept and sent on your next visit.'},
+ 'signed-out':{status:'offline',account:null,tickets:null,message:''},
+ guest:{status:'online',account:{name:'',guest:true},tickets:40,message:''},
+ ended:{status:'ended',account:{name:'Sproto-Enthusiast-24ch',guest:false},tickets:40,message:''},
+};
+async function hubLine(size){
+ const p=await phone(size),{page}=p;
+ const tap=async(label,target,trial=false)=>{try{await target.tap({timeout:2500,trial});}catch(e){found.push(size+' '+label+': no finger reaches '+String(target)+(/([^\n]*) intercepts pointer events/.exec(e.message)?.[0].trim().slice(0,90)??''));if(!trial)await target.evaluate(el=>el.click());}};
+ const say=state=>page.evaluate(next=>{ArcadeHub.canSignIn=()=>next.status!=='online'||next.account.guest;Object.assign(ArcadeHub.state,next);ArcadeHub.progress.refresh();},state);
+ // `was`: where the menu was left. One that opens starts at its top, and one that comes back is where it was.
+ const scrolled=()=>page.evaluate(()=>document.querySelector('.overlay').scrollTop);
+ const atTop=async(label,was=0)=>{const y=await scrolled();if(y!==was)found.push(size+' '+label+(was?': comes back scrolled by '+y+', and was left at '+was:': opens scrolled by '+y+', with its top cut off'));};
+ const tabs=async label=>{
+  await tap(label+'menu',action(page,'settings'));await atTop(label+'settings');
+  for(const tab of ['Audio','Controls','Display','Audio']){await tap(label+'settings',page.locator('[data-tab="'+tab+'"]'));assert.equal(await page.getAttribute('[data-tab="'+tab+'"]','aria-pressed'),'true');}
+  await look(p,label+'settings');await tap(label+'settings',action(page,'back'));
+ };
+ /** Settings and back, from a menu scrolled no further than a finger needs to reach the button. */
+ const roundTrip=async label=>{
+  await page.evaluate(()=>{const o=document.querySelector('.overlay');o.scrollTop=0;const b=document.querySelector('.pixel-bar [data-action="settings"]').getBoundingClientRect();
+   o.scrollTop=Math.max(0,Math.ceil((b.top+b.bottom)/2+4-o.getBoundingClientRect().bottom));});
+  const was=await scrolled();
+  await action(page,'settings').evaluate(b=>b.click());await atTop(label+'settings');
+  await action(page,'back').evaluate(b=>b.click());await atTop(label+'back',was);
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.action),'settings',label+': the way back keeps the place');
+ };
+ await page.goto(origin+'/legacy.html?menu=home&unlockAll=1');await page.evaluate(()=>ArcadeHub.ready);await startReady(page);
+ // First without the line, as on a page that cannot sign in.
+ await page.evaluate(()=>{ArcadeHub.canSignIn=()=>false;ArcadeHub.progress.refresh();});
+ assert.equal(await page.locator('#hub-bar').isVisible(),false);await roundTrip('no-hub-line-home-');
+ for(const [name,state] of Object.entries(HUB_STATES)){
+  await say(state);
+  assert.ok((await page.innerText('#hub-status')).trim(),name+': the title menu shows the hub line');await look(p,'hub-'+name+'-home');
+  assert.equal(await page.locator('#hub-signin').isVisible(),name!=='signed-in');if(name!=='signed-in')await tap('hub-'+name+'-home',page.locator('#hub-signin'),true);
+  assert.equal(await page.evaluate(()=>ArcadeBarMenu.panel().primary().dataset.action),'story',name+': a controller\'s Start opens the story, not the sign-in');
+  await tabs('hub-'+name+'-');
+  await roundTrip('hub-'+name+'-home-');
+  await tap('hub-'+name+'-home',action(page,'story'));await look(p,'hub-'+name+'-select');
+  for(const button of ['next','prev'])await tap('hub-'+name+'-select',action(page,button));
+  await tap('hub-'+name+'-select',action(page,'back'));
+ }
+ await action(page,'story').tap();await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=true;godUsed=true;pause();});
+ await page.waitForFunction(()=>document.querySelector('.overlay').dataset.barView==='pause');await atTop('hub-pause');
+ for(const [name,state] of Object.entries(HUB_STATES)){
+  await say(state);await look(p,'hub-'+name+'-pause');await tabs('hub-'+name+'-pause-');await roundTrip('hub-'+name+'-pause-');
+  await tap('hub-'+name+'-pause',action(page,'help'));await tap('hub-'+name+'-help',action(page,'back'));
+ }
  assert.deepEqual(p.errors,[]);await p.context.close();
 }
 
@@ -335,7 +409,9 @@ async function desktop(){
 const started=Date.now();
 try{
  for(const part of parts){
-  if(/^\d+x\d+$/.test(part)){await storyScreens(part);await trialsScreens(part);await storyLoadFails(part);}
+  if(/^\d+x\d+$/.test(part)){await storyScreens(part);await itemsScreens(part);await trialsScreens(part);await storyLoadFails(part);}
+  else if(/^items-\d+x\d+$/.test(part))await itemsScreens(part.slice(6)); // a size that is only checked for the Items tab
+  else if(/^hub-\d+x\d+$/.test(part))await hubLine(part.slice(4));
   else await ({gestures,graphics,art,desktop}[part]||(()=>{throw Error('unknown part '+part);}))();
  }
  if(found.length)throw Error(found.length+' layout problems\n'+found.join('\n'));

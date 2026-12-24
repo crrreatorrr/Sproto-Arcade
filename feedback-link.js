@@ -130,6 +130,8 @@
     // already has; with none, init() makes no request and the page stays offline as before.
     sdk: () => (trialsSdk ??= (async () => {
       if (!root.HubSDK || !root.HubSDK.createHubSdk) return null;
+      // A hub arrival on its way to story mode (index.html): its ticket works once, and not here.
+      if (root.SPROTO_ARCADE_FORWARDING) return null;
       const config = { serverUrl: '', serverKey: '', hubUrl: '/hub/', ...(root.SPROTO_ARCADE_HUB || {}) };
       const sdk = root.HubSDK.createHubSdk({ serverUrl: config.serverUrl, serverKey: config.serverKey, hubUrl: config.hubUrl || '/hub/' });
       try {
