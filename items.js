@@ -70,7 +70,8 @@
   }
 
   /** Reads the inventory; asked twice at once it is one request. The last good copy stays when a read
-   * fails. Without a session the SDK answers with an empty catalog: that is no inventory either. */
+   * fails. Without a session the SDK answers with an empty catalog: that is no inventory either.
+   * Resolves with true when the list is what the hub has now. */
   function load() {
     follow();
     if (!visit || !supported() || ended()) return Promise.resolve();
@@ -95,6 +96,7 @@
         if (!still(mine)) return;
         reading = null;
         changed();
+        return !failed;
       });
     reading = job;
     return job;
@@ -211,9 +213,16 @@
       .then((answer) => {
         if (!still(mine)) return;
         if (!answer?.ok) {
-          said = root.HubSDK.equipText(answer);
-          load();
-          return;
+          const words = root.HubSDK.equipText(answer), read = load();
+          if (answer?.reason !== 'stale_seq') {
+            said = words;
+            return;
+          }
+          // Changed elsewhere: these words call the list what is saved now, so they wait for that list.
+          // When it does not come, the line about the old list stands there alone.
+          return read.then((fresh) => {
+            if (fresh && still(mine)) said = words;
+          });
         }
         worn = { ...worn, [slot]: off ? null : def.id };
         said = def.name + (off ? ' is off.' : ' is on.');

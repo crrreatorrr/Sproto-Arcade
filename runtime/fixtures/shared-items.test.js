@@ -183,6 +183,23 @@ const parts = {
     p.state.equip = 'timeout'; p.state.worn.pet = 'pet_scrapjaw';
     await p.press('Scrapjaw: put on');
     assert.ok(p.labels().includes('Scrapjaw: take off'));
+    // Changed on another screen: "here is what is saved now" is only said of a list that was read after that.
+    const words = equipText({ ok: false, reason: 'stale_seq' });
+    for (const [read, line] of [['ok', words + ' Scrapjaw'], ['offline', 'The hub did not answer. This is your last list. Try again Scrapjaw'], ['session_closed', 'Your hub session has ended.'], ['hang', 'Scrapjaw']]) {
+      const q = await visit({ own: BOTH });
+      await q.open();
+      Object.assign(q.state, { equip: { reason: 'stale_seq' }, read, worn: { pet: 'pet_scrapjaw' } }); // the other screen put it on
+      const text = await q.press('Scrapjaw: put on');
+      assert.ok(text.startsWith(line), read + ': ' + text);
+      assert.equal(text.includes(words), read === 'ok', read);
+      if (read === 'ok') assert.ok(q.labels().includes('Scrapjaw: take off'));
+      if (read === 'hang') assert.match(text, /Saving…/, 'nothing else can be changed on the old list meanwhile');
+      if (read !== 'offline') continue;
+      assert.ok(q.labels().includes('Scrapjaw: put on'), 'the old list');
+      q.state.read = 'ok';
+      assert.match(await q.press('Try again'), /^Scrapjaw/);
+      assert.ok(q.labels().includes('Scrapjaw: take off'), 'and the new one once the hub answers');
+    }
   },
 
   /** Nobody signed in, an old SDK, an old hub, a session that is over, a guest. */
@@ -402,6 +419,16 @@ const parts = {
     await p.open();
     hub.fail('loadout.equip', 'offline');
     assert.ok((await p.press('Scrapjaw: put on')).startsWith(realm.HubSDK.equipText(new TypeError('Failed to fetch')) + ' '), p.text());
+    assert.ok(p.labels().includes('Scrapjaw: put on'));
+    // Another screen changes the same row, with a later clock. What is saved now is only said once it is read.
+    const elsewhere = (itemId, later) => hub.plaza().rpc('loadout.equip', { v: 1, target: 'sproto-arcade', slot: 'pet', itemId, seq: hub.now() + later });
+    await p.open();
+    await elsewhere('pet_scrapjaw', 60_000); hub.fail('inventory.get', 'offline');
+    assert.match(await p.press('Scrapjaw: put on'), /^The hub did not answer\. This is your last list\. Try again Scrapjaw/);
+    await p.press('Try again');
+    assert.ok(p.labels().includes('Scrapjaw: take off'));
+    await elsewhere(null, 120_000);
+    assert.ok((await p.press('Scrapjaw: take off')).startsWith(realm.HubSDK.equipText({ ok: false, reason: 'stale_seq' }) + ' Scrapjaw'), p.text());
     assert.ok(p.labels().includes('Scrapjaw: put on'));
     // The player opens another game: this session is over.
     await hub.enter('sproto', { confirm: true });
