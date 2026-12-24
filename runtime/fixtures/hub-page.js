@@ -18,7 +18,9 @@ const SITE = 'https://play.hub.test', FOLDER = '/sproto-arcade/';
 /** The SDK and its mock, run in this process so that one hub serves many pages; null while the SDK is too old for them. */
 function shared() {
   const source = fs.readFileSync(SDK_FILE, 'utf8');
-  if (!source.includes('beginHubVisit') || !fs.existsSync(MOCK_FILE)) return null;
+  if (!source.includes('beginHubVisit')) return null;
+  // Vendored without its mock: the tests would skip themselves for good, and say that the SDK is too old.
+  if (!fs.existsSync(MOCK_FILE)) throw Error(`the hub SDK is here but its mock hub is not: ${MOCK_FILE} (tools/vendor-hub-sdk.mjs copies both)`);
   globalThis.HubSDK = vm.runInThisContext(`${source};HubSDK`, { filename: SDK_FILE });
   globalThis.HubSDKMock = vm.runInThisContext(`${fs.readFileSync(MOCK_FILE, 'utf8')};HubSDKMock`, { filename: MOCK_FILE });
   return { SDK: globalThis.HubSDK, Mock: globalThis.HubSDKMock };

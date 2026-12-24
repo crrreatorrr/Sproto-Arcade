@@ -3,7 +3,7 @@
 // with the real pages and the real hub SDK. The SDK's HTTP calls go to its own mock hub here.
 //  1. Offline: the bar offers Sign in. During a run it asks first. The hub sends the player back
 //     through index.html, and nothing of the ticket stays in the address.
-//  2. The import question: only on the title menu, deaf for its first half second, "Not now" has the
+//  2. The import question: only on the title menu, deaf for its first half second, "Ask me later" has the
 //     focus, an account name is shown as text, and the answer is said.
 //  3. It never opens over a run, and closes unanswered when one starts.
 //  4. A signed-out session: the words of the SDK, the clear is kept, Sign in brings it all back.
@@ -123,7 +123,7 @@ try{
     await shot(page,'3-import');
     await page.waitForTimeout(600);
     await page.click('#hub-import-yes');
-    await page.waitForFunction(()=>/^Added\. /.test(document.getElementById('hub-import-text').textContent));
+    await page.waitForFunction(text=>document.getElementById('hub-import-text').textContent===text,world.SDK.IMPORT_TEXT.imported);
     await shot(page,'4-import-done');
     assert.deepEqual(hub.player().save(GAME).data.cleared,[1]);
     await page.waitForTimeout(600);await page.click('#hub-import-later');

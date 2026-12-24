@@ -941,13 +941,16 @@ function clearResults() {
 // says a clear paid before the hub credited it.
 let clearTicketText='';
 function clearTicketLine(last) {
-  const n=last?.amount??window.ArcadeHub?.TICKETS_PER_CLEAR??20;
-  if (window.ArcadeHub?.sessionEnded?.() && (!last || last.status==='sending' || last.status==='queued'))
-    return 'Hub session ended: this clear\'s '+n+' Tickets are not paid yet. They are kept and sent when you '+(window.ArcadeHub.canSignIn?.()?'sign in again.':'open Sproto Arcade from the hub again.');
+  const hub=window.ArcadeHub,n=last?.amount??hub?.TICKETS_PER_CLEAR??20;
+  // A browser that stores nothing (private window, storage full) has unpaid Tickets only while this page is open.
+  const kept=hub?.clearKept?.()??true,signIn=Boolean(hub?.canSignIn?.());
+  if (hub?.sessionEnded?.() && (!last || last.status==='sending' || last.status==='queued'))
+    return 'Hub session ended: this clear\'s '+n+' Tickets are not paid yet. '+(kept?'They are kept and sent when you '+(signIn?'sign in again.':'open Sproto Arcade from the hub again.'):
+      'This browser does not keep them: they are lost when you leave this page'+(signIn?', also to sign in.':'.'));
   if (!last || last.status==='sending') return 'Sending this clear to the hub for '+n+' Tickets…';
   if (last.status==='paid') return '+'+n+' Tickets for this clear.';
-  if (last.status==='queued') return 'The hub has not answered yet: this clear\'s '+n+' Tickets stay queued and are sent again later.';
-  if (last.status==='next_visit') return 'This hub visit\'s Ticket cap is reached: this clear\'s '+n+' Tickets are kept and sent on your next visit.';
+  if (last.status==='queued') return 'The hub has not answered yet: this clear\'s '+n+' Tickets '+(kept?'stay queued and are sent again later.':'are sent again while this page is open. This browser does not keep them longer.');
+  if (last.status==='next_visit') return 'This hub visit\'s Ticket cap is reached'+(kept?': this clear\'s '+n+' Tickets are kept and sent on your next visit.':'. This browser does not keep this clear\'s '+n+' Tickets for your next visit.');
   const why=last.reason==='daily_ticket_cap'?'today\'s Ticket cap is reached':'the hub refused it ('+last.reason+')';
   return 'No Tickets for this clear: '+why+'.';
 }

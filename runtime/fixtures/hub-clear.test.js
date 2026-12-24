@@ -8,7 +8,7 @@ const settle=()=>new Promise(r=>setTimeout(r,0));
 
 function page({online,earn,balance=0,event,items=new Map(),storageFull=false,storageMost=Infinity}){
   const calls=[];let cloud={data:null,updatedAt:0};
-  const localStorage={getItem:k=>items.has(k)?items.get(k):null,setItem:(k,v)=>{if(k.includes('pending')&&(storageFull||v.length>storageMost))throw Error('QuotaExceededError');items.set(k,String(v));},removeItem:k=>items.delete(k)};
+  const localStorage={getItem:k=>items.has(k)?items.get(k):null,setItem:(k,v)=>{if(k.includes('pending')&&((typeof storageFull==='function'?storageFull():storageFull)||v.length>storageMost))throw Error('QuotaExceededError');items.set(k,String(v));},removeItem:k=>items.delete(k)};
   const sdk={
     async init(game){calls.push(['init',game]);return{playerId:'p1',relics:[]};},
     // Like the real SDK (0.12.0): exit() ends the session, and an earn without one answers
@@ -35,6 +35,9 @@ function page({online,earn,balance=0,event,items=new Map(),storageFull=false,sto
 const plain=v=>JSON.parse(JSON.stringify(v));
 const accountKey='sproto-arcade-story-v1@p1';
 const hubCalls=c=>c[0]!=='loadSave';
+// The clear screen's words for the latest clear, by game.js itself.
+const TICKET_LINE=/function clearTicketLine\(last\) \{[\s\S]*?\n\}/.exec(fs.readFileSync(path.join(root,'game.js'),'utf8'))[0];
+const ticketLine=hub=>vm.runInNewContext('('+TICKET_LINE+')(last)',{window:{ArcadeHub:hub},last:hub.state.lastClear});
 
 (async()=>{
   // Two tabs of one account, and storage too full for this tab's boss row with its replay. The other tab's
@@ -206,6 +209,37 @@ const hubCalls=c=>c[0]!=='loadSave';
     assert.equal(calls.filter(c=>c[0]==='earnTickets').length,1,'sent without storage');
     assert.equal(hub.state.lastClear.status,'paid');
     assert.equal(items.has('sproto-arcade-hub-pending-v1:p1'),false);
+  }
+  // Not paid yet, and the browser stored nothing: the clear screen promises these Tickets only for as long as this page is open.
+  {
+    const lines=async(options,after)=>{
+      const {hub}=page({online:true,...options});
+      await hub.ready;await settle();
+      hub.reportHubClear(2,false,null);
+      for(let i=0;i<5;i++)await settle();
+      after?.(hub);
+      return{hub,line:ticketLine(hub),message:hub.state.message};
+    };
+    const offline=()=>{throw Object.assign(Error('HTTP 503'),{code:'rpc_failed'});},closed=()=>{throw Object.assign(Error('closed'),{code:'session_closed'});},cap=()=>{throw Object.assign(Error('cap'),{code:'session_ticket_cap'});};
+    const kept={queued:await lines({earn:offline}),ended:await lines({earn:closed}),cap:await lines({earn:cap})};
+    assert.equal(kept.queued.line,'The hub has not answered yet: this clear\'s 20 Tickets stay queued and are sent again later.');
+    assert.match(kept.ended.line,/20 Tickets are not paid yet\. They are kept and sent when you open Sproto Arcade from the hub again\.$/);
+    assert.match(kept.cap.line,/20 Tickets are kept and sent on your next visit\.$/);
+    const lost={queued:await lines({earn:offline,storageFull:true}),ended:await lines({earn:closed,storageFull:true}),cap:await lines({earn:cap,storageFull:true})};
+    assert.equal(lost.queued.line,'The hub has not answered yet: this clear\'s 20 Tickets are sent again while this page is open. This browser does not keep them longer.');
+    assert.equal(lost.ended.line,'Hub session ended: this clear\'s 20 Tickets are not paid yet. This browser does not keep them: they are lost when you leave this page.');
+    assert.equal(lost.cap.line,'This hub visit\'s Ticket cap is reached. This browser does not keep this clear\'s 20 Tickets for your next visit.');
+    assert.equal(lost.cap.message,'Ticket cap reached for this hub visit. This browser does not keep the Tickets above it for your next visit.','and neither does the hub bar promise it');
+    lost.ended.hub.canSignIn=()=>true;
+    assert.match(ticketLine(lost.ended.hub),/they are lost when you leave this page, also to sign in\.$/,'signing in leaves this page');
+    // A store that works again takes them with the next clear, and the promise is true once more.
+    let full=true;const items=new Map(),{hub}=page({online:true,items,earn:offline,storageFull:()=>full});
+    await hub.ready;await settle();
+    hub.reportHubClear(2,false,null);
+    assert.equal(hub.clearKept(),false);
+    full=false;hub.reportHubClear(3,false,null);
+    assert.equal(hub.clearKept(),true);
+    assert.deepEqual(JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1')).map(r=>r.level),[2,3]);
   }
   // A network failure keeps the row; the next flush resends it under the same key, once.
   {

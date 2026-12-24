@@ -4,7 +4,7 @@
  * It opens by itself, so it must never catch a press meant for something else: it only opens on the
  * title menu, never during a run, a loading level, a co-op lobby or another window; it closes
  * without an answer when a run starts; and it ignores every key, button and tap for its first half
- * second. "Not now" has the focus and stores nothing, so the question comes back on a later visit.
+ * second. "Ask me later" has the focus and stores nothing, so the question comes back on a later visit.
  * The words are the hub SDK's (IMPORT_TEXT). The account name in them was chosen by a player, so
  * they go on the page as text, never as HTML. Without an offer (offline, file://, an older SDK, a
  * guest) this file does nothing but tell hub-link.js about the title menu. */
@@ -38,7 +38,7 @@
     const row = cell('div', undefined, { class: 'menu-panel-actions' });
     const yes = button(words.accept, { id: 'hub-import-yes' });
     const no = button(words.decline, { id: 'hub-import-no' });
-    const later = button('Not now', { id: 'hub-import-later', class: 'primary' });
+    const later = button(words.later, { id: 'hub-import-later', class: 'primary' });
     row.append(yes, no, later);
     card.append(text, row);
     yes.addEventListener('click', () => void answer('accept'));
@@ -53,7 +53,7 @@
     earlyPress = false;
     panel.text.textContent = words.question(hub.state.importOffer);
     panel.yes.hidden = panel.no.hidden = false;
-    panel.later.textContent = 'Not now';
+    panel.later.textContent = words.later;
     open = true;
     openedAt = performance.now();
     menus.panel.open(panel.el, {
@@ -77,7 +77,7 @@
     step = 'done';
   }
 
-  /** Not now, B or Escape, and OK after an answer. */
+  /** Ask me later, B or Escape, and OK after an answer. */
   function close() {
     if (!open || step === 'adding' || deaf()) return;
     if (step === 'ask') void hub.answerImport('later');

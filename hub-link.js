@@ -38,6 +38,9 @@
   // Relics come from the hub's init during a hub visit; play outside the hub uses none. (Builds
   // before the progress store also cached them under sproto-arcade-hub-relics:<player>.)
   const PENDING_PREFIX = 'sproto-arcade-hub-pending-v1:';
+  // Per player too: The Remote was reported and "You earned" is still to be said. The hub can give it when
+  // this page hears no answer, and on the next visit the item looks like an old one.
+  const NEWS_PREFIX = 'sproto-arcade-hub-news-v1:';
   // A boss report can hold a 32 KB replay, a Tickets row is small and can wait for many visits.
   const PENDING_MOST = { relic: 32, tickets: 500 };
   // index.html leaves here where the visit came from: this page only sees index.html itself.
@@ -255,6 +258,13 @@
       return false;
     }
   }
+  function forget(key) {
+    try {
+      storage?.removeItem(key);
+    } catch {
+      /* storage refused */
+    }
+  }
   function emit() {
     for (const fn of listeners) {
       try {
@@ -334,11 +344,7 @@
   }
   function storeRows(rows) {
     if (rows.length) return writeJson(PENDING_PREFIX + player, rows);
-    try {
-      storage?.removeItem(PENDING_PREFIX + player);
-    } catch {
-      /* storage refused */
-    }
+    forget(PENDING_PREFIX + player);
     return true;
   }
   function keepPending(rows) {
@@ -357,6 +363,8 @@
     const drop = new Set(Object.entries(PENDING_MOST).flatMap(([type, most]) => all.filter((r) => r.type === type).slice(0, -most)));
     keepPending(all.filter((r) => !drop.has(r)));
   }
+  /** False for a reward that storage refused: it waits only as long as this page is open. */
+  const kept = (key) => !unstored.some((r) => r.key === key);
   /** Removes only the given keys, re-reading storage so rows added meanwhile survive. */
   function dropPending(keys) {
     if (!player || !keys.size) return;
@@ -426,7 +434,7 @@
         noticeEnd(e);
         // The hub refuses a whole clear at a cap (it never credits part of one): say so, since the
         // clear screen already listed the Tickets as pending "within the hub's caps".
-        if (end === 'next_visit') state.message = 'Ticket cap reached for this hub visit. Tickets above it are kept and sent on your next visit.';
+        if (end === 'next_visit') state.message = `Ticket cap reached for this hub visit. ${kept(row.key) ? 'Tickets above it are kept and sent on your next visit.' : 'This browser does not keep the Tickets above it for your next visit.'}`;
         if (row.type === 'tickets' && code === 'daily_ticket_cap') state.message = 'Ticket cap reached for today: that clear earned no Tickets.';
       }
     }
@@ -539,8 +547,10 @@
         if (owned.length) visitor = { ...visitor, items: owned.map(({ id }) => id) };
       }
       const known = Boolean(visitor.items?.length);
-      // SDK 0.17.0 names what a waiting report won while init ran: owned already, and still news.
-      const fresh = visitor.newItems ?? [];
+      // Owned already, and still news: what a waiting report won while init ran (SDK 0.17.0 names it),
+      // and what an earlier page reported and could not confirm.
+      const news = NEWS_PREFIX + player;
+      const fresh = [...(visitor.newItems ?? []), ...(readJson(news, null) === GOAL_ITEM ? [GOAL_ITEM] : [])];
       if (visitor.items?.includes(GOAL_ITEM) && !fresh.includes(GOAL_ITEM)) {
         remote.done = true;
         return;
@@ -548,12 +558,17 @@
       const before = { ...visitor, items: visitor.items?.filter((id) => !fresh.includes(id)) };
       // The same for the whole page load: a second try has the same key, and the hub refuses a key whose data changed.
       remote.facts ??= { parts: Object.keys(flags).filter((flag) => flag.startsWith('remote_part_')).length };
+      if (known) writeJson(news, GOAL_ITEM);
       const granted = await H.reportGoal(sdk, visitor, GOAL, remote.facts);
-      if (granted.length) remote.granted = granted;
+      if (granted.length) {
+        remote.granted = granted;
+        writeJson(news, GOAL_ITEM);
+      }
       // An empty answer proves nothing: it may be lost. Then the inventory decides, if the old one is known.
       const look = remote.granted.length ? remote.granted : known ? [GOAL_ITEM] : [];
       const show = ({ text }) => {
         remote.done = true;
+        forget(news);
         state.goal = text;
         emit();
       };
@@ -592,10 +607,7 @@
     let text = '';
     if (asked && answer === 'accept') {
       const result = await asked.accept();
-      text = {
-        imported: 'Added. This progress is in your account now.',
-        pending: 'Added in this browser, but the hub does not have all of it yet. It is sent again by itself.',
-      }[result] ?? 'Nothing was added. The progress is still on this device.';
+      text = H.IMPORT_TEXT[result]; // 'imported', 'pending' or 'failed'
       if (result !== 'failed') void reportRemote();
     } else if (asked && answer === 'decline') {
       await asked.decline();
@@ -747,6 +759,8 @@
     sessionEnded,
     endedText,
     canSignIn,
+    /** False when this browser refused to store the latest clear's Tickets, for the clear screen's words. */
+    clearKept: () => kept(state.lastClear?.key),
     /**
      * Leaves for the hub's sign-in, also to turn a guest into an account. The hub sends the player
      * back to this address. The SDK sends the last save first, and the session stays in this tab, so

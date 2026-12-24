@@ -358,7 +358,7 @@ const cases = {
     assert.deepEqual(plain(page.hub.state.importOffer), { accountName: 'kenji', summary: ['2 levels', '2 Sprotos', '1 best result', 'story progress'] });
     assert.deepEqual(plain(page.hub.state.save.cleared), [0, 7], 'nothing moves before the answer');
     const events = hub.calls('session.event').length + hub.calls('tickets.earn').length;
-    assert.match(await page.hub.answerImport('accept'), /^Added\. /);
+    assert.equal(await page.hub.answerImport('accept'), world.SDK.IMPORT_TEXT.imported);
     const cloud = plain(hub.player().save(GAME).data);
     assert.deepEqual(cloud.cleared, [0, 1, 5, 7]);
     assert.deepEqual(cloud.unlocked, ['morelight', 'sproto831']);
@@ -387,7 +387,7 @@ const cases = {
     const page = await visit(hub);
     await until('the question', () => page.hub.state.importOffer);
     assert.deepEqual(plain(page.hub.state.importOffer.summary), ['1 level', '1 Sproto']);
-    assert.match(await page.hub.answerImport('accept'), /^Added\. /);
+    assert.equal(await page.hub.answerImport('accept'), world.SDK.IMPORT_TEXT.imported);
     assert.deepEqual(plain(hub.player().save(GAME).data.story.flags), { opening_seen: true, vault_mission: true, continues: 1 });
   },
   async 'the question waits until the save is in the cloud'() {
@@ -402,7 +402,7 @@ const cases = {
     await until('the question, without going to a menu again', () => page.hub.state.importOffer, 12000);
     assert.deepEqual(plain(hub.player().save(GAME).data.story.flags), { opening_seen: true });
   },
-  async 'Not mine, not now, and nobody to ask'() {
+  async 'Not mine, later, and nobody to ask'() {
     const hub = newHub();
     await playOffline(hub, [1]);
     const later = await visit(hub);
@@ -434,7 +434,7 @@ const cases = {
     const page = await visit(hub);
     await until('the question', () => page.hub.state.importOffer);
     hub.fail('save.put', 'offline', 1);
-    assert.match(await page.hub.answerImport('accept'), /does not have all of it yet/);
+    assert.equal(await page.hub.answerImport('accept'), world.SDK.IMPORT_TEXT.pending);
     const next = await visit(hub);
     await settle(60);
     assert.deepEqual(plain(next.hub.state.save.cleared), [1]);
@@ -493,6 +493,31 @@ const cases = {
     hub2.fail('session.event', 'lost_answer', 1);
     page2.hub.recordStory(story);
     await until('the item', () => page2.hub.state.goal.startsWith('You earned'));
+  },
+  async 'The Remote: won, and the page could not say so'() {
+    // The hub gave the item, but its inventory did not answer; or the player left before it was asked.
+    const hub = newHub(), page = await visit(hub);
+    hub.fail('inventory.get', 'offline', 2);
+    page.hub.recordStory(story);
+    await until('the page says that it is open', () => /has not confirmed it yet/.test(page.hub.state.goal), 9000);
+    assert.ok(hub.player().items.includes('arc_the_remote'));
+    hub.player('mika').save(GAME, { v: 2, cleared: [11], unlocked: [], updatedAt: 5, story });
+    hub.player('mika').give('arc_the_remote');
+    const hers = await visit(hub, { player: 'mika' });
+    await settle(60);
+    assert.equal(hers.hub.state.goal, '', 'an account that owned it before hears nothing of that');
+    const next = await visit(hub);
+    await until('the news', () => next.hub.state.goal.startsWith('You earned'));
+    const after = await visit(hub);
+    await settle(60);
+    assert.equal(after.hub.state.goal, '', 'once');
+    assert.equal(hub.calls('session.event').length, 1, 'and nothing is reported again');
+    const hub2 = newHub(), left = await visit(hub2);
+    left.sdk.getInventory = () => new Promise(() => {});
+    left.hub.recordStory(story);
+    await until('the item', () => hub2.player().items.includes('arc_the_remote'));
+    const later = await visit(hub2);
+    await until('the news', () => later.hub.state.goal.startsWith('You earned'));
   },
   async 'The Remote: won by a report that waited for this page'() {
     // The SDK sends it while init runs, so the item is in init().items at once. The released SDK

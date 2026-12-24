@@ -3,9 +3,9 @@
 //
 //   node qa/phone-browser.mjs [repo] [part ...]
 //
-// Parts: a size (844x390 932x430 667x375 740x360 390x844 375x667), hub-<size> (the hub line on the story's menus, in
-// all its states), gestures, graphics, art, desktop. All of them when none is named; each takes under a minute, so a
-// slow machine can run them side by side.
+// Parts: a size (844x390 932x430 667x375 740x360 390x844 375x667), items-<size> (only the Items tab), hub-<size> (the
+// hub line on the story's menus, in all its states), gestures, graphics, art, desktop. All of them when none is named;
+// each takes under a minute, so a slow machine can run them side by side.
 // PHONE_SHOTS=<folder> saves a screenshot of every screen. Chromium must already be installed.
 // Headless Chromium stands in for a phone: Safari and a real touch screen are not exercised.
 import assert from 'node:assert/strict';import fs from 'node:fs';import http from 'node:http';import path from 'node:path';
