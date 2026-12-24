@@ -136,6 +136,27 @@ const cases = {
     two.arrival.ready();
     await until('the run starts', () => one.ran.some(([w]) => w === 'go'));
   },
+  async 'a page loaded again after Ready, before its old connection is gone: nothing starts until it is ready itself'() {
+    const t = await trip();
+    const one = await t.open(1), two = await t.open(2);
+    await one.arrival.run(); await inLobby(one);
+    await two.arrival.run(); await inLobby(two);
+    one.arrival.ready();
+    await until('said', () => t.said(OP.HELLO).length === 1);
+    const again = await t.open(1);
+    await again.arrival.run(); await inLobby(again);
+    await until('the old connection is replaced', () => one.last()[0] === 'notice');
+    assert.deepEqual(one.last(), ['notice', words('kicked').text, false]);
+    two.arrival.ready();
+    await until('the partner has said it', () => t.said(OP.HELLO).length === 2);
+    await sleep(80);
+    assert.equal(t.rooms[0].phase, 'lobby');
+    assert.equal(lobbyOf(again).said, false);
+    again.pilot = 'sproto3106';
+    again.arrival.ready();
+    await until('the run starts', () => two.ran.some(([w]) => w === 'go'));
+    assert.equal(t.rooms[0].seats.find((s) => s.userId === 'player-1').pilot, 'sproto3106');
+  },
   async 'Play alone while the hub still answers: a later room is not joined, and the seat is given back'() {
     const t = await trip();
     const one = await t.open(1);

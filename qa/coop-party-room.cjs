@@ -1,8 +1,9 @@
 /* The co-op room of a party's trip, for the SDK's mock hub: hub.realtime.registerMatch(ROOM, partyRoom()).
  * A small stand-in for `sproto_arcade_coop` with a roster (hub docs/contracts/social-travel.md, "Sproto Arcade").
- * As there: only the two travellers get in, the code is empty, HELLO from both starts the run, a seat that is left
- * before the start is free again, a page that comes back mid-run gets START and both get DESYNC resync:"rejoin",
- * a second connection of a player replaces the first, and a room that is over refuses with `ended`.
+ * As there: only the two travellers get in, the code is empty, HELLO from both starts the run and counts only for the
+ * connection that said it, a seat that is left before the start is free again, a page that comes back mid-run gets START
+ * and both get DESYNC resync:"rejoin", a second connection of a player replaces the first, and a room that is over
+ * refuses with `ended`.
  * Inputs and snapshots are passed on; hashes, time limits and rewards are not checked here. `rooms` lists the rooms, and
  * the test calls one off with room.cancel(reason). Messages are handled in hub.realtime.tick(). Not production code. */
 'use strict';
@@ -12,6 +13,10 @@ const ROOM = 'sproto_arcade_coop';
 function partyRoom({ seed = 7 } = {}) {
   const rooms = [];
   const live = (room, but = -1) => room.seats.flatMap((s) => (s?.at && s.seat !== but ? [s.at] : []));
+  const sit = (room, { userId, username }) => {
+    const seat = room.seats.indexOf(null);
+    return seat < 0 ? null : (room.seats[seat] = { seat, userId, name: username, pilot: '', at: null, hello: false, ready: false, result: null });
+  };
   const lobby = (room, d) => d.broadcast(OP.LOBBY, { code: '', level: room.level, seats: room.seats.flatMap((s) => (s ? [{ seat: s.seat, name: s.name, pilot: s.pilot, present: Boolean(s.at) }] : [])) }, live(room));
   const start = (room, s) => ({ levelIndex: room.level - 1, pilots: room.seats.map((x) => x.pilot), seed, seat: s.seat, names: room.seats.map((x) => x.name) });
   const resync = (room, d, back) => {
@@ -25,22 +30,22 @@ function partyRoom({ seed = 7 } = {}) {
       rooms.push(room);
       return { state: room };
     },
-    joinAttempt(room, { userId, username }) {
+    joinAttempt(room, who) {
+      const { userId } = who;
       if (room.phase === 'done' && !room.lateCancel) return { accept: false, reason: 'ended' };
       if (room.seats.some((s) => s?.userId === userId)) return { accept: true };
       if (!room.roster.includes(userId)) return { accept: false, reason: 'not_in_roster' };
       if (room.phase !== 'lobby' && !room.lateCancel) return { accept: false, reason: 'started' };
-      const seat = room.seats.indexOf(null);
-      if (seat < 0) return { accept: false, reason: 'full' };
-      room.seats[seat] = { seat, userId, name: username, pilot: '', at: null, hello: false, ready: false, result: null };
-      return { accept: true };
+      return sit(room, who) ? { accept: true } : { accept: false, reason: 'full' };
     },
     join(room, joined, d) {
       room.d = d;
       for (const who of joined) {
-        const s = room.seats.find((x) => x?.userId === who.userId);
+        // The seat may have been freed between the answer and the arrival: the old connection has just ended.
+        const s = room.seats.find((x) => x?.userId === who.userId) ?? sit(room, who);
         const before = s.at;
         s.at = who;
+        if (room.phase === 'lobby') Object.assign(s, { hello: false, pilot: '' });
         if (before && before.sessionId !== who.sessionId) d.kick([before]);
         if (room.phase === 'loading' || room.phase === 'play') {
           s.ready = false;
