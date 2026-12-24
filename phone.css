@@ -46,7 +46,7 @@ html:not([data-playing]) :is(.hud,#boss,#cue,#notice,#story-line,#story-card){vi
 #pb-meter,.pb-mix meter{width:min(120px,24vw)}
 .pb-fields #coop-lobby input{width:7em}
 .pb-fields [data-slot],.pb-fields label{max-width:100%}
-body:has([data-bar-view]) #hub-bar:not([hidden]){right:var(--edge-r);top:var(--edge-t);font-size:14px}
+.pixel-bar #hub-bar{font-size:14px}
 
 /* ---- Result, coach and loading screens. */
 .overlay,#curtain{padding:var(--edge-t) var(--edge-r) var(--edge-b) var(--edge-l)}
@@ -110,7 +110,7 @@ html[data-touch-ui] #dash{display:none}
 /* Short and wide: fit a menu in 360 px. */
 @media(pointer:coarse) and (max-height:539px) and (orientation:landscape){
 .overlay h1{font-size:27px;margin:0 0 .15em}.overlay .card{padding:0}.overlay .card:has(#sproto-select) #description{line-height:1.25;margin:0 0 .4em}
-[data-bar-view]:not([data-bar-view=home]) .pb-sign{display:none}
+[data-bar-view]:not([data-bar-view=home]) :is(.pb-sign,.pb-top:not(:has(#hub-bar:not([hidden])))){display:none}
 :is([data-bar-view=pause],[data-bar-view=settings],[data-bar-view=help]) .pixel-bar .pb-cabinet{width:min(100%,680px);margin:auto}
 [data-bar-view=pause] .pb-list{grid-template-columns:1fr 1fr;gap:6px}
 [data-bar-view=pause] .pb-list [data-slot=resume]{grid-column:1/-1}

@@ -45,7 +45,10 @@
   }
   // N N has no key on a touch screen, so Send feedback is on the bar's first page there too.
   const touchScreen = () => window.matchMedia('(pointer: coarse)').matches;
-  const brand = '<div class="pb-sign" aria-label="Sproto Arcade">SPROTO <b>ARCADE</b></div>';
+  // The sign and, beside or under it, story mode's hub line (hub-ui.js). It has a place of its own, never over a
+  // button. Settings and How to play have none: they open from a menu that shows it.
+  const brand = () => '<div class="pb-top"><div class="pb-sign" aria-label="Sproto Arcade">SPROTO <b>ARCADE</b></div>' +
+    (['home','select','pause'].includes(view) ? '<div data-slot="hub"></div>' : '') + '</div>';
   function coaster(id, title, detail) {
     return button(id, '<img alt="" src="art/pixel-bar/' + id + '.png"><span><strong>' + title + '</strong><small>' + detail + '</small></span>', 'class="pb-coaster"');
   }
@@ -206,7 +209,8 @@
     if (view === 'settings') html = settings();
     if (view === 'help') html = card('How to play','<div class="pb-detail"><p id="pb-help"></p>' +
       button('controls','View active bindings','data-menu="controls"') + '</div>' + button('back','Back'));
-    bar.innerHTML = brand + html;
+    bar.innerHTML = brand() + html;
+    mount('hub-bar','hub');
     if (view === 'help') $('pb-help').textContent = helpText();
     if (story && (view === 'home' || view === 'select')) mount('attract','attract');
     if (!story && view === 'select') mount('trial-note','trial-note');
@@ -265,8 +269,8 @@
       case 'back': back(); break;
     }
   });
-  const items = () => [...bar.querySelectorAll('button,select,input,a[href]'),...document.querySelectorAll('#hub-signin')].filter(el=>!el.disabled && el.getClientRects().length);
-  const primary = () => view==='select' ? $('start') : view==='pause' ? $(story?'start':'resume') : items()[0];
+  const items = () => [...bar.querySelectorAll('button,select,input,a[href]')].filter(el=>!el.disabled && el.getClientRects().length);
+  const primary = () => view==='select' ? $('start') : view==='pause' ? $(story?'start':'resume') : items().find(el=>el.dataset.action);
   window.ArcadeBarMenu = {panel:()=>view && !curtain.hidden && !curtain.inert ? {items,primary,back,start:()=>primary()?.click()} : null};
   window.addEventListener('keydown', e => {
     if (e.code!=='Escape' || !view || curtain.hidden || curtain.inert || window.ArcadeMenus?.activePanel() || window.ArcadeControls?.capturing || window.ArcadeFeedback?.isOpen() || e.defaultPrevented) return;
