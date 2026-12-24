@@ -20,14 +20,19 @@
 
   /** The parts of the line, each a list of strings and bold elements. */
   function parts(state) {
+    // False once this browser refused to store the progress. The store repaints this line on every change.
+    const kept = hub.progress.persistent();
     if (state.status === 'connecting') return [['Hub: signing in…']];
-    if (state.status === 'error') return [['Hub: offline (sign-in failed). Progress is saved on this device.']];
+    if (state.status === 'error') return [[`Hub: offline (sign-in failed). ${kept ? 'Progress is saved on this device.' : 'This browser does not keep progress.'}`]];
     if (state.status === 'ended') {
       const text = hub.endedText();
       return text ? [[text]] : [[bold('Hub session ended')], ['new clears are kept in this browser for your account'], ['Return to hub and open Sproto Arcade again to send them']];
     }
     // Without a way to sign in (file://, no hub, an older SDK) the bar stays away, as always.
-    if (state.status !== 'online') return hub.canSignIn() ? [['Not signed in'], ['progress is saved on this device']] : [];
+    if (state.status !== 'online') {
+      if (!hub.canSignIn()) return [];
+      return [['Not signed in'], ...(kept ? [['progress is saved on this device']] : [['this browser does not keep progress'], ['sign in first, and your account keeps it']])];
+    }
     const { account } = state;
     const line = [];
     if (account?.guest) line.push([bold('Hub'), ' guest'], ['create an account to keep your progress on every device']);

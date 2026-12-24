@@ -303,12 +303,13 @@
    * The words for an ended session, chosen only here: the SDK's own (0.17.0), else '' and hub-ui.js
    * uses its older line. "Saved" only while cloud saves go on and the last one arrived. 'loaded'
    * (released SDK 0.17.0) is for a page that loaded after a sign-out: signing in does not bring what
-   * is played there into the account.
+   * is played there into the account. A browser that refuses to store progress keeps none of it.
    */
   function endedText() {
     const words = H?.SESSION_ENDED_TEXT;
     const now = sessionNow();
     const saved = now?.savesContinue && !/^(offline|error)$/.test(progress.sync());
+    if (!saved && !progress.persistent()) return 'Your hub session has ended. This browser does not keep progress: what you play now is lost when you leave this page.';
     return words ? words[saved ? 'saved' : now?.atLoad && words.loaded ? 'loaded' : 'device'] : '';
   }
 
