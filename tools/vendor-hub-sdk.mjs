@@ -23,7 +23,9 @@ if (!existsSync(script)) {
 }
 const branchAt = args.indexOf('--branch');
 const branch = branchAt >= 0 ? args[branchAt + 1] : execFileSync('git', ['-C', hub, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
-execFileSync(process.execPath, [script, repo, '--branch', branch], { cwd: hub, stdio: 'inherit' });
+// --classic (0.17.0): also dist/hub-mock.iife.js for the tests and dist/hub-touch.iife.js. An older hub ignores it.
+// No page loads the mock, so tools/build-web.mjs never ships it.
+execFileSync(process.execPath, [script, repo, '--branch', branch, '--classic'], { cwd: hub, stdio: 'inherit' });
 
 const outDir = join(repo, 'vendor/hub-sdk');
 const pin = JSON.parse(readFileSync(join(outDir, 'SOURCE.pin.json'), 'utf8'));
