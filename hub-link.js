@@ -317,24 +317,37 @@
    * Rewards wait here from the moment of the clear until the hub has answered, so a closed tab, a
    * lost answer or an ended session loses none. The SDK keeps an outbox too, but it forgets Tickets
    * that a full visit cap refused. Both send the same key, and the hub pays a key once.
+   * Tabs share the stored rows, so each tab changes only its own keys there. `unstored` are this
+   * page's rows that storage refused (blocked, or full). `answered` are keys that are done: such a
+   * row never comes back, whatever another tab writes.
    */
-  let unstored = null; // the rows, while storage refuses them
+  let unstored = [];
+  const answered = new Set();
+  const usable = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.key === 'string' && !answered.has(r.key));
+  const storedRows = () => usable(readJson(PENDING_PREFIX + player, []));
   function pending() {
     if (!player) return [];
-    const rows = unstored ?? readJson(PENDING_PREFIX + player, []);
-    return Array.isArray(rows) ? rows.filter((r) => r && typeof r.key === 'string') : [];
+    const stored = storedRows(), known = new Set(stored.map((r) => r.key));
+    return [...stored, ...usable(unstored).filter((r) => !known.has(r.key))];
   }
-  function keepPending(rows) {
-    unstored = null;
-    if (rows.length) {
-      if (!writeJson(PENDING_PREFIX + player, rows)) unstored = rows;
-      return;
-    }
+  function storeRows(rows) {
+    if (rows.length) return writeJson(PENDING_PREFIX + player, rows);
     try {
       storage?.removeItem(PENDING_PREFIX + player);
     } catch {
       /* storage refused */
     }
+    return true;
+  }
+  function keepPending(rows) {
+    const stored = new Set(storedRows().map((r) => r.key));
+    if (storeRows(rows)) {
+      unstored = [];
+      return;
+    }
+    // Too much for storage: what it held stays there, perhaps another tab's, and the rest lasts as long as this page.
+    unstored = rows.filter((r) => !stored.has(r.key));
+    storeRows(rows.filter((r) => stored.has(r.key)));
   }
   function addPending(rows) {
     if (!player || !rows.length) return;
@@ -344,7 +357,9 @@
   }
   /** Removes only the given keys, re-reading storage so rows added meanwhile survive. */
   function dropPending(keys) {
-    if (player && keys.size) keepPending(pending().filter((r) => !keys.has(r.key)));
+    if (!player || !keys.size) return;
+    for (const key of keys) answered.add(key);
+    keepPending(pending());
   }
 
   /**

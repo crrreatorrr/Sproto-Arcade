@@ -6,9 +6,9 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const root=path.resolve(__dirname,'../..');
 const settle=()=>new Promise(r=>setTimeout(r,0));
 
-function page({online,earn,balance=0,event,items=new Map(),storageFull=false}){
+function page({online,earn,balance=0,event,items=new Map(),storageFull=false,storageMost=Infinity}){
   const calls=[];let cloud={data:null,updatedAt:0};
-  const localStorage={getItem:k=>items.has(k)?items.get(k):null,setItem:(k,v)=>{if(storageFull&&k.includes('pending'))throw Error('QuotaExceededError');items.set(k,String(v));},removeItem:k=>items.delete(k)};
+  const localStorage={getItem:k=>items.has(k)?items.get(k):null,setItem:(k,v)=>{if(k.includes('pending')&&(storageFull||v.length>storageMost))throw Error('QuotaExceededError');items.set(k,String(v));},removeItem:k=>items.delete(k)};
   const sdk={
     async init(game){calls.push(['init',game]);return{playerId:'p1',relics:[]};},
     // Like the real SDK (0.12.0): exit() ends the session, and an earn without one answers
@@ -37,6 +37,35 @@ const accountKey='sproto-arcade-story-v1@p1';
 const hubCalls=c=>c[0]!=='loadSave';
 
 (async()=>{
+  // Two tabs of one account, and storage too full for this tab's boss row with its replay. The other tab's
+  // row went in, waits for the next visit there, and is not touched when this tab's rows are paid.
+  {
+    const pendingKey='sproto-arcade-hub-pending-v1:p1',theirs={type:'tickets',amount:20,level:7,key:'arcade:clear:7:other-tab'};
+    const rows=()=>JSON.parse(items.get(pendingKey)||'[]').map(r=>r.key);
+    let answer;const paid=new Promise(ok=>{answer=ok;});
+    const items=new Map(),{hub,calls}=page({online:true,items,storageMost:200,earn:async amount=>{await paid;return{balance:amount};}});
+    await hub.ready;await settle();
+    hub.recordLocalClear(0);hub.reportHubClear(0,false,{schema:1,inputs:'x'.repeat(400)});
+    await settle();assert.deepEqual(rows(),[],'storage refused this tab\'s rows, and they are on their way');
+    items.set(pendingKey,JSON.stringify([theirs]));
+    answer();await settle();await settle();await settle();
+    assert.deepEqual(calls.filter(c=>c[0]==='earnTickets'||c[0]==='reportEvent').map(c=>c[0]),['reportEvent','earnTickets'],'both rows of this tab are paid once');
+    assert.deepEqual(rows(),[theirs.key],'the other tab\'s row is still there');
+    items.delete(pendingKey);
+    hub.atMenu();await settle();await settle();
+    assert.equal(calls.filter(c=>c[0]==='earnTickets'||c[0]==='reportEvent').length,2,'nothing paid is sent again');
+  }
+  // A row this page stored is paid, and a stale list from another tab brings it back: it is not sent twice.
+  {
+    const pendingKey='sproto-arcade-hub-pending-v1:p1',items=new Map(),{hub,calls}=page({online:true,items});
+    await hub.ready;await settle();
+    hub.recordLocalClear(4);hub.reportHubClear(4,false,null);
+    const stale=items.get(pendingKey);assert.equal(JSON.parse(stale).length,1);
+    await settle();await settle();assert.equal(items.has(pendingKey),false);
+    items.set(pendingKey,stale);
+    hub.atMenu();await settle();await settle();
+    assert.equal(calls.filter(c=>c[0]==='earnTickets').length,1);
+  }
   // Online, phase-2 checkpoint clear: progress and unlocks saved for the account, no hub events.
   {
     const {hub,P,items,calls}=page({online:true});
