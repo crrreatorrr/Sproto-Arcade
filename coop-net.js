@@ -24,6 +24,9 @@
   const JITTER_TICKS = 6;
   // Frames stay this long after use, so a snapshot from a peer a few ticks behind can replay them.
   const HISTORY_TICKS = 240;
+  // Once the partner is dropped for good they stay 50 s, see resend(). A line can die without a word: the SDK needs
+  // up to 31 s to notice and then has 15 s to come back, and the hub gives the seat up after 25 s and 15 s.
+  const ALONE_HISTORY_TICKS = 3000;
   const RTT_WARN_MS = 160, RTT_BLOCK_QUICK_MS = 250;
   // The hub relays at most this many frames per OP_INPUT (arcade_coop.ts MAX_FRAMES).
   const MAX_FRAMES = 32;
@@ -41,6 +44,10 @@
   const WAIT_NOTICE_MS = 3000, STALL_GIVE_UP_MS = 30000;
   // The hub's reconnect grace for a seat: the SDK stops reconnecting after it (match closes).
   const RECONNECT_GIVE_UP_MS = 15000;
+
+  // The simulation this page runs (runtime/story/sim-version.js), so that the hub can pair equal ones and
+  // play a match again (docs/COOP-CHECK.md). A hub that does not know the field ignores it.
+  const sim = () => (root.ARCADE_SIM_VERSION ? { sim: root.ARCADE_SIM_VERSION } : {});
 
   const cleanCode = (text) => String(text ?? '').toUpperCase().split('').filter((c) => CODE_ALPHABET.includes(c)).join('').slice(0, 5);
 
@@ -100,7 +107,9 @@
     }
     function flush(force = false) {
       const pending = nextLocal - 1 - sentThrough;
-      if (pending <= 0 || (!force && pending < SEND_EVERY)) return;
+      // Nobody waits for the frames of a seat that plays on alone. It sends full batches, so that all a break held
+      // back and all of resend() fit the hub's match queue (256 messages; it drops the rest) at once.
+      if (pending <= 0 || pending < (drop ? MAX_FRAMES : force ? 1 : SEND_EVERY)) return;
       // A dropped batch stays pending and goes out with the next one.
       if (sendFrames(sentThrough + 1, nextLocal - 1)) sentThrough = nextLocal - 1;
     }
@@ -143,10 +152,12 @@
        * partner can still be missing. The partner has run at least to tick - 1 - INPUT_DELAY (its
        * frames for tick - 1 arrived here), so it needs this seat's frames from there on. A frame
        * the partner already has is the same mask again, so a resend never changes the run.
+       * A seat that plays on alone never waits, so what was on its way when its connection broke can be
+       * long past. The hub still needs every frame (docs/COOP-CHECK.md): all that are kept go out again.
        */
       resend(tick) {
         if (closed) return;
-        const from = Math.max(1, tick - 1 - INPUT_DELAY);
+        const from = drop ? masks[seat].keys().next().value : Math.max(1, tick - 1 - INPUT_DELAY);
         if (from < nextLocal && sendFrames(from, nextLocal - 1)) sentThrough = Math.max(sentThrough, nextLocal - 1);
       },
       /** OP_INPUT from the server: the other seat's frames (the server stamps `seat`). */
@@ -169,7 +180,8 @@
       take(tick) {
         const out = [frame(this.maskFor(0, tick)), frame(this.maskFor(1, tick))];
         if (drop && drop.tick === tick) out.dropSeat = drop.seat;
-        for (const m of masks) for (const t of m.keys()) if (t < tick - HISTORY_TICKS) m.delete(t);
+        const oldest = tick - (drop ? ALONE_HISTORY_TICKS : HISTORY_TICKS);
+        for (const m of masks) for (const t of m.keys()) if (t < oldest) m.delete(t);
         return out;
       },
       /** How many ticks ahead of `tick` both seats' frames are available (for catch-up). */
@@ -183,6 +195,8 @@
       sendResult(value) {
         if (closed) return;
         result = value;
+        // A lone seat's result ends the match on the hub at once, before rejoined() can send anything again.
+        if (drop) this.resend(value.tick + 1);
         send(OP.RESULT, value);
       },
       /** A seat came back mid-run: whatever either seat sent around the drop may be lost, so send it again. */
@@ -195,6 +209,8 @@
        * server ends the match after the third failed check.
        */
       desync(payload, tick) {
+        // The request after a lone seat's own rejoin: there is no partner to send a snapshot to.
+        if (drop) return;
         desyncs = payload?.count ?? desyncs + 1;
         source = payload?.source === 1 ? 1 : 0;
         rejoin = payload?.resync === 'rejoin';
@@ -401,7 +417,7 @@
       // The SDK closes the match when it gives up reconnecting (rejoin_failed) or the hub ends it.
       // After OUTCOME or CANCEL that is expected; mid-match the run cannot go on.
       match.onClose?.((reason) => { if (match === joined && reason !== 'left') lost('Lost the connection to the hub, so the match ended. No rewards.'); });
-      send(OP.HELLO, ownLevel ? { v: V, pilot: hooks.pilot(), level: hooks.level() } : { v: V, pilot: hooks.pilot() });
+      send(OP.HELLO, { v: V, pilot: hooks.pilot(), ...(ownLevel ? { level: hooks.level() } : {}), ...sim() });
       update({ ...(started ? {} : { phase: 'lobby' }), ...extra });
       pingTimer = timers.setInterval?.(() => send(OP.PING, { c: now() }), 2000) ?? null;
       send(OP.PING, { c: now() });
@@ -428,7 +444,7 @@
       },
       async quick() {
         if (hooks.level() == null) throw Object.assign(Error('Online co-op covers the boss levels: pick one in Start at.'), { code: 'bad_level' });
-        const placed = await transport.rpc(RPC.QUICK, { level: hooks.level(), pilot: hooks.pilot() });
+        const placed = await transport.rpc(RPC.QUICK, { level: hooks.level(), pilot: hooks.pilot(), ...sim() });
         await enter(placed.match_id ?? placed.matchId);
       },
       // The story loop's side of the lockstep (game.js storyFrame).

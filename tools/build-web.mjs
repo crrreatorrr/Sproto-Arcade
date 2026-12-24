@@ -11,6 +11,7 @@
 //   4. every audio pack part of both formats listed in audio/packs/index.js. Packs are injected
 //      lazily and only one format plays per browser, so the crawl alone never reaches them all.
 //      Raw .ogg/.m4a sources never ship (qa/build-budget.mjs fails if one reaches dist/).
+//   5. check/<sim version>.js, for the hub only (tools/build-check.mjs, docs/COOP-CHECK.md). No page loads it.
 // Then it serves dist/ and replays (3) against it, failing on any missing file.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +20,7 @@ import vm from 'node:vm';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {budgetViolations,audioPackParts,RAW_AUDIO} from '../qa/build-budget.mjs';
+import {writeCheck} from './build-check.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -149,6 +151,7 @@ let bytes=0;
 for(const file of [...files].sort()){
   const dest=path.join(out,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,file),dest);bytes+=fs.statSync(dest).size;
 }
+const checkFile=writeCheck(out);
 // Production hub config: the server key comes from the environment, never from the repo.
 const serverKey=process.env.NAKAMA_SERVER_KEY||'';
 // With no key, hub-link.js signs in with Nakama's stock key only when served from loopback (the local hub).
@@ -166,6 +169,6 @@ if(verify.missing.size)throw Error('dist/ is missing files the game requests:\n'
 if(verify.errors.length)throw Error('Page errors against dist/:\n'+verify.errors.join('\n'));
 const budget=budgetViolations(out,root);
 if(budget.length)throw Error('dist/ breaks the build budget (qa/build-budget.mjs):\n'+budget.join('\n'));
-const summary={status:'passed',kind:'web-build',out:path.relative(root,out)||'.',files:files.size,megabytes:+(bytes/1e6).toFixed(1),requestedInVerify:verify.used.size};
+const summary={status:'passed',kind:'web-build',out:path.relative(root,out)||'.',files:files.size,megabytes:+(bytes/1e6).toFixed(1),requestedInVerify:verify.used.size,checkFile,checkMegabytes:+(fs.statSync(path.join(out,checkFile)).size/1e6).toFixed(2)};
 fs.writeFileSync(path.join(out,'build-manifest.json'),JSON.stringify({...summary,list:[...files].sort()},null,1));
 console.log(JSON.stringify(summary,null,2));
