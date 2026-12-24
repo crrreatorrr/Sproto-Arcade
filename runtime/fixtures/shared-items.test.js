@@ -101,7 +101,8 @@ const parts = {
     assert.deepEqual(p.labels(), ['Retired Pet: put on', 'Scrapjaw: take off'], 'only what is owned and used here has a button');
     const none = await visit({});
     assert.doesNotMatch(await none.open(), /Retired/, 'a retired item is only listed for its owner');
-    assert.deepEqual(none.labels(), []);
+    assert.deepEqual(none.labels(), [], 'an account with nothing but the starters has a list, and no button');
+    assert.doesNotMatch(none.text(), /Starter|Could not load/);
     const yes = await visit({ matureOk: true, own: ['test_adult_pet'] });
     assert.match(await yes.open(), /Adult Pet Follows you\./, 'the 18+ item is there for a player who said yes');
   },
@@ -134,7 +135,8 @@ const parts = {
 
   /** A list that did not come is never shown as an empty one, and the last good one stays. */
   async failures() {
-    for (const kind of ['offline', 'timeout', 'inventory_unavailable', 'empty']) {
+    // 'unowned': the catalog came, but nothing owned. Every account has the starters, so the hub could not read it.
+    for (const kind of ['offline', 'timeout', 'inventory_unavailable', 'empty', 'unowned']) {
       const p = await visit({ own: BOTH, read: kind });
       assert.match(await p.open(), /^Could not load your items\. They are safe\. Try again$/, kind);
       p.state.read = 'ok';
@@ -224,7 +226,7 @@ const parts = {
     await p.open();
     let give; p.hub.sdk.getInventory = () => new Promise((ok) => { give = ok; });
     p.I.mount(p.tab); await settle();
-    const late = { defs: new Map(p.state.defs.map((d) => [d.id, d])), items: [{ id: 'pet_scrapjaw' }], shown: { pet: 'pet_scrapjaw' }, matureOk: true };
+    const late = { defs: new Map(p.state.defs.map((d) => [d.id, d])), items: [{ id: 'pet_starter' }, { id: 'pet_scrapjaw' }], shown: { pet: 'pet_scrapjaw' }, matureOk: true };
     Object.defineProperty(p.context.ArcadeHub, 'init', { value: { playerId: 'p2', account: { name: 'Mara', guest: false, matureOk: false }, worn: {} } });
     assert.equal(p.I.nameLine(), 'Mara');
     give(late); await settle();
@@ -380,6 +382,11 @@ const parts = {
     assert.match(await p.press('Try again'), /Scrapjaw/);
     hub.fail('inventory.get', 'timeout');
     assert.match(await p.open(), /^The hub did not answer\. This is your last list\. Try again Scrapjaw/);
+    const read = p.hub.sdk.getInventory;
+    p.hub.sdk.getInventory = async () => ({ ...(await read.call(p.hub.sdk)), items: [] });
+    assert.match(await p.open(), /^The hub did not answer\. This is your last list\. Try again Scrapjaw/, 'a catalog without anything owned');
+    p.hub.sdk.getInventory = read;
+    await p.open();
     hub.fail('loadout.equip', 'offline');
     assert.match(await p.press('Scrapjaw: put on'), /^Could not save that\. Try again\./);
     assert.ok(p.labels().includes('Scrapjaw: put on'));

@@ -71,7 +71,8 @@
       .then(() => sdk().getInventory())
       .then((got) => {
         if (!still(mine)) return;
-        if (!got?.defs?.size) throw Error('no catalog');
+        // Every account has the starters: a catalog with nothing owned means that the hub could not read what is.
+        if (!got?.defs?.size || !got.items?.length) throw Error('no inventory');
         bag = got;
         failed = false;
         worn = { ...got.shown }; // the SDK never answers with something older than the last change

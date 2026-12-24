@@ -6,6 +6,7 @@
 'use strict';
 
 function installItemsHub(root, options) {
+  const STARTERS = ['pet_starter', 'pet_gorilla', 'pet_condor', 'duel_staff_sproto'];
   const use = (slot, text, kind = 'look') => ({ 'sproto-arcade': { slot, kind, text } });
   const row = (id, name, type, sourceGame, howTo, uses, more) => ({ id, name, type, sourceGame, howTo, art: {}, uses, maxQty: 1,
     accountBound: true, mature: false, signedInOnly: false, status: 'live', sort: 0, ...more });
@@ -22,8 +23,11 @@ function installItemsHub(root, options) {
     row('test_retired_pet', 'Retired Pet', 'pet', 'nobu', 'No longer given.', use('pet', 'Follows you.'), { status: 'retired' }),
     row('test_elsewhere', 'Elsewhere Shoes', 'wearable', 'nobu', 'Has no use here.', { hpos10i: { slot: 'feet', kind: 'look', text: 'Shoes.' } }),
     row('pet_mecha', 'Mecha Pet', 'pet', 'sproto-arcade', 'Comes with the Breakwater Coin.', {}),
+    // Every account owns the starters. None has a use here, so none is listed.
+    ...STARTERS.map((id) => row(id, 'Starter ' + id, 'pet', 'hub', 'Everyone has it.', { hub: { slot: 'pet', kind: 'look', text: 'Follows you.' } }, { sort: 300 })),
   ];
-  /** init: 'hang' never answers, 'none' finds nobody signed in. read: 'ok', 'empty' (what the SDK answers once the session is gone), 'hang' or an error code.
+  /** init: 'hang' never answers, 'none' finds nobody signed in. read: 'ok', 'empty' (what the SDK answers once the session is gone), 'unowned' (the catalog, but no owned
+   * items: the hub could not read them), 'hang' or an error code. `own` comes on top of the starters.
    * equip: 'ok', 'hang', { reason } or an error code. */
   const hub = root.__items = { player: 'p1', name: 'Kenji', guest: false, matureOk: false, features: ['items.v1'], own: [], worn: {}, relics: [],
     read: 'ok', equip: 'ok', ended: false, calls: [], defs, saves: [], ...options, ...root.__itemsOptions };
@@ -43,7 +47,7 @@ function installItemsHub(root, options) {
       async init() {
         if (hub.init === 'hang') await new Promise(() => {});
         return { playerId: hub.player, ranked: false, relics: [...hub.relics], effects: {}, ticketsCapLeft: 200, serverTime: 0,
-          account: { name: hub.guest ? null : hub.name, guest: hub.guest, matureOk: hub.matureOk }, items: [...hub.own], worn: shown() };
+          account: { name: hub.guest ? null : hub.name, guest: hub.guest, matureOk: hub.matureOk }, items: [...STARTERS, ...hub.own], worn: shown() };
       },
       getSession: () => (hub.ended || hub.init === 'none' ? null : { token: 't', playerId: hub.player, game: 'sproto-arcade', ranked: false, expiresAt: Date.now() + 1e6 }),
       sessionState: () => ({ status: hub.ended ? 'ended' : hub.init === 'none' ? 'none' : 'live' }),
@@ -57,8 +61,9 @@ function installItemsHub(root, options) {
       getInventory() {
         hub.calls.push(['get']);
         if (hub.read === 'empty') return Promise.resolve({ catalogVersion: '', defs: new Map(), targetNames: {}, matureOk: false, items: [], worn: {}, shown: {} });
-        const now = { items: hub.own.map((id) => ({ id, qty: 1, acquiredAt: 1, from: 'event' })), shown: shown(), matureOk: hub.matureOk };
-        return answer(hub.read, () => ({ catalogVersion: 'v1', defs: new Map(hub.defs.map((d) => [d.id, d])), targetNames: {}, worn: {}, ...now }));
+        const starters = STARTERS.map((id) => ({ id, qty: 1, acquiredAt: null, from: 'starter' }));
+        const now = { items: hub.read === 'unowned' ? [] : [...starters, ...hub.own.map((id) => ({ id, qty: 1, acquiredAt: 1, from: 'event' }))], shown: shown(), matureOk: hub.matureOk };
+        return answer(hub.read === 'unowned' ? 'ok' : hub.read, () => ({ catalogVersion: 'v1', defs: new Map(hub.defs.map((d) => [d.id, d])), targetNames: {}, worn: {}, ...now }));
       },
       equipItem(input) {
         hub.calls.push(['equip', { ...input }]);
