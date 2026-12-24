@@ -6,6 +6,7 @@
 //   start    a sign-in, an inventory and a picture that never answer hold up no level
 //   trials   Machine Trials load and draw nothing of it
 //   panel    the Items tab in every state, by mouse and keyboard, on a computer and on small phones
+//   reach    the whole Items tab by arrow keys and by controller, to its end and back, also with nothing to press
 //   cost     what the looks add to a frame, and which pictures they keep
 // No art is approved yet, so the looks are drawn with plain test pictures made here in the page.
 //   node qa/items-browser.mjs [root] [part ...]      SHOTS=<folder> saves pictures
@@ -13,7 +14,7 @@ import assert from 'node:assert/strict';import fs from 'node:fs';import path fro
 import {root,port,serve,playwright} from './story-browser.mjs';
 const require=createRequire(import.meta.url);
 const {itemsHubScript}=require('./items-stub.cjs'),sim=require(path.join(root,'dist/arcade-sim.server.js'));
-const ALL=['replays','order','start','trials','panel','cost'],parts=process.argv.slice(3).length?process.argv.slice(3):ALL;
+const ALL=['replays','order','start','trials','panel','reach','cost'],parts=process.argv.slice(3).length?process.argv.slice(3):ALL;
 const shots=process.env.SHOTS||'';if(shots)fs.mkdirSync(shots,{recursive:true});
 const only=process.env.ITEMS_LEVELS?.split(',').map(Number); // fewer levels while working on it
 const sdkFile=process.env.ARCADE_HUB_SDK||path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js');
@@ -195,6 +196,35 @@ async function panel(){
  return rows;
 }
 
+/** Everything on the tab comes into view without a pointer: rows without a button too, and the words below the list. */
+async function reach(){
+ const rows=[];
+ for(const [size,box] of Object.entries({'568x320':[568,320],'375x667':[375,667],'1000x420':[1000,420]}))for(const [owns,own] of [['nothing to wear',[]],['some',[...OWN,'arc_the_remote','fighter_duelist_title']]])for(const by of ['keys','pad']){
+  const at=size+', '+owns+', by '+by,small=box[0]<900,p=await open('/legacy.html?menu=home',{own},{viewport:{width:box[0],height:box[1]},...(small?{isMobile:true,hasTouch:true}:{})}),{page}=p;
+  // A controller as in menus-browser.mjs: __pad('DOWN') holds a direction, __pad() lets go.
+  await page.evaluate(()=>{const N={UP:12,DOWN:13};let held=null;window.__pad=name=>{held={name};};navigator.getGamepads=()=>[held&&{index:0,id:'QA pad (STANDARD GAMEPAD)',mapping:'standard',connected:true,timestamp:performance.now(),axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:N[held.name]===i,value:N[held.name]===i?1:0}))},null,null,null];});
+  const press=async way=>{if(by==='keys')await page.keyboard.press(way==='UP'?'ArrowUp':'ArrowDown');else for(const name of [way,'']){await page.evaluate(n=>window.__pad(n),name);await page.waitForTimeout(60);}};
+  await page.waitForFunction(()=>ArcadeHub.state.status==='online');await page.locator('.pixel-bar [data-action="settings"]').click();await page.locator('[data-tab="Items"]').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.pb-item').length>=4);
+  if(!own.length)assert.equal(await page.locator('#pb-items button').count(),0,at+': nothing to press');
+  await page.locator('[data-tab="Items"]').focus();
+  // What is wholly in the window now, and where the focus is.
+  const look=()=>page.evaluate(()=>{const inside=[...document.querySelectorAll('.pb-item,.pb-items-body > p')].flatMap((el,i)=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1?[i]:[];});const a=document.activeElement;return{inside,tab:a.dataset.tab||'',item:a.dataset.item||'',action:a.dataset.action||''};});
+  const total=await page.evaluate(()=>document.querySelectorAll('.pb-item,.pb-items-body > p').length);
+  const walk=async(way,done)=>{const seen=new Set();for(let n=0;n<30;n++){const now=await look();for(const i of now.inside)seen.add(i);if(done(now))return{seen,now};await press(way);}return{seen,now:await look()};};
+  const down=await walk('DOWN',now=>now.item==='looks');
+  assert.equal(down.now.item,'looks',at+': down to the last line');assert.equal(down.seen.size,total,at+': all of it was in view on the way');
+  // An answer of the hub that repaints the list leaves the place alone, on a row without a button too.
+  await press('UP');const place=(await look()).item;assert.ok(place&&place!=='looks',at);
+  await page.evaluate(()=>ArcadeItems.load());await page.waitForTimeout(80);assert.equal((await look()).item,place,at+': the place is kept');assert.ok(await page.evaluate(()=>document.activeElement.matches(':focus-visible')&&getComputedStyle(document.activeElement).outlineStyle!=='none'),at+': and can be seen');
+  await shot(page,'reach-'+size+'-'+(own.length?'some':'none'));
+  const up=await walk('UP',now=>Boolean(now.tab));assert.ok(up.now.tab,at+': and back up to the tabs');
+  const [top,bottom]=await page.evaluate(()=>{const r=document.activeElement.getBoundingClientRect();return[r.top,innerHeight-r.bottom];});assert.ok(top>=-1&&bottom>=-1,at+': the tabs are in view again, '+top+' '+bottom);
+  rows.push(at);await p.close();
+ }
+ return rows;
+}
+
 async function cost(){
  const rows=[];
  for(const level of [1,2,3,7]){
@@ -211,7 +241,7 @@ async function cost(){
 
 const results={},failures={},started=Date.now();
 for(const part of parts){
- try{results[part]=await({replays,order,start,trials,panel,cost}[part]||(()=>{throw Error('unknown part '+part);}))();console.error('PASSED '+part);}
+ try{results[part]=await({replays,order,start,trials,panel,reach,cost}[part]||(()=>{throw Error('unknown part '+part);}))();console.error('PASSED '+part);}
  catch(error){failures[part]=String(error&&error.stack||error).split('\n').slice(0,16);console.error('FAILED '+part);process.exitCode=1;}
 }
 console.log(JSON.stringify({status:process.exitCode?'failed':'passed',kind:'items-browser',seconds:Math.round((Date.now()-started)/1000),failures,results,limitations:['Chromium only; no real phone.','The hub is a stand-in; its real SDK and mock are used by runtime/fixtures/shared-items.test.js.','Frame times are from a slowed-down computer, not a phone.']},null,1));

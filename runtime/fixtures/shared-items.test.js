@@ -32,9 +32,10 @@ function dom() {
     addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
     contains(node) { for (let n = node; n; n = n.parent) if (n === this) return true; return false; }
     all() { return this.children.flatMap((c) => [c, ...c.all()]); }
-    querySelectorAll(tag) { return this.all().filter((e) => e.tagName === tag.toUpperCase()); }
+    querySelectorAll(what) { return this.all().filter((e) => (what === '[data-item]' ? e.dataset.item : e.tagName === what.toUpperCase())); }
     querySelector(tag) { return this.querySelectorAll(tag)[0] ?? null; }
-    focus() { doc.activeElement = this; }
+    focus(how) { doc.activeElement = this; this.marked = how?.focusVisible !== false; }
+    matches(what) { return what === ':focus-visible' && doc.activeElement === this && this.marked; }
     click() { for (const fn of this.listeners.click ?? []) fn({ target: this }); }
   }
   const ids = Object.fromEntries(['hub-bar', 'hub-status', 'hub-signin', 'hub-return'].map((id) => [id, new El('div')]));
@@ -103,6 +104,18 @@ const parts = {
     assert.doesNotMatch(await none.open(), /Retired/, 'a retired item is only listed for its owner');
     assert.deepEqual(none.labels(), [], 'an account with nothing but the starters has a list, and no button');
     assert.doesNotMatch(none.text(), /Starter|Could not load/);
+    // Rows without a button and the words below are stops for the arrow keys and the controller, or the list never scrolls.
+    const stops = () => none.tab.querySelectorAll('[data-item]');
+    assert.deepEqual(stops().map((el) => el.dataset.item), ['pet_scrapjaw', 'racer_racing_stripes', 'breakwater_coin', 'arc_the_remote', 'looks']);
+    assert.ok(stops().every((el) => el.tabIndex === -1), 'not for the Tab key, which goes from button to button');
+    stops()[2].focus();
+    none.state.own = ['breakwater_coin'];
+    await none.I.load();
+    assert.equal(none.document.activeElement.dataset.item, 'breakwater_coin');
+    assert.ok(none.tab.contains(none.document.activeElement) && none.document.activeElement.marked, 'and a repaint keeps the place and its mark');
+    stops()[2].focus({ focusVisible: false });
+    await none.I.load();
+    assert.equal(none.document.activeElement.marked, false, 'no mark where a finger or a mouse was');
     const yes = await visit({ matureOk: true, own: ['test_adult_pet'] });
     assert.match(await yes.open(), /Adult Pet Follows you\./, 'the 18+ item is there for a player who said yes');
   },

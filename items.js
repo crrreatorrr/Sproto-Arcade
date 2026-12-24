@@ -263,6 +263,13 @@
     return el;
   }
 
+  /** A stop for the arrow keys and the controller, so that a list without buttons scrolls too. */
+  function stop(id, el) {
+    el.tabIndex = -1;
+    el.dataset.item = id;
+    return el;
+  }
+
   /** The one line about the state of the list, and its button: { text, act?, press?, menu? }. */
   function state() {
     const s = hub()?.state?.status;
@@ -284,9 +291,10 @@
     const text = !mine ? def.howTo : !use ? 'You won it here.' : use.text + (LOOKS[def.id]?.art ? '' : TEXT.noArt);
     words.append(element('strong', '', def.name), element('small', '', text));
     li.append(sign(use?.slot || def.type), words);
-    if (!mine) li.append(element('span', 'pb-item-state', 'Not yours yet'));
-    else if (!use?.slot || readOnly) li.append(element('span', 'pb-item-state', on ? 'On' : 'Yours'));
-    else {
+    if (!mine || !use?.slot || readOnly) {
+      li.append(element('span', 'pb-item-state', !mine ? 'Not yours yet' : on ? 'On' : 'Yours'));
+      stop(def.id, li);
+    } else {
       const b = button(def.id, saving === def.id ? 'Saving…' : on ? 'Take off' : 'Put on', () => wear(item));
       b.setAttribute('aria-label', def.name + (on ? ': take off' : ': put on'));
       li.append(b);
@@ -302,8 +310,9 @@
     }
     follow();
     const line = state(), list = rows();
-    // A repaint keeps the keyboard's and the controller's place.
-    const at = panel.contains(document.activeElement) ? document.activeElement.dataset.item : '';
+    // A repaint keeps the keyboard's and the controller's place, and its mark where there was one.
+    const focused = document.activeElement, at = panel.contains(focused) ? focused.dataset.item : '';
+    const marked = Boolean(at) && focused.matches(':focus-visible');
     const status = panel.firstElementChild, body = panel.lastElementChild;
     const text = said || line.text;
     if (status.textContent !== text) status.textContent = text;
@@ -319,10 +328,11 @@
       ul.append(...list.map((item) => row(item, ended())));
       body.append(ul);
       const named = titles();
-      if (named) body.append(element('p', '', named));
-      body.append(element('p', 'pb-items-note', TEXT.looks));
+      if (named) body.append(stop('titles', element('p', '', named)));
+      body.append(stop('looks', element('p', 'pb-items-note', TEXT.looks)));
     }
-    if (at) ([...body.querySelectorAll('button')].find((b) => b.dataset.item === at) || body.querySelector('button'))?.focus({ preventScroll: true });
+    const stops = at ? [...body.querySelectorAll('[data-item]')] : [];
+    (stops.find((el) => el.dataset.item === at) || stops[0])?.focus({ preventScroll: true, focusVisible: marked });
   }
   /** Fills the Items tab and reads the list again. An answer that comes after the tab was closed only
    * updates what is known. */
