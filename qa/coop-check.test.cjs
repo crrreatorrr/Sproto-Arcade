@@ -4,7 +4,7 @@
  * the record the hub is to write (qa/coop-record.cjs, docs/COOP-CHECK.md). Their inputs are the scripted runs in
  * qa/coop-runs/ (tools/coop-bot.mjs), one clear of every co-op level.
  * - Honest matches pass: every co-op level, a partner who leaves for good (either seat, before and
- *   after the end), a clear on a tick that has a fingerprint.
+ *   after the end), the one who stayed losing the connection for a while, a clear on a tick that has a fingerprint.
  * - Anything else is refused with its reason: other inputs, a missing tick, another level, seed or version, ...
  * - The file answers every input and never throws, and no page loads it. */
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),vm=require('node:vm'),assert=require('node:assert/strict');
@@ -127,6 +127,8 @@ async function play(run,event=()=>{},{latency=3}={}){
     assert.ok(record,'one of the runs clears on a multiple of 60 (node tools/coop-bot.mjs 4 --end-on=60)');
     assert.equal(record.hashes.at(-1)[0],record.results[0].tick);
     refused({...record,hashes:[...record.hashes.slice(0,-1),[record.hashes.at(-1)[0],'0123456789abcdef']]},'fingerprint differs','the last fingerprint counts');
+    // The hub settles on the results, which the pages send before this last fingerprint.
+    passes({...record,hashes:record.hashes.slice(0,-1)},record.results[0].tick,'without the fingerprint of the clear itself');
     pass('a clear on a tick with a fingerprint (level '+level+')');
   }
 
@@ -149,8 +151,29 @@ async function play(run,event=()=>{},{latency=3}={}){
     refused({...record,drops:[]},'not finished',name+' without the drop');
     refused({...record,drops:[{seat,tick:run.drop.tick+60}]},'fingerprint differs',name+' with the drop a second later');
     refused({...record,drops:[{seat:1-seat,tick:run.drop.tick}]},'not finished',name+' with the other seat dropped');
+    // Fingerprints: needed while both seats sent frames. Later ones can be lost with a lone player's connection.
+    const upTo=tick=>({...record,hashes:record.hashes.filter(([t])=>t<=tick)});
+    passes(upTo(run.drop.last),run.ticks,name+' without the fingerprints after the drop');
+    refused(upTo(run.drop.last-60),'fingerprint missing',name+' without the last one before it');
   }
   pass('a partner who leaves, or loses the connection for good: either seat');
+
+  // The one who stayed loses the connection too, for half a second, for nearly as long as the hub waits, and with the clear
+  // inside the break. Nobody waits for its frames any more, so the page has to send those that were on their way again.
+  for(const [name,seat,from,rejoinAfter] of [['level-02-drop-1',1,4000,30],['level-03-drop-0',0,4000,840],['level-02-drop-1',1,7960,60]]){
+    const run=loadRun(name),what=name+', the other away for '+rejoinAfter+' steps from tick '+from;
+    let gone=false,away=false;
+    const {a,b,m,record}=await play(run,({a,b})=>{
+      const who=seat?b:a,stays=seat?a:b;
+      if(!gone&&who.tick>=run.drop.last-3){gone=true;if(seat)who.leave();else who.transport.drop({rejoinAfter:Infinity});}
+      if(!away&&stays.tick>=from){away=true;stays.transport.drop({rejoinAfter});}
+    },{latency:1});
+    const stays=seat?a:b;
+    assert.ok(away);assert.equal(stays.mode,'won',what);assert.equal(stays.tick,run.ticks);assert.equal(m.settled,true);
+    assert.deepEqual([record.rejoined,record.drops],[false,[{seat,tick:run.drop.tick}]],what);
+    passes(record,run.ticks,what);
+  }
+  pass('the player who stayed loses the connection for a while');
 
   // The connection is lost with the clear on its way: the seat is dropped at a tick after the end.
   {
@@ -158,6 +181,9 @@ async function play(run,event=()=>{},{latency=3}={}){
     const {a,record}=await play(run,({b})=>{if(!gone&&b.tick>=run.ticks-1){gone=true;b.transport.drop({rejoinAfter:Infinity});}});
     assert.equal(a.outcome.status,'clear');assert.equal(record.results[1],null);assert.ok(record.drops[0].tick>run.ticks);
     passes(record,run.ticks,'dropped after the end');
+    // The hub counts from the highest tick a page named, which can be any whole number.
+    for(const tick of [108001,1000000010,1e300])passes({...record,drops:[{seat:1,tick}]},run.ticks,'dropped at tick '+tick);
+    for(const tick of [0,-5,20000.5,'20000'])refused({...record,drops:[{seat:1,tick}]},'bad record','dropped at tick '+tick);
     pass('a partner lost at the very end');
   }
 
@@ -177,7 +203,7 @@ async function play(run,event=()=>{},{latency=3}={}){
   {
     let cut=false;
     const {a,record}=await play(idle,({a,b})=>{
-      if(cut||a.tick<300)return;
+      if(cut||a.tick<330)return; // no fingerprint is on its way
       cut=true;a.transport.drop({rejoinAfter:120});b.transport.drop({rejoinAfter:Infinity});
     });
     assert.deepEqual(record.drops.map(d=>d.seat),[1]);assert.equal(a.mode,'lost','it played on alone');
@@ -204,6 +230,8 @@ async function play(run,event=()=>{},{latency=3}={}){
     // Left and right swapped, or left pressed: one frame of one seat.
     refused(withMasks(m=>{const now=m[seat][middle];m[seat][middle]=now&3?now^3:now|1;}),'fingerprint differs','one other input, seat '+seat);
     assert.equal(refused(withMasks(m=>{delete m[seat][middle];}),'input missing','a missing tick, seat '+seat).ticks,middle-1);
+    // No page sends the first four; from the fifth on the partner waits for every one.
+    assert.equal(refused(withMasks(m=>{delete m[seat][5];delete m[seat][6];}),'input missing','the first frames missing, seat '+seat).ticks,4);
     refused(withMasks(m=>{m[seat].splice(middle,1);}),'fingerprint differs','a tick left out, seat '+seat);
     assert.equal(refused(withMasks(m=>{m[seat].length=middle;}),'not finished','inputs that stop, seat '+seat).ticks,middle-1);
     refused(changed(r=>{r.results[seat]=null;}),'not finished','no result, seat '+seat);
@@ -221,7 +249,11 @@ async function play(run,event=()=>{},{latency=3}={}){
   refused(changed(r=>{r.rejoined=true;}),'player rejoined','rejoined');
   refused(changed(r=>{r.hashes[9][1]='0123456789abcdef';}),'fingerprint differs','another fingerprint');
   refused(changed(r=>{r.hashes[9].push('0123456789abcdef');}),'fingerprint differs','two different fingerprints');
-  refused(changed(r=>{r.hashes[9][0]++;}),'fingerprint differs','a fingerprint of another tick');
+  refused(changed(r=>{r.hashes.push([601,r.hashes[9][1]]);}),'fingerprint differs','a fingerprint of another tick');
+  assert.equal(refused(changed(r=>{r.hashes=[];}),'fingerprint missing','no fingerprints').ticks,60);
+  assert.equal(refused(changed(r=>{r.hashes.splice(9,1);}),'fingerprint missing','one fingerprint missing').ticks,600);
+  refused(changed(r=>{r.hashes[9]=[600,null,null];}),'fingerprint missing','a fingerprint from neither seat');
+  refused(changed(r=>{r.hashes.length=3;}),'fingerprint missing','only the first fingerprints');
   refused(changed(r=>{r.hashes.push([ticks+60,r.hashes[0][1]]);}),'fingerprint differs','a fingerprint after the end');
   passes(changed(r=>{r.hashes[9].push(null);r.match='m1';}),ticks,'a fingerprint from one seat only, and a field the check does not know');
   passes(changed(r=>{r.inputs[0].push(0,200);}),ticks,'frames after the end');
@@ -230,10 +262,10 @@ async function play(run,event=()=>{},{latency=3}={}){
   // Anything at all gets an answer.
   {
     const junk=[undefined,null,true,0,-1,1.5,NaN,1e9,'','x','__proto__',[],[[]],[null],[1],[1,2,3],{},{length:2},[[0,1e9],[0,1e9]],[[1,1.5],[1,1]],[['1',1],[1,1]],()=>1,Symbol('x'),10n];
-    const answer=(record,name)=>{const r=check(record);assert.equal(r.passed,false,name);assert.equal(r.winnerSeat,null);assert.ok(Number.isInteger(r.ticks));assert.ok(['version','bad record','player rejoined','not finished','input missing','fingerprint differs','other winner','result differs','error'].includes(r.reason),name+': '+r.reason);return r;};
+    const answer=(record,name)=>{const r=check(record);assert.equal(r.passed,false,name);assert.equal(r.winnerSeat,null);assert.ok(Number.isInteger(r.ticks));assert.ok(['version','bad record','player rejoined','not finished','input missing','fingerprint differs','fingerprint missing','other winner','result differs','error'].includes(r.reason),name+': '+r.reason);return r;};
     for(const value of junk)answer(value,'junk');
     for(const field of Object.keys(good))for(const value of junk){
-      const same=(field==='drops'||field==='hashes')&&Array.isArray(value)&&!value.length;// no drops, no fingerprints: still a clear
+      const same=field==='drops'&&Array.isArray(value)&&!value.length;// as it was
       if(!same&&!(field==='rejoined'&&value===false))answer({...good,[field]:value},field+' = '+String(typeof value));
     }
     for(const field of ['inputs','drops','hashes','results','pilots'])for(const value of junk){const r=clone(good);r[field][0]=value;answer(r,field+'[0]');}

@@ -8,7 +8,7 @@
  * only the source seat's snapshot is relayed, whole or put together from parts; and a message over
  * the socket limit (deploy/nakama/config.yml, 8,192 bytes) closes the sender's socket.
  * transport.drop() cuts a player's socket the way a network drop does. The mock then rejoins as the
- * hub SDK does: sends made meanwhile are queued, whatever was on its way is lost.
+ * hub SDK does: the last 256 sends made meanwhile are queued, whatever was on its way is lost.
  * Each started match keeps the record the hub is to write (m.record, qa/coop-record.cjs), and m.sims holds the
  * simulation each seat's HELLO named.
  * Not production code: the real match runs in Nakama (metaverse-hub). Messages are delivered
@@ -16,7 +16,7 @@
 const {createRecord}=require('./coop-record.cjs');
 const OP={HELLO:1,LOBBY:2,START:3,READY:4,GO:5,INPUT:10,HASH:11,DESYNC:12,SNAPSHOT:13,RESULT:14,OUTCOME:15,PEER:16,SEAT_DROP:17,PING:18,CANCEL:19};
 const ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const MAX_MESSAGE_BYTES=8192,MAX_FRAMES=32,MAX_SNAPSHOT=262144,MAX_SNAPSHOT_PARTS=128,REJOIN_STEPS=30;
+const MAX_MESSAGE_BYTES=8192,MAX_FRAMES=32,MAX_SNAPSHOT=262144,MAX_SNAPSHOT_PARTS=128,REJOIN_STEPS=30,MAX_QUEUED=256;
 // Bytes of the SDK's envelope for one match message (a Nakama match id is a UUID, a dot and a node name).
 const wireBytes=(op,payload)=>Buffer.byteLength(JSON.stringify({match_data_send:{match_id:'x'.repeat(45),op_code:String(op),data:Buffer.from(JSON.stringify(payload)).toString('base64'),reliable:true}}));
 function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMessageBytes=MAX_MESSAGE_BYTES,matchSeed}={}){
@@ -96,7 +96,7 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
     for(const [op,payload] of conn.queued.splice(0))post(conn,op,payload);
   }
   function post(conn,op,payload){
-    if(conn.down){if(op!==OP.PING)conn.queued.push([op,payload]);return op!==OP.PING;}
+    if(conn.down){if(op!==OP.PING&&conn.queued.push([op,payload])>MAX_QUEUED)conn.queued.shift();return op!==OP.PING;}
     if(wireBytes(op,payload)>maxMessageBytes){cut(conn,{code:1009});return true;}
     queue.push({at:clock+latency,toServer:true,m:conn.match,conn,socket:conn.socket,op,data:JSON.parse(JSON.stringify(payload))});
     return true;

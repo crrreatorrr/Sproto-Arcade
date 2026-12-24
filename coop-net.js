@@ -24,6 +24,8 @@
   const JITTER_TICKS = 6;
   // Frames stay this long after use, so a snapshot from a peer a few ticks behind can replay them.
   const HISTORY_TICKS = 240;
+  // Once the partner is dropped for good they stay longer than the hub waits for a seat (15 s), see resend().
+  const ALONE_HISTORY_TICKS = 1200;
   const RTT_WARN_MS = 160, RTT_BLOCK_QUICK_MS = 250;
   // The hub relays at most this many frames per OP_INPUT (arcade_coop.ts MAX_FRAMES).
   const MAX_FRAMES = 32;
@@ -147,10 +149,12 @@
        * partner can still be missing. The partner has run at least to tick - 1 - INPUT_DELAY (its
        * frames for tick - 1 arrived here), so it needs this seat's frames from there on. A frame
        * the partner already has is the same mask again, so a resend never changes the run.
+       * A seat that plays on alone never waits, so what was on its way when its connection broke can be
+       * long past. The hub still needs every frame (docs/COOP-CHECK.md): all that are kept go out again.
        */
       resend(tick) {
         if (closed) return;
-        const from = Math.max(1, tick - 1 - INPUT_DELAY);
+        const from = drop ? masks[seat].keys().next().value : Math.max(1, tick - 1 - INPUT_DELAY);
         if (from < nextLocal && sendFrames(from, nextLocal - 1)) sentThrough = Math.max(sentThrough, nextLocal - 1);
       },
       /** OP_INPUT from the server: the other seat's frames (the server stamps `seat`). */
@@ -173,7 +177,8 @@
       take(tick) {
         const out = [frame(this.maskFor(0, tick)), frame(this.maskFor(1, tick))];
         if (drop && drop.tick === tick) out.dropSeat = drop.seat;
-        for (const m of masks) for (const t of m.keys()) if (t < tick - HISTORY_TICKS) m.delete(t);
+        const oldest = tick - (drop ? ALONE_HISTORY_TICKS : HISTORY_TICKS);
+        for (const m of masks) for (const t of m.keys()) if (t < oldest) m.delete(t);
         return out;
       },
       /** How many ticks ahead of `tick` both seats' frames are available (for catch-up). */
@@ -187,6 +192,8 @@
       sendResult(value) {
         if (closed) return;
         result = value;
+        // A lone seat's result ends the match on the hub at once, before rejoined() can send anything again.
+        if (drop) this.resend(value.tick + 1);
         send(OP.RESULT, value);
       },
       /** A seat came back mid-run: whatever either seat sent around the drop may be lost, so send it again. */

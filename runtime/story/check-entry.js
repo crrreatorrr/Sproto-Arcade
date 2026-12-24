@@ -3,6 +3,8 @@
  * check(record) plays the match again from the inputs the hub passed on. The record, the answer and
  * its reasons: docs/COOP-CHECK.md. No page loads this. */
 var FORMAT = 1, MAX_TICKS = 60 * 60 * 30, MAX_MASK = 1023;
+// As in coop-net.js: no page sends a frame for the first ticks, and every page sends its hash this often.
+var INPUT_DELAY = 4, HASH_EVERY = 60;
 
 function isInt(v, min, max) { return typeof v === 'number' && v === Math.floor(v) && v >= min && v <= max; }
 function isSeat(v) { return v === 0 || v === 1; }
@@ -56,7 +58,7 @@ function check(record) {
     if (record.format !== FORMAT || !isInt(record.seed, 0, 4294967295) || typeof record.rejoined !== 'boolean' || !hashes || masks.indexOf(null) >= 0 ||
       !Array.isArray(drops) || !Array.isArray(results) || results.length !== 2) return answer('bad record');
     for (i = 0; i < drops.length; i++) {
-      if (!drops[i] || !isSeat(drops[i].seat) || !isInt(drops[i].tick, 1, MAX_TICKS) || dropTick[drops[i].seat]) return answer('bad record');
+      if (!drops[i] || !isSeat(drops[i].seat) || !isInt(drops[i].tick, 1, Infinity) || dropTick[drops[i].seat]) return answer('bad record');
       dropTick[drops[i].seat] = drops[i].tick;
     }
     if (record.rejoined) return answer('player rejoined');
@@ -70,16 +72,15 @@ function check(record) {
     // Refuses a level without co-op and an unknown pilot.
     if (!ArcadeSim.coop.start(record.level, pilots, record.seed)) return answer('bad record');
 
-    var first = masks.map(function (m) { for (var t = 1; t < m.length && m[t] < 0; t++); return t; });
     for (var mode = 'play'; mode === 'play';) {
       var tick = ticks + 1, frames = [];
       for (seat = 0; seat < 2; seat++) {
         var mask = tick < masks[seat].length ? masks[seat][tick] : -1;
         // The partner's page plays an empty frame for what a dropped seat did not send, and both pages
-        // play empty frames before a seat's first one (the input delay).
+        // play empty frames for the input delay.
         if (mask < 0 && !dropTick[seat]) {
           if (tick >= masks[seat].length) return answer('not finished');
-          if (tick > first[seat]) return answer('input missing');
+          if (tick > INPUT_DELAY) return answer('input missing');
         }
         frames.push(Math.max(0, mask));
       }
@@ -90,6 +91,10 @@ function check(record) {
         var hash = mode === 'play' || mode === 'lost' ? ArcadeSim.coop.hash() : clearHash();
         for (i = 0; i < hashes[tick].length; i++) if (hashes[tick][i] !== hash) return answer('fingerprint differs');
         delete hashes[tick];
+      } else if (mode === 'play' && tick % HASH_EVERY === 0 && tick < masks[0].length && tick < masks[1].length) {
+        // After a dropped seat's last frame a hash can be lost with the other one's connection, and the
+        // pages send the hash of the clear itself after their results.
+        return answer('fingerprint missing');
       }
     }
     if (mode === 'lost') return answer('other winner');

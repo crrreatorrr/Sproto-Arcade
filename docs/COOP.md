@@ -80,7 +80,8 @@ Client details:
 - Input frames are the 10-bit replay masks (`runtime/story/replay.js`). A peer's frame for tick T is sampled at
   T − 4 (4-tick input delay) and sent in batches every 2 ticks. Ticks 1-4 are empty for both seats.
 - A tick runs only when both seats' frames for it are present; otherwise the page waits (no pause, no rollback).
-  Frames are kept 240 ticks after use so a snapshot from a peer a few ticks behind can be replayed.
+  Frames are kept 240 ticks after use so a snapshot from a peer a few ticks behind can be replayed, and 1,200 ticks once
+  the partner has been dropped (below).
   `JITTER_TICKS = 6` is exported for the catch-up policy; the story loop's fixed-step accumulator runs the backlog.
 - Rewards are settled only by the server, once per match. The page shows OP_OUTCOME and never calls a reward API for
   co-op (checked by `qa/coop-net.test.cjs`).
@@ -99,6 +100,9 @@ Client details:
 - The hub sends LOBBY to both seats on every rejoin. Once a match has started it does not change the client's phase:
   both seats send their recent frames again, and their RESULT if their run is over. A client still waiting for GO sends
   READY again, and a partner's INPUT counts as GO. A second GO never restarts a run.
+- A seat that plays on alone waits for nobody, so frames lost with its connection can be long past when it is back. It
+  sends all it has kept again, then and before its RESULT, because the check of the match needs every one
+  (docs/COOP-CHECK.md).
 - If a seat comes back mid-run the hub also sends DESYNC with `resync: "rejoin"`, and the seat that stayed is the
   source. A client whose run is over keeps it and sends no snapshot for such a request.
 - Limits: the hub drops a seat 15 s after it left (SEAT_DROP; the partner plays on alone). A client that gets no

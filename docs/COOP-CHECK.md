@@ -29,8 +29,9 @@ check(record) // -> { passed, winnerSeat, ticks, reason }
 | `version` | The record names another simulation than this file |
 | `player rejoined` | The record says so (`rejoined`). It is not played |
 | `not finished` | A page reported something other than a clear, the inputs end before the match does, or both seats were dropped |
-| `input missing` | A tick in the middle of a seat's inputs is not there |
+| `input missing` | A tick after the fourth is not there, and later ones of the same seat are |
 | `fingerprint differs` | A state hash that a page sent is not the one of this match |
+| `fingerprint missing` | Neither seat's state hash is there for a tick that needs one (below) |
 | `other winner` | The boss won |
 | `result differs` | A page reported another level, another tick or god mode |
 | `bad record` | Not in the format below: a mistake in the program that wrote it |
@@ -48,7 +49,7 @@ Plain JSON. Every field is required, others are ignored.
 | `sim` | The `sim` of both HELLOs, 16 hex digits. Record a match only if both seats sent one and they are equal |
 | `level`, `seed`, `pilots` | As sent in START: the level's number (1 to 14, `levelIndex + 1`), the seed, both pilots in seat order |
 | `inputs` | One list per seat: `[mask, ticks, mask, ticks, …]` from **tick 1** on. `-1` stands for ticks of which no frame came |
-| `drops` | One `{ seat, tick }` for every SEAT_DROP, as sent |
+| `drops` | One `{ seat, tick }` for every SEAT_DROP, as sent. The tick can be any whole number from 1 on; one after the clear changes nothing |
 | `hashes` | Every OP_HASH, by tick: `[tick, hash]` when both seats sent the same one, otherwise `[tick, seat 0's, seat 1's]` with `null` for a seat that sent none |
 | `results` | Each seat's RESULT, `{ status, level, tick, god }`, or `null` |
 | `rejoined` | `true` when a snapshot was passed on to a seat, or a seat was dropped whose partner had lost its own connection (below) |
@@ -57,13 +58,20 @@ Rules for the recorder:
 
 - **Keep one mask per tick and make the runs at the end.** After a short drop a page sends frames again, so earlier
   ticks can come after later ones. The first copy of a tick counts.
-- The first four ticks normally stay `-1`. No page sends them; both play empty frames there.
+- The first four ticks normally stay `-1`. No page sends them; both play empty frames there. Every later tick must be
+  there, except those of a dropped seat.
 - **Two broken connections.** The partner of a dropped seat plays empty frames for what it did not get. When its own
   connection broke too, the hub cannot know which frames those are. So set `rejoined` when SEAT_DROP is sent and the
   other seat left or joined again at any time since START. Otherwise a dropped seat needs nothing special: its
   missing ticks stay `-1`.
-- Keep the hashes apart from the ones the match compares, which are deleted after the comparison and 600 ticks later.
-  The first hash of a seat for a tick counts.
+- **One player left.** When the connection of the player who stayed breaks after SEAT_DROP, do not set `rejoined`: the
+  page sends its frames of the last 20 seconds again when it is back, and before its result. An `input missing` is
+  left only when the line was dead for longer than that.
+- Copy each hash into the record when it arrives. The ones the match compares are deleted after the comparison, or
+  600 ticks later. The first hash of a seat for a tick counts.
+- **Every tick divisible by 60 needs a hash** from at least one seat: up to the clear, or up to the last tick of which
+  both seats sent a frame when one was dropped. The hash of the clear itself can be missing, because the pages send it
+  after their results. An honest match lacks another one only if both connections broke at once, unnoticed by the hub.
 - A run is at most 108,000 ticks (30 minutes). Ignore frames and hashes outside 1 to 108,000.
 - Match id, accounts and names do not belong in the record.
 - Size: the scripted clears in `qa/coop-runs/` (1.5 to 3.8 minutes) make 22 to 52 KB of JSON, about 3.8 bytes a tick.
