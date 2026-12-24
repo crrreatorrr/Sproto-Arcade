@@ -250,9 +250,9 @@
    * Hub transport: the hub SDK's realtime socket (HubSDK.realtimeFromSdk) on the page's hub session,
    * at the same Nakama origin as hub-link.js's SDK ('' is same-origin /ws). RPC errors the hub
    * answers in the body ({error, message}) are thrown by the SDK as HubSdkError with that code.
-   * Returns null without a session (offline play).
+   * Returns null without a session (offline play). `once` is for a single room (party.js): the socket closes with it.
    */
-  function hubTransport() {
+  function hubTransport({ once = false } = {}) {
     const H = root.HubSDK, hub = root.ArcadeHub, sdk = hub?.sdk;
     if (!H?.realtimeFromSdk || !sdk) return null;
     // ArcadeHub.sdk is kept after a failed or standalone init (feedback uses it), and it can still
@@ -265,8 +265,14 @@
     return {
       async rpc(id, body) { await rt.connect(); return rt.rpc(id, body); },
       async join(matchId) {
-        await rt.connect();
-        const match = await rt.joinMatch({ matchId });
+        let match;
+        try {
+          await rt.connect();
+          match = await rt.joinMatch({ matchId });
+        } catch (e) {
+          if (once) rt.disconnect();
+          throw e;
+        }
         return {
           // SDK 0.12.0: while the socket is reconnecting, queued sends go out right after the
           // re-join (send returns false only when the match is closed). A PING is not queued: a
@@ -274,7 +280,12 @@
           send: (op, payload) => match.send(op, JSON.stringify(payload), op === OP.PING ? undefined : { queue: true }),
           onMessage: (cb) => match.onMessage((msg) => { let data = null; try { data = msg.json(); } catch { data = null; } cb(Number(msg.opCode), data); }),
           onClose: (cb) => match.onClose?.(cb),
-          leave: () => match.leave(),
+          onRejoin: (cb) => match.onRejoin?.(cb),
+          leave: () => {
+            const left = match.leave();
+            if (once) void Promise.resolve(left).catch(() => {}).then(() => rt.disconnect());
+            return left;
+          },
         };
       },
     };
@@ -286,11 +297,12 @@
    *  snapshot, restore), and ui(text) for the lobby panel.
    */
   function createSession({ transport, hooks, now = () => Date.now(), timers = root }) {
-    let match = null, lockstep = null, seat = null, start = null, started = false, rtt = null, pingTimer = null, closed = false;
+    let match = null, lockstep = null, seat = null, start = null, started = false, saidReady = false, rtt = null, pingTimer = null, closed = false;
     const listeners = new Set();
     let stalledSince = null, lastResend = 0, resyncTick = 0;
     // waiting: whole seconds the run has been stalled on the partner (0 = not stalled, or briefly).
-    const state = { phase: 'idle', code: '', seats: [], message: '', outcome: null, peer: null, waiting: 0 };
+    // reason: why a match was cancelled or lost, as a code for the page's own words.
+    const state = { phase: 'idle', code: '', level: null, seats: [], message: '', reason: '', outcome: null, peer: null, waiting: 0 };
     const update = (patch) => { Object.assign(state, patch); for (const cb of listeners) cb(state); };
 
     function send(op, payload) { return match ? match.send(op, payload) : false; }
@@ -299,9 +311,9 @@
         Array.isArray(d.pilots) && d.pilots.length === 2 && d.pilots.every((p) => typeof p === 'string' && p) && Number.isFinite(d.seed);
     }
     /** The run cannot go on (connection lost, or a stall past STALL_GIVE_UP_MS): end it and say why. */
-    function lost(message) {
+    function lost(message, reason = '') {
       if (closed || state.phase === 'done' || state.phase === 'cancelled' || state.phase === 'error') return;
-      update({ phase: 'error', message, waiting: 0 });
+      update({ phase: 'error', message, reason, waiting: 0 });
       hooks.lost?.(message);
       api.close();
     }
@@ -349,7 +361,7 @@
       switch (op) {
         case OP.LOBBY: {
           const seats = Array.isArray(data?.seats) ? data.seats : [];
-          update({ ...(started ? {} : { phase: 'lobby' }), code: data?.code ?? state.code, seats });
+          update({ ...(started ? {} : { phase: 'lobby' }), code: data?.code ?? state.code, level: data?.level ?? state.level, seats });
           if (started) rejoined(seats);
           break;
         }
@@ -397,13 +409,17 @@
           if (cut) hooks.cancel?.({ reason: data?.reason === 'desync' ? 'the two games stopped matching' : data?.reason });
           break;
         }
-        case OP.CANCEL: update({ phase: 'cancelled', message: 'Match cancelled: ' + (data?.reason ?? 'unknown') }); hooks.cancel?.(data); break;
+        case OP.CANCEL: update({ phase: 'cancelled', reason: data?.reason ?? '', message: 'Match cancelled: ' + (data?.reason ?? 'unknown') }); hooks.cancel?.(data); break;
       }
+    }
+    function hello(ownLevel) {
+      send(OP.HELLO, { v: V, pilot: hooks.pilot(), ...(ownLevel ? { level: hooks.level() } : {}), ...sim() });
     }
     // HELLO names the level only for a room this player chose the level of (create, quick). A
     // player joining by code takes the room's level from START: the hub cancels a HELLO whose
     // level differs from the room's (level_mismatch), and the joiner's title-card pick may differ.
-    async function enter(matchId, extra = {}, { ownLevel = true } = {}) {
+    // In a party's room HELLO waits for the player (joinMatch, sayReady): it starts the run.
+    async function enter(matchId, extra = {}, { ownLevel = true, sayHello = true } = {}) {
       if (closed) return;
       const joined = await transport.join(matchId);
       // Left (Leave, or another Create/Join) while the socket was joining: leave the match again
@@ -416,8 +432,10 @@
       match.onMessage(onMessage);
       // The SDK closes the match when it gives up reconnecting (rejoin_failed) or the hub ends it.
       // After OUTCOME or CANCEL that is expected; mid-match the run cannot go on.
-      match.onClose?.((reason) => { if (match === joined && reason !== 'left') lost('Lost the connection to the hub, so the match ended. No rewards.'); });
-      send(OP.HELLO, { v: V, pilot: hooks.pilot(), ...(ownLevel ? { level: hooks.level() } : {}), ...sim() });
+      match.onClose?.((reason) => { if (match === joined && reason !== 'left') lost('Lost the connection to the hub, so the match ended. No rewards.', reason); });
+      if (sayHello) hello(ownLevel);
+      // Before the start the hub frees the seat of a lost connection, and the new one has not said HELLO.
+      else match.onRejoin?.(() => { if (saidReady && !started && !closed) hello(false); });
       update({ ...(started ? {} : { phase: 'lobby' }), ...extra });
       pingTimer = timers.setInterval?.(() => send(OP.PING, { c: now() }), 2000) ?? null;
       send(OP.PING, { c: now() });
@@ -446,6 +464,16 @@
         if (hooks.level() == null) throw Object.assign(Error('Online co-op covers the boss levels: pick one in Start at.'), { code: 'bad_level' });
         const placed = await transport.rpc(RPC.QUICK, { level: hooks.level(), pilot: hooks.pilot(), ...sim() });
         await enter(placed.match_id ?? placed.matchId);
+      },
+      /**
+       * The room of a party's trip, by its match id. The player is in it and not ready yet: sayReady() says HELLO, and
+       * the run starts when both have. START can come without it: the page was loaded again during the run.
+       */
+      async joinMatch(matchId) { await enter(matchId, {}, { ownLevel: false, sayHello: false }); },
+      sayReady() {
+        if (!match || closed || started || saidReady) return;
+        saidReady = true;
+        hello(false);
       },
       // The story loop's side of the lockstep (game.js storyFrame).
       sample(tick, input) { lockstep?.sample(tick, input); },
@@ -483,6 +511,22 @@
   // Stage ids by level index, for OP_RESULT.level (filled by the page from LEVELS when it loads).
   const LEVEL_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 
+  /** What a session needs of the story page, for the lobby below and a party's room (party.js). `page`: {level, pilot, start}. */
+  const storyHooks = (page) => ({
+    level: page.level, pilot: page.pilot,
+    maskOf: (f) => root.ArcadeReplay.maskOf(f), frameOf: (m) => root.ArcadeReplay.frameOf(m),
+    start: (info) => page.start(info),
+    tick: () => root.ArcadeStoryCoop?.state()?.tick ?? 0,
+    snapshot: () => root.ArcadeStoryCoop?.snapshot?.(),
+    restore: (s) => root.ArcadeStoryCoop?.restore?.(s),
+    mode: () => root.ArcadeStoryCoop?.state()?.mode,
+    // The hub match credited the rewards itself. The hub bar shows them: the Relics are named in the
+    // outcome (they can come without Tickets, at a cap), the Ticket balance is read again.
+    outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); root.ArcadeStoryCoop?.settle?.(o); root.ArcadeHub?.noteRelics?.(o?.rewards?.relics); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
+    cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
+    lost: (text) => root.ArcadeStoryCoop?.lost?.(text),
+  });
+
   // ---- Lobby panel on the title card (browser only).
   function openLobby(panel, page) {
     if (!panel || panel.dataset.ready) return;
@@ -515,20 +559,7 @@
     panel.append(el('div', {}, ''), status, seats);
     panel.firstChild.append(buttons[0], code, buttons[1], buttons[2], buttons[3]);
     let session = null;
-    const hooks = {
-      level: page.level, pilot: page.pilot,
-      maskOf: (f) => root.ArcadeReplay.maskOf(f), frameOf: (m) => root.ArcadeReplay.frameOf(m),
-      start: (info) => page.start(info),
-      tick: () => root.ArcadeStoryCoop?.state()?.tick ?? 0,
-      snapshot: () => root.ArcadeStoryCoop?.snapshot?.(),
-      restore: (s) => root.ArcadeStoryCoop?.restore?.(s),
-      mode: () => root.ArcadeStoryCoop?.state()?.mode,
-      // The hub match credited the rewards itself. The hub bar shows them: the Relics are named in the
-      // outcome (they can come without Tickets, at a cap), the Ticket balance is read again.
-      outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); root.ArcadeStoryCoop?.settle?.(o); root.ArcadeHub?.noteRelics?.(o?.rewards?.relics); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
-      cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
-      lost: (text) => root.ArcadeStoryCoop?.lost?.(text),
-    };
+    const hooks = storyHooks(page);
     function paint(s) {
       const badge = s.rtt == null ? '' : ' · RTT ' + Math.round(s.rtt) + ' ms' + (s.rtt > RTT_WARN_MS ? ' (laggy)' : '');
       status.textContent = (s.code ? 'Room ' + s.code + ' · ' : '') + ({ idle: 'Not connected', lobby: 'Waiting for a partner', loading: 'Loading the level…', ready: 'Ready', play: 'Playing', done: 'Match over', cancelled: '', error: '' }[s.phase] ?? s.phase) + badge + (s.message ? ' · ' + s.message : '');
@@ -585,7 +616,7 @@
 
   const ArcadeCoopNet = { V, MATCH, GAME_ID, OP, RPC, CODE_ALPHABET, INPUT_DELAY, SEND_EVERY, HASH_EVERY, JITTER_TICKS, RTT_WARN_MS, RTT_BLOCK_QUICK_MS,
     MAX_FRAMES, SNAPSHOT_PART_BYTES, MAX_SNAPSHOT_PARTS, RESEND_MS, WAIT_NOTICE_MS, STALL_GIVE_UP_MS, RECONNECT_GIVE_UP_MS,
-    cleanCode, splitSnapshot, createLockstep, createSession, hubTransport, openLobby, describeOutcome, unavailableMessage, transport: null };
+    cleanCode, splitSnapshot, createLockstep, createSession, hubTransport, storyHooks, openLobby, describeOutcome, unavailableMessage, transport: null };
   root.ArcadeCoopNet = ArcadeCoopNet;
   if (typeof module !== 'undefined' && module.exports) module.exports = ArcadeCoopNet;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

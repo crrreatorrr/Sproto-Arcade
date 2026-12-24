@@ -120,7 +120,10 @@
     : deviceOnlyStore(P.STORAGE_KEY, P.MODEL, storage);
   // A portal ticket or a live session from earlier in this tab: until init says whose visit this
   // is, progress is held in memory, so it never lands in this browser's device copy by mistake.
-  if (H?.hubVisitStarting?.(GAME_ID, root.location?.hash ?? '', sessionStore)) progress.hold();
+  const visitStarting = H?.hubVisitStarting?.(GAME_ID, root.location?.hash ?? '', sessionStore) === true;
+  /** A new visit from the hub, not a reload within one. Asked now: init() takes the ticket out of the address. */
+  const fromHub = Boolean(H?.readTicketParam?.(root.location?.hash ?? ''));
+  if (visitStarting) progress.hold();
   /** The progress that the last finished sync left in the account's cloud save, for unsaved(). */
   let inCloud = null;
   let lastSync = '';
@@ -178,6 +181,9 @@
   let initAnswer = null;
   // Every flush and cloud write runs on this chain, one at a time.
   let syncing = Promise.resolve();
+  /** Resolves as soon as init() has answered: true with a session. `ready` also waits for the save and the balance. */
+  let tellSignedIn;
+  const signedIn = new Promise((done) => (tellSignedIn = done));
   // Set by exit(): the SDK drops the session on the way out, which is not a session that ended.
   let leaving = false;
   const queue = (job) => (syncing = syncing.then(job).catch((e) => console.warn('hub sync failed', e)));
@@ -515,6 +521,7 @@
       noticeEnd();
       state.relics = Array.isArray(init.relics) ? [...init.relics] : [];
       initAnswer = init;
+      tellSignedIn(true);
       // The account's own copy plus its cloud save, and anything won while init ran. The device
       // copy is not touched: progress made outside the hub stays with this browser.
       const attached = progress.attach(sdk, player);
@@ -847,6 +854,10 @@
     serverUrl: config.serverUrl,
     hubUrlFor,
     serverKeyFor,
-    ready: connect(),
+    /** True from the first line on when a hub visit may be starting here (a ticket, or a session in this tab). */
+    visitStarting,
+    fromHub,
+    signedIn,
+    ready: connect().finally(() => tellSignedIn(false)),
   };
 })(window);

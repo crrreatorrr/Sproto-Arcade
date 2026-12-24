@@ -112,7 +112,25 @@ Client details:
   partner frames for 30 s ends the match with a message. Three failed hash checks end it on the hub (OUTCOME `abort`,
   `desync`), and the page says so.
 - The resync notice clears when the snapshot is applied, on the source after a second of play, and when the match ends.
-- A reloaded page cannot return to its match: `coop_join` answers `full` for a started room.
+- A reloaded page cannot return to its match: `coop_join` answers `full` for a started room. A party's room is
+  different, see below.
+
+### The room of a party's trip
+
+A party that travels here from the plaza gets a room of the same match for its two players (the hub's
+docs/contracts/social-travel.md, "Sproto Arcade"). `party.js` finds it, and `createSession().joinMatch(matchId)` joins it
+by its id. The messages are the same. What differs:
+
+- No code: LOBBY has an empty one, and the page shows none.
+- HELLO starts the run as soon as both have said it. The page sends it when the player has picked a Sproto and pressed
+  Ready (`sayReady()`), without a level: the room's level comes with LOBBY and START.
+- Before the start the hub frees the seat of a lost connection. A page that is back says HELLO again if the player was ready.
+- The hub leads a page that is loaded again back to the room. Mid-run it answers the join with START, and the page
+  goes on without a second HELLO.
+- The versions that the page sends with its question are `{v: "1"}`, from the same constant as the `v` of HELLO.
+- A join that is refused with `ended` is passed on as `match_ended`: the SDK then asks the hub again.
+- CANCEL before the run (`lobby_timeout`, `peer_left`, `load_timeout`, `version_mismatch`) has its own words in
+  `party.js`, and leads to the title.
 
 Contract deviations: none. Additions that stay backward compatible: `coop_join` may also answer `{error}` in the
 body instead of an RPC error (the client accepts both), and `OP_READY` carries `{}`.
@@ -146,6 +164,8 @@ check file with which the hub can play a finished match again (docs/COOP-CHECK.m
   end with equal state hashes and the same frames at the same ticks. The mock relay follows the hub here: LOBBY on
   every rejoin, resync requests with a `source`, snapshot parts, the 8,192-byte socket limit, and the 256
   messages a match takes in between two loops.
+- `runtime/fixtures/party.test.js` and `qa/party-browser.mjs`: the room of a party's trip, on the SDK's mock hub
+  (`qa/coop-party-room.cjs`).
 - `qa/coop-check.test.cjs`: whole matches through the mock relay on every co-op level, and the check file's answers
   (docs/COOP-CHECK.md).
 - `qa/coop-browser.mjs` (browser, separate): Local 2P in Chromium. Its screenshot goes to the temporary folder, or to
