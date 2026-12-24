@@ -90,6 +90,9 @@ try{
     await page.evaluate(()=>window.__pad(null));
     assert.equal(await page.isVisible('#hub-return'),false);
     await shot(page,'1-offline');
+    // Only looked at so far: the title screen has noted that by itself, and it is nothing to add to an account.
+    assert.equal(await page.evaluate(()=>Boolean(ArcadeHub.state.save.story)),true);
+    assert.equal(await page.evaluate(()=>ArcadeProgress.IMPORT.from(ArcadeHub.state.save,ArcadeProgress.empty())),null);
     await page.evaluate(()=>{godMode=false;begin(1,false,1);clearLevel();});
     await page.reload();await loaded(page);
     await page.click('#start');await page.waitForFunction(()=>mode==='play',null,{timeout:120000});

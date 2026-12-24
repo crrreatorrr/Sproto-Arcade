@@ -349,7 +349,7 @@ const cases = {
   async 'import after a yes'() {
     const hub = newHub();
     hub.player().save(GAME, { v: 2, cleared: [0, 7], unlocked: [], updatedAt: 5, best: { 0: { ticks: 4000, hits: 0, rank: 'S' } }, story: { lastIntro: { dave: 1 } } });
-    const device = await playOffline(hub, [0, 1, 5], { flags: { vault_mission: true }, lastIntro: { dave: 6 } });
+    const device = await playOffline(hub, [0, 1, 5], { flags: { vault_mission: true, woke_redkev: true }, lastIntro: { dave: 6 } });
     device.hub.recordBest(0, { ticks: 9000, hits: 4, rank: 'B' });
     device.hub.recordBest(1, { ticks: 5000, hits: 1, rank: 'A' });
     const own = device.local.getItem(KEY);
@@ -363,7 +363,7 @@ const cases = {
     assert.deepEqual(cloud.cleared, [0, 1, 5, 7]);
     assert.deepEqual(cloud.unlocked, ['morelight', 'sproto831']);
     assert.deepEqual(cloud.best, { 0: { ticks: 4000, hits: 0, rank: 'S' }, 1: { ticks: 5000, hits: 1, rank: 'A' } });
-    assert.deepEqual(cloud.story, { flags: { vault_mission: true }, lastIntro: { dave: 1 } }, "the account's own place in the story");
+    assert.deepEqual(cloud.story, { flags: { vault_mission: true, woke_redkev: true }, lastIntro: { dave: 1 } }, "the account's own place in the story");
     assert.equal(page.local.getItem(KEY), own, 'the device copy is never changed');
     assert.equal(hub.calls('session.event').length + hub.calls('tickets.earn').length, events, 'an import earns nothing');
     // More play in this browser later: the account has had its one import.
@@ -373,6 +373,22 @@ const cases = {
     assert.equal(again.hub.state.importOffer, null);
     assert.deepEqual(plain(again.hub.state.save.cleared), [0, 1, 5, 7]);
     assert.ok(stored(later, KEY).cleared.includes(9));
+  },
+  async 'a page that was only opened, or one start, is nothing to add'() {
+    const hub = newHub();
+    for (const flags of [{ vault_mission: true }, { vault_mission: true, opening_seen: true, continues: 1 }]) { // what story-dialogue.js notes by itself
+      await playOffline(hub, [], { flags });
+      const page = await visit(hub);
+      await settle(60);
+      assert.equal(page.hub.state.importOffer, null, JSON.stringify(flags));
+    }
+    // The account's one import is still there for the first thing that is worth it.
+    await playOffline(hub, [1]);
+    const page = await visit(hub);
+    await until('the question', () => page.hub.state.importOffer);
+    assert.deepEqual(plain(page.hub.state.importOffer.summary), ['1 level', '1 Sproto']);
+    assert.match(await page.hub.answerImport('accept'), /^Added\. /);
+    assert.deepEqual(plain(hub.player().save(GAME).data.story.flags), { opening_seen: true, vault_mission: true, continues: 1 });
   },
   async 'the question waits until the save is in the cloud'() {
     const hub = newHub();

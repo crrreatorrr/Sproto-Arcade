@@ -220,12 +220,22 @@
    * own props. All of it is progress: the save holds no Tickets, hub Relics, items or "already paid"
    * marks, and `normalize` drops any key it does not know. The account keeps every intro it has
    * reached and its own time stamp, so an import never looks newer than what the account played.
+   *
+   * What the game notes by itself is no reason to ask: an account has one import, and a look at the
+   * title screen must not use it up. It comes along with something earned.
    */
   function importFrom(device, account) {
     const theirs = normalize(account), ours = normalize(device);
     if (ours.story) delete ours.story.lastIntro;
     const next = merge({ ...ours, updatedAt: 0 }, theirs);
-    return same(next, theirs) ? null : next;
+    return same(earned(next), earned(theirs)) ? null : next;
+  }
+
+  /** A save without what story-dialogue.js notes for a title screen, a first start or a knockout. */
+  function earned(save) {
+    const out = normalize(save);
+    for (const flag of ['vault_mission', 'opening_seen', 'continues']) delete out.story?.flags?.[flag];
+    return normalize(out);
   }
 
   /** What the import adds, in short lines for the question ("3 levels"). */
@@ -237,7 +247,7 @@
     line(next.cleared.length - theirs.cleared.length, 'level', 'levels');
     line(next.unlocked.length - theirs.unlocked.length, 'Sproto', 'Sprotos');
     line(newer('best') + newer('coopBest'), 'best result', 'best results');
-    if (JSON.stringify(next.story || {}) !== JSON.stringify(theirs.story || {})) lines.push('story progress');
+    if (JSON.stringify(earned(next).story || {}) !== JSON.stringify(earned(theirs).story || {})) lines.push('story progress');
     return lines;
   }
 

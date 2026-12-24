@@ -33,6 +33,7 @@ function save() {
   return out;
 }
 const beats = (a, b) => !b || !P.betterBest(b, a);
+const BY_ITSELF = ['opening_seen', 'vault_mission'];
 const FIELDS = ['best', 'cleared', 'coopBest', 'story', 'unlocked', 'updatedAt', 'v'];
 
 let added = 0, nothing = 0;
@@ -48,8 +49,9 @@ for (let i = 0; i < 5000; i++) {
     assert.ok(beats(now, mine) && beats(now, theirs), `${kind} ${level}: never a worse result`);
     assert.ok([mine, theirs].some((entry) => JSON.stringify(entry) === JSON.stringify(now)), `${kind} ${level}: one of the two`);
   }
-  for (const flag of P.STORY_FLAGS) assert.equal(result.story?.flags?.[flag] === true, Boolean(account.story?.flags?.[flag] || d.story?.flags?.[flag]), flag);
-  assert.equal(result.story?.flags?.continues ?? 0, Math.max(account.story?.flags?.continues ?? 0, d.story?.flags?.continues ?? 0));
+  // What the title screen, the first start and a knockout note by themselves comes along, but is no reason to ask.
+  for (const flag of P.STORY_FLAGS) if (next || !BY_ITSELF.includes(flag)) assert.equal(result.story?.flags?.[flag] === true, Boolean(account.story?.flags?.[flag] || d.story?.flags?.[flag]), flag);
+  if (next) assert.equal(result.story?.flags?.continues ?? 0, Math.max(account.story?.flags?.continues ?? 0, d.story?.flags?.continues ?? 0));
   assert.deepEqual([...(result.story?.relics ?? [])], P.STORY_RELICS.filter((id) => account.story?.relics?.includes(id) || d.story?.relics?.includes(id)));
   // The account's own place in the story and its own time, whichever copy is newer.
   assert.deepEqual(result.story?.lastIntro ?? {}, account.story?.lastIntro ?? {});
@@ -70,5 +72,15 @@ const device = { cleared: [0, 1, 2], unlocked: ['morelight'], best: { 0: { ticks
 assert.deepEqual(summary(device, P.empty()), ['3 levels', '1 Sproto', '1 best result', 'story progress']);
 assert.deepEqual(summary(device, { cleared: [0, 1] }), ['1 level', '1 Sproto', '1 best result', 'story progress']);
 assert.equal(from({ story: { lastIntro: { dave: 2 } }, updatedAt: 9 }, P.empty()), null, 'only a place in the story is nothing to ask about');
+// Looking at the title screen, one start and two knockouts earn nothing: no question, or the account's only import is spent on it.
+for (const flags of [{ vault_mission: true }, { vault_mission: true, opening_seen: true }, { vault_mission: true, opening_seen: true, continues: 2 }]) {
+  for (const account of [P.empty(), { cleared: [3], story: { flags: { woke_sprotel: true } }, updatedAt: 4 }]) {
+    assert.equal(from({ v: 2, cleared: [], unlocked: [], story: { flags, lastIntro: { dave: 0 } }, updatedAt: 9 }, account), null, JSON.stringify(flags));
+    assert.deepEqual(summary({ story: { flags } }, account), []);
+  }
+  assert.deepEqual(summary({ cleared: [0], story: { flags } }, P.empty()), ['1 level'], 'nor does the question name it');
+  assert.deepEqual({ ...from({ cleared: [0], story: { flags } }, P.empty()).story.flags }, flags, 'with something earned it comes along');
+}
+assert.deepEqual(summary({ story: { flags: { got_cabinet_slug: true }, relics: ['cabinet_slug'] } }, P.empty()), ['story progress'], 'the third knockout wins something');
 assert.equal(P.lockReason('morelight').includes("Archmage's Crown (Sproto Duel)"), true, "the hub's name for tinubu_crown");
 console.log(JSON.stringify({ status: 'passed', kind: 'story-import', saves: added + nothing, added, nothing }));
