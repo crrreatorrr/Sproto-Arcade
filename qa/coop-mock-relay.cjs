@@ -9,14 +9,17 @@
  * the socket limit (deploy/nakama/config.yml, 8,192 bytes) closes the sender's socket.
  * transport.drop() cuts a player's socket the way a network drop does. The mock then rejoins as the
  * hub SDK does: sends made meanwhile are queued, whatever was on its way is lost.
+ * Each started match keeps the record the hub is to write (m.record, qa/coop-record.cjs), and m.sims holds the
+ * simulation each seat's HELLO named.
  * Not production code: the real match runs in Nakama (metaverse-hub). Messages are delivered
  * after `latency` clock steps; the test advances the clock with relay.step(). */
+const {createRecord}=require('./coop-record.cjs');
 const OP={HELLO:1,LOBBY:2,START:3,READY:4,GO:5,INPUT:10,HASH:11,DESYNC:12,SNAPSHOT:13,RESULT:14,OUTCOME:15,PEER:16,SEAT_DROP:17,PING:18,CANCEL:19};
 const ALPHABET='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_MESSAGE_BYTES=8192,MAX_FRAMES=32,MAX_SNAPSHOT=262144,MAX_SNAPSHOT_PARTS=128,REJOIN_STEPS=30;
 // Bytes of the SDK's envelope for one match message (a Nakama match id is a UUID, a dot and a node name).
 const wireBytes=(op,payload)=>Buffer.byteLength(JSON.stringify({match_data_send:{match_id:'x'.repeat(45),op_code:String(op),data:Buffer.from(JSON.stringify(payload)).toString('base64'),reliable:true}}));
-function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMessageBytes=MAX_MESSAGE_BYTES}={}){
+function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMessageBytes=MAX_MESSAGE_BYTES,matchSeed}={}){
   let clock=0,nextId=1,rng=seed>>>0;
   const rand=()=>{rng=(rng*1664525+1013904223)>>>0;return rng;};
   const matches=new Map(),codes=new Map(),queue=[],closed=[],rejoins=[];
@@ -27,7 +30,7 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
   function startBody(m,seat){return {levelIndex:m.level-1,pilots:m.seats.map(x=>x.pilot),seed:m.seed,seat,names:m.seats.map(x=>x.name)};}
   function newMatch(level){
     let code;do{code='';for(let i=0;i<5;i++)code+=ALPHABET[rand()%ALPHABET.length];}while(codes.has(code));
-    const m={id:'m'+nextId++,code,level,seats:[null,null],started:false,go:false,ready:new Set(),hashes:new Map(),agreedThrough:0,desyncs:0,lastCheckOk:true,source:0,snap:null,covered:[0,0],
+    const m={id:'m'+nextId++,code,level,seats:[null,null],started:false,go:false,ready:new Set(),hashes:new Map(),agreedThrough:0,desyncs:0,lastCheckOk:true,source:0,snap:null,covered:[0,0],sims:[null,null],record:null,
       combatTicks:[0,0],activeFrames:[0,0],results:[null,null],settled:false,ended:false,lastRelayed:[0,0]};
     matches.set(m.id,m);codes.set(code,m);return m;
   }
@@ -61,7 +64,7 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
     const i=seatOf(m,conn),s=m.seats[i];
     if(!s||s.dropped||m.ended)return false;
     const back=s.hello&&!s.present;
-    s.present=true;
+    s.present=true;m.record?.broke(i);
     if(back){
       if(m.seats[1-i]?.present)deliver(m.seats[1-i].conn,OP.PEER,{seat:i,present:true,graceS:0});
       if(m.started)deliver(conn,OP.START,startBody(m,i));
@@ -74,7 +77,7 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
   function away(m,conn){
     const i=seatOf(m,conn);if(i<0||!m.seats[i].present)return;
     if(!m.started){m.seats[i]=null;lobby(m);return;}
-    m.seats[i].present=false;m.seats[i].leftAt=clock;
+    m.seats[i].present=false;m.seats[i].leftAt=clock;m.record.broke(i);
     if(!m.ended)broadcast(m,OP.PEER,{seat:i,present:false,graceS:15});
   }
   /* Cuts the socket. rejoinAfter: steps until the SDK is back (Infinity: never). noticed:false is a
@@ -113,7 +116,7 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
       state=m.snap.data.join('');m.snap=null;
     }
     const other=m.seats[1-seat];
-    if(state!==undefined&&other?.present)deliver(other.conn,OP.SNAPSHOT,{tick:data.tick,state});
+    if(state!==undefined&&other?.present){m.record.snapshot();deliver(other.conn,OP.SNAPSHOT,{tick:data.tick,state});}
   }
   function onMessage(m,conn,op,data){
     const seat=seatOf(m,conn);if(seat<0||m.ended||!m.seats[seat].present)return;
@@ -122,9 +125,10 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
         if(data?.v!==1){deliver(conn,OP.CANCEL,{reason:'version_mismatch'});return;}
         // As the hub (arcade_coop.ts onHello): a HELLO may leave level out, but a different one cancels.
         if(data.level!==undefined&&data.level!==m.level){deliver(conn,OP.CANCEL,{reason:'level_mismatch'});return;}
-        m.seats[seat].pilot=data.pilot;m.seats[seat].hello=true;lobby(m);
+        m.seats[seat].pilot=data.pilot;m.seats[seat].hello=true;m.sims[seat]=data.sim??null;lobby(m);
         if(!m.started&&m.seats.every(s=>s&&s.hello)){
-          m.started=true;m.seed=rand();
+          m.started=true;m.seed=matchSeed??rand();
+          m.record=createRecord({sim:m.sims[0],level:m.level,seed:m.seed,pilots:m.seats.map(x=>x.pilot)});
           m.seats.forEach((s,i)=>deliver(s.conn,OP.START,startBody(m,i)));
         }
         break;
@@ -138,12 +142,13 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
         // AFK count: each sim tick once, so a resent frame is not counted twice.
         data.frames.forEach((f,k)=>{if(data.from+k<m.covered[seat])return;m.covered[seat]=data.from+k+1;m.combatTicks[seat]++;if(f!==0)m.activeFrames[seat]++;});
         m.lastRelayed[seat]=Math.max(m.lastRelayed[seat],data.from+data.frames.length-1);
+        m.record.input(seat,data.from,data.frames);
         // The seat comes from the sender's presence, never from the payload.
         if(other&&other.present)deliver(other.conn,OP.INPUT,{seat,from:data.from,frames:data.frames});
         break;
       }
       case OP.HASH:{
-        const row=m.hashes.get(data.tick)||[null,null];row[seat]=data.hash;m.hashes.set(data.tick,row);
+        const row=m.hashes.get(data.tick)||[null,null];row[seat]=data.hash;m.hashes.set(data.tick,row);m.record.hash(seat,data.tick,data.hash);
         const live=m.seats.filter(s=>s&&!s.dropped).length;
         if(row[0]&&row[1]){
           m.lastCheckOk=row[0]===row[1];
@@ -158,7 +163,7 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
         break;
       case OP.RESULT:
         if(m.results[seat])break;
-        m.results[seat]=data;maybeSettle(m);
+        m.results[seat]=data;m.record.result(seat,data);maybeSettle(m);
         break;
       case OP.PING:deliver(conn,OP.PING,{c:data.c,s:clock});break;
     }
@@ -181,7 +186,8 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
           send:(op,payload)=>post(conn,op,payload),
           onMessage:cb=>conn.handlers.push(cb),
           onClose:cb=>conn.closers.push(cb),
-          leave:()=>{conn.left=true;away(m,conn);},
+          // After everything the page sent before it, as on a real socket.
+          leave:()=>{conn.left=true;queue.push({at:clock+latency,toServer:true,leave:true,m,conn,socket:conn.socket});},
         };
       },
     };
@@ -195,7 +201,7 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
           if(!m.go){broadcast(m,OP.CANCEL,{reason:'peer_left'});m.ended=true;return;}
           // Deterministic drop tick, at least 10 ticks after the latest input relayed from either seat.
           const tick=Math.max(...m.lastRelayed)+10;
-          broadcast(m,OP.SEAT_DROP,{seat:i,tick});
+          m.record.drop(i,tick);broadcast(m,OP.SEAT_DROP,{seat:i,tick});
           if(m.seats.some(x=>x&&!x.dropped))maybeSettle(m);
         }
       });
@@ -205,7 +211,8 @@ function createRelay({latency=2,graceSteps=900,seed=0x2545f491,ledger=[],maxMess
     for(const q of due)queue.splice(queue.indexOf(q),1);
     for(const q of due){
       if(q.socket!==q.conn.socket)continue; // sent on a socket that has closed since
-      if(q.toServer)onMessage(q.m,q.conn,q.op,q.data);
+      if(q.leave)away(q.m,q.conn);
+      else if(q.toServer)onMessage(q.m,q.conn,q.op,q.data);
       else for(const cb of q.conn.handlers)cb(q.op,q.data);
     }
   }
