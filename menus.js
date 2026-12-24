@@ -30,7 +30,7 @@
   }
 
   // game.js keeps its state in top-level script bindings; read them, and leave only through its functions.
-  /* global mode, returnToTitle */
+  /* global mode, returnToTitle, pause */
   const storyMode = () => attempt(() => mode, undefined);
   const app = () => root.ArcadeApp;
   const pages = {
@@ -304,9 +304,18 @@
   doc.addEventListener('fullscreenchange', paintFullscreen);
 
   // ------------------------------------------------------------------ menu options
+  const exits = {
+    hub: { question: 'Go to the hub? This run ends and its progress is lost.', go: () => { page.hub(); } },
+    main: { question: 'Go to the main menu? This run ends and its progress is lost.', go: () => page.mainMenu() },
+    // Story mode only (the hub bar): the hub sends the player back to this page.
+    signin: { question: 'Go to the hub to sign in? This run ends and its progress is lost.', go: () => root.ArcadeHub.signIn() }
+  };
   function leave(kind) {
-    const go = kind === 'hub' ? () => { page.hub(); } : () => page.mainMenu();
-    if (page.risky()) confirmLeave(kind === 'hub' ? 'Go to the hub? This run ends and its progress is lost.' : 'Go to the main menu? This run ends and its progress is lost.', go);
+    const { question, go } = exits[kind];
+    // The hub bar can be on screen during a run too. Its Sign in stops the run before it asks.
+    const running = kind === 'signin' && page.playing();
+    if (running) pause();
+    if (running || page.risky()) confirmLeave(question, go);
     else go();
   }
   doc.addEventListener('click', e => {
@@ -315,8 +324,7 @@
     const what = b.dataset.menu;
     if (what === 'fullscreen') toggleFullscreen();
     else if (what === 'controls') openControls();
-    else if (what === 'main') leave('main');
-    else if (what === 'hub') leave('hub');
+    else if (exits[what]) leave(what);
   });
 
   // Keys while a panel is open, and Esc in full screen. Runs before the games' own handlers.
@@ -362,6 +370,8 @@
     navigate: url => root.location.assign(url),
     activePanel: () => (active ? { items: () => active.items().filter(visible), primary: active.primary, back: active.back, start: null } : null),
     openControls,
+    /** For a page's own panel over the game screen (hub-import.js): it gets the same keys, focus and look. */
+    panel: { make: makePanel, open: openPanel, close: closePanel, button, cell },
     closePanel: () => closePanel(),
     toggleFullscreen,
     canFullscreen,

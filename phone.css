@@ -64,7 +64,7 @@ body:has([data-bar-view]) #hub-bar:not([hidden]){right:var(--edge-r);top:var(--e
 .overlay[data-mode="won"] .card>#start{width:calc(100% - 8px);bottom:0}
 .overlay .card>button,.overlay #coop-lobby button{font-size:15px;letter-spacing:.04em;margin:4px;padding:6px 18px}
 .overlay :is(#sproto-select legend,#sproto-portraits button,#cleared-count){font-size:13px}
-#hub-bar{font-size:13px}#hub-return{font-size:14px}
+#hub-bar{font-size:13px}#hub-return,#hub-signin{font-size:14px}
 #curtain p,#status,#records{font-size:14px;line-height:1.4}
 #curtain p{margin:0 0 8px}
 #curtain h2{font-size:26px;margin:4px}

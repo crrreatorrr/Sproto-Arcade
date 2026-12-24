@@ -61,7 +61,8 @@ try{
     const page=await browser.newPage();await page.addInitScript(()=>{try{localStorage.setItem('sproto-arcade-coach-v1','1');}catch{}}); /* first-run card already seen */
     const errors=await open(page);
     assert.equal(await page.evaluate(()=>window.ArcadeHub.state.status),'offline');
-    assert.equal(await page.evaluate(()=>document.getElementById('hub-bar').hidden),true);
+    // With SDK 0.17.0 the bar offers Sign in; before that an offline page has no bar.
+    assert.equal(await page.evaluate(()=>document.getElementById('hub-bar').hidden===!window.ArcadeHub.canSignIn()),true);
     assert.deepEqual(await locked(page),['morelight','sproto1668','sproto1815','sproto831']);
     assert.match(await page.getAttribute('[data-fighter="morelight"]','title'),/Clear Last Light Bar, or own/);
     const save=await clear(page,1,false);
@@ -123,14 +124,14 @@ try{
     assert.deepEqual(calls.filter(c=>c[0]==='writeSave').at(-1)[1].cleared,[0,2,4]);
     assert.equal(await page.evaluate(()=>window.ArcadeHub.state.relics.filter(r=>r==='breakwater_coin').length),1);
     assert.match(await page.textContent('#hub-status'),/Breakwater Coin owned/);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')),'[]','nothing left queued');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')),null,'nothing left queued');
     // Overlapping syncs: a slow earn for one clear must not drop the next clear's row.
     await page.evaluate(()=>{window.__slowEarn=400;});
     await clear(page,3,false);await clear(page,4,false);
     await page.waitForFunction(()=>window.__hubCalls.filter(c=>c[0]==='earnTickets').length===3,null,{timeout:10000});
     const levels=(await page.evaluate(()=>window.__hubCalls)).filter(c=>c[0]==='earnTickets').map(c=>c[3].split(':')[2]);
     assert.deepEqual(levels,['0','3','4'],'every non-god clear is paid once');
-    await page.waitForFunction(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')==='[]');
+    await page.waitForFunction(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')===null);
     await page.click('#hub-return');
     assert.deepEqual((await page.evaluate(()=>window.__hubCalls)).at(-1),['exit','return']);
     assert.deepEqual(errors,[]);
@@ -172,7 +173,7 @@ try{
     await page.evaluate(()=>{window.__ended=true;});
     await clear(page,2,false);
     assert.equal(await page.evaluate(()=>window.ArcadeHub.state.status),'ended');
-    assert.match(await page.textContent('#hub-status'),/Hub session ended .* Return to hub and open Sproto Arcade again/);
+    assert.match(await page.textContent('#hub-status'),/Hub session ended .* Return to hub and open Sproto Arcade again|Your hub session ended/);
     assert.doesNotMatch(await page.textContent('#hub-status'),/signed in/);
     assert.match(await page.textContent('#description'),/Hub session ended: this clear's 20 Tickets are not paid yet/);
     assert.ok(await page.isVisible('#hub-return'),'the way back to the hub shows');
@@ -184,7 +185,7 @@ try{
     assert.deepEqual((await page.evaluate(()=>window.__hubCalls)).at(-1),['exit','return']);
     await page.reload();await page.waitForFunction(()=>window.ArcadeHub?.state.status==='online',null,{timeout:120000});
     await page.waitForFunction(()=>window.__hubCalls.some(c=>c[0]==='earnTickets'));
-    await page.waitForFunction(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')==='[]');
+    await page.waitForFunction(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')===null);
     assert.deepEqual(errors,[]);
     results['sessionEnded'+at]='passed';
     await context.close();

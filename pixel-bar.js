@@ -265,7 +265,7 @@
       case 'back': back(); break;
     }
   });
-  const items = () => [...bar.querySelectorAll('button,select,input,a[href]')].filter(el=>!el.disabled && el.getClientRects().length);
+  const items = () => [...bar.querySelectorAll('button,select,input,a[href]'),...document.querySelectorAll('#hub-signin')].filter(el=>!el.disabled && el.getClientRects().length);
   const primary = () => view==='select' ? $('start') : view==='pause' ? $(story?'start':'resume') : items()[0];
   window.ArcadeBarMenu = {panel:()=>view && !curtain.hidden && !curtain.inert ? {items,primary,back,start:()=>primary()?.click()} : null};
   window.addEventListener('keydown', e => {
