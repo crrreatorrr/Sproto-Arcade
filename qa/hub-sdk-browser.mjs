@@ -84,7 +84,7 @@ try{
     await page.reload();await ready(page);
     assert.equal((await state(page)).status,'online','a reload keeps the visit');
     await until('the reward is sent again',()=>count('tickets.earn')>=2);
-    await page.waitForFunction(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')==='[]',null,{timeout:10000});
+    await page.waitForFunction(()=>localStorage.getItem('sproto-arcade-hub-pending-v1:p1')===null,null,{timeout:10000});
     assert.equal(new Set(hub.calls.filter(c=>c[0]==='tickets.earn').map(c=>c[1].key)).size,1,'the retry uses the same key');
     assert.equal(hub.balance,60,'one clear pays 20 Tickets once');
     const before=count('save.put');

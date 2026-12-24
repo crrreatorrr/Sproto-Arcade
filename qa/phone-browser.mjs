@@ -3,15 +3,17 @@
 //
 //   node qa/phone-browser.mjs [repo] [part ...]
 //
-// Parts: a size (844x390 932x430 667x375 740x360 390x844 375x667), gestures, graphics, art, desktop. All of them when
-// none is named; each takes under a minute, so a slow machine can run them side by side.
+// Parts: a size (844x390 932x430 667x375 740x360 390x844 375x667), hub-<size> (the hub line on the story's menus, in
+// all its states), gestures, graphics, art, desktop. All of them when none is named; each takes under a minute, so a
+// slow machine can run them side by side.
 // PHONE_SHOTS=<folder> saves a screenshot of every screen. Chromium must already be installed.
 // Headless Chromium stands in for a phone: Safari and a real touch screen are not exercised.
 import assert from 'node:assert/strict';import fs from 'node:fs';import http from 'node:http';import path from 'node:path';
 import {root,playwright} from './story-browser.mjs';
 
 const SIZES=['844x390','932x430','667x375','740x360','390x844','375x667'];
-const parts=process.argv.slice(3).length?process.argv.slice(3):[...SIZES,'gestures','graphics','art','desktop'];
+const HUB_SIZES=['320x568','375x667','568x320','667x375','740x360','844x340'];
+const parts=process.argv.slice(3).length?process.argv.slice(3):[...SIZES,...HUB_SIZES.map(size=>'hub-'+size),'gestures','graphics','art','desktop'];
 const shots=process.env.PHONE_SHOTS||'';if(shots)fs.mkdirSync(shots,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf'};
 // Its own free port, so parts can run at the same time.
@@ -160,6 +162,42 @@ async function trialsScreens(size){
  await page.evaluate(()=>ArcadeApp.world.clear());await page.waitForFunction(()=>!document.getElementById('curtain').hidden);assert.ok(await page.locator('#feedback-open').isVisible(),'feedback on the clear screen');await look(p,'trials-clear');
  await page.route(/art\/generated\/bosses/,route=>route.abort());await page.waitForTimeout(800);await page.locator('#next').tap();
  await page.waitForFunction(()=>/could not load/.test(document.getElementById('status').textContent));await look(p,'trials-load-failed');
+ assert.deepEqual(p.errors,[]);await p.context.close();
+}
+
+// The hub line (hub-ui.js) on the story's menus, with a stand-in for the hub's answers: whatever it says, every
+// button of the menu it stands on takes a finger. Sign in and Create account must be in reach on the title menu.
+const HUB_STATES={
+ 'signed-in':{status:'online',account:{name:'Sproto-Enthusiast-24ch',guest:false},tickets:12345,message:'Ticket cap reached for this hub visit. Tickets above it are kept and sent on your next visit.'},
+ 'signed-out':{status:'offline',account:null,tickets:null,message:''},
+ guest:{status:'online',account:{name:'',guest:true},tickets:40,message:''},
+ ended:{status:'ended',account:{name:'Sproto-Enthusiast-24ch',guest:false},tickets:40,message:''},
+};
+async function hubLine(size){
+ const p=await phone(size),{page}=p;
+ const tap=async(label,target,trial=false)=>{try{await target.tap({timeout:2500,trial});}catch(e){found.push(size+' '+label+': no finger reaches '+String(target)+(/([^\n]*) intercepts pointer events/.exec(e.message)?.[0].trim().slice(0,90)??''));if(!trial)await target.evaluate(el=>el.click());}};
+ const say=state=>page.evaluate(next=>{ArcadeHub.canSignIn=()=>next.status!=='online'||next.account.guest;Object.assign(ArcadeHub.state,next);ArcadeHub.progress.refresh();},state);
+ const tabs=async label=>{
+  await tap(label+'menu',action(page,'settings'));
+  for(const tab of ['Audio','Controls','Display','Audio']){await tap(label+'settings',page.locator('[data-tab="'+tab+'"]'));assert.equal(await page.getAttribute('[data-tab="'+tab+'"]','aria-pressed'),'true');}
+  await look(p,label+'settings');await tap(label+'settings',action(page,'back'));
+ };
+ await page.goto(origin+'/legacy.html?menu=home&unlockAll=1');await page.evaluate(()=>ArcadeHub.ready);await startReady(page);
+ for(const [name,state] of Object.entries(HUB_STATES)){
+  await say(state);
+  assert.ok((await page.innerText('#hub-status')).trim(),name+': the title menu shows the hub line');await look(p,'hub-'+name+'-home');
+  assert.equal(await page.locator('#hub-signin').isVisible(),name!=='signed-in');if(name!=='signed-in')await tap('hub-'+name+'-home',page.locator('#hub-signin'),true);
+  assert.equal(await page.evaluate(()=>ArcadeBarMenu.panel().primary().dataset.action),'story',name+': a controller\'s Start opens the story, not the sign-in');
+  await tabs('hub-'+name+'-');
+  await tap('hub-'+name+'-home',action(page,'story'));await look(p,'hub-'+name+'-select');
+  for(const button of ['next','prev'])await tap('hub-'+name+'-select',action(page,button));
+  await tap('hub-'+name+'-select',action(page,'back'));
+ }
+ await action(page,'story').tap();await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=true;godUsed=true;pause();});
+ for(const [name,state] of Object.entries(HUB_STATES)){
+  await say(state);await look(p,'hub-'+name+'-pause');await tabs('hub-'+name+'-pause-');
+  await tap('hub-'+name+'-pause',action(page,'help'));await tap('hub-'+name+'-help',action(page,'back'));
+ }
  assert.deepEqual(p.errors,[]);await p.context.close();
 }
 
@@ -336,6 +374,7 @@ const started=Date.now();
 try{
  for(const part of parts){
   if(/^\d+x\d+$/.test(part)){await storyScreens(part);await trialsScreens(part);await storyLoadFails(part);}
+  else if(/^hub-\d+x\d+$/.test(part))await hubLine(part.slice(4));
   else await ({gestures,graphics,art,desktop}[part]||(()=>{throw Error('unknown part '+part);}))();
  }
  if(found.length)throw Error(found.length+' layout problems\n'+found.join('\n'));

@@ -943,11 +943,12 @@ let clearTicketText='';
 function clearTicketLine(last) {
   const n=last?.amount??window.ArcadeHub?.TICKETS_PER_CLEAR??20;
   if (window.ArcadeHub?.sessionEnded?.() && (!last || last.status==='sending' || last.status==='queued'))
-    return 'Hub session ended: this clear\'s '+n+' Tickets are not paid yet. They are kept and sent when you open Sproto Arcade from the hub again.';
+    return 'Hub session ended: this clear\'s '+n+' Tickets are not paid yet. They are kept and sent when you '+(window.ArcadeHub.canSignIn?.()?'sign in again.':'open Sproto Arcade from the hub again.');
   if (!last || last.status==='sending') return 'Sending this clear to the hub for '+n+' Tickets…';
   if (last.status==='paid') return '+'+n+' Tickets for this clear.';
   if (last.status==='queued') return 'The hub has not answered yet: this clear\'s '+n+' Tickets stay queued and are sent again later.';
-  const why=last.reason==='daily_ticket_cap'?'today\'s Ticket cap is reached':last.reason==='session_ticket_cap'?'this hub visit\'s Ticket cap is reached':'the hub refused it ('+last.reason+')';
+  if (last.status==='next_visit') return 'This hub visit\'s Ticket cap is reached: this clear\'s '+n+' Tickets are kept and sent on your next visit.';
+  const why=last.reason==='daily_ticket_cap'?'today\'s Ticket cap is reached':'the hub refused it ('+last.reason+')';
   return 'No Tickets for this clear: '+why+'.';
 }
 function refreshClearTicketLine() {

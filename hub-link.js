@@ -1,7 +1,9 @@
 /* Sproto Arcade ↔ metaverse hub. Classic script; needs vendor/hub-sdk/dist/hub-sdk.iife.js and
  * story-progress.js first. Opened from the Bar cabinet the page carries a one-time `#t=` ticket:
- * the SDK redeems it (the login) and every call below talks to the hub. Opened directly or from
- * file://, init finds no session and the game plays offline with local progress only.
+ * the SDK redeems it (the login) and every call below talks to the hub. With SDK 0.17.0 the player
+ * can also sign in from here: signIn() leaves for the hub, which sends the page back with a ticket.
+ * Opened directly or from file://, init finds no session and the game plays offline with local
+ * progress only.
  *
  *  - First story boss (level 1, Fat Head Dave, boss id `bront`): every clear reports
  *    `arcade.boss_defeated`, including god mode and phase-2 retries. The server grants the Breakwater Coin once.
@@ -9,11 +11,14 @@
  *  - Progress (cleared levels, unlocked Sprotos, best results) lives in the hub SDK's progress
  *    store. It belongs to whoever earned it: the hub account during a hub visit (kept in this
  *    browser under the player's own key and synced to their cloud save, so it loads on any
- *    device), or this browser for play outside the hub. Browser progress never moves into an
- *    account, and one account's progress never shows for another.
- *  - A hub session can end mid-visit (refused token refresh, or the server closed the game
- *    session). Clears made after that are kept in the same per-account outbox and sent, under the
- *    same keys, on that account's next visit. Nothing is paid on an ended session. */
+ *    device), or this browser for play outside the hub. Browser progress moves into an account
+ *    only by the one-time import, after the player says yes (hub-import.js asks, answerImport
+ *    below does it). One account's progress never shows for another.
+ *  - The Remote: an account whose story reached the Remote reports `arcade.campaign_complete`, and
+ *    the hub gives it the item once. Nothing here says "earned" before the hub's inventory has it.
+ *  - A hub session can end mid-visit (its 6 hours, a sign-out, another game). Clears made after
+ *    that are kept in the same per-account outbox and sent, under the same keys, on that account's
+ *    next visit. Nothing is paid on an ended session, and the progress stays with the account. */
 (function (root) {
   'use strict';
   const GAME_ID = 'sproto-arcade';
@@ -24,12 +29,19 @@
   const TICKETS_PER_CLEAR = 20;
   // Campaign levels that earn Tickets: indexes 0-13 (levels 1-14).
   const LEVEL_COUNT = 14;
+  // The hub gives this item for the finished story (hub docs/contracts/items-rewards.md section 5).
+  const GOAL = 'arcade.campaign_complete';
+  const GOAL_ITEM = 'arc_the_remote';
   // A replay log larger than this is not attached (docs/SERVER-SIM.md).
   const MAX_REPLAY_BYTES = 32768;
   // Per-player outbox, so a shared browser never sends one account's queued writes as another.
   // Relics come from the hub's init during a hub visit; play outside the hub uses none. (Builds
   // before the progress store also cached them under sproto-arcade-hub-relics:<player>.)
   const PENDING_PREFIX = 'sproto-arcade-hub-pending-v1:';
+  // A boss report can hold a 32 KB replay, a Tickets row is small and can wait for many visits.
+  const PENDING_MOST = { relic: 32, tickets: 500 };
+  // index.html leaves here where the visit came from: this page only sees index.html itself.
+  const REFERRER_KEY = 'hub:sproto-arcade:referrer';
   // Builds before the progress store showed the last signed-in player's copy outside the hub.
   // Play outside the hub is device progress now, so the key is no longer read; it is removed.
   const LAST_PLAYER_KEY = 'sproto-arcade-hub-last-player';
@@ -79,20 +91,24 @@
       return undefined;
     }
   })();
+  const H = root.HubSDK;
+  // First of all: after a sign-in this puts back the address the player left, and everything below
+  // (and game.js, pixel-bar.js) reads that address.
+  const visit = beginVisit();
   const listeners = new Set();
-  /** The hub account of this visit, set only while init gives a live session. */
+  /** The hub account of this visit, set only when init gives a session. It stays set when that session ends. */
   let player = null;
   try {
     storage?.removeItem(LAST_PLAYER_KEY);
   } catch {
     /* storage refused */
   }
-  const H = root.HubSDK;
   const progress = H?.createProgressStore
     ? H.createProgressStore({
         key: P.STORAGE_KEY,
         model: P.MODEL,
         storage,
+        import: P.IMPORT,
         onError: (e) => {
           console.warn('cloud save failed', e);
           noticeEnd(e);
@@ -102,7 +118,10 @@
   // A portal ticket or a live session from earlier in this tab: until init says whose visit this
   // is, progress is held in memory, so it never lands in this browser's device copy by mistake.
   if (H?.hubVisitStarting?.(GAME_ID, root.location?.hash ?? '', sessionStore)) progress.hold();
-  progress.subscribe(() => emit());
+  progress.subscribe(() => {
+    void findImport();
+    emit();
+  });
   root.addEventListener?.('storage', (e) => {
     if (progress.watches(e.key)) progress.refresh();
   });
@@ -114,20 +133,29 @@
     if (!exitFlushed) progress.flushKeepalive?.();
   });
   const state = {
+    // 'ended' with a player: the session of this visit is over. Without one: the player had signed
+    // out before this page loaded, and it plays on this browser's own progress.
     status: 'offline', // offline | connecting | online | ended | error
+    /** The signed-in account, {name, guest}, or null when there is none or the hub does not say. */
+    account: null,
+    /** The import question while nobody has answered it: {accountName, summary}, else null. */
+    importOffer: null,
+    /** The line about The Remote: '' until its report is out, then "not confirmed", then "You earned". */
+    goal: '',
     relics: [],
     tickets: null,
     /** The current progress (read-only): the account's during a hub visit, this browser's otherwise. */
     get save() {
       return progress.get();
     },
-    message: '',
+    message: { cancelled: 'Sign-in cancelled.', refused: 'That sign-in link did not come from the hub, so it was not used.' }[visit.kind] ?? '',
     lastReplay: null,
     /**
      * The Tickets of the latest clear reported this page load, for the clear screen: null before
      * any; {status:'none'} when it sends none (god mode, checkpoint); else {status, amount} with
      * status 'sending' until the hub answers, then 'paid', 'queued' (not answered yet: kept for a
-     * later flush or visit) or 'refused' (with the hub's `reason`, e.g. a cap).
+     * later flush or visit), 'next_visit' (over this visit's cap: kept for the next one) or
+     * 'refused' (with the hub's `reason`, e.g. today's cap).
      */
     lastClear: null,
     unlockAll: /(?:^|[?&])unlockAll=1(?:&|$)/.test(root.location?.search ?? ''),
@@ -141,6 +169,26 @@
   // Set by exit(): the SDK drops the session on the way out, which is not a session that ended.
   let leaving = false;
   const queue = (job) => (syncing = syncing.then(job).catch((e) => console.warn('hub sync failed', e)));
+
+  /** How this page load began (SDK 0.17.0). Also takes the forwarded referrer out of the tab, once, whatever the SDK. */
+  function beginVisit() {
+    let from = null;
+    try {
+      from = sessionStore?.getItem(REFERRER_KEY) ?? null;
+      sessionStore?.removeItem(REFERRER_KEY);
+    } catch {
+      /* storage refused */
+    }
+    // Only index.html forwards here. A page that another site opened directly says so itself.
+    const opener = /^https?:\/\/([^/?#]+)/i.exec(root.document?.referrer ?? '')?.[1];
+    if (opener && opener !== root.location?.host) from = null;
+    try {
+      return H?.beginHubVisit?.(GAME_ID, { hubUrl: config.hubUrl, ...(from === null ? {} : { referrer: from }) }) ?? { kind: 'none' };
+    } catch (e) {
+      console.warn('hub visit could not be read', e);
+      return { kind: 'none' };
+    }
+  }
 
   /** Stand-in for when the SDK script did not load: this browser's progress only, never synced. */
   function deviceOnlyStore(key, model, kv) {
@@ -196,11 +244,13 @@
       return fallback;
     }
   }
+  /** False when storage refused it (blocked, full, or none at all). */
   function writeJson(key, value) {
     try {
-      storage?.setItem(key, JSON.stringify(value));
+      storage.setItem(key, JSON.stringify(value));
+      return true;
     } catch {
-      /* storage refused */
+      return false;
     }
   }
   function emit() {
@@ -215,41 +265,117 @@
   function uuid() {
     return root.crypto?.randomUUID ? root.crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   }
-  const connected = () => state.status === 'online' && Boolean(player) && Boolean(sdk?.getSession?.());
+  /** The SDK's own word on the session (0.17.0), undefined before that. getSession() still answers after an end. */
+  const sessionNow = () => lastSdk?.sessionState?.();
+  /** A session that can earn. */
+  const connected = () => state.status === 'online' && Boolean(player) && Boolean(sdk?.getSession?.()) && (sessionNow()?.status ?? 'live') === 'live';
 
   // SDK codes for a game session the hub will not take writes on any more.
-  const ENDED_CODES = new Set(['session_closed', 'not_game_session']);
+  const ENDED_CODES = new Set(['session_closed', 'session_superseded', 'not_game_session']);
   /**
-   * Marks this visit ended when the SDK says so: it reports no session any more (a refused
-   * refresh), or `error` is the hub refusing a closed one. A network failure is neither.
+   * Marks this visit ended when the SDK says so: its session state (0.17.0), no session any more (a
+   * refused refresh), or `error` is the hub refusing a closed one. A network failure is none of them.
+   * The progress store stays with the account: what is played from here on is the account's, in this
+   * browser and marked unsynced, until the player signs in again. Never progress.release() here.
    */
   function noticeEnd(error) {
     if (state.status !== 'online' || !player || leaving) return;
-    if (!ENDED_CODES.has(error?.code) && sdk?.getSession?.()) return;
+    if (!ENDED_CODES.has(error?.code) && sdk?.getSession?.() && sessionNow()?.status !== 'ended') return;
     state.status = 'ended';
     if (state.lastClear?.status === 'sending') clearStatus({ type: 'tickets', ...state.lastClear, key: state.lastClear.key }, 'queued');
     emit();
   }
-  /** True once the hub session of this visit has ended. */
+  /** True once the hub session of this visit has ended. False on a page that never had one. */
   function sessionEnded() {
     noticeEnd();
-    return state.status === 'ended';
+    return state.status === 'ended' && Boolean(player);
+  }
+  /** SDK 0.17.0 says when the session ends or its reason becomes known, also between two calls. */
+  function sessionChanged(now) {
+    if (!player || leaving) return;
+    if (now.status === 'live' && state.status === 'ended') {
+      state.status = 'online';
+      queue(flush);
+    } else noticeEnd();
+    emit();
+  }
+  /**
+   * The words for an ended session, chosen only here: the SDK's own (0.17.0), else '' and hub-ui.js
+   * uses its older line. "Saved" only while cloud saves go on and the last one arrived. 'loaded'
+   * (released SDK 0.17.0) is for a page that loaded after a sign-out: signing in does not bring what
+   * is played there into the account. A browser that refuses to store progress keeps none of it.
+   */
+  function endedText() {
+    const words = H?.SESSION_ENDED_TEXT;
+    const now = sessionNow();
+    const saved = now?.savesContinue && !/^(offline|error)$/.test(progress.sync());
+    if (!saved && !progress.persistent()) return 'Your hub session has ended. This browser does not keep progress: what you play now is lost when you leave this page.';
+    return words ? words[saved ? 'saved' : now?.atLoad && words.loaded ? 'loaded' : 'device'] : '';
   }
 
-  /** Writes that must reach the server survive reloads until acked (the SDK's own outbox covers a live session). */
+  /**
+   * Rewards wait here from the moment of the clear until the hub has answered, so a closed tab, a
+   * lost answer or an ended session loses none. The SDK keeps an outbox too, but it forgets Tickets
+   * that a full visit cap refused. Both send the same key, and the hub pays a key once.
+   * Tabs share the stored rows, so each tab changes only its own keys there. `unstored` are this
+   * page's rows that storage refused (blocked, or full). `answered` are keys that are done: such a
+   * row never comes back, whatever another tab writes.
+   */
+  let unstored = [];
+  const answered = new Set();
+  const usable = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.key === 'string' && !answered.has(r.key));
+  const storedRows = () => usable(readJson(PENDING_PREFIX + player, []));
   function pending() {
     if (!player) return [];
-    const rows = readJson(PENDING_PREFIX + player, []);
-    return Array.isArray(rows) ? rows.filter((r) => r && typeof r.key === 'string') : [];
+    const stored = storedRows(), known = new Set(stored.map((r) => r.key));
+    return [...stored, ...usable(unstored).filter((r) => !known.has(r.key))];
+  }
+  function storeRows(rows) {
+    if (rows.length) return writeJson(PENDING_PREFIX + player, rows);
+    try {
+      storage?.removeItem(PENDING_PREFIX + player);
+    } catch {
+      /* storage refused */
+    }
+    return true;
+  }
+  function keepPending(rows) {
+    const stored = new Set(storedRows().map((r) => r.key));
+    if (storeRows(rows)) {
+      unstored = [];
+      return;
+    }
+    // Too much for storage: what it held stays there, perhaps another tab's, and the rest lasts as long as this page.
+    unstored = rows.filter((r) => !stored.has(r.key));
+    storeRows(rows.filter((r) => stored.has(r.key)));
   }
   function addPending(rows) {
-    if (player && rows.length) writeJson(PENDING_PREFIX + player, [...pending(), ...rows].slice(-32));
+    if (!player || !rows.length) return;
+    const all = [...pending(), ...rows];
+    const drop = new Set(Object.entries(PENDING_MOST).flatMap(([type, most]) => all.filter((r) => r.type === type).slice(0, -most)));
+    keepPending(all.filter((r) => !drop.has(r)));
   }
   /** Removes only the given keys, re-reading storage so rows added meanwhile survive. */
   function dropPending(keys) {
     if (!player || !keys.size) return;
-    writeJson(PENDING_PREFIX + player, pending().filter((r) => !keys.has(r.key)));
+    for (const key of keys) answered.add(key);
+    keepPending(pending());
   }
+
+  /**
+   * What becomes of a reward the hub did not take, decided only here.
+   * 'refused': a rule or today's cap, final. 'next_visit': this visit's Ticket cap; the hub keeps no
+   * refusal for it, so the same key and amount can still be paid. 'waits': everything else. The
+   * network failed, the answer was lost, or the session is over: it may even have been paid.
+   */
+  function fate(row, error) {
+    const code = String(error?.code ?? '');
+    if (error?.unsent) return 'waits';
+    if (code === 'session_ticket_cap' && row.type === 'tickets') return 'next_visit';
+    return /cap|unknown_reason|amount_over_rule|bad_|duplicate|idem/.test(code) ? 'refused' : 'waits';
+  }
+  /** This visit's Ticket cap is full: every further row waits for the next visit without asking again. */
+  let visitCapFull = false;
 
   async function send(row) {
     if (row.type === 'relic') {
@@ -283,20 +409,22 @@
       // The session can end mid-flush (Return to hub). Without one the SDK answers {balance: 0}
       // and sends nothing, so the rest stay queued for the next visit.
       if (!connected()) break;
+      if (visitCapFull && row.type === 'tickets') {
+        clearStatus(row, 'next_visit');
+        continue;
+      }
       try {
         await send(row);
         done.add(row.key);
       } catch (e) {
-        const code = e?.code ?? '';
-        // Caps and rule refusals are final; anything else (network, timeout, too_soon, no
-        // session) stays queued.
-        const final = !e?.unsent && /cap|unknown_reason|amount_over_rule|bad_|duplicate|idem/.test(String(code));
-        if (final) done.add(row.key);
-        clearStatus(row, final ? 'refused' : 'queued', final ? String(code) : '');
+        const code = e?.code ?? '', end = fate(row, e);
+        if (end === 'refused') done.add(row.key);
+        if (end === 'next_visit') visitCapFull = true;
+        clearStatus(row, end === 'waits' ? 'queued' : end, end === 'refused' ? String(code) : '');
         noticeEnd(e);
         // The hub refuses a whole clear at a cap (it never credits part of one): say so, since the
         // clear screen already listed the Tickets as pending "within the hub's caps".
-        if (row.type === 'tickets' && code === 'session_ticket_cap') state.message = 'Ticket cap reached for this hub visit: that clear earned no Tickets.';
+        if (end === 'next_visit') state.message = 'Ticket cap reached for this hub visit. Tickets above it are kept and sent on your next visit.';
         if (row.type === 'tickets' && code === 'daily_ticket_cap') state.message = 'Ticket cap reached for today: that clear earned no Tickets.';
       }
     }
@@ -342,15 +470,22 @@
       const init = await sdk.init(GAME_ID);
       const session = sdk.getSession?.();
       if (!session || !init?.playerId) {
-        // Standalone: anything held while init ran is this browser's progress.
-        state.status = 'offline';
+        // Standalone: anything held while init ran is this browser's progress. The same when the
+        // player had signed out before this page loaded: the next person here may be someone else,
+        // so the page never shows the last player's own copy.
+        state.status = sessionNow()?.status === 'ended' ? 'ended' : 'offline';
         sdk = null;
         progress.release();
         emit();
         return;
       }
       player = String(init.playerId);
+      visitor = init;
+      state.account = init.account ? { name: init.account.name ?? null, guest: init.account.guest === true } : null;
       state.status = 'online';
+      sdk.onSessionState?.(sessionChanged);
+      // A page can load after its 6 hours are over: nothing is earned then, but saves go on.
+      noticeEnd();
       state.relics = Array.isArray(init.relics) ? [...init.relics] : [];
       // The account's own copy plus its cloud save, and anything won while init ran. The device
       // copy is not touched: progress made outside the hub stays with this browser.
@@ -363,7 +498,13 @@
         state.tickets = null;
       }
       emit();
+      const waited = pending().length > 0;
       await queue(flush);
+      // A reward whose first answer was lost gets that answer again, with the balance of back then.
+      if (waited) await refreshTickets();
+      // Neither holds up the page: The Remote for a story finished earlier, and the import question.
+      void reportRemote();
+      void findImport();
     } catch (e) {
       console.warn('hub connect failed', e);
       state.status = 'error';
@@ -373,6 +514,105 @@
       emit();
     }
   }
+
+  /** What init answered for this visit's player (its `items`, `relics` and `account`). */
+  let visitor = null;
+  const remote = { facts: null, granted: [], busy: false, done: false };
+  /**
+   * Reports the finished story once the account's own save has the Remote, and says "You earned" only
+   * after the hub's inventory shows the item (SDK 0.17.0). It counts in god mode and for guests.
+   * Safe to call at any time: the SDK sends one key per page load, and again only when no answer came.
+   */
+  async function reportRemote() {
+    if (!H?.reportGoal || !H.announceEarned || remote.done || remote.busy || !connected() || progress.owner().kind !== 'account') return;
+    const flags = progress.get().story?.flags ?? {};
+    if (!flags.got_remote) return;
+    remote.busy = true;
+    try {
+      // Every account has the starters, so an empty list means that init could not read what is owned: ask once
+      // more. Without an answer nobody knows, and the next menu asks again.
+      if (!visitor.items?.length) {
+        const owned = (await sdk.getInventory?.().catch(() => null))?.items ?? [];
+        if (owned.length) visitor = { ...visitor, items: owned.map(({ id }) => id) };
+      }
+      const known = Boolean(visitor.items?.length);
+      // SDK 0.17.0 names what a waiting report won while init ran: owned already, and still news.
+      const fresh = visitor.newItems ?? [];
+      if (visitor.items?.includes(GOAL_ITEM) && !fresh.includes(GOAL_ITEM)) {
+        remote.done = true;
+        return;
+      }
+      const before = { ...visitor, items: visitor.items?.filter((id) => !fresh.includes(id)) };
+      // The same for the whole page load: a second try has the same key, and the hub refuses a key whose data changed.
+      remote.facts ??= { parts: Object.keys(flags).filter((flag) => flag.startsWith('remote_part_')).length };
+      const granted = await H.reportGoal(sdk, visitor, GOAL, remote.facts);
+      if (granted.length) remote.granted = granted;
+      // An empty answer proves nothing: it may be lost. Then the inventory decides, if the old one is known.
+      const look = remote.granted.length ? remote.granted : known ? [GOAL_ITEM] : [];
+      const show = ({ text }) => {
+        remote.done = true;
+        state.goal = text;
+        emit();
+      };
+      await H.announceEarned(sdk, before, show, look);
+      if (!remote.done && look.length && sdk?.supports?.('items.v1')) {
+        state.goal = 'The Remote: the hub has not confirmed it yet';
+        emit();
+      }
+    } catch (e) {
+      console.warn('The Remote could not be reported', e);
+    } finally {
+      remote.busy = false;
+    }
+  }
+
+  let offer = null;
+  let importLooked = false;
+  /**
+   * Once a visit: is there progress in this browser to add to the account? Only on top of its cloud
+   * save, so this runs again whenever the store says that a save has arrived there.
+   */
+  async function findImport() {
+    if (importLooked || !connected() || progress.sync() !== 'synced') return;
+    importLooked = true;
+    offer = (await progress.importOffer?.()) ?? null;
+    // Something was saved meanwhile, and then the store does not look.
+    if (!offer && progress.sync() !== 'synced') importLooked = false;
+    state.importOffer = offer ? { accountName: offer.accountName, summary: [...offer.summary] } : null;
+    if (offer) emit();
+  }
+  /** The player's answer: 'accept', 'decline' ("Not mine"), or 'later', which stores nothing. Returns the words to show. */
+  async function answerImport(answer) {
+    const asked = offer;
+    offer = null;
+    state.importOffer = null;
+    let text = '';
+    if (asked && answer === 'accept') {
+      const result = await asked.accept();
+      text = {
+        imported: 'Added. This progress is in your account now.',
+        pending: 'Added in this browser, but the hub does not have all of it yet. It is sent again by itself.',
+      }[result] ?? 'Nothing was added. The progress is still on this device.';
+      if (result !== 'failed') void reportRemote();
+    } else if (asked && answer === 'decline') {
+      await asked.decline();
+      text = 'Nothing was added. This device will not ask you again.';
+    }
+    if (text) state.message = text;
+    emit();
+    return text;
+  }
+
+  /** The title menu: a good moment for what an earlier try could not finish. */
+  function atMenu() {
+    if (!connected()) return;
+    if (pending().length) queue(flush);
+    void reportRemote();
+    void findImport();
+  }
+
+  // Only a page from a web server can come back from the hub, and only SDK 0.17.0 knows the way.
+  const canSignIn = () => Boolean(lastSdk?.signIn && H?.beginHubVisit && config.serverKey && /^https?:$/.test(root.location?.protocol ?? ''));
 
   /** Shows Relics the hub already granted this account outside this page's own reports (online co-op). */
   function noteRelics(ids) {
@@ -411,6 +651,7 @@
   /** Story flags and cabinet relics (revision 2). Same progress store as clears. */
   function recordStory(patch) {
     progress.update((save) => P.recordStory(save, patch, Date.now()));
+    if (patch?.flags?.got_remote) void reportRemote();
   }
 
   /**
@@ -501,6 +742,23 @@
     },
     connected,
     sessionEnded,
+    endedText,
+    canSignIn,
+    /**
+     * Leaves for the hub's sign-in, also to turn a guest into an account. The hub sends the player
+     * back to this address. The SDK sends the last save first, and the session stays in this tab, so
+     * Back on the hub goes on with it.
+     */
+    signIn() {
+      if (!canSignIn()) return;
+      // Back on the hub can bring this page out of the browser's cache as it was: start it anew.
+      root.addEventListener?.('pageshow', (e) => {
+        if (e.persisted) root.location.reload();
+      });
+      lastSdk.signIn(GAME_ID);
+    },
+    answerImport,
+    atMenu,
     get sdk() {
       return lastSdk;
     },
@@ -526,8 +784,9 @@
       if (!sdk || !(ended || connected())) return;
       leaving = true;
       // SDK 0.9.0: send unsynced account progress as a keepalive save.put, so it outlives the page.
-      // An ended session cannot save: the account's copy stays here, marked unsynced.
-      exitFlushed = !ended && progress.flushKeepalive?.() === true;
+      // After an end that only works while the SDK says that saves go on. Else the account's copy
+      // stays here, marked unsynced.
+      exitFlushed = (!ended || sessionNow()?.savesContinue === true) && progress.flushKeepalive?.() === true;
       sdk.exit('return');
     },
     hubUrl: config.hubUrl,
