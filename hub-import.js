@@ -25,7 +25,7 @@
   let panel = null; // built once
   let open = false;
   let openedAt = 0;
-  let asking = false; // the question is on, not yet the answer to it
+  let step = 'ask'; // ask | adding | done
   let earlyPress = false;
   let timer = 0;
   const deaf = () => performance.now() - openedAt < DEAF_MS;
@@ -49,7 +49,7 @@
 
   function ask() {
     panel ??= build();
-    asking = true;
+    step = 'ask';
     earlyPress = false;
     panel.text.textContent = words.question(hub.state.importOffer);
     panel.yes.hidden = panel.no.hidden = false;
@@ -65,21 +65,22 @@
   }
 
   async function answer(choice) {
-    if (!asking) return;
-    asking = false;
+    if (step !== 'ask') return;
+    step = 'adding';
     openedAt = performance.now(); // the second half of a double tap must not close the result
     panel.yes.hidden = panel.no.hidden = true;
     panel.later.textContent = 'OK';
     panel.later.focus();
     if (choice === 'accept') panel.text.textContent = 'Adding…';
-    // Closing the panel meanwhile stops nothing: the hub bar says the result too.
+    // The account is saved first, which can take a few seconds. Every press waits for the answer.
     panel.text.textContent = await hub.answerImport(choice);
+    step = 'done';
   }
 
   /** Not now, B or Escape, and OK after an answer. */
   function close() {
-    if (!open || deaf()) return;
-    if (asking) void hub.answerImport('later');
+    if (!open || step === 'adding' || deaf()) return;
+    if (step === 'ask') void hub.answerImport('later');
     menus.closePanel();
   }
 

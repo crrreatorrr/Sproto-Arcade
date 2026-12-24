@@ -56,6 +56,11 @@ async function tab(size={width:1280,height:800},device){
   const context=device??await browser.newContext({viewport:size}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   await page.addInitScript(()=>{try{localStorage.setItem('sproto-arcade-coach-v1','1');}catch{}});
+  // A controller, as in menus-browser.mjs: __pad(['UP']) holds, __pad([]) releases, __pad(null) unplugs.
+  await page.addInitScript(()=>{const N={A:0,UP:12,DOWN:13,LEFT:14,RIGHT:15};let pad=null;
+    window.__pad=down=>{if(down===null){pad=null;return;}const buttons=Array.from({length:17},()=>({pressed:false,value:0}));for(const n of down)buttons[N[n]]={pressed:true,value:1};
+      pad={index:0,id:'QA pad (STANDARD GAMEPAD)',mapping:'standard',connected:true,timestamp:performance.now(),buttons,axes:[0,0,0,0]};};
+    navigator.getGamepads=()=>[pad,null,null,null];});
   return {page,errors,context};
 }
 /** From the hub page, the way a player goes: a click on a link, so the browser sends the referrer. */
@@ -75,6 +80,14 @@ try{
     assert.match(await bar(page),/^Not signed in · progress is saved on this device$/);
     assert.equal(await page.textContent('#hub-signin'),'Sign in');
     assert.equal(await page.isVisible('#hub-signin'),true,'on the title menu');
+    // Without a pointer: the D-pad reaches it, and A presses it.
+    const pad=async name=>{for(const down of [[name],[]]){await page.evaluate(d=>window.__pad(d),down);await page.waitForTimeout(80);}};
+    await page.evaluate(()=>{window.__pressed=0;document.getElementById('hub-signin').addEventListener('click',e=>{window.__pressed++;e.stopPropagation();},{once:true});});
+    for(let n=0;n<12&&await page.evaluate(()=>document.activeElement.id)!=='hub-signin';n++)await pad(n%4===3?'RIGHT':'UP');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'hub-signin','the D-pad gets there');
+    await pad('A');
+    assert.equal(await page.evaluate(()=>window.__pressed),1);
+    await page.evaluate(()=>window.__pad(null));
     assert.equal(await page.isVisible('#hub-return'),false);
     await shot(page,'1-offline');
     await page.evaluate(()=>{godMode=false;begin(1,false,1);clearLevel();});

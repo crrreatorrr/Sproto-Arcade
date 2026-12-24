@@ -301,11 +301,15 @@
   }
   /**
    * The words for an ended session, chosen only here: the SDK's own (0.17.0), else '' and hub-ui.js
-   * uses its older line. "Saved" is true only while cloud saves still work.
+   * uses its older line. "Saved" only while cloud saves go on and the last one arrived. 'loaded'
+   * (released SDK 0.17.0) is for a page that loaded after a sign-out: signing in does not bring what
+   * is played there into the account.
    */
   function endedText() {
     const words = H?.SESSION_ENDED_TEXT;
-    return words ? words[sessionNow()?.savesContinue ? 'saved' : 'device'] : '';
+    const now = sessionNow();
+    const saved = now?.savesContinue && !/^(offline|error)$/.test(progress.sync());
+    return words ? words[saved ? 'saved' : now?.atLoad && words.loaded ? 'loaded' : 'device'] : '';
   }
 
   /**
@@ -507,10 +511,13 @@
     if (!H?.reportGoal || !H.announceEarned || remote.done || remote.busy || !connected() || progress.owner().kind !== 'account') return;
     const flags = progress.get().story?.flags ?? {};
     if (!flags.got_remote) return;
-    if (visitor.items?.includes(GOAL_ITEM)) {
+    // SDK 0.17.0 names what a waiting report won while init ran: owned already, and still news.
+    const fresh = visitor.newItems ?? [];
+    if (visitor.items?.includes(GOAL_ITEM) && !fresh.includes(GOAL_ITEM)) {
       remote.done = true;
       return;
     }
+    const before = { ...visitor, items: visitor.items?.filter((id) => !fresh.includes(id)) };
     remote.busy = true;
     try {
       // The same for the whole page load: a second try has the same key, and the hub refuses a key whose data changed.
@@ -524,7 +531,7 @@
         state.goal = text;
         emit();
       };
-      await H.announceEarned(sdk, visitor, show, look);
+      await H.announceEarned(sdk, before, show, look);
       if (!remote.done && sdk?.supports?.('items.v1')) {
         state.goal = 'The Remote: the hub has not confirmed it yet';
         emit();
@@ -720,7 +727,12 @@
      * Back on the hub goes on with it.
      */
     signIn() {
-      if (canSignIn()) lastSdk.signIn(GAME_ID);
+      if (!canSignIn()) return;
+      // Back on the hub can bring this page out of the browser's cache as it was: start it anew.
+      root.addEventListener?.('pageshow', (e) => {
+        if (e.persisted) root.location.reload();
+      });
+      lastSdk.signIn(GAME_ID);
     },
     answerImport,
     atMenu,

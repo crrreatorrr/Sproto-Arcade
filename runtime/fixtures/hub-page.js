@@ -46,7 +46,8 @@ function open(world, hub, { hash = '', search = '', referrer = hash ? 'https://h
     // The story sees index.html as the page it came from, in a fresh navigation.
     if (forwarded) { from = `${SITE}${FOLDER}index.html`; how = 'navigate'; } else at.pathname = `${FOLDER}legacy.html`;
   }
-  const location = Object.assign(base.visit.location, at, { host: 'play.hub.test', hostname: 'play.hub.test', port: '', protocol });
+  const location = Object.assign(base.visit.location, at, { host: 'play.hub.test', hostname: 'play.hub.test', port: '', protocol, reload: () => { reloads++; } });
+  let reloads = 0;
   const url = () => `${location.pathname}${location.search}${location.hash}`;
   const arrived = { name: `${SITE}${url()}`, type: how };
   const listeners = {};
@@ -70,7 +71,8 @@ function open(world, hub, { hash = '', search = '', referrer = hash ? 'https://h
   return {
     mock: base, hub: ctx.ArcadeHub, P: ctx.ArcadeProgress, local, session, location, forwarded, url, left: base.left,
     get sdk() { return sdk; },
-    fire: (type) => (listeners[type] ?? []).forEach((fn) => fn({})),
+    get reloads() { return reloads; },
+    fire: (type, event = {}) => (listeners[type] ?? []).forEach((fn) => fn(event)),
   };
 }
 

@@ -85,6 +85,17 @@ const cases = {
     assert.equal(back.hub.state.message, 'Sign-in cancelled.');
     assert.deepEqual(plain(back.hub.state.save.cleared), [1], 'play goes on with the progress of this browser');
   },
+  async 'back from the hub out of the browser cache'() {
+    const hub = newHub(), page = open(hub, { story: true });
+    await page.hub.ready;
+    page.fire('pageshow', { persisted: true });
+    assert.equal(page.reloads, 0, 'as always, without a sign-in on the way');
+    page.hub.signIn();
+    page.fire('pageshow', { persisted: false });
+    assert.equal(page.reloads, 0);
+    page.fire('pageshow', { persisted: true });
+    assert.equal(page.reloads, 1);
+  },
   async 'cancelled while a session is open'() {
     const hub = newHub({ player: { id: 'guest-1', guest: true } });
     const page = await visit(hub);
@@ -204,6 +215,44 @@ const cases = {
     await until('the end', () => page.hub.state.status === 'ended');
     assert.equal(page.hub.endedText(), world.SDK.SESSION_ENDED_TEXT.device);
   },
+  async 'saved is said only when the save arrived'() {
+    const hub = newHub(), page = await visit(hub);
+    hub.pass(6 * HOUR + 1000);
+    hub.fail('save.put', 'offline', 1);
+    clear(page, 2);
+    await until('the end', () => page.hub.state.status === 'ended');
+    await until('the failed save', () => page.hub.progress.sync() === 'offline');
+    assert.equal(page.hub.endedText(), world.SDK.SESSION_ENDED_TEXT.device);
+    await until('the save', () => page.hub.progress.sync() === 'synced', 12000);
+    assert.equal(page.hub.endedText(), world.SDK.SESSION_ENDED_TEXT.saved);
+  },
+  async 'a page that loads after a sign-out says so in its own words'() {
+    // The released SDK has a third text and `atLoad`; an earlier preview gets them here.
+    const loaded = 'loaded after a sign-out';
+    const as = (atLoad) => (ctx) => {
+      const make = ctx.HubSDK.createHubSdk;
+      ctx.HubSDK.SESSION_ENDED_TEXT = { ...world.SDK.SESSION_ENDED_TEXT, loaded };
+      ctx.HubSDK.createHubSdk = (env) => {
+        const sdk = make(env), now = sdk.sessionState;
+        return Object.assign(sdk, { sessionState: () => { const state = now.call(sdk); return state.status === 'ended' ? { ...state, atLoad } : state; } });
+      };
+    };
+    const hub = newHub(), page = await visit(hub, { prepare: as(false) });
+    assert.equal(page.sdk.sessionState().status, 'live');
+    await hub.plaza().rpc('account.sign_out');
+    await page.sdk.rpc('profile.get').catch(() => {});
+    await until('the end', () => page.hub.state.status === 'ended');
+    assert.equal(page.hub.endedText(), world.SDK.SESSION_ENDED_TEXT.device, 'an open page: signing in brings it all to the account');
+    const again = open(hub, { tab: page, story: true, navigation: 'reload', prepare: as(true) });
+    await again.hub.ready;
+    assert.equal(again.hub.state.status, 'offline', 'the player has been told: from here on simply not signed in');
+    const unaware = await visit(hub);
+    await hub.plaza().rpc('account.sign_out');
+    const next = open(hub, { tab: unaware, story: true, navigation: 'reload', prepare: as(true) });
+    await next.hub.ready;
+    assert.equal(next.hub.state.status, 'ended');
+    assert.equal(next.hub.endedText(), loaded);
+  },
   async 'a page that loads after a sign-out'() {
     const hub = newHub();
     await playOffline(hub, [4]);
@@ -214,7 +263,7 @@ const cases = {
     const page = open(hub, { tab: before, story: true, navigation: 'reload' });
     await page.hub.ready;
     assert.equal(page.hub.state.status, 'ended');
-    assert.equal(page.hub.endedText(), world.SDK.SESSION_ENDED_TEXT.device);
+    assert.equal(page.hub.endedText(), world.SDK.SESSION_ENDED_TEXT.loaded ?? world.SDK.SESSION_ENDED_TEXT.device);
     assert.equal(page.hub.sessionEnded(), false, 'this page never had a session, so it says nothing about Tickets');
     assert.deepEqual(plain(page.hub.state.save.cleared), [4], "the browser's own progress, never the last player's");
     const calls = hub.calls('tickets.earn').length;
@@ -428,6 +477,23 @@ const cases = {
     hub2.fail('session.event', 'lost_answer', 1);
     page2.hub.recordStory(story);
     await until('the item', () => page2.hub.state.goal.startsWith('You earned'));
+  },
+  async 'The Remote: won by a report that waited for this page'() {
+    // The SDK sends it while init runs, so the item is in init().items at once. The released SDK
+    // also names it in init().newItems; an earlier preview gets that here.
+    const hub = newHub();
+    hub.player().save(GAME, { v: 2, cleared: [11], unlocked: [], updatedAt: 5, story });
+    hub.player().give('arc_the_remote');
+    const prepare = (ctx) => {
+      const make = ctx.HubSDK.createHubSdk;
+      ctx.HubSDK.createHubSdk = (env) => {
+        const sdk = make(env), init = sdk.init;
+        return Object.assign(sdk, { init: async (game) => ({ ...(await init.call(sdk, game)), newItems: ['arc_the_remote'] }) });
+      };
+    };
+    const page = await visit(hub, { prepare });
+    await until('the news', () => page.hub.state.goal.startsWith('You earned'));
+    assert.equal(hub.calls('session.event').length, 0, 'nothing is reported again');
   },
   async 'The Remote: earned offline, then signed in and imported'() {
     const hub = newHub();
