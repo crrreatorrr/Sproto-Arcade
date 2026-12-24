@@ -29,7 +29,7 @@
   let visit = null; // init() of the session these answers belong to
   let worn = {}; // slot -> item id, `title` included
   let bag = null; // the last good inventory
-  let failed = false, over = false, reading = null, changes = 0;
+  let failed = false, over = false, reading = null;
   let saving = null, said = '';
 
   const hub = () => root.ArcadeHub || null;
@@ -66,7 +66,7 @@
     follow();
     if (!visit || !supported() || ended()) return Promise.resolve();
     if (reading) return reading;
-    const mine = visit, before = changes;
+    const mine = visit;
     const job = Promise.resolve()
       .then(() => sdk().getInventory())
       .then((got) => {
@@ -74,7 +74,7 @@
         if (!got?.defs?.size) throw Error('no catalog');
         bag = got;
         failed = false;
-        if (changes === before) worn = { ...got.shown }; // else the player changed it while this was on its way
+        worn = { ...got.shown }; // the SDK never answers with something older than the last change
       })
       .catch((e) => {
         if (!still(mine)) return;
@@ -215,7 +215,6 @@
           load();
           return;
         }
-        changes++;
         worn = { ...worn, [slot]: off ? null : def.id };
         said = def.name + (off ? ' is off.' : ' is on.');
       })

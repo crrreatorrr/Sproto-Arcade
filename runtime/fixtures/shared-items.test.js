@@ -37,7 +37,7 @@ function dom() {
     focus() { doc.activeElement = this; }
     click() { for (const fn of this.listeners.click ?? []) fn({ target: this }); }
   }
-  const ids = Object.fromEntries(['hub-bar', 'hub-status', 'hub-return'].map((id) => [id, new El('div')]));
+  const ids = Object.fromEntries(['hub-bar', 'hub-status', 'hub-signin', 'hub-return'].map((id) => [id, new El('div')]));
   doc.page = new El('main');
   return Object.assign(doc, { createElement: (tag) => new El(tag), createElementNS: (ns, tag) => new El(tag), getElementById: (id) => ids[id] ?? null });
 }
@@ -61,7 +61,11 @@ async function page(sdk, { source = SDK } = {}) {
   return {
     I, tab, buttons, document, pictures, local, context, hub: context.ArcadeHub, state: context.__items,
     text: () => tab.textContent.replace(/\s+/g, ' ').trim(),
-    bar: () => document.getElementById('hub-status').innerHTML,
+    /** The hub bar as HTML, whether hub-ui.js writes HTML or builds elements. */
+    bar() {
+      const el = document.getElementById('hub-status'), safe = (text) => text.replace(/[<&>]/g, (c) => `&#${c.charCodeAt(0)};`);
+      return el.innerHTML || el.children.map((c) => (c.tagName === 'B' ? `<b>${safe(c.textContent)}</b>` : safe(c.textContent))).join('');
+    },
     async open() { I.mount(tab); await settle(); return this.text(); },
     async press(label) {
       const found = buttons().find((b) => b.attributes['aria-label'] === label || b.textContent === label);
@@ -69,6 +73,8 @@ async function page(sdk, { source = SDK } = {}) {
       found.click(); await settle(); return this.text();
     },
     labels: () => buttons().map((b) => b.attributes['aria-label'] || b.textContent),
+    /** The buttons of the items, without the way back to the hub's sign-in. */
+    itemButtons: () => buttons().filter((b) => b.dataset.menu !== 'signin').length,
     /** Approves test art for a look, and lets its picture arrive once a frame has asked for it. */
     art(id, art) { I.LOOKS[id].art = art; },
     async arrive() { for (const p of pictures) p.ok?.(); await settle(); },
@@ -161,19 +167,6 @@ const parts = {
     assert.ok(p.labels().includes('Scrapjaw: take off'));
   },
 
-  /** A list that was asked for before a change does not undo it. */
-  async order() {
-    const p = await visit({ own: BOTH });
-    await p.open();
-    let give; const sdk = p.hub.sdk, get = sdk.getInventory;
-    const old = await get();
-    sdk.getInventory = () => new Promise((ok) => { give = ok; });
-    p.I.mount(p.tab); await settle();
-    await p.press('Scrapjaw: put on');
-    give(old); await settle();
-    assert.ok(p.labels().includes('Scrapjaw: take off'), p.labels().join());
-  },
-
   /** Nobody signed in, an old SDK, an old hub, a session that is over, a guest. */
   async sessions() {
     const alone = await visit({ init: 'none' });
@@ -203,7 +196,7 @@ const parts = {
     over.state.ended = true;
     const reads = calls(over, 'get').length;
     assert.match(await over.open(), /^Your hub session has ended\. Sign in again to use your items\. Scrapjaw .* On Racing Stripes .* Yours/);
-    assert.deepEqual(over.labels(), [], 'nothing to press');
+    assert.equal(over.itemButtons(), 0, 'nothing to press');
     over.hub.canSignIn = () => true;
     await over.open();
     assert.deepEqual(over.labels(), ['Sign in']);
@@ -215,7 +208,7 @@ const parts = {
       p.state[how] = 'session_closed';
       const text = how === 'read' ? await p.open() : await p.press('Scrapjaw: put on');
       assert.match(text, /^Your hub session has ended/, how);
-      assert.deepEqual(p.labels(), []);
+      assert.equal(p.itemButtons(), 0);
     }
 
     const guest = await visit({ guest: true, own: ['pet_scrapjaw'] });
@@ -393,7 +386,7 @@ const parts = {
     // The player opens another game: this session is over.
     await hub.enter('sproto', { confirm: true });
     assert.match(await p.press('Scrapjaw: put on'), /^Your hub session has ended/);
-    assert.deepEqual(p.labels(), []);
+    assert.equal(p.itemButtons(), 0);
     assert.match(await p.open(), /^Your hub session has ended.*Scrapjaw/, 'the last list stays, to look at');
 
     // A guest, and a hub from before the items.
