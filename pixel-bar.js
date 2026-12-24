@@ -201,6 +201,7 @@
       'Move with the arrow keys or WASD. Jump twice to reach high platforms. Dash through marked openings and shield incoming attacks.';
   }
   function show(next, focus) {
+    const turned = next !== view;
     restore();
     view = next;
     if (!view) { delete curtain.dataset.barView; bar.replaceChildren(); return; }
@@ -236,7 +237,9 @@
     if (view==='pause') mount(story ? 'start' : 'resume','resume');
     if (view==='pause' || view==='home') mount('feedback-open','feedback');
     if (view==='settings') { if (section==='Controls') { mount('dash-key','dash'); window.ArcadeTouch?.mountSettings?.($('pb-touch-settings')); } if (section==='Items') window.ArcadeItems.mount($('pb-items')); audioReadout(); graphicsReadout(); }
-    (focus ? bar.querySelector(focus) : null)?.focus({preventScroll:true});
+    // Another menu starts at its top, wherever the last one was scrolled to, or the game's own focus had scrolled it.
+    if (turned) curtain.scrollTop = 0;
+    (focus ? bar.querySelector(focus) : null)?.focus({preventScroll:!turned});
   }
   function back() {
     if (view==='settings' || view==='help') show(returnView,'[data-action="' + opener + '"]');
@@ -288,8 +291,6 @@
     if (mode===previousMode) return;
     const first = previousMode === undefined;
     previousMode = mode;
-    // The game has focused its own button before the menu was drawn, which can scroll the menu's top away.
-    if (mode==='paused' || mode==='title' || mode==='menu') curtain.scrollTop = 0;
     if (mode==='paused') { show('pause','[data-slot="resume"] button'); return; }
     if (mode==='title' || mode==='menu') {
       const direct = story ? query.get('menu')!=='home' : query.has('stage') || query.has('phase') || query.get('menu')==='trials';

@@ -196,8 +196,9 @@ async function hubLine(size){
  const p=await phone(size),{page}=p;
  const tap=async(label,target,trial=false)=>{try{await target.tap({timeout:2500,trial});}catch(e){found.push(size+' '+label+': no finger reaches '+String(target)+(/([^\n]*) intercepts pointer events/.exec(e.message)?.[0].trim().slice(0,90)??''));if(!trial)await target.evaluate(el=>el.click());}};
  const say=state=>page.evaluate(next=>{ArcadeHub.canSignIn=()=>next.status!=='online'||next.account.guest;Object.assign(ArcadeHub.state,next);ArcadeHub.progress.refresh();},state);
+ const atTop=async label=>{const y=await page.evaluate(()=>document.querySelector('.overlay').scrollTop);if(y)found.push(size+' '+label+': opens scrolled by '+y+', with its top cut off');};
  const tabs=async label=>{
-  await tap(label+'menu',action(page,'settings'));
+  await tap(label+'menu',action(page,'settings'));await atTop(label+'settings');
   for(const tab of ['Audio','Controls','Display','Audio']){await tap(label+'settings',page.locator('[data-tab="'+tab+'"]'));assert.equal(await page.getAttribute('[data-tab="'+tab+'"]','aria-pressed'),'true');}
   await look(p,label+'settings');await tap(label+'settings',action(page,'back'));
  };
@@ -213,7 +214,7 @@ async function hubLine(size){
   await tap('hub-'+name+'-select',action(page,'back'));
  }
  await action(page,'story').tap();await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=true;godUsed=true;pause();});
- await page.waitForFunction(()=>document.querySelector('.overlay').dataset.barView==='pause');if(await page.evaluate(()=>document.querySelector('.overlay').scrollTop))found.push(size+' hub-pause: opens scrolled, with the hub line cut off');
+ await page.waitForFunction(()=>document.querySelector('.overlay').dataset.barView==='pause');await atTop('hub-pause');
  for(const [name,state] of Object.entries(HUB_STATES)){
   await say(state);await look(p,'hub-'+name+'-pause');await tabs('hub-'+name+'-pause-');
   await tap('hub-'+name+'-pause',action(page,'help'));await tap('hub-'+name+'-help',action(page,'back'));
