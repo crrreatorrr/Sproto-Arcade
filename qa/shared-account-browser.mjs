@@ -110,7 +110,7 @@ try{
     await page.waitForFunction(()=>/^Added\. /.test(document.getElementById('hub-import-text').textContent));
     await shot(page,'4-import-done');
     assert.deepEqual(hub.player().save(GAME).data.cleared,[1]);
-    await page.waitForTimeout(100);await page.click('#hub-import-later');
+    await page.waitForTimeout(600);await page.click('#hub-import-later');
     assert.equal(await asked(page),false);
     await page.reload();await loaded(page);await page.waitForTimeout(1500);
     assert.equal(await asked(page),false,'asked once');
@@ -138,8 +138,12 @@ try{
   { // 4.
     newHub();
     const {page,errors,context}=await tab({width:960,height:540});
+    // While the story page is slow to come, index.html must leave the one-time ticket alone.
+    await page.route(/\/legacy\.html/,async route=>{await new Promise(ok=>setTimeout(ok,4000));await route.continue();},{times:1});
     await fromHub(page,await hub.enter(GAME));
-    await page.waitForFunction(()=>ArcadeHub.state.status==='online');
+    await page.waitForFunction(()=>ArcadeHub.state.status!=='connecting');
+    assert.equal(await page.evaluate(()=>ArcadeHub.state.status),'online');
+    assert.equal(hub.calls('authenticateCustom').length,1);
     await page.evaluate(()=>{godMode=false;begin(2,false,1);clearLevel();});
     await until('the first clear is paid',()=>hub.player().tickets[GAME]===20);
     await hub.plaza().rpc('account.sign_out');
