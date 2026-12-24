@@ -196,19 +196,34 @@ async function hubLine(size){
  const p=await phone(size),{page}=p;
  const tap=async(label,target,trial=false)=>{try{await target.tap({timeout:2500,trial});}catch(e){found.push(size+' '+label+': no finger reaches '+String(target)+(/([^\n]*) intercepts pointer events/.exec(e.message)?.[0].trim().slice(0,90)??''));if(!trial)await target.evaluate(el=>el.click());}};
  const say=state=>page.evaluate(next=>{ArcadeHub.canSignIn=()=>next.status!=='online'||next.account.guest;Object.assign(ArcadeHub.state,next);ArcadeHub.progress.refresh();},state);
- const atTop=async label=>{const y=await page.evaluate(()=>document.querySelector('.overlay').scrollTop);if(y)found.push(size+' '+label+': opens scrolled by '+y+', with its top cut off');};
+ // `was`: where the menu was left. One that opens starts at its top, and one that comes back is where it was.
+ const scrolled=()=>page.evaluate(()=>document.querySelector('.overlay').scrollTop);
+ const atTop=async(label,was=0)=>{const y=await scrolled();if(y!==was)found.push(size+' '+label+(was?': comes back scrolled by '+y+', and was left at '+was:': opens scrolled by '+y+', with its top cut off'));};
  const tabs=async label=>{
   await tap(label+'menu',action(page,'settings'));await atTop(label+'settings');
   for(const tab of ['Audio','Controls','Display','Audio']){await tap(label+'settings',page.locator('[data-tab="'+tab+'"]'));assert.equal(await page.getAttribute('[data-tab="'+tab+'"]','aria-pressed'),'true');}
   await look(p,label+'settings');await tap(label+'settings',action(page,'back'));
  };
+ /** Settings and back, from a menu scrolled no further than a finger needs to reach the button. */
+ const roundTrip=async label=>{
+  await page.evaluate(()=>{const o=document.querySelector('.overlay');o.scrollTop=0;const b=document.querySelector('.pixel-bar [data-action="settings"]').getBoundingClientRect();
+   o.scrollTop=Math.max(0,Math.ceil((b.top+b.bottom)/2+4-o.getBoundingClientRect().bottom));});
+  const was=await scrolled();
+  await action(page,'settings').evaluate(b=>b.click());await atTop(label+'settings');
+  await action(page,'back').evaluate(b=>b.click());await atTop(label+'back',was);
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.action),'settings',label+': the way back keeps the place');
+ };
  await page.goto(origin+'/legacy.html?menu=home&unlockAll=1');await page.evaluate(()=>ArcadeHub.ready);await startReady(page);
+ // First without the line, as on a page that cannot sign in.
+ await page.evaluate(()=>{ArcadeHub.canSignIn=()=>false;ArcadeHub.progress.refresh();});
+ assert.equal(await page.locator('#hub-bar').isVisible(),false);await roundTrip('no-hub-line-home-');
  for(const [name,state] of Object.entries(HUB_STATES)){
   await say(state);
   assert.ok((await page.innerText('#hub-status')).trim(),name+': the title menu shows the hub line');await look(p,'hub-'+name+'-home');
   assert.equal(await page.locator('#hub-signin').isVisible(),name!=='signed-in');if(name!=='signed-in')await tap('hub-'+name+'-home',page.locator('#hub-signin'),true);
   assert.equal(await page.evaluate(()=>ArcadeBarMenu.panel().primary().dataset.action),'story',name+': a controller\'s Start opens the story, not the sign-in');
   await tabs('hub-'+name+'-');
+  await roundTrip('hub-'+name+'-home-');
   await tap('hub-'+name+'-home',action(page,'story'));await look(p,'hub-'+name+'-select');
   for(const button of ['next','prev'])await tap('hub-'+name+'-select',action(page,button));
   await tap('hub-'+name+'-select',action(page,'back'));
@@ -216,7 +231,7 @@ async function hubLine(size){
  await action(page,'story').tap();await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=true;godUsed=true;pause();});
  await page.waitForFunction(()=>document.querySelector('.overlay').dataset.barView==='pause');await atTop('hub-pause');
  for(const [name,state] of Object.entries(HUB_STATES)){
-  await say(state);await look(p,'hub-'+name+'-pause');await tabs('hub-'+name+'-pause-');
+  await say(state);await look(p,'hub-'+name+'-pause');await tabs('hub-'+name+'-pause-');await roundTrip('hub-'+name+'-pause-');
   await tap('hub-'+name+'-pause',action(page,'help'));await tap('hub-'+name+'-help',action(page,'back'));
  }
  assert.deepEqual(p.errors,[]);await p.context.close();

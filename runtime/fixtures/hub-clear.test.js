@@ -210,35 +210,47 @@ const ticketLine=hub=>vm.runInNewContext('('+TICKET_LINE+')(last)',{window:{Arca
     assert.equal(hub.state.lastClear.status,'paid');
     assert.equal(items.has('sproto-arcade-hub-pending-v1:p1'),false);
   }
-  // Not paid yet, and the browser stored nothing: the clear screen promises these Tickets only for as long as this page is open.
+  // Not paid yet, and the browser stored nothing. The SDK has a store of its own for what it was given to send, so the
+  // clear screen says "lost" only about Tickets the SDK never got, or has given up. About the others it promises nothing.
   {
-    const lines=async(options,after)=>{
+    const lines=async(options,before)=>{
       const {hub}=page({online:true,...options});
       await hub.ready;await settle();
+      before?.(hub);
       hub.reportHubClear(2,false,null);
       for(let i=0;i<5;i++)await settle();
-      after?.(hub);
       return{hub,line:ticketLine(hub),message:hub.state.message};
     };
+    const over=hub=>{hub.sdk.getSession=()=>null;assert.equal(hub.sessionEnded(),true);};
     const offline=()=>{throw Object.assign(Error('HTTP 503'),{code:'rpc_failed'});},closed=()=>{throw Object.assign(Error('closed'),{code:'session_closed'});},cap=()=>{throw Object.assign(Error('cap'),{code:'session_ticket_cap'});};
     const kept={queued:await lines({earn:offline}),ended:await lines({earn:closed}),cap:await lines({earn:cap})};
     assert.equal(kept.queued.line,'The hub has not answered yet: this clear\'s 20 Tickets stay queued and are sent again later.');
     assert.match(kept.ended.line,/20 Tickets are not paid yet\. They are kept and sent when you open Sproto Arcade from the hub again\.$/);
     assert.match(kept.cap.line,/20 Tickets are kept and sent on your next visit\.$/);
-    const lost={queued:await lines({earn:offline,storageFull:true}),ended:await lines({earn:closed,storageFull:true}),cap:await lines({earn:cap,storageFull:true})};
-    assert.equal(lost.queued.line,'The hub has not answered yet: this clear\'s 20 Tickets are sent again while this page is open. This browser does not keep them longer.');
+    const perhaps={queued:await lines({earn:offline,storageFull:true}),ended:await lines({earn:closed,storageFull:true})};
+    assert.equal(perhaps.queued.line,'The hub has not answered yet: this clear\'s 20 Tickets are sent again later. This browser may not keep them after you leave this page.');
+    assert.equal(perhaps.ended.line,'Hub session ended: this clear\'s 20 Tickets are not paid yet. Open Sproto Arcade from the hub again to have them sent. This browser may not keep them.');
+    perhaps.ended.hub.canSignIn=()=>true;
+    assert.match(ticketLine(perhaps.ended.hub),/not paid yet\. Sign in again to have them sent\. This browser may not keep them\.$/);
+    for(const {hub} of Object.values(perhaps))assert.equal(hub.unsaved(),false,'nothing here is known to be lost');
+    const lost={ended:await lines({storageFull:true},over),cap:await lines({earn:cap,storageFull:true})};
     assert.equal(lost.ended.line,'Hub session ended: this clear\'s 20 Tickets are not paid yet. This browser does not keep them: they are lost when you leave this page.');
     assert.equal(lost.cap.line,'This hub visit\'s Ticket cap is reached. This browser does not keep this clear\'s 20 Tickets for your next visit.');
     assert.equal(lost.cap.message,'Ticket cap reached for this hub visit. This browser does not keep the Tickets above it for your next visit.','and neither does the hub bar promise it');
     lost.ended.hub.canSignIn=()=>true;
     assert.match(ticketLine(lost.ended.hub),/they are lost when you leave this page, also to sign in\.$/,'signing in leaves this page');
+    for(const {hub} of Object.values(lost))assert.equal(hub.unsaved(),true,'and menus.js asks before that');
+    // Given to the SDK, then the session is gone before the call: the SDK sends nothing, and has nothing.
+    const unsent=await lines({storageFull:true,earn:async()=>({balance:0,capped:false,ok:false,reason:'no_session'})});
+    assert.equal(unsent.hub.clearKept(),'no');
     // A store that works again takes them with the next clear, and the promise is true once more.
     let full=true;const items=new Map(),{hub}=page({online:true,items,earn:offline,storageFull:()=>full});
     await hub.ready;await settle();
     hub.reportHubClear(2,false,null);
-    assert.equal(hub.clearKept(),false);
+    for(let i=0;i<5;i++)await settle();
+    assert.equal(hub.clearKept(),'maybe');
     full=false;hub.reportHubClear(3,false,null);
-    assert.equal(hub.clearKept(),true);
+    assert.equal(hub.clearKept(),'yes');
     assert.deepEqual(JSON.parse(items.get('sproto-arcade-hub-pending-v1:p1')).map(r=>r.level),[2,3]);
   }
   // A network failure keeps the row; the next flush resends it under the same key, once.

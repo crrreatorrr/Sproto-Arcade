@@ -27,7 +27,7 @@
 
   const listeners = new Set();
   let visit = null; // init() of the session these answers belong to
-  let able = false; // its hub knows items. After a sign-out the SDK cannot say so any more
+  let able = false; // its hub knows items, once the SDK said so. After a sign-out it cannot say it any more
   let worn = {}; // slot -> item id, `title` included
   let bag = null; // the last good inventory
   let failed = false, over = false, reading = null;
@@ -46,7 +46,14 @@
   /** Follows the hub link: another visit starts from what its own init() says, never from the last one's. */
   function follow() {
     const now = hub()?.init || null;
-    if (now === visit) return;
+    if (now === visit) {
+      // The visit's first answer was lost, and a later one says it. What is worn comes with the list then.
+      if (visit && !able && supported()) {
+        able = true;
+        load();
+      }
+      return;
+    }
     visit = now;
     able = Boolean(now) && supported();
     worn = able ? { ...now.worn } : {};
@@ -350,10 +357,11 @@
     paint();
   }
   /** The tab needs an SDK that knows items, and a hub that does once the player is signed in. It stays when
-   * the session ends: then it says so and offers Sign in. */
+   * the session ends: then it says so and offers Sign in. Before that it is there where the page can sign in:
+   * not from file://, where it could only ask for something that is not possible. */
   function available() {
     follow();
-    return typeof root.HubSDK?.usableHere === 'function' && (!visit || able);
+    return typeof root.HubSDK?.usableHere === 'function' && (visit ? able : hub()?.canSignIn?.() === true);
   }
 
   listeners.add(paint);

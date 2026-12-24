@@ -31,7 +31,9 @@
     // Without a way to sign in (file://, no hub, an older SDK) the bar stays away, as always.
     if (state.status !== 'online') {
       if (!hub.canSignIn()) return [];
-      return [['Not signed in'], ...(kept ? [['progress is saved on this device']] : [['this browser does not keep progress'], ['sign in first, and your account keeps it']])];
+      return [['Not signed in'], ...(kept ? [['progress is saved on this device']] : [['this browser does not keep progress'],
+        // Signing in leaves this page, so it saves nothing that is already won here.
+        [hub.unsaved() ? 'what you won here is lost when you leave, also to sign in' : 'sign in first, and your account keeps it']])];
     }
     const { account } = state;
     const line = [];

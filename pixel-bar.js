@@ -16,7 +16,7 @@
   pauseButton.hidden=true; curtain.after(pauseButton);
   pauseButton.addEventListener('click',()=>{ if (story) pause(); else window.ArcadeApp.togglePause(); });
   const moved = new Map();
-  let view = '', previousMode, returnView = 'home', opener = '', section = 'Audio';
+  let view = '', previousMode, returnView = 'home', returnScroll = 0, opener = '', section = 'Audio';
 
   function restore() {
     for (const [element, marker] of moved) marker.replaceWith(element);
@@ -200,7 +200,8 @@
     return touch?.prompts?.() && touch.help?.() ||
       'Move with the arrow keys or WASD. Jump twice to reach high platforms. Dash through marked openings and shield incoming attacks.';
   }
-  function show(next, focus) {
+  /** `scroll` is where a menu that comes back was left. Another menu starts at its top. */
+  function show(next, focus, scroll = 0) {
     const turned = next !== view;
     restore();
     view = next;
@@ -237,12 +238,18 @@
     if (view==='pause') mount(story ? 'start' : 'resume','resume');
     if (view==='pause' || view==='home') mount('feedback-open','feedback');
     if (view==='settings') { if (section==='Controls') { mount('dash-key','dash'); window.ArcadeTouch?.mountSettings?.($('pb-touch-settings')); } if (section==='Items') window.ArcadeItems.mount($('pb-items')); audioReadout(); graphicsReadout(); }
-    // Another menu starts at its top, wherever the last one was scrolled to, or the game's own focus had scrolled it.
-    if (turned) curtain.scrollTop = 0;
-    (focus ? bar.querySelector(focus) : null)?.focus({preventScroll:!turned});
+    // Not where the last one was scrolled to, or where the game's own focus had scrolled it.
+    if (turned) curtain.scrollTop = scroll;
+    const target = focus ? bar.querySelector(focus) : null;
+    target?.focus({preventScroll:true});
+    // The browser would scroll as far as it can to show a button that is only partly in view. Move only for one that is not.
+    if (turned && target) {
+      const box = target.getBoundingClientRect(), frame = curtain.getBoundingClientRect(), middle = (box.top + box.bottom) / 2;
+      if (middle < frame.top || middle > frame.bottom) target.scrollIntoView({block:'nearest'});
+    }
   }
   function back() {
-    if (view==='settings' || view==='help') show(returnView,'[data-action="' + opener + '"]');
+    if (view==='settings' || view==='help') show(returnView,'[data-action="' + opener + '"]',returnScroll);
     else if (view==='pause') $(story ? 'start' : 'resume').click();
     else if (view==='select') {
       // A Back press during a decode must not launch that run later.
@@ -266,7 +273,7 @@
         break;
       case 'prev': pick(stage.selectedIndex - 1); break;
       case 'next': pick(stage.selectedIndex + 1); break;
-      case 'settings': case 'help': returnView=view; opener=b.dataset.action; section='Audio'; show(opener,'button'); break;
+      case 'settings': case 'help': returnView=view; returnScroll=curtain.scrollTop; opener=b.dataset.action; section='Audio'; show(opener,'button'); break;
       case 'tab': section=b.dataset.tab; show('settings','[data-tab="' + section + '"]'); break;
       case 'quieter': case 'louder': window.ArcadeAudio.setVolume(window.ArcadeAudio.volume + (b.dataset.action==='louder' ? .05 : -.05)); audioReadout(); announce('master'); break;
       case 'graphics': display().set(b.dataset.graphicsSet); graphicsReadout(); announce('graphics'); break;

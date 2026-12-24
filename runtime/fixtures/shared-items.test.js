@@ -190,9 +190,10 @@ const parts = {
     alone.hub.canSignIn = () => true;
     assert.equal(await alone.open(), 'Sign in to see your items. Sign in');
     assert.equal(alone.buttons()[0].dataset.menu, 'signin');
-    alone.hub.canSignIn = () => false;
-    assert.equal(await alone.open(), 'Sign in to see your items.');
     assert.equal(alone.I.available(), true);
+    // Where it cannot (file://, no hub) there is no way to do what the tab would ask for: no tab.
+    alone.hub.canSignIn = () => false;
+    assert.equal(alone.I.available(), false);
     assert.equal(calls(alone, 'get').length, 0);
 
     const older = await page(null);
@@ -355,8 +356,9 @@ const parts = {
     realm.window = realm.self = realm;
     vm.runInContext(source + ';window.HubSDK=HubSDK;', realm); vm.runInContext(fs.readFileSync(MOCK_FILE, 'utf8') + ';window.HubSDKMock=HubSDKMock;', realm);
     const mock = (options) => realm.HubSDKMock.createMockHub({ player: { name: 'Kenji' }, ...options });
-    /** The next page of this player's device, straight from the plaza. */
-    const enter = (hub) => page(async (context) => {
+    /** The next page of this player's device, straight from the plaza. `stored` is what this browser holds already. */
+    const enter = (hub, stored = {}) => page(async (context) => {
+      for (const [key, value] of Object.entries(stored)) context.localStorage.setItem(key, value);
       const hash = await hub.enter('sproto-arcade'), tab = hub.page('sproto-arcade', { hash });
       context.location.hash = hash;
       context.HubSDK = { ...realm.HubSDK, createHubSdk: (options) => realm.HubSDK.createHubSdk({ ...options, ...tab.env, visit: tab.visit }) };
@@ -408,6 +410,18 @@ const parts = {
     assert.match(await p.press('Scrapjaw: put on'), /^Your hub session has ended/);
     assert.equal(p.itemButtons(), 0);
     assert.match(await p.open(), /^Your hub session has ended.*Scrapjaw/, 'the last list stays, to look at');
+
+    // The visit's first answer is lost, and the import question asks again: the tab comes then, and so does what is worn.
+    const slow = mock();
+    for (const id of BOTH) slow.player().give(id);
+    await slow.plaza().rpc('loadout.equip', { v: 1, target: 'sproto-arcade', slot: 'pet', itemId: 'pet_scrapjaw', seq: slow.now() });
+    slow.fail('profile.get', 'offline', 1);
+    const late = await enter(slow, { 'sproto-arcade-story-v1': JSON.stringify({ v: 1, cleared: [1] }) });
+    for (let i = 0; i < 20 && !late.hub.state.importOffer; i++) await settle();
+    assert.ok(late.hub.state.importOffer, 'the import question has asked');
+    assert.equal(late.I.available(), true, 'the Items tab came with a later answer');
+    await settle();
+    assert.deepEqual(await look(late), [true, false], 'and what is worn');
 
     // A guest, and a hub from before the items.
     const guests = mock({ player: { guest: true } }); guests.player().give('pet_scrapjaw');

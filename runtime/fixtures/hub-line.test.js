@@ -56,18 +56,29 @@ const SAVED = /saved on this device|kept in this browser|kept on this device/, R
     assert.equal(line(), 'Not signed in · progress is saved on this device');
   }
   for (const storage of ['refuses', 'none']) { // Storage refuses: never "saved", and what does keep progress.
-    const { line } = await page(storage);
+    const { hub, line } = await page(storage);
     assert.doesNotMatch(line(), SAVED, storage);
     assert.equal(line(), 'Not signed in · this browser does not keep progress · sign in first, and your account keeps it');
+    assert.equal(hub.unsaved(), false, 'a page that was only opened has nothing to lose');
+    // Signing in leaves this page. What is won on it is nowhere else, so the line must not promise it to the account.
+    hub.recordLocalClear(1);
+    assert.equal(hub.unsaved(), true, storage);
+    assert.equal(line(), 'Not signed in · this browser does not keep progress · what you won here is lost when you leave, also to sign in');
   }
   { // The first refusal can come late (a full disk), and end again: the line follows by itself.
     const { hub, disk, line } = await page('works');
+    hub.recordLocalClear(4);
     disk.refuses = true;
+    hub.recordStory({ flags: { opening_seen: true } });
+    assert.match(line(), REFUSED);
+    assert.equal(hub.unsaved(), false, 'the clear itself was still stored');
     hub.recordLocalClear(1);
-    assert.match(line(), REFUSED, 'a clear that was not stored');
+    assert.match(line(), /what you won here is lost/, 'a clear that was not stored');
+    assert.equal(hub.unsaved(), true);
     disk.refuses = false;
     hub.recordLocalClear(2);
     assert.equal(line(), 'Not signed in · progress is saved on this device');
+    assert.equal(hub.unsaved(), false);
   }
   for (const [storage, text] of [['works', 'Hub: offline (sign-in failed). Progress is saved on this device.'], ['refuses', 'Hub: offline (sign-in failed). This browser does not keep progress.']]) {
     const { line } = await page(storage, { init: () => Promise.reject(Error('no network')) });
@@ -76,8 +87,13 @@ const SAVED = /saved on this device|kept in this browser|kept on this device/, R
   { // Signed in, the account keeps it. After the end nothing does.
     const { hub, line, end } = await page('refuses', { visit: true });
     assert.match(line(), /^Hub signed in · progress saves to your account/);
+    hub.recordLocalClear(2);
+    assert.equal(hub.unsaved(), false, 'on its way to the account');
+    await hub.progress.flush();
     end();
+    assert.equal(hub.unsaved(), false, 'and still has it after the end');
     hub.recordLocalClear(3);
+    assert.equal(hub.unsaved(), true, 'but not what is won from then on');
     assert.equal(hub.state.status, 'ended');
     assert.doesNotMatch(line(), SAVED);
     assert.match(line(), REFUSED);
@@ -86,9 +102,11 @@ const SAVED = /saved on this device|kept in this browser|kept on this device/, R
     assert.match(fine.line(), SAVED, 'and with storage the older words stay');
   }
   { // The session is over, but the hub still takes saves (SDK 0.17.0): the account has them.
-    const { line, end } = await page('refuses', { visit: true, sdk: { sessionState: () => ({ status: 'ended', savesContinue: true }) } });
+    const { hub, line, end } = await page('refuses', { visit: true, sdk: { sessionState: () => ({ status: 'ended', savesContinue: true }) } });
     end();
+    hub.recordLocalClear(3);
     assert.doesNotMatch(line(), REFUSED);
+    assert.equal(hub.unsaved(), false);
   }
   console.log(JSON.stringify({ status: 'passed', kind: 'hub-line' }));
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -121,7 +121,14 @@
   // A portal ticket or a live session from earlier in this tab: until init says whose visit this
   // is, progress is held in memory, so it never lands in this browser's device copy by mistake.
   if (H?.hubVisitStarting?.(GAME_ID, root.location?.hash ?? '', sessionStore)) progress.hold();
+  /** The progress that the last finished sync left in the account's cloud save, for unsaved(). */
+  let inCloud = null;
+  let lastSync = '';
   progress.subscribe(() => {
+    // The store still says 'synced' in the moment after a change, so only the step to it counts.
+    const sync = progress.sync();
+    if (sync === 'synced' && lastSync !== 'synced') inCloud = progress.get();
+    lastSync = sync;
     void findImport();
     emit();
   });
@@ -335,6 +342,9 @@
    */
   let unstored = [];
   const answered = new Set();
+  /** Keys the SDK took and still holds without an answer. It keeps them in a store of its own (IndexedDB), and
+   * does not say whether that one works in this browser. */
+  const handed = new Set();
   const usable = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.key === 'string' && !answered.has(r.key));
   const storedRows = () => usable(readJson(PENDING_PREFIX + player, []));
   function pending() {
@@ -363,8 +373,11 @@
     const drop = new Set(Object.entries(PENDING_MOST).flatMap(([type, most]) => all.filter((r) => r.type === type).slice(0, -most)));
     keepPending(all.filter((r) => !drop.has(r)));
   }
-  /** False for a reward that storage refused: it waits only as long as this page is open. */
-  const kept = (key) => !unstored.some((r) => r.key === key);
+  /**
+   * Whether an unpaid reward outlives this page: 'yes', stored here; 'maybe', storage refused it but the SDK
+   * holds it, and sends it on the account's next visit if its own store works; 'no', it lasts as long as this page.
+   */
+  const kept = (key) => (!unstored.some((r) => r.key === key) ? 'yes' : handed.has(key) ? 'maybe' : 'no');
   /** Removes only the given keys, re-reading storage so rows added meanwhile survive. */
   function dropPending(keys) {
     if (!player || !keys.size) return;
@@ -423,18 +436,22 @@
         clearStatus(row, 'next_visit');
         continue;
       }
+      const held = handed.has(row.key);
       try {
+        handed.add(row.key);
         await send(row);
         done.add(row.key);
       } catch (e) {
         const code = e?.code ?? '', end = fate(row, e);
+        // The SDK forgets a row that was refused, and never saw one that it did not send.
+        if (end !== 'waits' || (e?.unsent && !held)) handed.delete(row.key);
         if (end === 'refused') done.add(row.key);
         if (end === 'next_visit') visitCapFull = true;
         clearStatus(row, end === 'waits' ? 'queued' : end, end === 'refused' ? String(code) : '');
         noticeEnd(e);
         // The hub refuses a whole clear at a cap (it never credits part of one): say so, since the
         // clear screen already listed the Tickets as pending "within the hub's caps".
-        if (end === 'next_visit') state.message = `Ticket cap reached for this hub visit. ${kept(row.key) ? 'Tickets above it are kept and sent on your next visit.' : 'This browser does not keep the Tickets above it for your next visit.'}`;
+        if (end === 'next_visit') state.message = `Ticket cap reached for this hub visit. ${kept(row.key) === 'yes' ? 'Tickets above it are kept and sent on your next visit.' : 'This browser does not keep the Tickets above it for your next visit.'}`;
         if (row.type === 'tickets' && code === 'daily_ticket_cap') state.message = 'Ticket cap reached for today: that clear earned no Tickets.';
       }
     }
@@ -626,6 +643,21 @@
     void findImport();
   }
 
+  /**
+   * True while something won on this page is nowhere else, so that leaving the page loses it, also to sign in: this
+   * browser refuses to store it, and no account has it. menus.js asks then, and hub-ui.js says so. What an earlier
+   * page could still store, and what story-dialogue.js notes for a page that was only opened, does not count.
+   */
+  function unsaved() {
+    if (unstored.some((r) => kept(r.key) === 'no')) return true;
+    if (progress.persistent()) return false;
+    const owner = progress.owner(), account = owner.kind === 'account';
+    // The SDK sends an account's last save on the way out, for as long as the hub takes it.
+    if (account && (connected() || sessionNow()?.savesContinue)) return false;
+    const stored = P.load(storage, account ? `${P.STORAGE_KEY}@${owner.playerId}` : P.STORAGE_KEY);
+    return P.IMPORT.from(progress.get(), account && inCloud ? P.merge(stored, inCloud) : stored) !== null;
+  }
+
   // Only a page from a web server can come back from the hub, and only SDK 0.17.0 knows the way.
   const canSignIn = () => Boolean(lastSdk?.signIn && H?.beginHubVisit && config.serverKey && /^https?:$/.test(root.location?.protocol ?? ''));
 
@@ -759,7 +791,8 @@
     sessionEnded,
     endedText,
     canSignIn,
-    /** False when this browser refused to store the latest clear's Tickets, for the clear screen's words. */
+    unsaved,
+    /** Whether the latest clear's unpaid Tickets outlive this page: 'yes', 'maybe' or 'no', for the clear screen's words. */
     clearKept: () => kept(state.lastClear?.key),
     /**
      * Leaves for the hub's sign-in, also to turn a guest into an account. The hub sends the player

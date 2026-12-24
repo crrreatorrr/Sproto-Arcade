@@ -8,10 +8,13 @@
 //  3. It never opens over a run, and closes unanswered when one starts.
 //  4. A signed-out session: the words of the SDK, the clear is kept, Sign in brings it all back.
 //  5. The Remote is called earned only after the hub shows it.
-//  6. Not in the pages: the mock.
+//  6. A browser that refuses localStorage: Sign in asks first once something is won, on every screen that has it.
+//     Tickets the SDK still holds are not called lost, and they are paid after signing in.
+//  7. From file:// there is no Sign in, and no Items tab that asks for it.
+//  8. Not in the pages: the mock.
 // Skips itself while the vendored SDK is older than 0.17.0. Before that:
 //   HUB_SDK_PREVIEW=<folder with hub-sdk.iife.js and hub-mock.iife.js> [SHOTS=<folder>] node qa/shared-account-browser.mjs
-import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
+import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {pathToFileURL} from 'node:url';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
 import {root,playwright} from './story-browser.mjs';
 const {shared,SDK_FILE,GAME}=createRequire(import.meta.url)('../runtime/fixtures/hub-page.js');
 const world=shared();
@@ -183,6 +186,75 @@ try{
     assert.ok(hub.player().items.includes('arc_the_remote'));
     await shot(page,'6-remote');
     assert.deepEqual(errors,[]);results.push('The Remote');await context.close();
+  }
+  // 6. Only localStorage refuses, as a full one does: the way to the hub and back needs sessionStorage.
+  const refuse=()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(this===window.localStorage)throw new DOMException('full','QuotaExceededError');return set.call(this,key,value);};};
+  const panel=page=>page.evaluate(()=>{const p=[...document.querySelectorAll('.menu-panel')].find(el=>!el.hidden);return p?{title:p.querySelector('h2').textContent,text:p.querySelector('p').textContent,buttons:[...p.querySelectorAll('button')].map(b=>b.textContent),at:document.activeElement.textContent}:null;});
+  const LOSES='This browser could not store something you won on this page. It is lost when you go.';
+  for(const at of ['title menu','stage selection','clear screen','a run']){
+    newHub();
+    const {page,errors,context}=await tab();
+    await page.addInitScript(refuse);
+    await page.goto(origin+'/legacy.html?menu=home');await loaded(page);
+    assert.match(await bar(page),/^Not signed in · this browser does not keep progress · sign in first, and your account keeps it$/);
+    await page.evaluate(()=>{godMode=false;begin(3,false,1);clearLevel();});
+    if(at==='title menu'||at==='stage selection')await page.evaluate(()=>returnToTitle());
+    if(at==='stage selection')await page.click('.pixel-bar [data-action="story"]');
+    if(at==='a run'){await page.evaluate(()=>begin(4));await page.waitForFunction(()=>mode==='play',null,{timeout:120000});}
+    assert.match(await bar(page),/ · what you won here is lost when you leave, also to sign in$/,at);
+    const press=()=>at==='a run'?page.evaluate(()=>document.getElementById('hub-signin').click()):page.click('#hub-signin');
+    await press();
+    await page.waitForTimeout(500);
+    assert.equal(new URL(page.url()).pathname,'/legacy.html',at+': not left without a yes');
+    assert.deepEqual(await panel(page),at==='a run'?{title:'Leave this run?',text:'Go to the hub to sign in? This run ends and its progress is lost. '+LOSES,buttons:['Leave run','Stay'],at:'Stay'}
+      :{title:'Go to the hub to sign in?',text:LOSES,buttons:['Go to the hub','Stay'],at:'Stay'},at);
+    await shot(page,'8-asks-'+at.replace(/ /g,'-'));
+    await page.click('#menu-confirm-no');
+    assert.equal(await panel(page),null);
+    assert.deepEqual(await page.evaluate(()=>[...ArcadeHub.state.save.cleared]),[3],at+': still there');
+    await press();await page.click('#menu-confirm-yes');
+    await page.waitForURL(/\/hub\/#signin=sproto-arcade&state=/);
+    assert.deepEqual(errors,[]);await context.close();
+  }
+  { // Nothing won, nothing asked.
+    newHub();
+    const {page,context}=await tab();
+    await page.addInitScript(refuse);
+    await page.goto(origin+'/legacy.html?menu=home');await loaded(page);
+    await page.click('#hub-signin');
+    await page.waitForURL(/\/hub\/#signin=sproto-arcade&state=/);
+    results.push('storage refused: asks before leaving');await context.close();
+  }
+  { // The session ends. The first clear after it still goes to the SDK, the second one never does.
+    newHub();
+    const {page,errors,context}=await tab();
+    await page.addInitScript(refuse);
+    await fromHub(page,await hub.enter(GAME));
+    await page.waitForFunction(()=>ArcadeHub.state.status==='online');
+    await hub.plaza().rpc('account.sign_out');
+    await page.evaluate(()=>{godMode=false;begin(2,false,1);clearLevel();});
+    await page.waitForFunction(()=>ArcadeHub.sessionEnded(),null,{timeout:15000});
+    await until('the words',async()=>/not paid yet/.test(await page.textContent('#description')));
+    assert.match(await page.textContent('#description'),/20 Tickets are not paid yet\. Sign in again to have them sent\. This browser may not keep them\./);
+    await page.evaluate(()=>{begin(3,false,1);clearLevel();});
+    assert.match(await page.textContent('#description'),/20 Tickets are not paid yet\. This browser does not keep them: they are lost when you leave this page, also to sign in\./);
+    await page.click('#hub-signin');
+    assert.equal((await panel(page))?.text,LOSES);
+    await page.click('#menu-confirm-yes');await page.waitForURL(/#signin=/);
+    await fromHub(page,await hub.signIn(page.url()));
+    await until('what the SDK held is paid',()=>hub.player().tickets[GAME]>0);
+    await page.waitForTimeout(1500);
+    assert.equal(hub.player().tickets[GAME],20,'and only that');
+    assert.deepEqual(errors,[]);results.push('storage refused: the words are true');await context.close();
+  }
+  { // 7. This page has the SDK that is tested here, too.
+    const {page,errors,context}=await tab();
+    await page.route(/hub-sdk\.iife\.js/,route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync(SDK_FILE,'utf8')}));
+    await page.goto(pathToFileURL(path.join(root,'legacy.html')).href+'?menu=home');await loaded(page);
+    assert.equal(await page.evaluate(()=>typeof HubSDK.beginHubVisit+' '+ArcadeHub.canSignIn()),'function false');
+    await page.click('.pixel-bar [data-action="settings"]');
+    assert.deepEqual(await page.locator('[data-tab]').allTextContents(),['Audio','Controls','Display']);
+    assert.deepEqual(errors,[]);results.push('from disk');await context.close();
   }
   { // Guest and phone size, for the look of the bar.
     hub=world.Mock.createMockHub({player:{id:'g',guest:true}});
