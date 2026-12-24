@@ -82,6 +82,8 @@
   const listeners = new Set();
   /** The hub account of this visit, set only while init gives a live session. */
   let player = null;
+  /** What init() answered for it: the account and what it wears here (items.js). */
+  let visit = null;
   try {
     storage?.removeItem(LAST_PLAYER_KEY);
   } catch {
@@ -350,6 +352,7 @@
         return;
       }
       player = String(init.playerId);
+      visit = init;
       state.status = 'online';
       state.relics = Array.isArray(init.relics) ? [...init.relics] : [];
       // The account's own copy plus its cloud save, and anything won while init ran. The device
@@ -503,6 +506,9 @@
     sessionEnded,
     get sdk() {
       return lastSdk;
+    },
+    get init() {
+      return visit;
     },
     /** The progress store (hub SDK createProgressStore): owner(), sync(), flush() for checks. */
     progress,

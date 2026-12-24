@@ -102,7 +102,7 @@
       button('end','End run…','data-menu="main"') + button('hub','Return to Hub…','data-menu="hub"') + '</div>');
   }
   function settings() {
-    const tabs = ['Audio','Controls','Display'].map(t => button('tab',t,'data-tab="' + t + '" aria-pressed="' + (t===section) + '"')).join('');
+    const tabs = ['Audio','Controls','Display',...(itemsHere() ? ['Items'] : [])].map(t => button('tab',t,'data-tab="' + t + '" aria-pressed="' + (t===section) + '"')).join('');
     let content = '';
     // Each row is a labelled group; the − and + buttons are ordinary focusable buttons (keyboard and
     // the gamepad's menu navigation reach them), and every change is read out by #pb-announce.
@@ -117,8 +117,11 @@
       (window.ArcadeMenus?.canFullscreen?.() === false ? '<p>This browser has no full screen. Turn the phone sideways for the largest picture.</p>' :
         button('fullscreen',document.fullscreenElement ? 'Full screen: On' : 'Full screen: Off','data-menu="fullscreen" aria-pressed="' + !!document.fullscreenElement + '"')) +
       '<p id="pb-announce" class="pb-sr" role="status" aria-live="polite" aria-atomic="true"></p>';
+    if (section==='Items') content = '<div id="pb-items"></div>';
     return card('Settings','<div class="pb-tabs" aria-label="Settings sections">' + tabs + '</div><div class="pb-detail">' + content + '</div>' + button('back','Back'));
   }
+  // Items from the player's other games (items.js): the story only, Machine Trials has none.
+  const itemsHere = () => story && window.ArcadeItems?.available() === true;
   // Graphics (display.js): Auto, High or Low, applied at once.
   const display = () => window.ArcadeDisplay || null;
   function graphicsRow() {
@@ -228,7 +231,7 @@
     }
     if (view==='pause') mount(story ? 'start' : 'resume','resume');
     if (view==='pause' || view==='home') mount('feedback-open','feedback');
-    if (view==='settings') { if (section==='Controls') { mount('dash-key','dash'); window.ArcadeTouch?.mountSettings?.($('pb-touch-settings')); } audioReadout(); graphicsReadout(); }
+    if (view==='settings') { if (section==='Controls') { mount('dash-key','dash'); window.ArcadeTouch?.mountSettings?.($('pb-touch-settings')); } if (section==='Items') window.ArcadeItems.mount($('pb-items')); audioReadout(); graphicsReadout(); }
     (focus ? bar.querySelector(focus) : null)?.focus({preventScroll:true});
   }
   function back() {
