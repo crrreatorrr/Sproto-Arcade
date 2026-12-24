@@ -138,12 +138,8 @@ try{
   { // 4.
     newHub();
     const {page,errors,context}=await tab({width:960,height:540});
-    // While the story page is slow to come, index.html must leave the one-time ticket alone.
-    await page.route(/\/legacy\.html/,async route=>{await new Promise(ok=>setTimeout(ok,4000));await route.continue();},{times:1});
     await fromHub(page,await hub.enter(GAME));
-    await page.waitForFunction(()=>ArcadeHub.state.status!=='connecting');
-    assert.equal(await page.evaluate(()=>ArcadeHub.state.status),'online');
-    assert.equal(hub.calls('authenticateCustom').length,1);
+    await page.waitForFunction(()=>ArcadeHub.state.status==='online');
     await page.evaluate(()=>{godMode=false;begin(2,false,1);clearLevel();});
     await until('the first clear is paid',()=>hub.player().tickets[GAME]===20);
     await hub.plaza().rpc('account.sign_out');
@@ -181,6 +177,15 @@ try{
     assert.equal(await page.textContent('#hub-signin'),'Create account');
     await shot(page,'7-guest-small');
     assert.deepEqual(errors,[]);results.push('guest');await context.close();
+  }
+  { // index.html on its way to the story leaves the one-time ticket alone, however long the story page takes.
+    newHub();
+    const {page,context}=await tab();
+    const usesHub=async()=>{await page.goto(origin+'/index.html');return page.evaluate(async()=>Boolean(await ArcadeFeedback.sdk()));};
+    assert.equal(await usesHub(),true);
+    await page.addInitScript(()=>{window.SPROTO_ARCADE_FORWARDING=true;});
+    assert.equal(await usesHub(),false);
+    results.push('one page uses the ticket');await context.close();
   }
   assert.equal([...requested].some(name=>/mock/.test(name)),false,'no page asks for the mock');
   console.log(JSON.stringify({status:'passed',kind:'shared-account-browser',results}));
