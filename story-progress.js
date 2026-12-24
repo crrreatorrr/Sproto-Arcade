@@ -26,7 +26,7 @@
     hpos10i_core: 'HPOS10I Core',
     genesis_shard: 'Genesis Block Shard',
     cones_tip: "Cone's Tip",
-    tinubu_crown: "Tinubu's Crown",
+    tinubu_crown: "Archmage's Crown",
     tidebreaker_belt: 'Tidebreaker Belt',
   };
 
@@ -213,6 +213,34 @@
       JSON.stringify(x.story || {}) === JSON.stringify(y.story || {});
   }
 
+  /**
+   * The one-time import (hub SDK `import`, hub docs/contracts/sign-in-import.md section 5): the
+   * account's save with this device's progress added, or null when the device has nothing new.
+   * It takes cleared levels, opened Sprotos, best results, story flags, continues and the story's
+   * own props. All of it is progress: the save holds no Tickets, hub Relics, items or "already paid"
+   * marks, and `normalize` drops any key it does not know. The account keeps every intro it has
+   * reached and its own time stamp, so an import never looks newer than what the account played.
+   */
+  function importFrom(device, account) {
+    const theirs = normalize(account), ours = normalize(device);
+    if (ours.story) delete ours.story.lastIntro;
+    const next = merge({ ...ours, updatedAt: 0 }, theirs);
+    return same(next, theirs) ? null : next;
+  }
+
+  /** What the import adds, in short lines for the question ("3 levels"). */
+  function importSummary(device, account) {
+    const theirs = normalize(account), next = importFrom(device, account);
+    if (!next) return [];
+    const lines = [], line = (n, one, many) => { if (n > 0) lines.push(`${n} ${n === 1 ? one : many}`); };
+    const newer = (key) => Object.keys(next[key] || {}).filter((level) => JSON.stringify(next[key][level]) !== JSON.stringify(theirs[key]?.[level])).length;
+    line(next.cleared.length - theirs.cleared.length, 'level', 'levels');
+    line(next.unlocked.length - theirs.unlocked.length, 'Sproto', 'Sprotos');
+    line(newer('best') + newer('coopBest'), 'best result', 'best results');
+    if (JSON.stringify(next.story || {}) !== JSON.stringify(theirs.story || {})) lines.push('story progress');
+    return lines;
+  }
+
   /** Merges story flags, relics and intro cursors into a save. Unknown keys are dropped.
    * Returns the normalized save. A patch that changes nothing leaves updatedAt alone. */
   function recordStory(save, patch, now = 0) {
@@ -285,6 +313,7 @@
    * cloud save has always had, so existing accounts load unchanged.
    */
   const MODEL = { empty, normalize, merge };
+  const IMPORT = { from: importFrom, summary: importSummary };
 
-  root.ArcadeProgress = { STORAGE_KEY, legacyPlayerKey, MODEL, LEVEL_COUNT, UNLOCKS, STORY_REVISION, STORY_FLAGS, STORY_RELICS, empty, normalize, merge, same, recordClear, recordStory, recordBest, recordCoopBest, rankFor, betterBest, RANKS, isUnlocked, lockReason, load, store };
+  root.ArcadeProgress = { STORAGE_KEY, legacyPlayerKey, MODEL, IMPORT, LEVEL_COUNT, UNLOCKS, STORY_REVISION, STORY_FLAGS, STORY_RELICS, empty, normalize, merge, same, recordClear, recordStory, recordBest, recordCoopBest, rankFor, betterBest, RANKS, isUnlocked, lockReason, load, store };
 })(typeof window !== 'undefined' ? window : globalThis);
