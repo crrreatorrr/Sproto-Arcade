@@ -142,13 +142,17 @@ async function itemsScreens(size){
  const own=['pet_scrapjaw','racer_racing_stripes','arc_the_remote','fighter_duelist_title'],stub=itemsHubScript({own,worn:{pet:'pet_scrapjaw',title:'fighter_duelist_title'},name:'Sproto-Enthusiast-24ch'});
  const p=await phone(size),{page}=p,sdk=fs.readFileSync(path.join(root,'vendor/hub-sdk/dist/hub-sdk.iife.js'),'utf8');
  await page.route(/hub-sdk\.iife\.js/,route=>route.fulfill({contentType:'text/javascript',body:sdk+stub}));
+ // A long name with a title in the hub bar, under the result of a level.
+ await page.goto(origin+'/legacy.html?level=1');await startReady(page);await page.waitForFunction(()=>/Duelist/.test(document.getElementById('hub-status').textContent));
+ await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');await page.evaluate(()=>{godMode=godUsed=true;time=1500;clearLevel();});
+ assert.ok(await page.getByText('Sproto-Enthusiast-24ch · Duelist').isVisible());await look(p,'story-clear-signed-in');
  await page.goto(origin+'/legacy.html?menu=home');await page.waitForFunction(()=>/Duelist/.test(document.getElementById('hub-status').textContent)&&ArcadeHub.state.tickets===40);await look(p,'story-home-signed-in');
  const tab=page.locator('[data-tab="Items"]'),list=page.locator('#pb-items');
  await action(page,'settings').tap();await tab.tap();await page.getByRole('button',{name:'Scrapjaw: take off'}).waitFor();await look(p,'story-items');
  await page.getByRole('button',{name:'Racing Stripes: put on'}).tap();await page.getByRole('button',{name:'Racing Stripes: take off'}).waitFor();await look(p,'story-items-changed');
  await page.evaluate(()=>{__items.read='offline';});await tab.tap();await list.getByText('This is your last list').waitFor();await look(p,'story-items-last-list');
  await page.evaluate(()=>{__items.ended=true;});await tab.tap();await list.getByText('Your hub session has ended').waitFor();await look(p,'story-items-ended');
- await page.reload();await page.evaluate(()=>{__items.read='offline';});await action(page,'settings').tap();await tab.tap();await list.getByText('They are safe').waitFor();await look(p,'story-items-failed');
+ await page.addInitScript(()=>{window.__itemsOptions={read:'offline'};});await page.reload();await action(page,'settings').tap();await tab.tap();await list.getByText('They are safe').waitFor();await look(p,'story-items-failed');
  assert.deepEqual(p.errors,[]);await p.context.close();
 }
 async function storyLoadFails(size){

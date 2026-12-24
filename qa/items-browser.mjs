@@ -138,17 +138,17 @@ async function start(){
 
 async function trials(){
  const rows=[];
- for(const [stage,phase] of [[1,1],[7,1],[2,1]]){
-  const p=await open('/index.html?stage='+stage,{own:OWN,worn:WORN}),{page}=p;await page.waitForFunction(()=>window.ArcadeApp);
+ for(const stage of ['01-marina','07-moonkeep','02-last-light']){
+  const p=await open('/index.html',{own:OWN,worn:WORN}),{page}=p;await page.waitForFunction(()=>window.ArcadeApp);
   const asked=[];page.on('request',r=>asked.push(r.url()));
   await page.evaluate(()=>{window.__boats=[];window.__jets=[];const boat=ArcadeSpeedboat.drawBoat,jet=ArcadeMoonkeepJet.draw;ArcadeSpeedboat.drawBoat=(...a)=>{__boats.push(a.length);return boat(...a);};ArcadeMoonkeepJet.draw=(...a)=>{__jets.push(a[4]?.stripes??null);return jet(...a);};});
   await page.locator('.pixel-bar [data-action="back"], .pixel-bar [data-action="settings"]').first().click();if(!await page.locator('[data-tab]').count())await page.locator('.pixel-bar [data-action="settings"]').click();
   assert.deepEqual(await page.locator('[data-tab]').allInnerTexts(),['Audio','Controls','Display'],'no Items tab');await shot(page,'trials-settings');
-  await page.evaluate(i=>{const s=document.getElementById('stage');s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}));return ArcadeApp.start();},stage-1);
-  await page.waitForFunction(()=>ArcadeApp.world?.state==='playing'&&ArcadeApp.world.tick>60);
+  await page.evaluate(id=>{const s=document.getElementById('stage');s.value=id;s.dispatchEvent(new Event('change',{bubbles:true}));return ArcadeApp.start();},stage);
+  await page.waitForFunction(id=>ArcadeApp.world?.stage.id===id&&ArcadeApp.world.state==='playing'&&ArcadeApp.world.tick>60,stage);
   const seen=await page.evaluate(()=>({items:typeof window.ArcadeItems,calls:window.__items.calls.length,boats:[...new Set(__boats)],jets:[...new Set(__jets)]}));
   assert.deepEqual([seen.items,seen.calls,asked.filter(u=>/items\.js|art\/items\//.test(u))],['undefined',0,[]]);assert.ok(seen.boats.every(n=>n===6)&&seen.jets.every(s=>s===null),JSON.stringify(seen));
-  if(stage===1)assert.ok(seen.boats.length,'the boat stage was drawn');if(stage===7)assert.ok(seen.jets.length,'the jet stage was drawn');
+  if(stage==='01-marina')assert.ok(seen.boats.length,'the boat stage was drawn');if(stage==='07-moonkeep')assert.ok(seen.jets.length,'the jet stage was drawn');
   await shot(page,'trials-stage-'+stage);rows.push({stage,...seen});await p.close();
  }
  return rows;
@@ -172,13 +172,13 @@ async function panel(){
   if(state==='none'||state==='list')await page.waitForFunction(()=>document.querySelectorAll('.pb-item').length>=4);
   await shot(page,size+'-items-'+state);
   if(state==='failed'){await page.evaluate(()=>{__items.read='ok';});await page.locator('#pb-items button').click();await page.waitForFunction(()=>document.querySelectorAll('.pb-item').length===4);
-   await page.evaluate(()=>{__items.read='offline';ArcadeItems.load();});await page.getByText('This is your last list').waitFor();await shot(page,size+'-items-last-list');}
+   await page.evaluate(()=>{__items.read='offline';ArcadeItems.load();});await page.locator('#pb-items').getByText('This is your last list').waitFor();await shot(page,size+'-items-last-list');}
   if(state==='list'){
    assert.match(await page.locator('#hub-status').innerText(),/signed in as Sproto-Enthusiast-24ch · Duelist/);
    const wear=page.getByRole('button',{name:'Racing Stripes: put on'});await wear.click();await page.getByRole('button',{name:'Racing Stripes: take off'}).waitFor();assert.match(await text(),/^Racing Stripes is on\./);
    assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),'Racing Stripes: take off','the place is kept');
    await page.evaluate(()=>document.querySelector('.overlay').scrollTo(0,1e4));await shot(page,size+'-items-list-end');
-   await page.evaluate(()=>{__items.ended=true;});await page.locator('[data-tab="Items"]').click();await page.getByText('Your hub session has ended').waitFor();assert.equal(await page.locator('#pb-items .pb-item button').count(),0);await shot(page,size+'-items-ended');
+   await page.evaluate(()=>{__items.ended=true;});await page.locator('[data-tab="Items"]').click();await page.locator('#pb-items').getByText('Your hub session has ended').waitFor();assert.equal(await page.locator('#pb-items .pb-item button').count(),0);await shot(page,size+'-items-ended');
   }
   rows.push(size+' '+state);await p.close();
  }
