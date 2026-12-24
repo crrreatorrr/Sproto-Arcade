@@ -171,27 +171,17 @@
   }
 
   // ---- The Items tab (pixel-bar.js opens it).
+  /* The SDK has the words that every game shares: HubSDK.ITEM_TEXT for the list and its rows, and
+   * HubSDK.equipText for whatever equipItem answered or rejected with. Read when they are shown, because
+   * the tab is only there on an SDK that has them. These are the game's own. */
   const TEXT = {
     signIn: 'Sign in to see your items.',
-    loading: 'Loading your items…',
-    failed: 'Could not load your items. They are safe.',
     old: 'The hub did not answer. This is your last list.',
     ended: 'Your hub session has ended. Sign in again to use your items.',
     none: 'This hub has no items yet.',
     looks: 'Only you see these. They do not change a fight.',
     noArt: ' Not drawn in this game yet.',
   };
-  // A refusal comes as a reason in the answer or as the code of a thrown error.
-  const REFUSED = {
-    no_session: TEXT.ended,
-    session_closed: TEXT.ended,
-    stale_seq: 'You changed this somewhere else. Try again.',
-    not_owned: 'That item is not yours any more.',
-    bad_slot: 'That does not work here.',
-    unsupported: 'This hub cannot do that yet.',
-    rate_limited: 'Too many changes at once. Wait a moment.',
-  };
-  const refusal = (code) => (Object.hasOwn(REFUSED, code) ? REFUSED[code] : 'Could not save that. Try again.');
 
   const WON_HERE = ['relic', 'trophy']; // not what comes with a Relic
   /** What has a use here, then what is won here. The plaza lists everything else. */
@@ -221,7 +211,7 @@
       .then((answer) => {
         if (!still(mine)) return;
         if (!answer?.ok) {
-          said = refusal(answer?.reason);
+          said = root.HubSDK.equipText(answer);
           load();
           return;
         }
@@ -230,7 +220,7 @@
       })
       .catch((e) => {
         if (!still(mine)) return;
-        said = refusal(e?.code);
+        said = root.HubSDK.equipText(e);
         noteEnd(e);
         load(); // the answer may be all that was lost
       })
@@ -281,27 +271,27 @@
 
   /** The one line about the state of the list, and its button: { text, act?, press?, menu? }. */
   function state() {
-    const s = hub()?.state?.status;
+    const s = hub()?.state?.status, words = root.HubSDK.ITEM_TEXT;
     // menus.js handles data-menu="signin" and asks first during a run. Only where the hub link can sign in.
     const signIn = hub()?.canSignIn?.() === true ? { act: 'Sign in', menu: 'signin' } : {};
     if (ended()) return { text: TEXT.ended, ...signIn };
-    if (s === 'connecting') return { text: TEXT.loading };
+    if (s === 'connecting') return { text: words.loading };
     if (!visit) return { text: TEXT.signIn, ...signIn };
     if (!supported()) return { text: TEXT.none };
     const again = { act: 'Try again', press: () => { failed = false; load(); changed(); } };
-    if (!bag) return failed ? { text: TEXT.failed, ...again } : { text: TEXT.loading };
+    if (!bag) return failed ? { text: words.failed, ...again } : { text: words.loading };
     return failed ? { text: TEXT.old, ...again } : { text: '' };
   }
   function row(item, readOnly) {
     const { def, use, mine } = item, on = !!use?.slot && worn[use.slot] === def.id;
-    const li = element('li', 'pb-item'), words = element('span', 'pb-item-words');
+    const li = element('li', 'pb-item'), words = element('span', 'pb-item-words'), say = root.HubSDK.ITEM_TEXT;
     li.dataset.owned = String(mine);
     if (on) li.dataset.on = '';
     const text = !mine ? def.howTo : !use ? 'You won it here.' : use.text + (LOOKS[def.id]?.art ? '' : TEXT.noArt);
     words.append(element('strong', '', def.name), element('small', '', text));
     li.append(sign(use?.slot || def.type), words);
     if (!mine || !use?.slot || readOnly) {
-      li.append(element('span', 'pb-item-state', !mine ? 'Not yours yet' : on ? 'On' : 'Yours'));
+      li.append(element('span', 'pb-item-state', !mine ? say.locked : on ? say.worn : say.owned));
       stop(def.id, li);
     } else {
       const b = button(def.id, saving === def.id ? 'Saving…' : on ? 'Take off' : 'Put on', () => wear(item));

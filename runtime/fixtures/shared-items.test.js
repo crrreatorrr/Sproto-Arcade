@@ -96,14 +96,14 @@ const parts = {
     assert.match(p.text(), /^Loading your items…$/, 'not an empty list while it loads');
     await settle();
     const text = p.text();
-    for (const line of ['Scrapjaw Follows you. Not drawn in this game yet.', 'Racing Stripes Win an online race in Sproto Racer. Not yours yet', 'The Remote You won it here. Yours', 'Breakwater Coin Beat the first story boss at Tidebreak Marina. Not yours yet', 'Retired Pet Follows you.', 'Only you see these. They do not change a fight.'])
+    for (const line of ['Scrapjaw Follows you. Not drawn in this game yet.', 'Racing Stripes Win an online race in Sproto Racer. Locked', 'The Remote You won it here. Owned', 'Breakwater Coin Beat the first story boss at Tidebreak Marina. Locked', 'Retired Pet Follows you.', 'Only you see these. They do not change a fight.'])
       assert.ok(text.includes(line), line + ' in: ' + text);
     assert.doesNotMatch(text, /Adult|Unreleased|Elsewhere|Mecha/, 'nothing 18+, unreleased or without a use');
     assert.deepEqual(p.labels(), ['Retired Pet: put on', 'Scrapjaw: take off'], 'only what is owned and used here has a button');
     const none = await visit({});
     assert.doesNotMatch(await none.open(), /Retired/, 'a retired item is only listed for its owner');
     assert.deepEqual(none.labels(), [], 'an account with nothing but the starters has a list, and no button');
-    assert.doesNotMatch(none.text(), /Starter|Could not load/);
+    assert.doesNotMatch(none.text(), /Starter|could not be loaded/);
     // Rows without a button and the words below are stops for the arrow keys and the controller, or the list never scrolls.
     const stops = () => none.tab.querySelectorAll('[data-item]');
     assert.deepEqual(stops().map((el) => el.dataset.item), ['pet_scrapjaw', 'racer_racing_stripes', 'breakwater_coin', 'arc_the_remote', 'looks']);
@@ -151,7 +151,7 @@ const parts = {
     // 'unowned': the catalog came, but nothing owned. Every account has the starters, so the hub could not read it.
     for (const kind of ['offline', 'timeout', 'inventory_unavailable', 'empty', 'unowned']) {
       const p = await visit({ own: BOTH, read: kind });
-      assert.match(await p.open(), /^Could not load your items\. They are safe\. Try again$/, kind);
+      assert.equal(await p.open(), p.context.HubSDK.ITEM_TEXT.failed + ' Try again', kind);
       p.state.read = 'ok';
       assert.match(await p.press('Try again'), /Scrapjaw/, kind);
       p.state.read = kind;
@@ -166,16 +166,19 @@ const parts = {
     assert.equal(p.text(), 'Loading your items…');
   },
 
-  /** Both kinds of refusal have words, and change nothing on the player. */
+  /** Both kinds of refusal have the SDK's words, and change nothing on the player. */
   async refusals() {
     const p = await visit({ own: BOTH });
     await p.open();
-    for (const [equip, said] of [[{ reason: 'stale_seq' }, /somewhere else/], [{ reason: 'not_owned' }, /not yours any more/], [{ reason: 'bad_slot' }, /does not work here/],
-      ['rate_limited', /Too many changes/], ['unsupported', /cannot do that yet/], ['offline', /Could not save that\. Try again\./], ['toString', /Could not save that/]]) {
+    const { equipText } = p.context.HubSDK, lines = new Set();
+    for (const equip of [{ reason: 'stale_seq' }, { reason: 'not_owned' }, { reason: 'bad_slot' }, { reason: 'no_session' }, 'rate_limited', 'unsupported', 'offline', 'toString']) {
       p.state.equip = equip;
-      assert.match(await p.press('Scrapjaw: put on'), said);
+      const line = equipText(equip.reason ? { ok: false, ...equip } : { code: equip }), text = await p.press('Scrapjaw: put on');
+      assert.ok(line && text.startsWith(line + ' '), line + ' in: ' + text);
+      lines.add(line);
       assert.ok(p.labels().includes('Scrapjaw: put on'), 'still off after ' + JSON.stringify(equip));
     }
+    assert.equal(lines.size, 7, 'one line for each, and one for everything unknown');
     // Lost on the way back: the hub has it on, and the list that is read next says so.
     p.state.equip = 'timeout'; p.state.worn.pet = 'pet_scrapjaw';
     await p.press('Scrapjaw: put on');
@@ -211,7 +214,7 @@ const parts = {
     await over.open();
     over.state.ended = true;
     const reads = calls(over, 'get').length;
-    assert.match(await over.open(), /^Your hub session has ended\. Sign in again to use your items\. Scrapjaw .* On Racing Stripes .* Yours/);
+    assert.match(await over.open(), /^Your hub session has ended\. Sign in again to use your items\. Scrapjaw .* Worn Racing Stripes .* Owned/);
     assert.equal(over.itemButtons(), 0, 'nothing to press');
     over.hub.canSignIn = () => true;
     await over.open();
@@ -248,7 +251,7 @@ const parts = {
     const g = canvas(); p.I.drawPet(g, { x: 300, y: 500 }, 1, 632, 72); await p.arrive(); p.I.drawPet(g, { x: 300, y: 500 }, 2, 632, 72);
     assert.equal(p.pictures.length, 0, "the first account's pet is gone");
     p.hub.sdk.getInventory = async () => { throw Error('down'); };
-    assert.match(await p.open(), /^Could not load your items/, "never the first account's list");
+    assert.match(await p.open(), /^Your items could not be loaded/, "never the first account's list");
   },
 
   /** The title: text beside the name, escaped, and only once its words are known. */
@@ -376,7 +379,7 @@ const parts = {
     assert.match(first.bar(), /signed in as <b>Kenji<\/b>/);
     assert.deepEqual(await look(first), [false, false]);
     const text = await first.open();
-    for (const line of ['Scrapjaw Follows you.', 'Racing Stripes Stripes on your vehicle.', 'The Remote Finish the campaign in Sproto Arcade. Not yours yet', 'Breakwater Coin', 'Title: Duelist. Titles are chosen in the plaza.'])
+    for (const line of ['Scrapjaw Follows you.', 'Racing Stripes Stripes on your vehicle.', 'The Remote Finish the campaign in Sproto Arcade. Locked', 'Breakwater Coin', 'Title: Duelist. Titles are chosen in the plaza.'])
       assert.ok(text.includes(line), line + ' in: ' + text);
     assert.doesNotMatch(text, /Gavel|Mecha|Wizard|Speed Trail/);
     await first.press('Scrapjaw: put on'); await first.press('Racing Stripes: put on');
@@ -393,7 +396,7 @@ const parts = {
     // What the hub's own failures look like.
     hub.fail('inventory.get', 'offline', 2); // for the title, then for the tab
     const p = await enter(hub);
-    assert.match(await p.open(), /^Could not load your items\. They are safe\. Try again$/);
+    assert.equal(await p.open(), realm.HubSDK.ITEM_TEXT.failed + ' Try again');
     assert.match(await p.press('Try again'), /Scrapjaw/);
     hub.fail('inventory.get', 'timeout');
     assert.match(await p.open(), /^The hub did not answer\. This is your last list\. Try again Scrapjaw/);
@@ -403,11 +406,11 @@ const parts = {
     p.hub.sdk.getInventory = read;
     await p.open();
     hub.fail('loadout.equip', 'offline');
-    assert.match(await p.press('Scrapjaw: put on'), /^Could not save that\. Try again\./);
+    assert.ok((await p.press('Scrapjaw: put on')).startsWith(realm.HubSDK.equipText(new TypeError('Failed to fetch')) + ' '), p.text());
     assert.ok(p.labels().includes('Scrapjaw: put on'));
     // The player opens another game: this session is over.
     await hub.enter('sproto', { confirm: true });
-    assert.match(await p.press('Scrapjaw: put on'), /^Your hub session has ended/);
+    assert.ok((await p.press('Scrapjaw: put on')).startsWith(realm.HubSDK.equipText({ code: 'session_closed' }) + ' '), p.text());
     assert.equal(p.itemButtons(), 0);
     assert.match(await p.open(), /^Your hub session has ended.*Scrapjaw/, 'the last list stays, to look at');
 

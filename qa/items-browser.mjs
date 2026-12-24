@@ -169,7 +169,7 @@ async function panel(){
   const text=()=>page.locator('#pb-items').innerText();
   if(state==='signed-out')assert.match(await text(),/^Sign in to see your items\.(\s+Sign in)?$/);
   if(state==='connecting'||state==='loading')assert.match(await text(),/^Loading your items…$/);
-  if(state==='failed')assert.match(await text(),/^Could not load your items\. They are safe\.\s+Try again$/);
+  if(state==='failed')assert.match(await text(),/^Your items could not be loaded\.\s+Try again$/);
   if(state==='none'||state==='list')await page.waitForFunction(()=>document.querySelectorAll('.pb-item').length>=4);
   await shot(page,size+'-items-'+state);
   if(state==='failed'){await page.evaluate(()=>{__items.read='ok';});await page.locator('#pb-items button').click();await page.waitForFunction(()=>document.querySelectorAll('.pb-item').length===4);

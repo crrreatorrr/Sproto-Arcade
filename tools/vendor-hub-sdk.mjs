@@ -48,12 +48,14 @@ const notes = `Story mode (\`legacy.html\`) is classic scripts and also runs fro
 IIFE, \`dist/hub-sdk.iife.js\`, that sets \`window.HubSDK\`. The bytes are the hub build from
 \`scripts/build-sdk-iife.mjs\`, and the sha256 must match \`SOURCE.pin.json\`. The ESM files beside it
 are the hub's dist, kept for reference; no page loads them and \`tools/build-web.mjs\` does not ship
-them. \`hub-link.js\` calls \`HubSDK.createHubSdk\`, \`coop-net.js\` calls \`HubSDK.realtimeFromSdk\`,
+them. The same goes for \`dist/hub-mock.iife.js\`, the SDK's mock hub for the tests, and
+\`dist/hub-touch.iife.js\`. \`hub-link.js\` calls \`HubSDK.createHubSdk\`, \`coop-net.js\` calls \`HubSDK.realtimeFromSdk\`,
 and \`feedback-link.js\` calls \`HubSDK.installFeedback\`. \`legacy.html\` and \`index.html\` pin the
 IIFE with \`?v=\` set to the first 12 hex digits of its sha256 (\`node tools/refresh-script-keys.mjs\`).
 
 Re-vendor with \`node tools/vendor-hub-sdk.mjs <path-to-metaverse-hub>\`, which runs the hub's
-\`scripts/vendor-sdk.mjs\` and then refreshes the keys.
+\`scripts/vendor-sdk.mjs\` and then refreshes the keys. The SDK is copied from its release commit; add
+\`--branch main\` when that checkout is on no branch.
 ${branch === 'main' ? '' : `\nThis copy comes from the hub branch \`${branch}\`, which is not merged to hub main yet. Re-vendor
 from hub main after the hub PR merges.\n`}
 The SDK drops Relic ids it does not know, so an old bundle hides newer Relics.

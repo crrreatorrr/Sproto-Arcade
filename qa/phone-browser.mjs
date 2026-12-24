@@ -154,7 +154,7 @@ async function itemsScreens(size){
  await page.getByRole('button',{name:'Racing Stripes: put on'}).tap();await page.getByRole('button',{name:'Racing Stripes: take off'}).waitFor();await look(p,'story-items-changed');
  await page.evaluate(()=>{__items.read='offline';});await tab.tap();await list.getByText('This is your last list').waitFor();await look(p,'story-items-last-list');
  await page.evaluate(()=>{__items.ended=true;});await tab.tap();await list.getByText('Your hub session has ended').waitFor();await look(p,'story-items-ended');
- await page.addInitScript(()=>{window.__itemsOptions={read:'offline'};});await page.reload();await action(page,'settings').tap();await tab.tap();await list.getByText('They are safe').waitFor();await look(p,'story-items-failed');
+ await page.addInitScript(()=>{window.__itemsOptions={read:'offline'};});await page.reload();await action(page,'settings').tap();await tab.tap();await list.getByText('Your items could not be loaded').waitFor();await look(p,'story-items-failed');
  assert.deepEqual(p.errors,[]);await p.context.close();
 }
 async function storyLoadFails(size){
