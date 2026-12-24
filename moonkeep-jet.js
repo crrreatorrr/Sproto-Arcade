@@ -329,7 +329,7 @@ globalThis.ArcadeMoonkeepJet = (() => {
   }
 
   function draw(ctx,picture,p,tick,{id=p.id,y=p.y,climbSpeed=10.4,active=true,
-    missileAge=Infinity,heavyAge=Infinity,missile,heavy,pulse,visible=true}={}){
+    missileAge=Infinity,heavyAge=Infinity,missile,heavy,pulse,visible=true,stripes=null}={}){
     const facing=p.facing<0?-1:1;
     const pose=flightPose(p,tick,climbSpeed,active),pitch=pose.pitch*facing;
     ctx.save();
@@ -343,6 +343,7 @@ globalThis.ArcadeMoonkeepJet = (() => {
       drawExhaust(ctx,tick,pose.boost);
       hull??=buildHull();
       ctx.drawImage(hull,0,0);
+      if(stripes)ctx.drawImage(stripes,0,0); // a look of the story's player (items.js)
       drawPilot(ctx,picture,id,tick);
       ctx.restore();
       if(pulse)drawPulse(ctx,pulse,facing,pitch);

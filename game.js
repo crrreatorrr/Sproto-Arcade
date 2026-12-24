@@ -3228,6 +3228,16 @@ function drawShieldPulse() {
   ctx.restore();
 }
 
+// Looks from the player's other games (items.js), for this device's own seat only. Browser only: they read
+// the run and never write to it.
+function ownSeat(){return players?players[coopConfig?.kind==='online'?coopConfig.seat:0]:player;}
+function ownStripes(vehicle){return player===ownSeat()?globalThis.ArcadeItems?.stripes(vehicle)??null:null;}
+// The pet goes in before the boss, so the player, every enemy, shot and warning is painted over it.
+function drawOwnPet(){
+  const flying=isFlying(),floor=flying||isChase()||isCodebreakClimb()?null:FLOOR;
+  globalThis.ArcadeItems?.drawPet(ctx,ownSeat(),time,floor,flying?150:72);
+}
+
 function drawMoonkeepJet() {
   const p=player,jet=globalThis.ArcadeMoonkeepJet;
   const firing=!phaseShift&&!densityShots.length&&(!godMode||godFire);
@@ -3236,7 +3246,7 @@ function drawMoonkeepJet() {
     visible:!p.inv||time%8<5,
     missileAge:firing?MISSILE_COOLDOWN-p.missileWait:RED_ARM_DEPLOY+jet.missileAge(p,time),
     heavyAge:firing?BOMB_COOLDOWN-p.bombWait:Infinity,
-    pulse:firing&&p.shot===1?[SAUCER_MUZZLE_X,SAUCER_MUZZLE_Y]:null,
+    pulse:firing&&p.shot===1?[SAUCER_MUZZLE_X,SAUCER_MUZZLE_Y]:null,stripes:ownStripes('jet'),
     missile:{launch:RED_ARM_DEPLOY,mount:[52,23],port:[RED_ARM_TIP_X,RED_ARM_TIP_Y],aim:[1,0],
       flash:jet.storyFlash(p,time)},
     heavy:{launch:BALL_LAUNCH_FRAME,mount:[-35,-6],port:[NAVAL_WEAPONS.heavy.x,NAVAL_WEAPONS.heavy.y],
@@ -3267,6 +3277,8 @@ function drawSaucer() {
     const w=Math.round(sw*scale), h=Math.round(sh*scale);
     ctx.drawImage(picture(path),sx,sy,sw,sh,x+Math.round(100-w/2),y+55-h,w,h);
     ctx.drawImage(front,x,y);
+    const stripes=ownStripes('saucer');
+    if(stripes)ctx.drawImage(stripes,x,y);
   }
   drawSaucerRedArm(p);
   if (p.shot===1 && !phaseShift) {
@@ -3511,6 +3523,7 @@ function drawChase() {
     ctx.font='bold 12px system-ui';
     ctx.fillText('EXIT',exit+14,ground-38);
   }
+  drawOwnPet();
   drawGoldieJetpack();
   drawGroundPlayer();
   for (const shot of bullets) {
@@ -3574,13 +3587,14 @@ function renderLegacyScene() {
   ctx.save();
   if (shake) ctx.translate(SimMath.sin(time*1.8)*shake*.28,SimMath.cos(time*2)*shake*.25);
   ctx.imageSmoothingEnabled=false;
+  drawOwnPet();
   renderBoss();
   drawSprotelLaserWarning();
   const drawOne=()=>{
   if (isNaval()) {
     if(!player.inv||time%8<5)ArcadeSpeedboat.drawBoat(ctx,picture,player,time,
       phaseShift||densityShots.length?Infinity:MISSILE_COOLDOWN-player.missileWait,
-      phaseShift||densityShots.length?Infinity:BOMB_COOLDOWN-player.bombWait);
+      phaseShift||densityShots.length?Infinity:BOMB_COOLDOWN-player.bombWait,ownStripes('boat'));
     if(player.shield)drawPlayerShield('saucer-shield',player.x,player.y,1.4);
   } else if (LEVELS[levelIndex].id===7) drawMoonkeepJet();
   else if (isFlying()) drawSaucer();

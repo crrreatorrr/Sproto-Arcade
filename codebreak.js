@@ -502,6 +502,7 @@ function drawCodebreak() {
   const frame=densityShots.length?0:fireFrame?2:b.age>=20 && b.age<attack.frames[0]?1:b.age>attackEnd && b.age<attackEnd+18?3:0;
   const defaultPose=frame?{row:1+(sheets?.legacyVariant(b,'codebreak')??0),column:frame===1&&b.age<attack.frames[0]-12?0:frame}:{row:0,column:Math.floor(time/6)%4};
   const sheetPose=barragePose||(b.hp&&sheets?.releasePose?.(b,b.phase-1,time,defaultPose))||defaultPose;
+  drawOwnPet();
   if (b.phase===1) {
     drawCodePlatforms();
   }
