@@ -55,11 +55,11 @@ JSON payloads). `coop-net.js` is the client; `qa/coop-mock-relay.cjs` is a test 
 |---|---|---|
 | `arcade.coop_create` | `{level, pilot}` | `{match_id, code}` (5 of `ABCDEFGHJKMNPQRSTUVWXYZ23456789`) |
 | `arcade.coop_join` | `{code}` | `{match_id}` or `{error: "not_found" \| "full"}` |
-| `arcade.coop_quick` | `{level, pilot}` | `{match_id}` |
+| `arcade.coop_quick` | `{level, pilot, sim}` | `{match_id}` |
 
 | Op | Name | Direction | Payload |
 |---|---|---|---|
-| 1 | HELLO | client → server | `{v, pilot, level}` |
+| 1 | HELLO | client → server | `{v, pilot, level, sim}`; `sim` is the page's `ARCADE_SIM_VERSION`, which a hub may ignore |
 | 2 | LOBBY | server → clients | `{code, level, seats:[{seat, name, pilot, present}]}` |
 | 3 | START | server → clients | `{levelIndex, pilots:[p0, p1], seed, seat, names}` |
 | 4 | READY | client → server | `{}` after the level has loaded |
@@ -125,8 +125,8 @@ Hub rules the client follows (from `arcade_coop.ts`):
 ## Simulation API for tests and the hub
 
 `dist/arcade-sim.server.js` exports `ArcadeSim.coop`: `start(level, pilots, seed)`, `step(mask0, mask1)`,
-`dropSeat(slot)`, `hash()`, `snapshot()`, `restore(text)` and `state()`. The hub does not need to replay co-op runs
-under this contract; the API exists for the lockstep tests and for a future server-side check.
+`dropSeat(slot)`, `hash()`, `snapshot()`, `restore(text)` and `state()`. The lockstep tests use it, and so does the
+check file with which the hub can play a finished match again (docs/COOP-CHECK.md).
 
 ## Checks
 
@@ -138,5 +138,7 @@ under this contract; the API exists for the lockstep tests and for a future serv
   seats, twice in a row, during a resync, before GO and at the end of a run, on quiet and busy levels: both seats must
   end with equal state hashes and the same frames at the same ticks. The mock relay follows the hub here: LOBBY on
   every rejoin, resync requests with a `source`, snapshot parts, and the 8,192-byte socket limit.
+- `qa/coop-check.test.cjs`: whole matches through the mock relay on every co-op level, and the check file's answers
+  (docs/COOP-CHECK.md).
 - `qa/coop-browser.mjs` (browser, separate): Local 2P in Chromium. Its screenshot goes to the temporary folder, or to
   the path given as the second argument.

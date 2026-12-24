@@ -140,6 +140,23 @@ async function setup(opts={},inputs=goldenInput){
     assert.deepEqual(got,{reason:'level_mismatch'},'the mock relay cancels a mismatched HELLO like the hub');
     pass('code join takes the room level; a mismatched HELLO is cancelled');
   }
+  // HELLO and the quick-match call name the page's simulation (runtime/story/sim-version.js), and nothing else is new.
+  // Without a version, as on an older page, the field is left out (the code-join check above).
+  {
+    const sent=async(enter,version)=>{
+      const got=[],transport={rpc:async(id,body)=>{got.push([id,body]);return {match_id:'m1',code:'ABCDE'};},
+        join:async()=>({send:(op,p)=>{if(op===Net.OP.HELLO)got.push(['HELLO',p]);return true;},onMessage(){},leave(){}})};
+      globalThis.ARCADE_SIM_VERSION=version;
+      try{await enter(Net.createSession({transport,timers:noTimers,hooks:{level:()=>3,pilot:()=>'rivet'}}));}finally{delete globalThis.ARCADE_SIM_VERSION;}
+      return got;
+    };
+    const sim='0123456789abcdef',choice={level:3,pilot:'rivet'};
+    assert.deepEqual(await sent(s=>s.quick(),sim),[['arcade.coop_quick',{...choice,sim}],['HELLO',{v:1,...choice,sim}]]);
+    assert.deepEqual(await sent(s=>s.create(),sim),[['arcade.coop_create',choice],['HELLO',{v:1,...choice,sim}]]);
+    assert.deepEqual(await sent(s=>s.join('ABCDE'),sim),[['arcade.coop_join',{code:'ABCDE'}],['HELLO',{v:1,pilot:'rivet',sim}]]);
+    assert.deepEqual(await sent(s=>s.quick()),[['arcade.coop_quick',choice],['HELLO',{v:1,...choice}]]);
+    pass('HELLO and the quick match say which simulation the page runs');
+  }
   // Lockstep through the relay with latency: same hashes, no desync, input delay honoured.
   const {relay,a,b}=await setup();
   await run(relay,[a,b],3000);

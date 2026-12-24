@@ -42,6 +42,10 @@
   // The hub's reconnect grace for a seat: the SDK stops reconnecting after it (match closes).
   const RECONNECT_GIVE_UP_MS = 15000;
 
+  // The simulation this page runs (runtime/story/sim-version.js), so that the hub can pair equal ones and
+  // play a match again (docs/COOP-CHECK.md). A hub that does not know the field ignores it.
+  const sim = () => (root.ARCADE_SIM_VERSION ? { sim: root.ARCADE_SIM_VERSION } : {});
+
   const cleanCode = (text) => String(text ?? '').toUpperCase().split('').filter((c) => CODE_ALPHABET.includes(c)).join('').slice(0, 5);
 
   /**
@@ -401,7 +405,7 @@
       // The SDK closes the match when it gives up reconnecting (rejoin_failed) or the hub ends it.
       // After OUTCOME or CANCEL that is expected; mid-match the run cannot go on.
       match.onClose?.((reason) => { if (match === joined && reason !== 'left') lost('Lost the connection to the hub, so the match ended. No rewards.'); });
-      send(OP.HELLO, ownLevel ? { v: V, pilot: hooks.pilot(), level: hooks.level() } : { v: V, pilot: hooks.pilot() });
+      send(OP.HELLO, { v: V, pilot: hooks.pilot(), ...(ownLevel ? { level: hooks.level() } : {}), ...sim() });
       update({ ...(started ? {} : { phase: 'lobby' }), ...extra });
       pingTimer = timers.setInterval?.(() => send(OP.PING, { c: now() }), 2000) ?? null;
       send(OP.PING, { c: now() });
@@ -428,7 +432,7 @@
       },
       async quick() {
         if (hooks.level() == null) throw Object.assign(Error('Online co-op covers the boss levels: pick one in Start at.'), { code: 'bad_level' });
-        const placed = await transport.rpc(RPC.QUICK, { level: hooks.level(), pilot: hooks.pilot() });
+        const placed = await transport.rpc(RPC.QUICK, { level: hooks.level(), pilot: hooks.pilot(), ...sim() });
         await enter(placed.match_id ?? placed.matchId);
       },
       // The story loop's side of the lockstep (game.js storyFrame).
