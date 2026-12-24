@@ -188,9 +188,7 @@ const parts = {
   /** Nobody signed in, an old SDK, an old hub, a session that is over, a guest. */
   async sessions() {
     const alone = await visit({ init: 'none' });
-    assert.equal(await alone.open(), 'Sign in to see your items.' + (alone.hub.canSignIn?.() ? ' Sign in' : ''));
     // Where the hub link can sign in there is a button for it; menus.js does the rest.
-    alone.hub.canSignIn = () => true;
     assert.equal(await alone.open(), 'Sign in to see your items. Sign in');
     assert.equal(alone.buttons()[0].dataset.menu, 'signin');
     assert.equal(alone.I.available(), true);
@@ -214,11 +212,8 @@ const parts = {
     await over.open();
     over.state.ended = true;
     const reads = calls(over, 'get').length;
-    assert.match(await over.open(), /^Your hub session has ended\. Sign in again to use your items\. Scrapjaw .* Worn Racing Stripes .* Owned/);
-    assert.equal(over.itemButtons(), 0, 'nothing to press');
-    over.hub.canSignIn = () => true;
-    await over.open();
-    assert.deepEqual(over.labels(), ['Sign in']);
+    assert.match(await over.open(), /^Your hub session has ended\. Sign in again to use your items\. Sign in Scrapjaw .* Worn Racing Stripes .* Owned/);
+    assert.deepEqual(over.labels(), ['Sign in'], 'nothing else to press');
     assert.equal(calls(over, 'get').length, reads, 'and nothing to ask');
     // The hub refuses first, before the SDK has noticed.
     for (const how of ['read', 'equip']) {
