@@ -3839,6 +3839,9 @@ function startOnlineCoop({levelIndex:index,pilots,seed,seat,net}){
   godMode=false;godFire=true;godDamageBoost=false;
   onlineClear=null;
   coopConfig={kind:'online',pilots,seat,net};
+  // What the title was loading is not wanted any more: on a phone it would let go of this level's art.
+  pendingStart++;
+  ui.start.disabled=false; // the click handler ignores it until a result screen needs it
   return Promise.all([loadFor(index,pilots[0]),loadSproto(pilots[1])]).then(()=>({go(){coachDone();begin(index,false,1,seed);}}));
 }
 function endOnlineCoop(){
@@ -3848,6 +3851,8 @@ function endOnlineCoop(){
   coopConfig=null;
   onlineClear=null;
   syncCoopChoice();
+  // Called off before the run began: the title loads its own level again.
+  if (mode==='title') refreshTitleReadiness();
 }
 window.ArcadeStoryCoop={startOnlineCoop,endOnlineCoop,snapshot:()=>players?serializeSimState():null,restore:(text)=>{
     if(!players)return;
@@ -4141,6 +4146,8 @@ function whenReady(index,start) {
 // Title-screen choices: load the chosen group, keep Start disabled until it is ready.
 function refreshTitleReadiness() {
   if (mode!=='title' && mode!=='won') return;
+  // An online run is about to begin (startOnlineCoop): its art comes first.
+  if (mode==='title' && coopConfig?.kind==='online') return;
   const index=Number(levelSelect.value), ticket=++pendingStart, label=mode!=='won'?'Start level':coopConfig?.kind==='online'?'Main menu':'Play again';
   if (isReady(index)) {
     ui.start.disabled=false;

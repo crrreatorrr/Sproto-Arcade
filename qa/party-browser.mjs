@@ -7,6 +7,7 @@
 //     Everything on it is inside the screen, and a press meant for the menu does not answer it. 4 and 5 go through the
 //     same sizes and inputs.
 //  3. Two pages arrive and play; one is loaded again during the run and goes on. The menu of the run leads to the title.
+//     On a phone the title menu, which keeps only its own level's art, leaves the art of the run alone.
 //  4. A partner who never comes: words, OK, the normal title.
 //  5. The card for a trip to another game: never over a level, on the pause menu and the title, Stay here, Go saves.
 //  6. The same card on Machine Trials.
@@ -264,6 +265,39 @@ const cases={
     await two.reload();await loaded(two);
     await until('the title',async()=>!await held(two));
     assert.equal(await mode(two),'title');
+    await one.context().close();await two.context().close();
+  },
+  async 'on a phone the title does not take the art of the run'(){
+    const t=await travel(),phone=[740,360],one=await tab(phone,{touch:true}),two=await tab(phone,{touch:true});
+    // An account that is further on: the title goes to its next level as soon as the first one is in.
+    hub.player('player-2').save(GAME,{cleared:[1,2,3,4]});
+    await two.addInitScript(()=>{window.__drops=[];addEventListener('DOMContentLoaded',()=>{const sheets=window.ArcadeBossSheets;if(!sheets)return;const drop=sheets.releaseStages;
+      sheets.releaseStages=ids=>{window.__drops.push({ids:[...ids],mode:window.eval('mode'),online:window.eval('coopConfig')?.kind==='online'});return drop(ids);};});});
+    await Promise.all([fromHub(one,t.one),fromHub(two,t.two)]);
+    for(const page of [one,two]){await loaded(page);await page.waitForSelector('#party-ready:visible');await page.waitForTimeout(600);await page.tap('#party-ready');}
+    const playing=page=>page.waitForFunction(()=>window.eval('typeof mode!=="undefined"&&mode')==='play'&&ArcadeStoryCoop.state()?.tick>5,null,{timeout:120000});
+    await playing(one);await playing(two);
+    for(const how of ['first load','loaded again']){
+      if(how==='loaded again'){await two.reload();await playing(two);}
+      assert.equal(await two.evaluate(()=>window.eval('levelIndex')),0,'the run is on level 1');
+      await two.waitForTimeout(700);
+      const drops=(await two.evaluate(()=>window.__drops)).filter(d=>d.online);
+      assert.ok(drops.length,how+': the start of the run lets go of other levels');
+      for(const d of drops)assert.ok(d.ids.includes(1),`${how}: the art of the run stays: ${JSON.stringify(drops)}`);
+      assert.equal(await two.evaluate(()=>window.eval('isReady(0)')),true,how);
+    }
+    // The run is called off while its level loads, or while it waits for the partner: the title is as before.
+    await two.evaluate(()=>{ArcadeStoryCoop.endOnlineCoop();returnToTitle();});
+    await loaded(two);
+    await two.evaluate(()=>{const s=document.getElementById('level-select');s.value='4';s.dispatchEvent(new Event('change'));
+      window.__late=ArcadeStoryCoop.startOnlineCoop({levelIndex:0,pilots:[selectedSproto.id,selectedSproto.id],seed:7,seat:0,net:{}});
+      window.__drops=[];s.value='5';s.dispatchEvent(new Event('change'));});
+    await two.evaluate(()=>window.__late);await two.waitForTimeout(500);
+    assert.deepEqual(await two.evaluate(()=>window.__drops),[],'nothing is let go before the run begins');
+    assert.equal(await two.isDisabled('#start'),false,'the button of a result screen can be pressed');
+    await two.evaluate(()=>ArcadeStoryCoop.endOnlineCoop());
+    await two.waitForFunction(()=>!document.getElementById('start').disabled&&document.getElementById('start').textContent==='Start level',null,{timeout:60000});
+    assert.equal(await two.evaluate(()=>window.eval('isReady(5)')),true,'the level on the title is loaded');
     await one.context().close();await two.context().close();
   },
   async 'a partner who never comes'(){

@@ -33,6 +33,7 @@ async function openPage(hub, page, userId, { fromHub = true, store = new Map(), 
   };
   const hooks = {
     level: () => 9, pilot: () => me.pilot, maskOf: (f) => f, frameOf: (m) => m, tick: () => 0, snapshot: () => 'state', restore: () => {}, mode: () => 'play',
+    settled: (o) => ran.push(['settled', o.rewards.tickets]),
     start: async (info) => { ran.push(['start', info.levelIndex, info.pilots.join()]); me.net = info.net; return { go: () => ran.push(['go']) }; },
     outcome: (o) => ran.push(['outcome', o.status]), cancel: (c) => ran.push(['cancel', c.reason]), lost: (text) => ran.push(['lost', text]),
   };
@@ -294,6 +295,67 @@ const cases = {
     await sleep(40);
     assert.equal(one.ran.some(([w]) => w === 'start'), false);
     assert.deepEqual(one.last(), ['close']);
+  },
+  async 'Play alone while a lost connection waits for its next try: the room is not joined again'() {
+    const t = await trip();
+    const one = await t.open(1), two = await t.open(2);
+    await Promise.all([one.arrival.run(), two.arrival.run()]);
+    await inLobby(one); await inLobby(two);
+    one.arrival.ready(); two.arrival.ready();
+    await until('play', () => t.rooms[0].phase === 'play' && two.ran.some(([w]) => w === 'go'));
+    // The first try of the page that was loaded again fails. At a second one START would come together with the answer.
+    let tries = 0;
+    const wrap = (tr) => ({ async join(id) {
+      if (++tries === 1) throw new H.HubSdkError('rt_connect_failed', 'no line');
+      const m = await tr.join(id), early = [];
+      let tell = (...message) => early.push(message);
+      m.onMessage((...message) => tell(...message));
+      await until('START', () => early.some(([op]) => op === OP.START));
+      return { ...m, onMessage(cb) { tell = cb; early.forEach((message) => cb(...message)); } };
+    } });
+    const again = await openPage(t.hub, t.others[0].reload(), 'player-2', { fromHub: false, store: two.store, wrap });
+    const running = again.arrival.run();
+    await until('the first try', () => tries === 1);
+    assert.deepEqual(again.last(), ['wait', 'Joining your party…']);
+    again.arrival.playAlone();
+    assert.equal(await running, 'none');
+    await sleep(60);
+    assert.equal(tries, 1);
+    assert.equal(again.sockets.length, 1);
+    assert.equal(again.ran.some(([w]) => w === 'start'), false);
+    assert.deepEqual(again.last(), ['close']);
+  },
+  async 'the run is settled while a page that was loaded again still loads the level: told, with an end'() {
+    for (const [status, tickets, said] of [['clear', 20, 'Your party\'s run is over. Hub rewards: +20 Tickets'], ['wipe', 0, 'Your party\'s run is over. No rewards for this run.']]) for (const phase of ['loading', 'ready']) {
+      const t = await trip();
+      const one = await t.open(1), two = await t.open(2);
+      await Promise.all([one.arrival.run(), two.arrival.run()]);
+      await inLobby(one); await inLobby(two);
+      one.arrival.ready(); two.arrival.ready();
+      await until('play', () => one.ran.some(([w]) => w === 'go') && two.ran.some(([w]) => w === 'go'));
+      t.rooms[0].rewards = { tickets, relics: [] };
+      // The second player has reported the end; the hub waits for the first one.
+      two.net.sendResult({ status, level: 1, tick: 9, god: false });
+      await until('reported', () => t.said(OP.RESULT).length === 1);
+      let release;
+      const gate = new Promise((done) => { release = done; });
+      // GO and the partner's inputs start the run on this page. Late here, so that it still waits.
+      const wrap = (tr) => ({ async join(id) { const m = await tr.join(id); return { ...m, onMessage: (cb) => m.onMessage((op, body) => { if (op !== OP.GO && op !== OP.INPUT) cb(op, body); }) }; } });
+      const again = await openPage(t.hub, t.others[0].reload(), 'player-2', { fromHub: false, store: two.store, wrap, loaded: () => gate });
+      assert.equal(await again.arrival.run(), 'joined');
+      await until('loading', () => again.last()[0] === 'loading');
+      if (phase === 'ready') { release(); await until('waiting', () => /^Waiting/.test(again.last()[1])); }
+      one.net.sendResult({ status, level: 1, tick: 9, god: false });
+      await until('told', () => again.last()[0] === 'notice', 1500);
+      release();
+      await sleep(40);
+      assert.deepEqual(again.last(), ['notice', said, false], 'and the level that comes late changes nothing');
+      assert.equal(again.left, 1);
+      assert.equal(again.store.size, 1, 'the next load does not go back');
+      assert.equal(again.ran.some(([w]) => w === 'start'), phase === 'ready');
+      assert.equal(again.ran.some(([w]) => w === 'outcome'), false, 'there is no result screen to write on');
+      assert.deepEqual(again.ran.filter(([w]) => w === 'settled'), [['settled', tickets]], 'the hub bar shows what was paid');
+    }
   },
   async 'a run that is over, or was left, is not gone back to; a lost one is'() {
     for (const how of ['outcome', 'left', 'lost']) {

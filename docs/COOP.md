@@ -131,6 +131,10 @@ by its id. The messages are the same. What differs:
 - A join that is refused with `ended` is passed on as `match_ended`: the SDK then asks the hub again.
 - CANCEL before the run (`lobby_timeout`, `peer_left`, `load_timeout`, `version_mismatch`) has its own words in
   `party.js`, and leads to the title.
+- OUTCOME can come while a page that was loaded again still loads the level. It has no result screen then, so `party.js`
+  says that the run is over and what it paid, and leads to the title.
+- `startOnlineCoop` stops what the title menu was loading, in every kind of room. On a phone the title keeps only its own
+  level's art, and would let go of the art of the run.
 
 Contract deviations: none. Additions that stay backward compatible: `coop_join` may also answer `{error}` in the
 body instead of an RPC error (the client accepts both), and `OP_READY` carries `{}`.

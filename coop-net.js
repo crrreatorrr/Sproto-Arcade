@@ -511,6 +511,13 @@
   // Stage ids by level index, for OP_RESULT.level (filled by the page from LEVELS when it loads).
   const LEVEL_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 
+  // The hub match credited the rewards itself. The hub bar shows them: the Relics are named in the
+  // outcome (they can come without Tickets, at a cap), the Ticket balance is read again.
+  function noteRewards(o) {
+    root.ArcadeHub?.noteRelics?.(o?.rewards?.relics);
+    if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.();
+  }
+
   /** What a session needs of the story page, for the lobby below and a party's room (party.js). `page`: {level, pilot, start}. */
   const storyHooks = (page) => ({
     level: page.level, pilot: page.pilot,
@@ -520,9 +527,9 @@
     snapshot: () => root.ArcadeStoryCoop?.snapshot?.(),
     restore: (s) => root.ArcadeStoryCoop?.restore?.(s),
     mode: () => root.ArcadeStoryCoop?.state()?.mode,
-    // The hub match credited the rewards itself. The hub bar shows them: the Relics are named in the
-    // outcome (they can come without Tickets, at a cap), the Ticket balance is read again.
-    outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); root.ArcadeStoryCoop?.settle?.(o); root.ArcadeHub?.noteRelics?.(o?.rewards?.relics); if (o?.rewards?.tickets > 0) root.ArcadeHub?.refreshTickets?.(); },
+    outcome: (o) => { root.ArcadeStoryCoop?.showOutcome?.(describeOutcome(o)); root.ArcadeStoryCoop?.settle?.(o); noteRewards(o); },
+    // An outcome without a run on this page (party.js): there is no result screen to write on.
+    settled: noteRewards,
     cancel: (c) => root.ArcadeStoryCoop?.cancel?.(c?.reason),
     lost: (text) => root.ArcadeStoryCoop?.lost?.(text),
   });

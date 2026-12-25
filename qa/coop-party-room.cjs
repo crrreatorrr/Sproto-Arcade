@@ -5,7 +5,7 @@
  * and both get DESYNC resync:"rejoin", a second connection of a player replaces the first, and a room that is over
  * refuses with `ended`.
  * Inputs and snapshots are passed on; hashes, time limits and rewards are not checked here. `rooms` lists the rooms, and
- * the test calls one off with room.cancel(reason). Messages are handled in hub.realtime.tick(). Not production code. */
+ * the test calls one off with room.cancel(reason) and sets what it pays in room.rewards. Messages are handled in hub.realtime.tick(). Not production code. */
 'use strict';
 const { OP } = require('./coop-mock-relay.cjs');
 const ROOM = 'sproto_arcade_coop';
@@ -25,7 +25,7 @@ function partyRoom({ seed = 7 } = {}) {
   };
   const handler = {
     init(params) {
-      const room = { level: Number(params.level) || 1, roster: JSON.parse(params.roster), phase: 'lobby', seats: [null, null], source: 0, last: 0, ended: '', got: [], d: null };
+      const room = { level: Number(params.level) || 1, roster: JSON.parse(params.roster), phase: 'lobby', seats: [null, null], source: 0, last: 0, ended: '', rewards: { tickets: 0, relics: [] }, got: [], d: null };
       room.cancel = (reason) => { room.phase = 'done'; room.ended = reason; room.d?.broadcast(OP.CANCEL, { reason }, live(room)); };
       rooms.push(room);
       return { state: room };
@@ -96,7 +96,7 @@ function partyRoom({ seed = 7 } = {}) {
         else if (opCode === OP.RESULT && !s.result) {
           s.result = body;
           if (room.seats.every((x) => x.result)) {
-            d.broadcast(OP.OUTCOME, { status: body.status, rewards: { tickets: 0, relics: [] } }, live(room));
+            d.broadcast(OP.OUTCOME, { status: body.status, rewards: room.rewards }, live(room));
             room.phase = 'done';
             room.ended = 'match_over';
           }

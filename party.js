@@ -113,20 +113,32 @@
       decline();
       view.close();
     }
-    function stop(code) {
-      if (finished) return;
+    function end(text, reload = false) {
       finished = true;
       leaveRoom();
-      if (SILENT.includes(code)) return view.close();
-      const { text, reload = false } = words(code);
       if (!reload) over();
       view.notice(text, reload);
+    }
+    function stop(code) {
+      if (finished) return;
+      if (SILENT.includes(code)) {
+        finished = true;
+        leaveRoom();
+        return view.close();
+      }
+      const { text, reload } = words(code);
+      end(text, reload);
     }
 
     function show(state) {
       if (finished) return;
       if (state.phase === 'cancelled') return stop(state.reason);
       if (state.phase === 'error') return stop(state.reason || 'level');
+      // Settled before this page was back in the run: its result screen never comes, so the end is said here.
+      if (state.phase === 'done') {
+        const o = state.outcome;
+        return end(`${words('ended').text} ${o?.status === 'clear' && !o.reason ? net.describeOutcome(o) : 'No rewards for this run.'}`);
+      }
       if (state.phase === 'play') {
         finished = played = true;
         return view.close();
@@ -141,6 +153,8 @@
     }
 
     async function join({ matchId }) {
+      // After a lost connection the SDK tries again by itself, also when the player has gone on alone meanwhile.
+      if (finished) throw new H.HubSdkError('match_ended', 'the player went on alone');
       const transport = page.transport();
       // Without a session there is no way in, and trying again would not find one.
       if (!transport) throw new H.HubSdkError('session_closed', 'no hub session');
@@ -155,8 +169,8 @@
             if (session !== mine) throw Error('the player has left');
             return base.start(info);
           },
-          outcome: (o) => { over(); base.outcome(o); },
-          // Before the run these are said here. Later the page's own result screen says them.
+          outcome: (o) => { over(); (played ? base.outcome : base.settled)(o); },
+          // Before the run these are said here (outcome: in show()). Later the page's own result screen says them.
           cancel: (c) => { if (played) { over(); base.cancel(c); } },
           lost: (text) => { if (played) base.lost(mine.state.reason === 'kicked' ? words('kicked').text : text); },
         },
