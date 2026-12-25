@@ -547,6 +547,10 @@ const parts={
       eq(at,[w-Math.max(8,insets.right),Math.max(8,insets.top)],'Pause alone, with the controls off');
       await f.shot('story-off-'+w);
       await f.tap('.pb-touch-pause');eq(await page.evaluate(()=>mode),'paused','and it works');
+      // A panel over the menus keeps clear of the notch too.
+      await page.evaluate(()=>ArcadeMenus.openControls());
+      eq(await outside('.menu-panel h2'),[],'the Controls page inside the safe area '+w);
+      await page.evaluate(()=>ArcadeMenus.closePanel());
     }
     eq(f.errors,[]);await f.close();
   },

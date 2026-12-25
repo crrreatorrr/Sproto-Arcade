@@ -426,7 +426,7 @@ async function setup(opts={},inputs=goldenInput){
     assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:20,relics:[]}}),'Hub rewards: +20 Tickets');
     assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:[],refused:'daily_ticket_cap'}}),"No Tickets for this match: today's Ticket cap is reached.");
     assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:[],refused:'session_ticket_cap'}}),"No Tickets for this match: this hub visit's Ticket cap is reached.");
-    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:['breakwater_coin'],refused:'session_closed'}}),'Hub rewards: Relic: breakwater_coin · No Tickets: the hub refused them (session_closed).');
+    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:['breakwater_coin'],refused:'session_closed'}}),'Hub rewards: Relic: Breakwater Coin · No Tickets: the hub refused them (session_closed).');
     assert.equal(Net.describeOutcome({status:'clear',reason:'afk',rewards:{tickets:0,relics:[]}}),'No rewards for this match (afk).');
     pass('a co-op outcome says why it paid no Tickets');
   }
@@ -446,7 +446,7 @@ async function setup(opts={},inputs=goldenInput){
       try{
         const hooks=Net.storyHooks({});
         hooks[hook]({status:'clear',rewards:{tickets:20,relics:['coin']}});
-        assert.deepEqual(seen.splice(0),[...page('Hub rewards: +20 Tickets · Relic: coin'),['coin'],'tickets'],hook+': a paid OP_OUTCOME re-reads the Ticket balance and shows its Relics (qa/coop-clear-browser.mjs plays it)');
+        assert.deepEqual(seen.splice(0),[...page('Hub rewards: +20 Tickets · Relic: Coin'),['coin'],'tickets'],hook+': a paid OP_OUTCOME re-reads the Ticket balance and shows its Relics (qa/coop-clear-browser.mjs plays it)');
         hooks[hook]({status:'wipe',rewards:{tickets:0,relics:[]}});
         assert.deepEqual(seen,[...page('No rewards for this match.'),[]],hook+': nothing paid, nothing read again');
       }finally{delete globalThis.ArcadeHub;delete globalThis.ArcadeStoryCoop;}
@@ -497,7 +497,8 @@ async function setup(opts={},inputs=goldenInput){
     const hub={get state(){return hubState;},connected:()=>hubState.status==='online',sdk:{getSession:()=>({token:'stale'})},onChange(fn){subs.add(fn);fn(hubState);return ()=>subs.delete(fn);}};
     const saved={document:globalThis.document,ArcadeHub:globalThis.ArcadeHub,HubSDK:globalThis.HubSDK};
     globalThis.document={createElement:mk};globalThis.ArcadeHub=hub;
-    globalThis.HubSDK={realtimeFromSdk:()=>({connect:async()=>{},rpc:async()=>{throw Object.assign(Error('down'),{code:'rpc_failed'});},joinMatch:async()=>{throw Error('down');}})};
+    let asked=null;
+    globalThis.HubSDK={realtimeFromSdk:(_sdk,options)=>(asked=options,{connect:async()=>{},rpc:async()=>{throw Object.assign(Error('down'),{code:'rpc_failed'});},joinMatch:async()=>{throw Error('down');}})};
     try{
       const page={level:()=>1,pilot:()=>'rivet',start:()=>new Promise(()=>{})};
       const offline=mk('div');Net.openLobby(offline,page);
@@ -509,6 +510,9 @@ async function setup(opts={},inputs=goldenInput){
       hubState.status='online';for(const fn of [...subs])fn(hubState);
       const buttons=all(later).filter(n=>n.tag==='button');
       assert.equal(buttons.length,4,'the buttons appear once the hub session is live');
+      // The seat is held for 15 s: no pause between two tries may sleep through what is left of it.
+      (Net.hubTransport??(()=>null))();
+      assert.deepEqual(asked?.reconnect,{giveUpAfterMs:15000,maxDelayMs:1000},'the page tries again at least once a second');
       // Stale request: Create fails after the player already pressed Join; the Join session stays.
       let rejectCreate;const joins=[];
       Net.transport=()=>({rpc:(id)=>id==='arcade.coop_create'?new Promise((_,rej)=>{rejectCreate=rej;}):new Promise(()=>{joins.push(id);}),join:async()=>({send:()=>true,onMessage(){},leave(){}})});

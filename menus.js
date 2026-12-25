@@ -181,6 +181,7 @@
   function buildControls() {
     const controls = C();
     const { el, card } = makePanel('controls-panel', 'controls-panel', 'Controller settings');
+    const touch = card.appendChild(cell('p', '', { id: 'controls-touch' }));
     card.appendChild(cell('p', 'Choose a slot, then press the new key or button. Esc cancels; B cancels a key slot, Start a button slot; Backspace clears a key slot. A key or button in use elsewhere is swapped. Saved on this device, applied at once.', { class: 'menu-panel-hint' }));
     const table = cell('table', undefined, { class: 'controls-table' });
     const head = cell('thead');
@@ -253,6 +254,9 @@
         b.setAttribute('aria-label', `${actionLabel}, ${kind === 'pad' ? 'controller' : 'keyboard'} slot ${slot + 1}: ${value ? b.textContent : 'empty'}`);
       }
       dead.value = String(s.deadzone);
+      // The on-screen buttons describe themselves (touch.js) while they are what the player uses.
+      touch.textContent = root.ArcadeTouch?.prompts() ? 'On-screen controls: ' + root.ArcadeTouch.help() : '';
+      touch.hidden = !touch.textContent;
     }
     for (const b of slotButtons) {
       b.addEventListener('click', () => {

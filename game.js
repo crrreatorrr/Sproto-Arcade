@@ -530,7 +530,7 @@ function clearCoopLevel(){
   else if (next<0) { levelSelect.value=String(replayLevel); setOverlay('won','Campaign clear','CHANNEL CHANGED.',line+'\nThe vault wasn\'t a room. It was the way out.','Play again'); }
   else setOverlay('clear','Level clear',LEVELS[levelIndex].title,line+'\nNext up: '+LEVELS[next].title,'Next level');
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
-  if (!online) window.ArcadeDialogue?.onClear?.({index:levelIndex,checkpoint:phaseCheckpointRun,paysTickets:false,opened,won:next<0});
+  if (!online) window.ArcadeDialogue?.onClear?.({index:levelIndex,checkpoint:phaseCheckpointRun,opened,won:next<0});
   if(!online)paintLevelSelect();
 }
 // The hub's OP_OUTCOME for an online clear. Only a clear it accepted (status clear, no reason
@@ -1199,7 +1199,6 @@ function clearLevel() {
   window.ArcadeDialogue?.onClear?.({
     index: levelIndex,
     checkpoint: phaseCheckpointRun,
-    paysTickets: Boolean(window.ArcadeHub?.connected?.()) && noTicketReason(phaseCheckpointRun, godUsed)==='',
     opened,
     won,
   });
@@ -3916,7 +3915,9 @@ function storyFrame(now) {
   const dt=Math.min(now-last,66);
   last=now;
   let steps=0;
-  if (mode==='play') {
+  // The opening story card (story-dialogue.js) holds the fight on a phone. An online fight never stops for one seat.
+  const reading=mode==='play' && coopConfig?.kind!=='online' && globalThis.ArcadeDialogue?.holdsFight?.();
+  if (mode==='play' && !reading) {
     carry+=dt;
     while (mode==='play' && carry>=1000/60) {
       const transitionSteps=phaseShift?STAGE_SHIFT_END-phaseShift:isCodebreak()&&boss.shift?80-boss.shift:0;

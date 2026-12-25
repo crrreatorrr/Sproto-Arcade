@@ -54,7 +54,8 @@ async function clearOnline(size,levelIndex=0){
   await deliver(page,OP.START,{levelIndex,pilots:[pilot,pilot],seed:7,seat:0,names:['Player One','Player Two']});
   await page.waitForFunction(()=>window.__sent.some(m=>m[0]===4),null,{timeout:60000});
   await deliver(page,OP.GO,{});
-  await page.waitForFunction(()=>mode==='play'&&players);
+  // The first tick sets the match up; a clear before it does not reach the match.
+  await page.waitForFunction(()=>mode==='play'&&players&&time>0);
   await page.evaluate(()=>clearLevel());
   assert.equal(await page.evaluate(op=>window.__sent.filter(m=>m[0]===op&&m[1].status==='clear').length,OP.RESULT),1,'the clear goes to the match');
   return {page,errors};
