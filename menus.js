@@ -96,9 +96,20 @@
 
   // ------------------------------------------------------------------ panels
   let active = null;
+  // hold(): the menu is on screen and takes no input yet (party.js, while the hub says whether a party is waiting).
+  let held = null;
+  const NOTHING = { items: () => [], primary: () => null, back() {}, start: null };
   function setUnderlayInert(on) {
     const menu = page.menu();
-    if (menu) menu.inert = on;
+    if (menu) menu.inert = on || Boolean(held);
+  }
+  function hold(on) {
+    if (on === Boolean(held)) return;
+    const before = held;
+    held = on ? { focus: doc.activeElement } : null;
+    setUnderlayInert(Boolean(active));
+    // An inert menu loses its focus: give it back, unless something else has it by now.
+    if (before && !active && doc.activeElement === doc.body && visible(before.focus) && before.focus !== doc.body) focus(before.focus);
   }
   function focus(el) { if (!el) return; try { el.focus({ focusVisible: true }); } catch { el.focus(); } }
   function openPanel(el, spec) {
@@ -346,9 +357,9 @@
       e.stopImmediatePropagation();
       return;
     }
-    if (!active) return;
+    if (!active && !held) return;
     e.stopPropagation(); // the game underneath must not act (R retry, Esc resume, ...)
-    if (e.code === 'Escape' && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); active.back(); }
+    if (e.code === 'Escape' && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); active?.back(); }
   }, true);
 
   // Story: the weapons bar sits along the bottom of the game screen; menus stop above it.
@@ -378,10 +389,16 @@
     fullscreenRequests: 0,
     /** Overridable for tests: how the Hub option leaves the page when no hub session is live. */
     navigate: url => root.location.assign(url),
-    activePanel: () => (active ? { items: () => active.items().filter(visible), primary: active.primary, back: active.back, start: null } : null),
+    activePanel: () => (active ? { items: () => active.items().filter(visible), primary: active.primary, back: active.back, start: null } : held ? NOTHING : null),
     openControls,
-    /** For a page's own panel over the game screen (hub-import.js): it gets the same keys, focus and look. */
-    panel: { make: makePanel, open: openPanel, close: closePanel, button, cell },
+    hold,
+    playing: () => page.playing(),
+    /** True where leaving the page ends a run: on the pause screen, or on a knockout. */
+    risky: () => page.risky(),
+    /** The one way from this page to the hub: a live visit saves first (hub-link.js). */
+    goToHub: () => page.hub(),
+    /** For a page's own panel over the game screen (hub-import.js, party.js): it gets the same keys, focus and look. */
+    panel: { make: makePanel, open: openPanel, close: closePanel, focus, button, cell },
     closePanel: () => closePanel(),
     toggleFullscreen,
     canFullscreen,
