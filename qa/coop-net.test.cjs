@@ -497,7 +497,8 @@ async function setup(opts={},inputs=goldenInput){
     const hub={get state(){return hubState;},connected:()=>hubState.status==='online',sdk:{getSession:()=>({token:'stale'})},onChange(fn){subs.add(fn);fn(hubState);return ()=>subs.delete(fn);}};
     const saved={document:globalThis.document,ArcadeHub:globalThis.ArcadeHub,HubSDK:globalThis.HubSDK};
     globalThis.document={createElement:mk};globalThis.ArcadeHub=hub;
-    globalThis.HubSDK={realtimeFromSdk:()=>({connect:async()=>{},rpc:async()=>{throw Object.assign(Error('down'),{code:'rpc_failed'});},joinMatch:async()=>{throw Error('down');}})};
+    let asked=null;
+    globalThis.HubSDK={realtimeFromSdk:(_sdk,options)=>(asked=options,{connect:async()=>{},rpc:async()=>{throw Object.assign(Error('down'),{code:'rpc_failed'});},joinMatch:async()=>{throw Error('down');}})};
     try{
       const page={level:()=>1,pilot:()=>'rivet',start:()=>new Promise(()=>{})};
       const offline=mk('div');Net.openLobby(offline,page);
@@ -509,6 +510,9 @@ async function setup(opts={},inputs=goldenInput){
       hubState.status='online';for(const fn of [...subs])fn(hubState);
       const buttons=all(later).filter(n=>n.tag==='button');
       assert.equal(buttons.length,4,'the buttons appear once the hub session is live');
+      // The seat is held for 15 s: no pause between two tries may sleep through what is left of it.
+      (Net.hubTransport??(()=>null))();
+      assert.deepEqual(asked?.reconnect,{giveUpAfterMs:15000,maxDelayMs:1000},'the page tries again at least once a second');
       // Stale request: Create fails after the player already pressed Join; the Join session stays.
       let rejectCreate;const joins=[];
       Net.transport=()=>({rpc:(id)=>id==='arcade.coop_create'?new Promise((_,rej)=>{rejectCreate=rej;}):new Promise(()=>{joins.push(id);}),join:async()=>({send:()=>true,onMessage(){},leave(){}})});

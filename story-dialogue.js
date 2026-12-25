@@ -251,12 +251,9 @@
     return (enc.phase || []).join('\n');
   }
 
-  function ticketTail(pays) {
-    return pays ? '  ·  +20 TICKETS' : '';
-  }
-
-  function stageToast(label, pays) {
-    return 'STAGE CLEAR  ·  ' + label + ticketTail(pays);
+  // No word about Tickets here: the clear screen says whether the hub has paid them.
+  function stageToast(label) {
+    return 'STAGE CLEAR  ·  ' + label;
   }
 
   /** Lines and save patch for a clear. `cleared` is the save after this index is recorded. */
@@ -273,8 +270,7 @@
     if (woke) lines.push(enc.replay);
     else {
       lines.push(...enc.first);
-      if (enc.toast) lines.push(stageToast(enc.toast, ctx.paysTickets));
-      else if (ctx.paysTickets) lines.push('STAGE CLEAR' + ticketTail(true));
+      if (enc.toast) lines.push(stageToast(enc.toast));
       for (const id of ctx.opened || []) if (UNLOCK_TAILS[id]) lines.push(UNLOCK_TAILS[id]);
     }
     // A phase-2 checkpoint can play the clue first. The relic waits for a full run.
@@ -378,9 +374,9 @@
     for (const enc of Object.values(ENCOUNTERS)) {
       out.push(enc.speaker, enc.stage, ...enc.intros, ...enc.exchange, ...(enc.barks || []), ...(enc.barks2 || []), ...(enc.phase || []), ...(enc.postPhase || []), ...(enc.first || []), enc.toast || '', enc.relicToast || '', enc.replay || '', enc.idle || '');
     }
-    const sample = sheriffClear({ flags: {}, cleared: REMOTE_TWELVE, paysTickets: true, checkpoint: false, opened: [], won: true }, false, { flags: {}, relics: [] });
+    const sample = sheriffClear({ flags: {}, cleared: REMOTE_TWELVE, checkpoint: false, opened: [], won: true }, false, { flags: {}, relics: [] });
     out.push(sample.text);
-    const skipped = sheriffClear({ flags: {}, cleared: [0], paysTickets: false, checkpoint: false, opened: [], won: true }, false, { flags: {}, relics: [] });
+    const skipped = sheriffClear({ flags: {}, cleared: [0], checkpoint: false, opened: [], won: true }, false, { flags: {}, relics: [] });
     out.push(skipped.text);
     return out.filter(Boolean);
   }
@@ -515,7 +511,6 @@
     const save = readSave();
     const built = buildClear(info.index, {
       checkpoint: Boolean(info.checkpoint),
-      paysTickets: Boolean(info.paysTickets),
       opened: info.opened || [],
       flags: flagsOf(save),
       cleared: save.cleared || [],

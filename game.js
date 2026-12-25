@@ -530,7 +530,7 @@ function clearCoopLevel(){
   else if (next<0) { levelSelect.value=String(replayLevel); setOverlay('won','Campaign clear','CHANNEL CHANGED.',line+'\nThe vault wasn\'t a room. It was the way out.','Play again'); }
   else setOverlay('clear','Level clear',LEVELS[levelIndex].title,line+'\nNext up: '+LEVELS[next].title,'Next level');
   if (opened.length) ui.description.textContent+='  ·  New Sproto: '+opened.map(id=>playable.find(p=>p.id===id)?.name??id).join(', ');
-  if (!online) window.ArcadeDialogue?.onClear?.({index:levelIndex,checkpoint:phaseCheckpointRun,paysTickets:false,opened,won:next<0});
+  if (!online) window.ArcadeDialogue?.onClear?.({index:levelIndex,checkpoint:phaseCheckpointRun,opened,won:next<0});
   if(!online)paintLevelSelect();
 }
 // The hub's OP_OUTCOME for an online clear. Only a clear it accepted (status clear, no reason
@@ -1199,7 +1199,6 @@ function clearLevel() {
   window.ArcadeDialogue?.onClear?.({
     index: levelIndex,
     checkpoint: phaseCheckpointRun,
-    paysTickets: Boolean(window.ArcadeHub?.connected?.()) && noTicketReason(phaseCheckpointRun, godUsed)==='',
     opened,
     won,
   });

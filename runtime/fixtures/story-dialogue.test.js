@@ -24,34 +24,35 @@ const side = D.openingLines(false).join('\n');
 assert.match(side, /off-center/);
 assert.ok(side.length < marina.length);
 
-const dave = D.buildClear(0, { flags: {}, cleared: [0], paysTickets: true, checkpoint: false, opened: [] });
+const dave = D.buildClear(0, { flags: {}, cleared: [0], checkpoint: false, opened: [] });
 assert.match(dave.text, /nothing's ever been kept in it/);
 assert.match(dave.text, /COIN GET/);
-assert.match(dave.text, /\+20 TICKETS/);
+assert.match(dave.text, /STAGE CLEAR  ·  BREAKWATER COIN/);
+assert.doesNotMatch(dave.text, /TICKETS/, 'the clear screen says whether the Tickets are paid');
 assert.equal(dave.patch.flags.woke_dave, true);
 assert.equal(dave.patch.flags.remote_part_dave, true);
 assert.deepEqual(plain(dave.patch.relics), ['breakwater_coin']);
 
-const daveRetry = D.buildClear(0, { flags: { woke_dave: true, got_breakwater_coin: true }, cleared: [0], paysTickets: true, checkpoint: false, opened: [] });
+const daveRetry = D.buildClear(0, { flags: { woke_dave: true, got_breakwater_coin: true }, cleared: [0], checkpoint: false, opened: [] });
 assert.match(daveRetry.text, /Still empty, pal/);
 assert.equal(daveRetry.patch.relics.length, 0);
 assert.doesNotMatch(daveRetry.text, /COIN GET/);
 
-const daveCheckpoint = D.buildClear(0, { flags: {}, cleared: [0], paysTickets: false, checkpoint: true, opened: [] });
+const daveCheckpoint = D.buildClear(0, { flags: {}, cleared: [0], checkpoint: true, opened: [] });
 assert.match(daveCheckpoint.text, /nothing's ever been kept in it/);
 assert.equal(daveCheckpoint.patch.flags.remote_part_dave, true);
 assert.deepEqual(plain(daveCheckpoint.patch.relics), [], 'the coin waits for a full run');
-const daveAfter = D.buildClear(0, { flags: daveCheckpoint.patch.flags, cleared: [0], paysTickets: true, checkpoint: false, opened: [] });
+const daveAfter = D.buildClear(0, { flags: daveCheckpoint.patch.flags, cleared: [0], checkpoint: false, opened: [] });
 assert.deepEqual(plain(daveAfter.patch.relics), ['breakwater_coin'], 'the full run still grants the coin');
 
-const redkev = D.buildClear(12, { flags: {}, cleared: [0, 12], paysTickets: false, checkpoint: false, opened: [] });
+const redkev = D.buildClear(12, { flags: {}, cleared: [0, 12], checkpoint: false, opened: [] });
 assert.match(redkev.text, /Not him/);
 assert.match(redkev.text, /Remember it when they change the rest/);
 assert.equal(redkev.patch.flags.woke_redkev, true);
 assert.equal(redkev.patch.flags.remote_part_redkev, undefined);
 assert.equal(redkev.patch.relics.length, 0);
 assert.doesNotMatch(redkev.text, /VAULT CLUE|REMOTE|COIN GET|nothing's ever been kept/i);
-const redkevAgain = D.buildClear(12, { flags: { woke_redkev: true }, cleared: [12], paysTickets: false, checkpoint: false, opened: [] });
+const redkevAgain = D.buildClear(12, { flags: { woke_redkev: true }, cleared: [12], checkpoint: false, opened: [] });
 assert.equal(redkevAgain.text, 'Redkev: "Still not him. Move."');
 
 // S-06: every campaign level speaks. Sprotel, like Redkev, holds no part of the Remote and no Relic.
@@ -61,11 +62,11 @@ for (const [index, enc] of Object.entries(D.ENCOUNTERS)) {
   assert.ok(enc.intros.length >= 3 && enc.exchange.length === 2 && enc.barks.length && enc.idle && enc.replay, enc.speaker);
   assert.ok(D.introScript(Number(index), { story: {} }).text.startsWith(enc.speaker + ': "'), enc.speaker);
 }
-const sprotel = D.buildClear(13, { flags: {}, cleared: [1, 13], paysTickets: true, checkpoint: false, opened: [] });
+const sprotel = D.buildClear(13, { flags: {}, cleared: [1, 13], checkpoint: false, opened: [] });
 assert.match(sprotel.text, /leave the bar/);
-assert.match(sprotel.text, /STAGE CLEAR  ·  NOT ON THE MENU  ·  \+20 TICKETS/);
+assert.match(sprotel.text, /STAGE CLEAR  ·  NOT ON THE MENU$/m);
 assert.deepEqual(plain(sprotel.patch), { flags: { woke_sprotel: true }, relics: [] });
-assert.equal(D.buildClear(13, { flags: { woke_sprotel: true }, cleared: [13], paysTickets: false, checkpoint: false, opened: [] }).text, D.ENCOUNTERS[13].replay);
+assert.equal(D.buildClear(13, { flags: { woke_sprotel: true }, cleared: [13], checkpoint: false, opened: [] }).text, D.ENCOUNTERS[13].replay);
 assert.match(D.phaseScript(13, { story: {} }), /That's a cocktail/);
 assert.match(D.introScript(13, save({ channel_changed: true, woke_sprotel: true })).text, /Last call's over/);
 // The save keeps what the lines write; an unknown flag or intro key would be dropped.
@@ -75,20 +76,20 @@ for (const enc of Object.values(D.ENCOUNTERS)) {
   assert.deepEqual(plain(kept), { flags: { [enc.woke]: true }, lastIntro: { [enc.key]: 1 } }, enc.speaker);
 }
 
-const more = D.buildClear(1, { flags: {}, cleared: [1], paysTickets: false, checkpoint: false, opened: ['morelight'] });
+const more = D.buildClear(1, { flags: {}, cleared: [1], checkpoint: false, opened: ['morelight'] });
 assert.match(more.text, /NOT A VENUE/);
 assert.match(more.text, /FRAGMENT GET/);
 assert.match(more.text, /HOST SKIN/);
 assert.deepEqual(plain(more.patch.relics), ['prism_fragment']);
 
-const copy = D.buildClear(8, { flags: {}, cleared: [8], paysTickets: false, checkpoint: false, opened: ['sproto1815'] });
+const copy = D.buildClear(8, { flags: {}, cleared: [8], checkpoint: false, opened: ['sproto1815'] });
 assert.match(copy.text, /You already know/);
 assert.match(copy.text, /YOUR HANDWRITING/);
 assert.equal(copy.patch.flags.woke_copy, true);
 assert.equal(copy.patch.flags.remote_part_copy, true);
 
 const twelve = D.REMOTE_TWELVE;
-const sheriff = D.buildClear(11, { flags: {}, cleared: [...twelve, 11], paysTickets: false, checkpoint: false, opened: [], won: true });
+const sheriff = D.buildClear(11, { flags: {}, cleared: [...twelve, 11], checkpoint: false, opened: [], won: true });
 assert.match(sheriff.text, /Out of the computer/);
 assert.match(sheriff.text, /Every operator in here pitched in a part/);
 assert.match(sheriff.text, /CHANNEL CHANGED/);
@@ -99,12 +100,12 @@ assert.equal(sheriff.patch.flags.got_void_warrant, true);
 assert.deepEqual(plain(sheriff.patch.relics), ['void_warrant', 'the_remote']);
 assert.equal(sheriff.patch.flags.remote_part_redkev, undefined);
 
-const skipped = D.buildClear(11, { flags: {}, cleared: [11], paysTickets: false, checkpoint: true, opened: [], won: true });
+const skipped = D.buildClear(11, { flags: {}, cleared: [11], checkpoint: true, opened: [], won: true });
 assert.match(skipped.text, /You skipped a few/);
 assert.doesNotMatch(skipped.text, /Who's they/);
 assert.equal(skipped.patch.flags.got_remote, true, 'the winning clear hands over the Remote either way');
 
-const again = D.buildClear(11, { flags: { woke_sheriff: true, got_remote: true, got_void_warrant: true }, cleared: [...twelve, 11], paysTickets: false, checkpoint: false, opened: [], won: true });
+const again = D.buildClear(11, { flags: { woke_sheriff: true, got_remote: true, got_void_warrant: true }, cleared: [...twelve, 11], checkpoint: false, opened: [], won: true });
 assert.match(again.text, /Button still works/);
 assert.equal(again.patch.relics.length, 0);
 assert.doesNotMatch(again.text, /That's all, Sproto/);

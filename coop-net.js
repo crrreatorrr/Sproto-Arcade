@@ -44,6 +44,8 @@
   const WAIT_NOTICE_MS = 3000, STALL_GIVE_UP_MS = 30000;
   // The hub's reconnect grace for a seat: the SDK stops reconnecting after it (match closes).
   const RECONNECT_GIVE_UP_MS = 15000;
+  // The longest pause between two tries. The seat is held for 15 s, so a longer pause could sleep through the rest of it.
+  const RECONNECT_MAX_DELAY_MS = 1000;
 
   // The simulation this page runs (runtime/story/sim-version.js), so that the hub can pair equal ones and
   // play a match again (docs/COOP-CHECK.md). A hub that does not know the field ignores it.
@@ -260,7 +262,7 @@
     if (hub.connected && !hub.connected()) return null;
     // Reconnect for as long as the hub keeps the seat; after that the match closes (rejoin_failed)
     // and the page says the connection was lost, instead of reconnecting forever behind a frozen run.
-    const rt = H.realtimeFromSdk(sdk, { serverUrl: hub.serverUrl ?? '', reconnect: { giveUpAfterMs: RECONNECT_GIVE_UP_MS } });
+    const rt = H.realtimeFromSdk(sdk, { serverUrl: hub.serverUrl ?? '', reconnect: { giveUpAfterMs: RECONNECT_GIVE_UP_MS, maxDelayMs: RECONNECT_MAX_DELAY_MS } });
     if (!rt) return null;
     return {
       async rpc(id, body) { await rt.connect(); return rt.rpc(id, body); },
@@ -624,7 +626,7 @@
   }
 
   const ArcadeCoopNet = { V, MATCH, GAME_ID, OP, RPC, CODE_ALPHABET, INPUT_DELAY, SEND_EVERY, HASH_EVERY, JITTER_TICKS, RTT_WARN_MS, RTT_BLOCK_QUICK_MS,
-    MAX_FRAMES, SNAPSHOT_PART_BYTES, MAX_SNAPSHOT_PARTS, RESEND_MS, WAIT_NOTICE_MS, STALL_GIVE_UP_MS, RECONNECT_GIVE_UP_MS,
+    MAX_FRAMES, SNAPSHOT_PART_BYTES, MAX_SNAPSHOT_PARTS, RESEND_MS, WAIT_NOTICE_MS, STALL_GIVE_UP_MS, RECONNECT_GIVE_UP_MS, RECONNECT_MAX_DELAY_MS,
     cleanCode, splitSnapshot, createLockstep, createSession, hubTransport, storyHooks, openLobby, describeOutcome, unavailableMessage, transport: null };
   root.ArcadeCoopNet = ArcadeCoopNet;
   if (typeof module !== 'undefined' && module.exports) module.exports = ArcadeCoopNet;
