@@ -437,9 +437,20 @@ async function setup(opts={},inputs=goldenInput){
     assert.ok(!/reportHubClear|earnTickets|reportEvent/.test(body),'clearCoopLevel never reports a reward');
     assert.ok(!/earnTickets|reportEvent|reportHubClear/.test(fs.readFileSync(path.join(root,'coop-net.js'),'utf8')),'coop-net.js has no reward call');
     pass('client never self-grants co-op rewards');
-    const net=fs.readFileSync(path.join(root,'coop-net.js'),'utf8');
-    assert.match(net,/outcome: \(o\) => \{[^\n]*ArcadeHub\?\.refreshTickets\?\.\(\)/,'a paid OP_OUTCOME re-reads the hub Ticket balance');
-    assert.match(net,/outcome: \(o\) => \{[^\n]*ArcadeHub\?\.noteRelics\?\.\(o\?\.rewards\?\.relics\)/,'an OP_OUTCOME shows the Relics it granted (qa/coop-clear-browser.mjs plays it)');
+    // `settled` is for a page without a run (party.js): no result screen, the same hub bar.
+    for(const hook of ['outcome','settled']){
+      const seen=[];
+      globalThis.ArcadeHub={refreshTickets:()=>seen.push('tickets'),noteRelics:ids=>seen.push(ids)};
+      globalThis.ArcadeStoryCoop={showOutcome:text=>seen.push(text),settle:()=>seen.push('settle')};
+      const page=hook==='outcome'?text=>[text,'settle']:()=>[];
+      try{
+        const hooks=Net.storyHooks({});
+        hooks[hook]({status:'clear',rewards:{tickets:20,relics:['coin']}});
+        assert.deepEqual(seen.splice(0),[...page('Hub rewards: +20 Tickets · Relic: coin'),['coin'],'tickets'],hook+': a paid OP_OUTCOME re-reads the Ticket balance and shows its Relics (qa/coop-clear-browser.mjs plays it)');
+        hooks[hook]({status:'wipe',rewards:{tickets:0,relics:[]}});
+        assert.deepEqual(seen,[...page('No rewards for this match.'),[]],hook+': nothing paid, nothing read again');
+      }finally{delete globalThis.ArcadeHub;delete globalThis.ArcadeStoryCoop;}
+    }
     pass('a paid co-op outcome refreshes the shown balance');
   }
   // Leave pressed while the join is still in flight: the late match is left, not adopted.

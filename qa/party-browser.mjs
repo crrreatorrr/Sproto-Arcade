@@ -146,6 +146,9 @@ const cases={
     let release;slow=new Promise(ok=>{release=ok;});
     hub=createMockHub({player:{id:'kenji',name:'kenji'}});asked=[];
     const page=await tab();
+    // The line comes after 1.5 s. Here when the test says so: a slow machine needs that long to press everything below.
+    await page.addInitScript(()=>{const later=window.setTimeout.bind(window),waits=[];window.__line=()=>waits.splice(0).forEach(fn=>fn());
+      window.setTimeout=(fn,ms,...rest)=>{if(ms!==1500)return later(fn,ms,...rest);waits.push(fn);return later(()=>{},ms);};});
     await fromHub(page,await hub.enter(GAME));await loaded(page);
     await until('the hub is asked',()=>asked.some(p=>p.endsWith('party.arrival')));
     assert.equal(await held(page),true);
@@ -155,6 +158,8 @@ const cases={
     assert.equal(await bar(page),'home');
     assert.equal(await mode(page),'title');
     // A long wait is said, with a way out of it.
+    assert.equal(await text(page,'#party-panel-text'),null);
+    await page.evaluate(()=>window.__line());
     await page.waitForSelector('#party-panel:not([hidden])');
     assert.equal(await text(page,'#party-panel-text'),'Connecting to the hub…');
     assert.equal(await focused(page),'party-alone');
@@ -269,14 +274,15 @@ const cases={
   },
   async 'on a phone the title does not take the art of the run'(){
     const t=await travel(),phone=[740,360],one=await tab(phone,{touch:true}),two=await tab(phone,{touch:true});
-    // An account that is further on: the title goes to its next level as soon as the first one is in.
-    hub.player('player-2').save(GAME,{cleared:[1,2,3,4]});
+    // An account that is further on (indices, from 0): the title goes to its next level as soon as the first one is in.
+    hub.player('player-2').save(GAME,{cleared:[0,1,2,3,12]});
     await two.addInitScript(()=>{window.__drops=[];addEventListener('DOMContentLoaded',()=>{const sheets=window.ArcadeBossSheets;if(!sheets)return;const drop=sheets.releaseStages;
       sheets.releaseStages=ids=>{window.__drops.push({ids:[...ids],mode:window.eval('mode'),online:window.eval('coopConfig')?.kind==='online'});return drop(ids);};});});
     await Promise.all([fromHub(one,t.one),fromHub(two,t.two)]);
     for(const page of [one,two]){await loaded(page);await page.waitForSelector('#party-ready:visible');await page.waitForTimeout(600);await page.tap('#party-ready');}
     const playing=page=>page.waitForFunction(()=>window.eval('typeof mode!=="undefined"&&mode')==='play'&&ArcadeStoryCoop.state()?.tick>5,null,{timeout:120000});
     await playing(one);await playing(two);
+    assert.ok((await two.evaluate(()=>window.__drops)).some(d=>d.mode==='title'&&!d.ids.includes(1)),'the title has gone to another level');
     for(const how of ['first load','loaded again']){
       if(how==='loaded again'){await two.reload();await playing(two);}
       assert.equal(await two.evaluate(()=>window.eval('levelIndex')),0,'the run is on level 1');
