@@ -98,6 +98,8 @@ const guest=page=>page.evaluate(()=>{document.getElementById('feedback-open').hi
 const action=(page,name)=>page.locator('.pixel-bar [data-action="'+name+'"]');
 async function settingsTabs(p,label){
  await action(p.page,'settings').tap();await look(p,label+'settings-audio');
+ // Every − value + of a volume stands in one line.
+ assert.deepEqual(await p.page.evaluate(()=>[...document.querySelectorAll('.pb-volume')].map(row=>{const y=[...row.children].slice(1).map(e=>{const r=e.getBoundingClientRect();return(r.top+r.bottom)/2;});return Math.max(...y)-Math.min(...y)<3;})),[true,true,true],label+': the volume rows');
  for(const tab of ['Controls','Display']){await p.page.locator('[data-tab="'+tab+'"]').tap();await look(p,label+'settings-'+tab.toLowerCase());}
  await action(p.page,'back').tap();
 }
@@ -106,7 +108,7 @@ async function storyScreens(size){
  const p=await phone(size,{coach:false}),{page}=p;
  await page.goto(origin+'/legacy.html?menu=home&unlockAll=1');await feedbackHere(p,'story home');await look(p,'story-home');await guest(page);
  await settingsTabs(p,'story-');
- await action(page,'controls').tap();await look(p,'story-controller-settings');await page.locator('#controls-back').tap();
+ await action(page,'controls').tap();await look(p,'story-controller-settings');assert.match(await page.locator('#controls-touch').innerText(),/JUMP/,'the Controls page explains the on-screen buttons');await page.locator('#controls-back').tap();
  await action(page,'story').tap();await startReady(page);await look(p,'story-select');
  await page.selectOption('#players-select','local');await look(p,'story-select-local');
  // The room buttons need a hub session; a stand-in transport builds the same lobby.
@@ -116,10 +118,12 @@ async function storyScreens(size){
  await page.selectOption('#players-select','solo');
  await page.locator('#start').tap();await page.waitForFunction(()=>mode==='coach');await look(p,'story-coach');
  await page.locator('#start').tap();await page.waitForFunction(()=>mode==='play');
- await page.evaluate(()=>{godMode=true;godUsed=true;});await page.waitForFunction(()=>time>25);
- const fight={minText:11,skip:'#god-mode'};await look(p,'story-opening',fight);
+ // The opening card lies over the buttons of a small phone: the fight waits behind it.
+ await page.evaluate(()=>{godMode=true;godUsed=true;});await page.locator('#story-card').waitFor();const held=await page.evaluate(()=>time);
+ const fight={minText:11,skip:'#god-mode'};await look(p,'story-opening',fight);await page.waitForTimeout(500);
+ assert.deepEqual(await page.evaluate(()=>[time,document.getElementById('story-card').hidden]),[held,false],'the fight waits while the opening card is up');
  const card=await page.evaluate(()=>{const c=document.getElementById('story-card');return[c.scrollHeight,c.clientHeight];});assert.ok(card[0]<=card[1]+1,'the opening card shows all its lines, as nothing scrolls in a fight: '+card);
- await page.touchscreen.tap(60,300);assert.equal(await page.locator('#story-card').isVisible(),false,'the first touch on the fight puts the story card away');await look(p,'story-fight',fight);
+ await page.touchscreen.tap(60,300);assert.equal(await page.locator('#story-card').isVisible(),false,'the first touch on the fight puts the story card away');await page.waitForFunction(from=>time>from+25,held);await look(p,'story-fight',fight);
  // The longest texts the fight shows: a cue, a banner and the story line over a phase 2 boss.
  await page.evaluate(()=>{const s=setCue;setCue=()=>s('SHIELD NOW · THE CROSSING FRONT CANNOT BE DASHED');const c=document.getElementById('story-card');c.hidden=true;ui.notice.hidden=false;ui.notice.textContent='PHASE TWO · IRON FANG';});
  await page.waitForTimeout(100);await look(p,'story-fight-cue',fight);

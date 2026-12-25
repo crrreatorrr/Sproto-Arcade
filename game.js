@@ -3911,7 +3911,9 @@ function storyFrame(now) {
   const dt=Math.min(now-last,66);
   last=now;
   let steps=0;
-  if (mode==='play') {
+  // The opening story card (story-dialogue.js) holds the fight on a phone. An online fight never stops for one seat.
+  const reading=mode==='play' && coopConfig?.kind!=='online' && globalThis.ArcadeDialogue?.holdsFight?.();
+  if (mode==='play' && !reading) {
     carry+=dt;
     while (mode==='play' && carry>=1000/60) {
       const transitionSteps=phaseShift?STAGE_SHIFT_END-phaseShift:isCodebreak()&&boss.shift?80-boss.shift:0;

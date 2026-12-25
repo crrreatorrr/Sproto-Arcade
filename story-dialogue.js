@@ -455,6 +455,12 @@
     root.setTimeout(hideCard, 9000);
   }
 
+  // The opening lines lie over the on-screen buttons of a phone: the fight waits until they are put away.
+  function holdsFight() {
+    const card = doc?.getElementById('story-card');
+    return Boolean(card && !card.hidden && root.ArcadeTouch?.active());
+  }
+
   function onRunStart(index) {
     attempt = { barks: new Set() };
     hideCard();
@@ -596,6 +602,6 @@
   root.ArcadeDialogue = {
     ENCOUNTERS, REMOTE_TWELVE, VOICE, CONTINUE_BARKS,
     pick, introScript, phaseScript, buildClear, openingLines, knockoutExtra, attractSlides, playerText,
-    onRunStart, onAnnounce, onQuiet, onClear, onKnockout, onTitle, onMode, onWonContinue,
+    holdsFight, onRunStart, onAnnounce, onQuiet, onClear, onKnockout, onTitle, onMode, onWonContinue,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

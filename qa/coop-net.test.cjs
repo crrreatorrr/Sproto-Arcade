@@ -426,7 +426,7 @@ async function setup(opts={},inputs=goldenInput){
     assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:20,relics:[]}}),'Hub rewards: +20 Tickets');
     assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:[],refused:'daily_ticket_cap'}}),"No Tickets for this match: today's Ticket cap is reached.");
     assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:[],refused:'session_ticket_cap'}}),"No Tickets for this match: this hub visit's Ticket cap is reached.");
-    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:['breakwater_coin'],refused:'session_closed'}}),'Hub rewards: Relic: breakwater_coin · No Tickets: the hub refused them (session_closed).');
+    assert.equal(Net.describeOutcome({status:'clear',rewards:{tickets:0,relics:['breakwater_coin'],refused:'session_closed'}}),'Hub rewards: Relic: Breakwater Coin · No Tickets: the hub refused them (session_closed).');
     assert.equal(Net.describeOutcome({status:'clear',reason:'afk',rewards:{tickets:0,relics:[]}}),'No rewards for this match (afk).');
     pass('a co-op outcome says why it paid no Tickets');
   }

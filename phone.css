@@ -77,7 +77,8 @@ html:not([data-playing]) :is(.hud,#boss,#cue,#notice,#story-line,#story-card){vi
 summary{min-height:44px;display:flex;align-items:center}
 
 /* ---- Panels over a menu (menus.js) and the crash panel. */
-.menu-panel{padding:var(--edge-t) var(--edge-r) var(--edge-b) var(--edge-l)}
+/* menus.js adds its own style after this file, so this one has to weigh more. */
+body .menu-panel{padding:var(--edge-t) var(--edge-r) var(--edge-b) var(--edge-l)}
 .menu-panel-card{padding:10px 12px}
 .menu-panel h2{font-size:18px}
 .menu-panel :is(p,button,.menu-panel-row label,.controls-table,.controls-fixed){font-size:14px}
@@ -139,7 +140,7 @@ html[data-touch-ui] #dash{display:none}
 .controls-table tbody th,.controls-table thead th:first-child{grid-column:1/-1}.controls-table thead th:first-child{display:none}
 .controls-table [colspan="2"]{grid-column:span 2}
 .controls-table td button{min-width:0;padding:4px;overflow-wrap:anywhere}
-.pb-rows .touch-setting span{flex-basis:100%}
+.pb-rows .touch-setting span,.pb-volume span{flex-basis:100%}.pb-volume meter{flex:1}
 /* The picture is only 220 px high: the boss gets a row of its own and the talk goes under the picture. */
 html[data-playing] .screen{overflow:visible}
 .hud #location{display:none}
@@ -149,7 +150,7 @@ html[data-playing] .screen{overflow:visible}
 #cue{font-size:13px;left:2%;right:2%;top:54px}
 #notice{font-size:19px;top:43%}
 #story-line{left:4%;right:4%;top:calc(100% + 10px)}
-/* On a short phone all its lines need the room of the buttons too: it lies over them until the first touch. */
+/* On a short phone all its lines need the room of the buttons too: it lies over them, and the fight waits, until the first touch. */
 .screen:has(#story-card:not([hidden])){z-index:7}
 #story-card,#story-card.raised,#story-card.ahead{left:3%;right:3%;top:calc(100% + 6px);max-height:none}
 }

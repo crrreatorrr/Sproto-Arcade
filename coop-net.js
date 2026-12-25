@@ -571,11 +571,13 @@
     if (code === 'session_ticket_cap') return 'this hub visit\'s Ticket cap is reached';
     return 'the hub refused them (' + code + ')';
   }
+  // The hub sends a Relic's id; its name is the same words: breakwater_coin is the Breakwater Coin.
+  const relicName = (id) => String(id).split('_').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   function describeOutcome(o) {
     if (!o) return '';
     const r = o.rewards || {}, parts = [];
     if (r.tickets) parts.push('+' + r.tickets + ' Tickets');
-    for (const relic of r.relics || []) parts.push('Relic: ' + relic);
+    for (const relic of r.relics || []) parts.push('Relic: ' + relicName(relic));
     if (o.status === 'clear' && r.refused) {
       if (!parts.length) return 'No Tickets for this match: ' + refusedText(String(r.refused)) + '.';
       parts.push('No Tickets: ' + refusedText(String(r.refused)) + '.');
